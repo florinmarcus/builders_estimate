@@ -18,4 +18,9 @@ m and m2 into materials. ERPNext v16.60 has Frappe Flow (AI, alpha/beta, bring y
 provider) and an MCP server; no Anthropic sponsorship found. Bluebeam Max links Claude via MCP.
 [Landscape](../research/interiors-tools-landscape.md).
 
+W1.4 (4 Dec 2026): trial paths for about 60 products; 10 open source (Bidwright, OpenConstructionERP, ERPNext and
+apps, Odoo Community). Anthropic's connector directory (1,285 entries) has one construction-estimating connector,
+Verisk XactRestore (US restoration). Bluebeam, Procore, Frappe/ERPNext are not on Anthropic's pages.
+[Trials](../research/trials-and-anthropic-lists.md).
+
 Next: Florin decides on ADR 0002 (proposed); demos of Quofix and Nexley; the firm's documents and estimates.
