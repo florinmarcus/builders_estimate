@@ -23,4 +23,9 @@ apps, Odoo Community). Anthropic's connector directory (1,285 entries) has one c
 Verisk XactRestore (US restoration). Bluebeam, Procore, Frappe/ERPNext are not on Anthropic's pages.
 [Trials](../research/trials-and-anthropic-lists.md).
 
+W1.5, W1.6 (4 Dec 2026): static code studies of open-source tools. Methods worth learning: BuildSuite Core (rate
+library, assemblies, BoQ to budget; MIT), OpenConstructionERP (Decimal engines, waste, cutting optimisers; AGPL),
+Bidwright (assemblies, labour units, audit ledger, draft checks; AGPL). Reuse ideas, not AGPL code or data.
+[Estimating study](../research/oss-study-estimating.md), [ERPNext study](../research/oss-study-erpnext.md).
+
 Next: Florin decides on ADR 0002 (proposed); demos of Quofix and Nexley; the firm's documents and estimates.

@@ -769,6 +769,168 @@
    "refs": [],
    "title": "Open-source ERPNext pieces: how they work (W1.6)"
   },
+  "research/oss-study-estimating.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "How two open-source estimating projects work: Bidwright and OpenConstructionERP"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "1. Summary"
+    },
+    {
+     "level": 2,
+     "line": 45,
+     "text": "2. Side by side"
+    },
+    {
+     "level": 2,
+     "line": 86,
+     "text": "3. Bidwright in detail"
+    },
+    {
+     "level": 3,
+     "line": 88,
+     "text": "3.1 What it is"
+    },
+    {
+     "level": 3,
+     "line": 96,
+     "text": "3.2 Data model (key tables in `packages/db/prisma/schema.prisma`)"
+    },
+    {
+     "level": 3,
+     "line": 111,
+     "text": "3.3 How a quantity becomes a price"
+    },
+    {
+     "level": 3,
+     "line": 150,
+     "text": "3.4 Take-off"
+    },
+    {
+     "level": 3,
+     "line": 166,
+     "text": "3.5 AI use"
+    },
+    {
+     "level": 3,
+     "line": 199,
+     "text": "3.6 UK fit"
+    },
+    {
+     "level": 3,
+     "line": 208,
+     "text": "3.7 Quality and safety (static first look)"
+    },
+    {
+     "level": 2,
+     "line": 220,
+     "text": "4. OpenConstructionERP in detail"
+    },
+    {
+     "level": 3,
+     "line": 222,
+     "text": "4.1 What it is"
+    },
+    {
+     "level": 3,
+     "line": 229,
+     "text": "4.2 Data model (key tables)"
+    },
+    {
+     "level": 3,
+     "line": 241,
+     "text": "4.3 How a quantity becomes a price"
+    },
+    {
+     "level": 3,
+     "line": 274,
+     "text": "4.4 Take-off"
+    },
+    {
+     "level": 3,
+     "line": 291,
+     "text": "4.5 AI use"
+    },
+    {
+     "level": 3,
+     "line": 317,
+     "text": "4.6 UK fit"
+    },
+    {
+     "level": 3,
+     "line": 337,
+     "text": "4.7 Quality and safety (static first look)"
+    },
+    {
+     "level": 2,
+     "line": 354,
+     "text": "5. What we can learn for an interiors rate build-up engine"
+    },
+    {
+     "level": 2,
+     "line": 385,
+     "text": "6. Licence: what AGPL-3.0 means for us"
+    },
+    {
+     "level": 2,
+     "line": 401,
+     "text": "7. Open questions (not confirmed)"
+    },
+    {
+     "level": 2,
+     "line": 409,
+     "text": "Sources"
+    }
+   ],
+   "refs": [
+    [
+     "costs/buildup.py",
+     "buildup_rate"
+    ],
+    [
+     "boq/service.py",
+     "_derived_unit_rate_str"
+    ],
+    [
+     "formula_engine.py",
+     "FormulaEvaluator"
+    ],
+    [
+     "labor_rates/rate_math.py",
+     "build_up"
+    ],
+    [
+     "waste_factors/waste_math.py",
+     "apply"
+    ],
+    [
+     "boq/service.py",
+     "_compute_total"
+    ],
+    [
+     "boq/service.py",
+     "_calculate_markup_amounts"
+    ],
+    [
+     "ai/prompts.py",
+     "PLAN_READ_VISION_PROMPT"
+    ],
+    [
+     "cost_match/matcher.py",
+     "score_match"
+    ],
+    [
+     "cost_plan/engine.py",
+     "build_nrm1_cost_plan"
+    ]
+   ],
+   "title": "How two open-source estimating projects work: Bidwright and OpenConstructionERP"
+  },
   "research/trials-and-anthropic-lists.md": {
    "headings": [
     {
@@ -841,7 +1003,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "25299f7244c10504",
+ "fingerprint": "beec1ce0f27ead55",
  "flows": [
   {
    "code": "tools/",

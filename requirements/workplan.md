@@ -10,3 +10,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.3 | Research: systematic scan of tools that turn m and m2 into materials and labour; AI estimating; ERPNext/Odoo AI and any Anthropic link ([landscape](../research/interiors-tools-landscape.md)) | research worker | done |
 | W1.4 | Research: trial access and 1-month cost for every known product; open source list; full check of Anthropic's own lists ([trials](../research/trials-and-anthropic-lists.md)) | research worker | done |
 | W1.6 | Research: static code study of open-source ERPNext pieces (Frappe MCP, Flow, EPCForge, BuildSuite Core, Frappe Assistant Core) ([study](../research/oss-study-erpnext.md)) | research worker | done |
+| W1.5 | Research: static code study of open-source estimating tools Bidwright and OpenConstructionERP ([study](../research/oss-study-estimating.md)) | research worker | done |
