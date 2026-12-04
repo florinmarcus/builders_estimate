@@ -1,0 +1,492 @@
+{
+ "adrs": {
+  "decisions/0001-public-repo-generic-content.md": {
+   "status": "accepted (4 Dec 2026)",
+   "title": "0001: Public repo, generic content only"
+  }
+ },
+ "docs": {
+  "AGENTS.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "builders_estimate"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Read first"
+    },
+    {
+     "level": 2,
+     "line": 22,
+     "text": "Rules"
+    },
+    {
+     "level": 2,
+     "line": 39,
+     "text": "How to do a work item"
+    },
+    {
+     "level": 2,
+     "line": 47,
+     "text": "Definition of done"
+    },
+    {
+     "level": 2,
+     "line": 55,
+     "text": "Branches"
+    },
+    {
+     "level": 2,
+     "line": 59,
+     "text": "Commands"
+    }
+   ],
+   "refs": [],
+   "title": "builders_estimate"
+  },
+  "CLAUDE.md": {
+   "headings": [],
+   "refs": [],
+   "title": "CLAUDE"
+  },
+  "README.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "builders_estimate"
+    }
+   ],
+   "refs": [],
+   "title": "builders_estimate"
+  },
+  "architecture/ARCHITECTURE.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Architecture"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context (planned)"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Layers"
+    },
+    {
+     "level": 2,
+     "line": 28,
+     "text": "Flow documents"
+    }
+   ],
+   "refs": [],
+   "title": "Architecture"
+  },
+  "architecture/design/loop.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Loop: hooks and checks"
+    },
+    {
+     "level": 2,
+     "line": 16,
+     "text": "Checks"
+    },
+    {
+     "level": 2,
+     "line": 23,
+     "text": "Where the hooks run"
+    },
+    {
+     "level": 2,
+     "line": 30,
+     "text": "Where in the code"
+    }
+   ],
+   "refs": [
+    [
+     "tools/gates.py",
+     "hook"
+    ],
+    [
+     "tools/gates.py",
+     "commit_ok"
+    ],
+    [
+     "tools/gates.py",
+     "push_checks"
+    ],
+    [
+     "tools/gates.py",
+     "install"
+    ],
+    [
+     "tools/index.py",
+     "build"
+    ],
+    [
+     "tools/index.py",
+     "check"
+    ],
+    [
+     "tools/where.py",
+     "find"
+    ],
+    [
+     "tools/next_id.py",
+     "next_p"
+    ]
+   ],
+   "title": "Loop: hooks and checks"
+  },
+  "architecture/flows.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Flow map"
+    }
+   ],
+   "refs": [],
+   "title": "Flow map"
+  },
+  "decisions/0001-public-repo-generic-content.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0001: Public repo, generic content only"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 14,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0001: Public repo, generic content only"
+  },
+  "decisions/README.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Decisions"
+    }
+   ],
+   "refs": [],
+   "title": "Decisions"
+  },
+  "requirements/parking-lot.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Parking lot"
+    }
+   ],
+   "refs": [],
+   "title": "Parking lot"
+  },
+  "requirements/status.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Status"
+    }
+   ],
+   "refs": [],
+   "title": "Status"
+  },
+  "requirements/workplan.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Work plan"
+    }
+   ],
+   "refs": [],
+   "title": "Work plan"
+  },
+  "research/README.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Research"
+    }
+   ],
+   "refs": [],
+   "title": "Research"
+  }
+ },
+ "fingerprint": "2a06e303eb9b56ee",
+ "flows": [
+  {
+   "code": "tools/",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tests/",
+   "doc": "architecture/design/loop.md"
+  }
+ ],
+ "modules": {
+  "tools/gates.py": {
+   "defs": [
+    {
+     "doc": "A commit message starts with an item ID: `W1.2: `, `P7: ` or `ADR 0003: ` (merges pass).",
+     "end": 26,
+     "kind": "def",
+     "line": 23,
+     "name": "commit_ok"
+    },
+    {
+     "doc": "Problems that block a push: failing tests, a broken doc <-> code index.",
+     "end": 39,
+     "kind": "def",
+     "line": 29,
+     "name": "push_checks"
+    },
+    {
+     "doc": "The -m message of a `git commit` command, or None when there is no -m.",
+     "end": 53,
+     "kind": "def",
+     "line": 42,
+     "name": "_message"
+    },
+    {
+     "doc": "Decide a Bash tool call. Returns (exit code, reason).",
+     "end": 68,
+     "kind": "def",
+     "line": 56,
+     "name": "hook"
+    },
+    {
+     "doc": "Write git hooks that call these checks (for clones outside Claude Code).",
+     "end": 79,
+     "kind": "def",
+     "line": 71,
+     "name": "install"
+    },
+    {
+     "doc": "",
+     "end": 107,
+     "kind": "def",
+     "line": 82,
+     "name": "main"
+    }
+   ],
+   "doc": "Gates: the item-ID rule on commits, and tests + index check on pushes."
+  },
+  "tools/index.py": {
+   "defs": [
+    {
+     "doc": "Files the map is built from: Python and Markdown that git tracks or has staged (so another session's",
+     "end": 36,
+     "kind": "def",
+     "line": 26,
+     "name": "selected"
+    },
+    {
+     "doc": "",
+     "end": 44,
+     "kind": "def",
+     "line": 39,
+     "name": "fingerprint"
+    },
+    {
+     "doc": "",
+     "end": 59,
+     "kind": "def",
+     "line": 47,
+     "name": "_module"
+    },
+    {
+     "doc": "",
+     "end": 66,
+     "kind": "def",
+     "line": 62,
+     "name": "_doc"
+    },
+    {
+     "doc": "Rows of the flow map table: code path -> doc.",
+     "end": 75,
+     "kind": "def",
+     "line": 69,
+     "name": "flows"
+    },
+    {
+     "doc": "",
+     "end": 96,
+     "kind": "def",
+     "line": 78,
+     "name": "build"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 99,
+     "name": "write"
+    },
+    {
+     "doc": "",
+     "end": 107,
+     "kind": "def",
+     "line": 106,
+     "name": "covered"
+    },
+    {
+     "doc": "Problems, empty when all is well.",
+     "end": 135,
+     "kind": "def",
+     "line": 110,
+     "name": "check"
+    },
+    {
+     "doc": "",
+     "end": 147,
+     "kind": "def",
+     "line": 138,
+     "name": "main"
+    }
+   ],
+   "doc": "Doc <-> code map (architecture/index.json) and its check. Plain code, no model."
+  },
+  "tools/next_id.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 22,
+     "kind": "def",
+     "line": 16,
+     "name": "_history"
+    },
+    {
+     "doc": "",
+     "end": 27,
+     "kind": "def",
+     "line": 25,
+     "name": "next_adr"
+    },
+    {
+     "doc": "",
+     "end": 35,
+     "kind": "def",
+     "line": 30,
+     "name": "next_p"
+    },
+    {
+     "doc": "",
+     "end": 46,
+     "kind": "def",
+     "line": 38,
+     "name": "next_w"
+    }
+   ],
+   "doc": "The next free number, so no one counts by hand. IDs are never reused."
+  },
+  "tools/where.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 21,
+     "kind": "def",
+     "line": 19,
+     "name": "hit"
+    },
+    {
+     "doc": "Matches by section: flow docs, doc sections, code, tests, ADRs.",
+     "end": 56,
+     "kind": "def",
+     "line": 24,
+     "name": "find"
+    },
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "def",
+     "line": 59,
+     "name": "render"
+    },
+    {
+     "doc": "",
+     "end": 75,
+     "kind": "def",
+     "line": 70,
+     "name": "main"
+    }
+   ],
+   "doc": "Where is <topic>? Run it before reading code."
+  }
+ },
+ "tests": {
+  "tests/test_tools.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 17,
+     "kind": "def",
+     "line": 11,
+     "name": "test_commit_needs_an_item_id"
+    },
+    {
+     "doc": "",
+     "end": 24,
+     "kind": "def",
+     "line": 20,
+     "name": "test_hook_blocks_a_commit_without_an_id_and_passes_other_commands"
+    },
+    {
+     "doc": "",
+     "end": 39,
+     "kind": "def",
+     "line": 37,
+     "name": "test_index_check_passes_when_docs_name_real_functions"
+    },
+    {
+     "doc": "",
+     "end": 49,
+     "kind": "def",
+     "line": 42,
+     "name": "test_index_check_finds_a_missing_function_and_an_uncovered_file"
+    },
+    {
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 52,
+     "name": "test_where_finds_the_flow_doc_for_code"
+    }
+   ]
+  }
+ },
+ "version": 1
+}

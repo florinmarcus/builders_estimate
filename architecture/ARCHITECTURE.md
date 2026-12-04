@@ -1,0 +1,34 @@
+# Architecture
+
+Early days: research and a trial of two open-source ERPs. Little code yet. This page grows with the product.
+
+## Context (planned)
+
+```mermaid
+flowchart LR
+    est["estimator<br/>(firm)"] --> claude["Claude app<br/>(firm's own plan)"]
+    claude -->|drawings, spec, BoQ| tko["draft take-off<br/>(builders-takeoff)"]
+    tko -->|quantities m, m2, nr| price["pricing: rate build-ups,<br/>supplier quotes, prelims, OH&P<br/>(this repo, planned)"]
+    price --> quote["draft estimate + quote<br/>(for the estimator to check)"]
+    quote -->|won bid| erp[("firm's ERP / accounts:<br/>job budget, variations,<br/>applications, CIS, VAT")]
+```
+
+- Which ERP sits on the right is open: the trial (W1.1) runs ERPNext and Odoo Community.
+- No model on our server (rule 6). Claude does the reading on the firm's plan.
+
+## Layers
+
+| Layer | Where | State |
+|---|---|---|
+| Research | `research/` | started |
+| ERP trial scripts | `trial/` | W1.1, in progress |
+| Repo tools and hooks | `tools/`, `.claude/settings.json` | done |
+| Pricing engine | not built | planned |
+
+## Flow documents
+
+The [flow map](flows.md) lists which doc covers which code. `tools/index.py --check` fails when a code file has no
+doc, or a doc names a `path:function` that does not exist.
+
+- [loop](design/loop.md): hooks and checks
+- [trial](design/trial.md): the ERP trial (written by W1.1)
