@@ -663,6 +663,112 @@
    "refs": [],
    "title": "Interiors tools landscape: quantities to materials, AI estimating, open ERPs with AI"
   },
+  "research/oss-study-erpnext.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Open-source ERPNext pieces: how they work (W1.6)"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "1. Summary"
+    },
+    {
+     "level": 2,
+     "line": 41,
+     "text": "2. Side by side"
+    },
+    {
+     "level": 2,
+     "line": 58,
+     "text": "3. Frappe built-in MCP server"
+    },
+    {
+     "level": 2,
+     "line": 94,
+     "text": "4. Frappe Flow"
+    },
+    {
+     "level": 2,
+     "line": 145,
+     "text": "5. EPCForge"
+    },
+    {
+     "level": 3,
+     "line": 150,
+     "text": "5.1 Data model (`epcforge/epcforge/doctype/`)"
+    },
+    {
+     "level": 3,
+     "line": 160,
+     "text": "5.2 Estimating method (`boq.py`, class `BOQ`)"
+    },
+    {
+     "level": 3,
+     "line": 172,
+     "text": "5.3 BoQ to budget"
+    },
+    {
+     "level": 3,
+     "line": 179,
+     "text": "5.4 Quality and safety (static first look)"
+    },
+    {
+     "level": 2,
+     "line": 187,
+     "text": "6. BuildSuite Core"
+    },
+    {
+     "level": 3,
+     "line": 193,
+     "text": "6.1 Data model (`buildsuite_core/buildsuite_core/doctype/`)"
+    },
+    {
+     "level": 3,
+     "line": 209,
+     "text": "6.2 Estimating method, step by step"
+    },
+    {
+     "level": 3,
+     "line": 239,
+     "text": "6.3 Subcontract bill (a CIS-like pattern)"
+    },
+    {
+     "level": 3,
+     "line": 244,
+     "text": "6.4 Quality and safety (static first look)"
+    },
+    {
+     "level": 2,
+     "line": 255,
+     "text": "7. Frappe Assistant Core (FAC)"
+    },
+    {
+     "level": 2,
+     "line": 291,
+     "text": "8. UK fit"
+    },
+    {
+     "level": 2,
+     "line": 303,
+     "text": "9. Licence meaning for us"
+    },
+    {
+     "level": 2,
+     "line": 312,
+     "text": "10. What we could learn or reuse"
+    },
+    {
+     "level": 2,
+     "line": 345,
+     "text": "Sources"
+    }
+   ],
+   "refs": [],
+   "title": "Open-source ERPNext pieces: how they work (W1.6)"
+  },
   "research/trials-and-anthropic-lists.md": {
    "headings": [
     {
@@ -735,7 +841,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "a392e37dc78d3c87",
+ "fingerprint": "25299f7244c10504",
  "flows": [
   {
    "code": "tools/",
