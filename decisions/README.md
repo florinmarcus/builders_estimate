@@ -3,3 +3,4 @@
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-public-repo-generic-content.md) | Public repo, generic content only | accepted |
+| [0002](0002-first-build-interiors-rate-build-ups.md) | First build: interiors rate build-ups from take-off quantities | proposed |
