@@ -388,9 +388,151 @@
    ],
    "refs": [],
    "title": "Research"
+  },
+  "research/erp-comparison.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "ERPNext vs Odoo for a UK fit-out specialist subcontractor"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Scores"
+    },
+    {
+     "level": 2,
+     "line": 46,
+     "text": "1. What each product is"
+    },
+    {
+     "level": 2,
+     "line": 55,
+     "text": "2. Notes on the hard items"
+    },
+    {
+     "level": 2,
+     "line": 85,
+     "text": "3. How each product charges site supervisors"
+    },
+    {
+     "level": 2,
+     "line": 93,
+     "text": "4. Cost for year one (25 and 50 users)"
+    },
+    {
+     "level": 2,
+     "line": 149,
+     "text": "5. Set-up time and consultants"
+    },
+    {
+     "level": 2,
+     "line": 160,
+     "text": "6. UK partners and add-ons"
+    },
+    {
+     "level": 2,
+     "line": 186,
+     "text": "7. Also consider: UK construction ERPs"
+    },
+    {
+     "level": 2,
+     "line": 199,
+     "text": "8. Main risks"
+    },
+    {
+     "level": 2,
+     "line": 222,
+     "text": "9. Recommendation"
+    },
+    {
+     "level": 2,
+     "line": 247,
+     "text": "Sources"
+    }
+   ],
+   "refs": [],
+   "title": "ERPNext vs Odoo for a UK fit-out specialist subcontractor"
+  },
+  "research/estimating-tools.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Estimating and bidding after the take-off: research"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "1. Summary table"
+    },
+    {
+     "level": 2,
+     "line": 49,
+     "text": "2. Take-off tools for interiors work (lengths and areas)"
+    },
+    {
+     "level": 2,
+     "line": 72,
+     "text": "3. Manufacturer system calculators (m2 to boards, studs, track, grid, fixings)"
+    },
+    {
+     "level": 2,
+     "line": 90,
+     "text": "4. Estimating, bidding and handover for a specialist subcontractor"
+    },
+    {
+     "level": 2,
+     "line": 109,
+     "text": "5. ERPNext and Odoo for estimating"
+    },
+    {
+     "level": 2,
+     "line": 137,
+     "text": "6. Price data: SPON'S, BCIS, Laxton's"
+    },
+    {
+     "level": 2,
+     "line": 151,
+     "text": "7. What a good estimate contains, and how variations link back"
+    },
+    {
+     "level": 2,
+     "line": 175,
+     "text": "8. Stacks for this firm (about 7 commercial users)"
+    },
+    {
+     "level": 3,
+     "line": 181,
+     "text": "Stack A: best-of-breed, lightest lock-in"
+    },
+    {
+     "level": 3,
+     "line": 191,
+     "text": "Stack B: UK construction suite"
+    },
+    {
+     "level": 3,
+     "line": 198,
+     "text": "Stack C: all-in-one SaaS, or open ERP"
+    },
+    {
+     "level": 2,
+     "line": 227,
+     "text": "Appendix: small general builder (first brief, kept for reference)"
+    },
+    {
+     "level": 2,
+     "line": 247,
+     "text": "Sources (all seen 4 Dec 2026)"
+    }
+   ],
+   "refs": [],
+   "title": "Estimating and bidding after the take-off: research"
   }
  },
- "fingerprint": "eb81c6b0885b99ed",
+ "fingerprint": "b318ac2dfd9a3570",
  "flows": [
   {
    "code": "tools/",

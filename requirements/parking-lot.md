@@ -6,7 +6,6 @@ Next free: P8
 
 | ID | What | Why it waits |
 |---|---|---|
-| P1 | Research reports name a real prospect, so they are kept outside this public repo | repo is public; Florin to decide private or not |
 | P2 | ERPNext desk UI not tested: its JS asset build needs `codeload.github.com`, blocked in the trial container | needs the host allowed, or the `frappe/erpnext` image (Docker Hub 429) |
 | P3 | Official Docker images not used; the trial ran from source | Docker Hub refused anonymous pulls (429) |
 | P4 | OCA budget modules for Odoo Community not tested | outside the W1.1 time box |
