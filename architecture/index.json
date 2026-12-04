@@ -995,7 +995,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "eb289c2f210fe880",
+ "fingerprint": "2ac61b2924c3fcfd",
  "flows": [
   {
    "code": "tools/",
@@ -1210,79 +1210,79 @@
     },
     {
      "doc": "Start-up script: Docker + Frappe's official pwd.yml (ERPNext v16), Caddy in front for HTTPS.",
-     "end": 67,
+     "end": 68,
      "kind": "def",
      "line": 34,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 72,
+     "end": 73,
      "kind": "def",
-     "line": 70,
+     "line": 71,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 77,
+     "end": 78,
      "kind": "def",
-     "line": 75,
+     "line": 76,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 81,
+     "end": 82,
      "kind": "def",
-     "line": 80,
+     "line": 81,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 91,
+     "end": 92,
      "kind": "def",
-     "line": 84,
+     "line": 85,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 123,
+     "end": 124,
      "kind": "def",
-     "line": 94,
+     "line": 95,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 130,
+     "end": 131,
      "kind": "def",
-     "line": 126,
+     "line": 127,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 145,
+     "end": 146,
      "kind": "def",
-     "line": 133,
+     "line": 134,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 152,
+     "end": 153,
      "kind": "def",
-     "line": 148,
+     "line": 149,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 166,
+     "end": 167,
      "kind": "def",
-     "line": 155,
+     "line": 156,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 184,
+     "end": 185,
      "kind": "def",
-     "line": 169,
+     "line": 170,
      "name": "teardown"
     }
    ],

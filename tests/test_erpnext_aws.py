@@ -15,7 +15,7 @@ def test_user_data_binds_localhost_and_replaces_default_passwords():
     assert ud.startswith("#!/bin/bash")
     assert "127.0.0.1:8080:8080" in ud
     assert "--admin-password=start123" in ud
-    assert "MYSQL_ROOT_PASSWORD: $DBPW" in ud
+    assert "_ROOT_PASSWORD: $DBPW" in ud  # MYSQL_ and MARIADB_ both
     assert "erpnext.1-2-3-4.sslip.io {" in ud
 
 
