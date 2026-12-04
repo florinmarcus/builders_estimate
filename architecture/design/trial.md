@@ -75,7 +75,7 @@ One throwaway server; delete it when the trial ends.
 ```mermaid
 flowchart LR
     you["browser / Claude connector"] -->|HTTPS| caddy["Caddy<br/>Let's Encrypt cert"]
-    subgraph ec2["EC2 t3.large, eu-west-2, default VPC<br/>firewall: 80 and 443 only, no SSH"]
+    subgraph ec2["EC2 t3.large, 60 GB, eu-west-2, default VPC<br/>firewall: 80 and 443 only, no SSH"]
         caddy -->|127.0.0.1:8080| fe["ERPNext v16<br/>Frappe pwd.yml, Docker"]
         fe --- db[("MariaDB")] & rd[("Redis x2")]
     end

@@ -19,7 +19,7 @@ from http.cookiejar import CookieJar
 TAG = "builders-estimate-erpnext-trial"
 REGION = "eu-west-2"
 INSTANCE_TYPE = "t3.large"  # 2 vCPU, 8 GB; ERPNext wants about 8 GB
-DISK_GB = 30
+DISK_GB = 60
 PARAM = "/builders-lab/erpnext-trial/admin-password"
 UBUNTU_OWNER = "099720109477"  # Canonical
 UBUNTU_NAME = "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"
@@ -38,22 +38,25 @@ def user_data(host: str, start_password: str) -> str:
     """
     return f"""#!/bin/bash
 set -euxo pipefail
-exec > >(tee -a /dev/console) 2>&1
+(while true; do echo "DISKWATCH $(df -h / | tail -1) $(du -sh /var/lib/docker /var/log /var/cache 2>/dev/null | tr '\\n' ' ')" > /dev/console; sleep 30; done) &
 export DEBIAN_FRONTEND=noninteractive
 growpart /dev/nvme0n1 1 || true
 resize2fs /dev/nvme0n1p1 || true
-df -h / ; lsblk
-apt-get update
-apt-get install -y docker.io docker-compose-v2 caddy openssl curl
+df -h / > /dev/console; lsblk > /dev/console
+apt-get -qq update
+apt-get -qq install -y docker.io docker-compose-v2 caddy openssl curl
 systemctl enable --now docker
 mkdir -p /opt/erpnext && cd /opt/erpnext
 curl -sSfL {PWD_YML} -o pwd.yml
+set +x  # keep passwords out of the console log
 DBPW=$(openssl rand -hex 24)
 sed -i "s/MYSQL_ROOT_PASSWORD: admin/MYSQL_ROOT_PASSWORD: $DBPW/; s/--db-root-password=admin/--db-root-password=$DBPW/" pwd.yml
 sed -i "s/--admin-password=admin/--admin-password={start_password}/" pwd.yml
 sed -i 's/- "8080:8080"/- "127.0.0.1:8080:8080"/' pwd.yml
+set -x
 df -h /
-docker compose -p erpnext -f pwd.yml up -d
+docker compose -p erpnext -f pwd.yml pull --quiet
+docker compose -p erpnext -f pwd.yml up -d --quiet-pull
 df -h / ; docker system df
 cat > /etc/caddy/Caddyfile <<'EOF'
 {host} {{
