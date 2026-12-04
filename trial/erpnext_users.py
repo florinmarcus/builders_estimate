@@ -34,7 +34,7 @@ USERS = {
 
 
 def email(key: str) -> str:
-    return f"{key}@example.invalid"
+    return f"{key}@example.com"
 
 
 class Site:
@@ -68,7 +68,7 @@ def setup_company(site: Site, admin_password: str) -> None:
         return
     site.call("POST", "/api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete", {"args": {
         "language": "English", "country": "United Kingdom", "timezone": "Europe/London", "currency": "GBP",
-        "full_name": "Trial Admin", "email": "admin@example.invalid", "password": admin_password,
+        "full_name": "Trial Admin", "email": "trial.admin@example.com", "password": admin_password,
         "company_name": COMPANY, "company_abbr": ABBR, "chart_of_accounts": "Standard",
         "fy_start_date": "2026-04-01", "fy_end_date": "2027-03-31", "setup_demo": 0}})
 
