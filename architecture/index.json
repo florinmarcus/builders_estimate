@@ -3,6 +3,10 @@
   "decisions/0001-public-repo-generic-content.md": {
    "status": "accepted (4 Dec 2026)",
    "title": "0001: Public repo, generic content only"
+  },
+  "decisions/0002-first-build-interiors-rate-build-ups.md": {
+   "status": "proposed (4 Dec 2026), waiting for Florin's yes",
+   "title": "0002: First build: interiors rate build-ups from take-off quantities"
   }
  },
  "docs": {
@@ -298,6 +302,37 @@
    "refs": [],
    "title": "0001: Public repo, generic content only"
   },
+  "decisions/0002-first-build-interiors-rate-build-ups.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0002: First build: interiors rate build-ups from take-off quantities"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 15,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 40,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 47,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0002: First build: interiors rate build-ups from take-off quantities"
+  },
   "decisions/README.md": {
    "headings": [
     {
@@ -532,7 +567,7 @@
    "title": "Estimating and bidding after the take-off: research"
   }
  },
- "fingerprint": "8e5132aff56f75f3",
+ "fingerprint": "2eade174ff0b26f4",
  "flows": [
   {
    "code": "tools/",
