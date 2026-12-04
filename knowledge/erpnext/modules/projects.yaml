@@ -35,3 +35,5 @@ gotchas:
   - make_project from a sales order puts the sell value in estimated_costing (gaps G13).
   - Timesheet labour does not post to the ledger, so budget variance misses it (v15 trial; not re-checked).
 code: [trial/erpnext_estimate.py won_bid, trial/erpnext_estimate.py budgets]
+live:
+  status: not reached. The run stops at "customer and suppliers" (403); see gaps G22.

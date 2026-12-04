@@ -8,8 +8,8 @@ from Parameter Store and never printed. Re-runnable: each step finds its record 
 reference) and only creates what is missing. Nothing is emailed: RFQ suppliers have send_email = 0, and the
 Quotation and Purchase Order are drafts for an estimator or buyer to check (rule 5).
 
-Order: preflight -> units -> masters -> accounts and VAT -> items and buying prices -> BOM rate build-ups
--> quotation -> project, tasks and sales order -> budget per cost head -> RFQ, supplier quotation, purchase order.
+Order: preflight -> units -> item group, tax category -> accounts and VAT -> items -> BOM rate build-ups
+-> customer, suppliers -> buying prices -> quotation -> project, tasks and sales order -> budget per cost head -> RFQ, supplier quotation, purchase order.
 """
 from __future__ import annotations
 
@@ -27,11 +27,15 @@ USER = "learning.agent@example.com"
 USERS_PARAM = "/builders-lab/erpnext-trial/users"
 COMPANY = "Mock Interiors Ltd"
 OUT = pathlib.Path(__file__).parent / "out"
+NR_PART = "nr_part"
 
 # Our unit names -> UOM record names to try on the site, in order. The first that exists is used.
 UOM_CANDIDATES = {
     em.M: ["Meter", "Metre", "m"], em.M2: ["Square Meter", "Square Metre", "m2", "m²"],
     em.NR: ["Nos", "Unit", "nr"], em.HOUR: ["Hour", "Hr", "hour"], "litre": ["Litre", "Liter", "litre"],
+    # Counted resources used in fractions per unit of work (0.12 bags per m2). Nos, Unit, Set and Box are
+    # whole-number UOMs in v16 and a BOM line refuses 1.26 Nos, so these get their own fractional UOM.
+    NR_PART: ["Nr (part)"],
 }
 DRC_TEMPLATE = "UK VAT domestic reverse charge (mock)"
 DRC_CATEGORY = "Domestic Reverse Charge (mock)"
@@ -144,17 +148,30 @@ def resolve_uoms(site) -> dict:
     return found
 
 
+def res_uom(uoms: dict, resource_code: str) -> str:
+    """Site UOM for a resource: counted resources use the fractional UOM so build-ups can hold 0.12 of a bag."""
+    unit = em.RESOURCES[resource_code].uom
+    return uoms[NR_PART] if unit == em.NR else uoms[unit]
+
+
 def masters(site) -> dict:
+    """Item group and the DRC tax category. Needs Item Manager and System or Accounts Manager."""
     ensure(site, "Item Group", [["name", "=", ITEM_GROUP]],
            {"item_group_name": ITEM_GROUP, "parent_item_group": "All Item Groups", "is_group": 0})
     ensure(site, "Tax Category", [["name", "=", DRC_CATEGORY]], {"title": DRC_CATEGORY})
+    return {"item_group": ITEM_GROUP, "tax_category": DRC_CATEGORY}
+
+
+def parties(site) -> dict:
+    """Customer and suppliers. v16 gives create on these only to Sales User or Sales Master Manager (Customer)
+    and Purchase Master Manager (Supplier)."""
     ensure(site, "Customer", [["name", "=", em.CUSTOMER]],
            {"customer_name": em.CUSTOMER, "customer_type": "Company", "tax_category": DRC_CATEGORY})
     group = site.first("Supplier Group", [["is_group", "=", 0]])
     for s in em.SUPPLIERS:
         ensure(site, "Supplier", [["name", "=", s]],
                {"supplier_name": s, "supplier_type": "Company", "supplier_group": group})
-    return {"customer": em.CUSTOMER, "suppliers": list(em.SUPPLIERS), "item_group": ITEM_GROUP}
+    return {"customer": em.CUSTOMER, "suppliers": list(em.SUPPLIERS)}
 
 
 def accounts(site, pre: dict) -> dict:
@@ -186,32 +203,47 @@ def accounts(site, pre: dict) -> dict:
     return out
 
 
-def items_and_prices(site, uoms: dict) -> dict:
-    """Resources (materials, labour) as non-stock purchase items with a buying price; measured items as
-    non-stock sales items. Non-stock: materials go straight to site and to the job, as in the v15 trial."""
-    made, prices = [], []
+def items(site, uoms: dict) -> dict:
+    """Resources (materials, labour) as non-stock purchase items, with valuation_rate = the mock price so the BOM
+    can cost them; measured items and prelims as non-stock sales items. Non-stock: materials go straight to
+    site and to the job, as in the v15 trial."""
+    made = []
     for r in em.RESOURCES.values():
+        want = res_uom(uoms, r.code)
         _, new = ensure(site, "Item", [["name", "=", r.code]], {
-            "item_code": r.code, "item_name": r.name, "item_group": ITEM_GROUP, "stock_uom": uoms[r.uom],
-            "is_stock_item": 0, "is_purchase_item": 1, "is_sales_item": 0, "include_item_in_manufacturing": 1})
+            "item_code": r.code, "item_name": r.name, "item_group": ITEM_GROUP, "stock_uom": want,
+            "is_stock_item": 0, "is_purchase_item": 1, "is_sales_item": 0, "include_item_in_manufacturing": 1,
+            "valuation_rate": r.price})
         made += [r.code] if new else []
-        price = site.find("Item Price", [["item_code", "=", r.code], ["price_list", "=", "Standard Buying"]],
-                          ("name", "price_list_rate"))
-        if not price:
-            site.insert("Item Price", {"item_code": r.code, "price_list": "Standard Buying", "uom": uoms[r.uom],
-                                       "price_list_rate": r.price, "valid_from": "2026-12-01",
-                                       "note": "Mock rate, made up for the trial"})
-            prices.append(r.code)
-        elif abs(price[0]["price_list_rate"] - r.price) > 0.001:
-            site.update("Item Price", price[0]["name"], {"price_list_rate": r.price})
-            prices.append(r.code)
+        if not new:  # bring an older record in line (allowed while the item has no transactions)
+            row = site.find("Item", [["name", "=", r.code]], ("name", "stock_uom", "valuation_rate"))[0]
+            if row["stock_uom"] != want or abs((row["valuation_rate"] or 0) - r.price) > 0.001:
+                site.update("Item", r.code, {"stock_uom": want, "valuation_rate": r.price})
     sale_items = [(i.code, i.name, i.uom) for i in em.ITEMS] + [("EST-PRELIMS", "Preliminaries (mock)", em.NR)]
     for code, name, uom in sale_items:
         _, new = ensure(site, "Item", [["name", "=", code]], {
             "item_code": code, "item_name": name, "item_group": ITEM_GROUP, "stock_uom": uoms[uom],
             "is_stock_item": 0, "is_purchase_item": 0, "is_sales_item": 1})
         made += [code] if new else []
-    return {"items_created": made, "prices_set": prices}
+    return {"items_created": made}
+
+
+def prices(site, uoms: dict) -> dict:
+    """The rate library: one Item Price per resource in Standard Buying, dated. Buying documents pick it up.
+    v16 gives create only to Sales or Purchase Master Manager."""
+    made = []
+    for r in em.RESOURCES.values():
+        price = site.find("Item Price", [["item_code", "=", r.code], ["price_list", "=", "Standard Buying"]],
+                          ("name", "price_list_rate"))
+        if not price:
+            site.insert("Item Price", {"item_code": r.code, "price_list": "Standard Buying", "uom": res_uom(uoms, r.code),
+                                       "price_list_rate": r.price, "valid_from": "2026-12-01",
+                                       "note": "Mock rate, made up for the trial"})
+            made.append(r.code)
+        elif abs(price[0]["price_list_rate"] - r.price) > 0.001:
+            site.update("Item Price", price[0]["name"], {"price_list_rate": r.price})
+            made.append(r.code)
+    return {"prices_set": made}
 
 
 def bom_payload(item: em.MeasuredItem, uoms: dict) -> dict:
@@ -219,8 +251,8 @@ def bom_payload(item: em.MeasuredItem, uoms: dict) -> dict:
     up = em.build_up(item)
     return {"item": item.code, "company": COMPANY, "quantity": 1, "uom": uoms[item.uom], "currency": "GBP",
             "conversion_rate": 1, "is_active": 1, "is_default": 1, "with_operations": 0,
-            "rm_cost_as_per": "Price List", "buying_price_list": "Standard Buying",
-            "items": [{"item_code": ln["resource"], "qty": ln["gross_qty_per_unit"], "uom": uoms[ln["uom"]],
+            "rm_cost_as_per": "Valuation Rate",
+            "items": [{"item_code": ln["resource"], "qty": ln["gross_qty_per_unit"], "uom": res_uom(uoms, ln["resource"]),
                        "rate": ln["price"]} for ln in up["lines"]],
             "docstatus": 1}
 
@@ -310,8 +342,8 @@ def buying(site, project: str, uoms: dict) -> dict:
         "company": COMPANY, "transaction_date": "2026-12-04", "schedule_date": "2027-01-08", "subject": subject,
         "message_for_supplier": "Please quote for the attached quantities (mock trial).",
         "suppliers": [{"supplier": s, "send_email": 0} for s in em.SUPPLIERS],
-        "items": [{"item_code": o["resource"], "qty": o["order_qty"], "uom": uoms[em.RESOURCES[o["resource"]].uom],
-                   "stock_uom": uoms[em.RESOURCES[o["resource"]].uom], "conversion_factor": 1,
+        "items": [{"item_code": o["resource"], "qty": o["order_qty"], "uom": res_uom(uoms, o["resource"]),
+                   "stock_uom": res_uom(uoms, o["resource"]), "conversion_factor": 1,
                    "schedule_date": "2027-01-08", "project_name": project} for o in orders],
         "docstatus": 1})
     ref = f"{em.JOB}-SQ1"
@@ -353,11 +385,13 @@ def run(site) -> dict:
     try:
         pre = step("preflight", preflight, site)
         uoms = step("units", resolve_uoms, site)
-        step("masters", masters, site)
+        step("item group and tax category", masters, site)
         acc = step("accounts and VAT", accounts, site, pre)
         acc = {**acc, "vat_account": pre["vat_account"]}
-        step("items and buying prices", items_and_prices, site, uoms)
+        step("items", items, site, uoms)
         step("BOM rate build-ups", boms, site, uoms)
+        step("customer and suppliers", parties, site)
+        step("buying prices", prices, site, uoms)
         q = step("quotation", quotation, site, acc, uoms)
         wb = step("won bid: project, sales order, tasks", won_bid, site, q["quotation"], acc)
         step("budget by cost head", budgets, site, wb["project"], acc)

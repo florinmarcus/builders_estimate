@@ -105,9 +105,10 @@ module, gaps with severity, MCP and add-ons). Mock data and made-up rates only.
 ```mermaid
 flowchart LR
     model["estimate_model.py<br/>build-ups, OH&P, VAT, cost heads<br/>plain sums, no network"] --> run["erpnext_estimate.py<br/>find or create each record"]
-    run --> pre["preflight<br/>company, fiscal year, VAT account"] --> masters["units, item group,<br/>customer, suppliers"]
-    masters --> acc["cost-head accounts, job cost centre,<br/>DRC VAT template, tax rule"] --> items["items + buying prices"]
-    items --> bom["BOM per measured item"] --> q["Quotation"] --> won["Project, Sales Order, Tasks"]
+    run --> pre["preflight<br/>company, fiscal year, VAT account"] --> masters["units, item group,<br/>tax category"]
+    masters --> acc["cost-head accounts, job cost centre,<br/>DRC VAT template, tax rule"] --> items["items"]
+    items --> bom["BOM per measured item"] --> parties["customer, suppliers"] --> prices["buying prices"]
+    prices --> q["Quotation"] --> won["Project, Sales Order, Tasks"]
     won --> bud["Budget per cost head"] --> buy["RFQ, Supplier Quotation,<br/>draft Purchase Order"]
 ```
 
@@ -117,13 +118,17 @@ flowchart LR
   `trial/out/erpnext_estimate.json`.
 - Nothing is emailed. RFQ supplier rows have `send_email = 0`; the Purchase Order stays a draft.
 - `--plan` prints the estimate from the model alone.
-- 4 Dec 2026: the site's set-up wizard had not finished (no company), so the run stops at preflight. Re-run
-  `trial/erpnext_users.py` as Administrator first.
+- 4 Dec 2026, after the wizard was re-run: steps up to the BOMs pass and a re-run creates nothing new. The run
+  stops at "customer and suppliers": the learning agent lacks the v16 roles that may create a Customer, Supplier
+  or Item Price (Sales Master Manager, Purchase Master Manager) and a Task (Projects User).
+- BOM lines cost from the item's `valuation_rate` (set to the mock price), so the build-up does not wait for the
+  price list. Counted resources (bags, hangers) use a fractional UOM "Nr (part)": Nos is whole-number in v16.
 
 Where in the code: `trial/estimate_model.py:build_up`, `trial/estimate_model.py:material_orders`,
 `trial/estimate_model.py:estimate`, `trial/erpnext_estimate.py:Site`, `trial/erpnext_estimate.py:ensure`,
 `trial/erpnext_estimate.py:preflight`, `trial/erpnext_estimate.py:resolve_uoms`,
 `trial/erpnext_estimate.py:masters`, `trial/erpnext_estimate.py:accounts`,
-`trial/erpnext_estimate.py:items_and_prices`, `trial/erpnext_estimate.py:boms`,
+`trial/erpnext_estimate.py:items`, `trial/erpnext_estimate.py:res_uom`, `trial/erpnext_estimate.py:boms`,
+`trial/erpnext_estimate.py:parties`, `trial/erpnext_estimate.py:prices`,
 `trial/erpnext_estimate.py:quotation`, `trial/erpnext_estimate.py:won_bid`, `trial/erpnext_estimate.py:budgets`,
 `trial/erpnext_estimate.py:buying`, `trial/erpnext_estimate.py:run`. Tests: `tests/test_erpnext_estimate.py`.

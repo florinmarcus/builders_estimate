@@ -29,7 +29,10 @@ USERS = {
     "procurement.manager": ("Procurement Manager (mock)", ["Purchase Manager", "Stock Manager", "Item Manager"]),
     "learning.agent": ("Learning Agent (Claude, mock)", ["System Manager", "Sales Manager", "Purchase Manager",
                                                          "Projects Manager", "Manufacturing Manager", "Item Manager",
-                                                         "Stock Manager", "Accounts Manager"]),
+                                                         "Stock Manager", "Accounts Manager",
+                                                         # v16 splits master data and tasks into these roles
+                                                         "Sales Master Manager", "Purchase Master Manager",
+                                                         "Sales User", "Purchase User", "Projects User"]),
 }
 
 

@@ -1,6 +1,6 @@
 module: Stock settings for non-stock site materials
 seen: 2026-12-04
-verified: schema
+verified: live-records   # non-stock items made; no purchase posted yet
 doctypes:
   - name: Stock Settings
     key_fields: [valuation_method, stock_uom, allow_negative_stock, auto_insert_price_list_rate_if_missing,
@@ -16,5 +16,5 @@ v16_changes:
   - Stock reservation settings (auto_reserve_stock, allow_partial_reservation); not relevant to non-stock items.
   - Item-wise inventory accounts on Item Default; not re-checked for non-stock.
 gotchas:
-  - A BOM on a non-stock item is allowed by the schema; whether v16 refuses it on submit is not yet tested (site not set up).
-code: [trial/erpnext_estimate.py items_and_prices]
+  - A BOM on non-stock items submits fine on v16 (live, 5 BOMs), and costs from Item valuation_rate.
+code: [trial/erpnext_estimate.py items]

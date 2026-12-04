@@ -46,10 +46,15 @@ def test_r2_rounds_half_up():
 
 
 def test_payloads_use_site_uoms_and_fold_waste_into_bom_qty():
-    uoms = {em.M: "Meter", em.M2: "Square Meter", em.NR: "Nos", em.HOUR: "Hour", "litre": "Litre"}
+    uoms = {em.M: "Meter", em.M2: "Square Meter", em.NR: "Nos", em.HOUR: "Hour", "litre": "Litre",
+            ee.NR_PART: "Nr (part)"}
     bom = ee.bom_payload(em.ITEMS[0], uoms)
-    assert bom["uom"] == "Square Meter" and bom["rm_cost_as_per"] == "Price List"
+    assert bom["uom"] == "Square Meter" and bom["rm_cost_as_per"] == "Valuation Rate"
     assert bom["items"][0]["qty"] == pytest.approx(2.2)
+    # counted resources in fractions per unit use the fractional UOM (Nos is whole-number in v16)
+    ceiling = ee.bom_payload(em.ITEMS[1], uoms)
+    assert {i["item_code"]: i["uom"] for i in ceiling["items"]}["MAT-MFHNG"] == "Nr (part)"
+    assert ee.bom_payload(em.ITEMS[4], uoms)["uom"] == "Nos"
     q = ee.quotation_payload({"drc_template": "T", "vat_account": "VAT - MIL"}, uoms)
     assert [i["rate"] for i in q["items"]] == [ln["rate"] for ln in em.estimate()["quote_lines"]]
     assert q["taxes"][0]["rate"] == 0 and "reverse charge" in q["terms"]

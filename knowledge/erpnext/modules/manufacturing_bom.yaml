@@ -1,6 +1,6 @@
 module: Manufacturing BOM used as a rate build-up
 seen: 2026-12-04
-verified: schema
+verified: live-records
 idea: One BOM per measured item, quantity 1 in the item's unit (1 m2 of partition). Lines are resources with qty per unit. BOM total_cost = cost rate.
 doctypes:
   - name: BOM
@@ -8,7 +8,7 @@ doctypes:
     key_fields: [item, company, quantity, uom, currency, conversion_rate, rm_cost_as_per, buying_price_list,
                  is_active, is_default, with_operations, items, raw_material_cost, operating_cost, total_cost,
                  process_loss_percentage, project, secondary_items]
-    notes: rm_cost_as_per is one of Valuation Rate, Last Purchase Rate, Price List. Use Price List + Standard Buying so the Item Price rows are the rate library.
+    notes: rm_cost_as_per is one of Valuation Rate, Last Purchase Rate, Price List. The script uses Valuation Rate with Item valuation_rate = mock price (works on non-stock items); Price List + Standard Buying would tie it to the rate library once Item Price rows exist.
   - name: BOM Item
     key_fields: [item_code, qty, uom, rate, amount, stock_qty, conversion_factor, do_not_explode, bom_no]
     notes: No waste field. Put gross qty (net x (1 + waste)) in qty.
@@ -22,7 +22,7 @@ api:
   - what: create and submit a build-up
     call: POST /api/resource/BOM
     payload: {item: EST-PAR70, company: Mock Interiors Ltd, quantity: 1, uom: Square Meter, currency: GBP, conversion_rate: 1,
-              rm_cost_as_per: Price List, buying_price_list: Standard Buying, is_active: 1, is_default: 1,
+              rm_cost_as_per: Valuation Rate, is_active: 1, is_default: 1,
               items: [{item_code: MAT-BRD125, qty: 2.2, uom: Square Meter, rate: 3.20}, {item_code: LAB-DRY, qty: 0.55, uom: Hour, rate: 30.00}],
               docstatus: 1}
   - what: refresh costs after a price change
@@ -34,4 +34,15 @@ gotchas:
   - Labour is just another item with hours as qty; there is no gang or productivity concept.
   - A default BOM is shared by every job that sells the item, so a later price update changes old estimates (see gaps G05).
   - The BOM is not linked to the Quotation Item (gaps G04).
+  - Each line amount is rounded to pence before summing (1.26 x 0.40 = 0.50), so the BOM total can differ from an unrounded build-up by a penny (ceiling 29.51 vs 29.516).
+  - Counted resources need a fractional UOM (see items_uom.yaml).
 code: [trial/erpnext_estimate.py bom_payload, trial/erpnext_estimate.py boms, trial/estimate_model.py build_up]
+live:   # confirmed 4 Dec 2026; names are what v16 gave
+  boms:
+    BOM-EST-PAR70-001: {erpnext_cost: 28.02, model_cost: 28.02}
+    BOM-EST-CEIMF-001: {erpnext_cost: 29.51, model_cost: 29.52}
+    BOM-EST-LINDD-001: {erpnext_cost: 15.99, model_cost: 15.99}
+    BOM-EST-SKMDEC-001: {erpnext_cost: 15.22, model_cost: 15.22}
+    BOM-EST-DOOR-001: {erpnext_cost: 340.00, model_cost: 340.00}
+  naming: BOM-<item code>-001
+  rerun: second run found all five, created none

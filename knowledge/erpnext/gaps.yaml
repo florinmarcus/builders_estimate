@@ -59,8 +59,8 @@ gaps:
     gap: No UK domestic reverse charge (DRC) template or VAT return box logic. The UK fixture is one 20% template.
     severity: high
     workaround: Own "UK VAT domestic reverse charge (mock)" template with a 0% VAT row and the s55A note; Tax Category on the customer plus a Tax Rule picks it.
-    fill: Making Tax Digital app (free, v15/v16) for returns; check its DRC box mapping before relying on it.
-    evidence: source
+    fill: "Making Tax Digital app (free, v15/v16) for returns; check its DRC box mapping before relying on it."
+    evidence: live-call   # fixture has only "United Kingdom Tax - MIL" (20%); our DRC template saved with a 0% row
   - id: G09
     area: Variations
     gap: No variation (change order) record. No instruction link, status, or pricing from the same build-ups.
@@ -119,11 +119,11 @@ gaps:
     evidence: v15-trial
   - id: G17
     area: Units
-    gap: UOMs come from fixtures made by the set-up wizard; names are words ("Square Meter"), not m2. Pack sizes need UOM conversion rows per item.
-    severity: low
-    workaround: Map m, m2, nr, hour to site UOMs by candidate names (erpnext_estimate.resolve_uoms).
-    fill: none needed.
-    evidence: source
+    gap: "UOMs come from set-up fixtures; names are words (Square Meter), not m2. Every count UOM (Nos, Unit, Set, Box) is whole-number, so a build-up of 0.12 bags or 1.26 hangers per m2 is refused on the BOM."
+    severity: medium
+    workaround: "Map units by candidate names (erpnext_estimate.resolve_uoms); counted resources use an extra fractional UOM Nr (part) (erpnext_estimate.res_uom)."
+    fill: "A fractional count UOM in set-up; buy in whole packs through a UOM conversion row (1 box = 50)."
+    evidence: live-call
   - id: G18
     area: MCP
     gap: OAuth metadata advertises http:// URLs although the site is served on https (Caddy in front of the frappe_docker nginx). An MCP client following the metadata would be sent to http.
@@ -133,8 +133,8 @@ gaps:
     evidence: live-call
   - id: G19
     area: Set-up
-    gap: The set-up wizard did not finish on the trial site (no company). In v16 it runs inside the web request.
-    severity: high
+    gap: "The set-up wizard did not finish on the trial site at first (no company). In v16 it runs inside the web request. Fixed 4 Dec 2026: re-run as Administrator; erpnext_users.setup_company now checks the company exists."
+    severity: low
     workaround: Re-run trial/erpnext_users.py as Administrator and check Company exists.
     fill: Make erpnext_users.setup_company check the result and fail loudly.
     evidence: live-call
@@ -145,3 +145,17 @@ gaps:
     workaround: valid_till plus a Terms and Conditions template.
     fill: Terms template per quote type.
     evidence: schema
+  - id: G21
+    area: Rate build-up
+    gap: "BOM rounds each line amount to pence before adding up (1.26 x 0.40 = 0.50), so its cost can differ by a penny from an unrounded build-up (ceiling 29.51 vs 29.516)."
+    severity: low
+    workaround: "Compare with a 1p tolerance; price the quote from one source (the model) and treat the BOM as the check."
+    fill: "Our build-up engine sets the rounding rule (per line or per total) once."
+    evidence: live-call
+  - id: G22
+    area: Set-up
+    gap: "v16 splits master data from transactions: Customer, Supplier and Item Price need Sales Master Manager or Purchase Master Manager (Customer also Sales User); Task needs Projects User. Sales, Purchase and Projects Manager are not enough. The learning agent and the mock team roles miss these."
+    severity: medium
+    workaround: "Add Sales Master Manager, Purchase Master Manager and Projects User to the users that keep customers, suppliers, rates and tasks."
+    fill: "Fix the role lists in trial/erpnext_users.py USERS (manager's file)."
+    evidence: live-call

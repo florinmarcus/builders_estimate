@@ -37,3 +37,5 @@ gotchas:
   - Buying prices learnt from a supplier quotation do not flow back into the BOM unless Item Price is updated (BuildSuite has a "push PO price to rate library" pattern).
   - A submitted PO counts against a project Budget whose check starts at Purchase Order; keep POs draft in trials.
 code: [trial/erpnext_estimate.py buying, trial/estimate_model.py material_orders]
+live:
+  status: not reached. The run stops at "customer and suppliers" (403); see gaps G22.

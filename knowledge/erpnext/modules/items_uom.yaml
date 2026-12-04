@@ -1,6 +1,6 @@
 module: Items and units of measure
 seen: 2026-12-04
-verified: schema   # doctype fields read live; records not yet made (site set-up incomplete)
+verified: live-records   # records made on the site 4 Dec 2026 by trial/erpnext_estimate.py
 doctypes:
   - name: UOM
     key_fields: [uom_name, symbol, common_code, category, must_be_whole_number, enabled]
@@ -44,4 +44,14 @@ v16_changes:
 gotchas:
   - UOMs, Item Groups and Price Lists do not exist until the set-up wizard has run (UOM count was 0 on the site).
   - UOM names are words, not symbols. Do not hard-code "m2".
-code: [trial/erpnext_estimate.py resolve_uoms, trial/erpnext_estimate.py items_and_prices]
+  - Nos, Unit, Set and Box are whole-number UOMs (must_be_whole_number = 1). A BOM line of 1.26 Nos is refused
+    ("Quantity (1.26) cannot be a fraction"). Counted resources used in fractions get their own UOM "Nr (part)".
+  - Item Price create needs Sales Master Manager or Purchase Master Manager; Item Manager is not enough.
+code: [trial/erpnext_estimate.py resolve_uoms, trial/erpnext_estimate.py res_uom, trial/erpnext_estimate.py items, trial/erpnext_estimate.py prices]
+live:   # confirmed on the site, 4 Dec 2026
+  uoms_after_setup: 239
+  mapped: {m: Meter, m2: Square Meter, nr: Nos, hour: Hour, litre: Litre, nr_part: "Nr (part)"}   # Nr (part) made by the script
+  whole_number: {Nos: 1, Unit: 1, Set: 1, Box: 1, Hour: 0, Meter: 0, Square Meter: 0, Litre: 0}
+  price_lists: [Standard Buying, Standard Selling]
+  records: 21 items (15 resources MAT-*/LAB-*, 5 measured EST-*, EST-PRELIMS) in Item Group "Fit-out (mock)"
+  not_yet: Item Price rows (403 for learning.agent, see gaps G22)

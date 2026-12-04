@@ -7,22 +7,12 @@ versions:            # GET /api/method/frappe.utils.change_log.get_versions (liv
   frappe: 16.63.1
   erpnext: 16.62.0
 installed_apps: [frappe, erpnext]   # Installed Applications single (live-call)
-setup_state:         # live-call, 4 Dec 2026 23:40 UTC
-  system_settings_setup_complete: 0
-  frappe_stage_done: true          # Installed Application frappe.is_setup_complete = 1
-  erpnext_stage_done: false        # erpnext.is_setup_complete = 0
-  counts: {Company: 0, Account: 0, UOM: 0, Item: 0, User: 9}
-  error_log:
-    - "Setup failed: language and region (1st try): admin@example.invalid rejected as an email address"
-    - "Setup failed: language and region (2nd try): duplicate user admin@example.com"
-    - "3rd try (email trial.admin@example.com): system settings and user saved; ERPNext stages (fixtures, company) never ran; no error logged"
-  effect: >-
-    No company, chart, UOMs, item groups or price lists. Every estimating record needs them, so the
-    sample estimate could not be built. trial/erpnext_estimate.py stops at preflight with a clear message.
-  fix: >-
-    Re-run the set-up wizard as Administrator (trial/erpnext_users.py setup_company). Note: in v16
-    setup_complete runs synchronously inside the web request (source: setup_wizard.py process_setup_stages),
-    so a slow ERPNext stage can be cut off by the web server timeout; check Company exists afterwards.
+setup_state:         # live-call
+  first_look: "4 Dec 2026 23:40 UTC: wizard incomplete (no company, 0 UOMs, 0 accounts). Error Log: .invalid email refused, then a duplicate user; a third try saved settings but no ERPNext stages."
+  now: "after the coordinator re-ran the wizard as Administrator: setup_complete 1, company Mock Interiors Ltd (abbr MIL, GBP), 95 accounts, 239 UOMs, 2 price lists, 5 warehouses, fiscal year 2026-2027"
+  note: "In v16 setup_complete runs synchronously inside the web request (source: setup_wizard.py process_setup_stages)."
+learning_agent_roles: [System Manager, Sales Manager, Purchase Manager, Projects Manager, Manufacturing Manager, Item Manager, Stock Manager, Accounts Manager]
+learning_agent_missing_for_estimate: [Sales Master Manager (Customer, Item Price), Purchase Master Manager (Supplier, Item Price), Projects User (Task)]
 system_settings:     # live-call
   country: United Kingdom
   currency: GBP

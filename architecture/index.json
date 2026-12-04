@@ -333,11 +333,23 @@
     ],
     [
      "trial/erpnext_estimate.py",
-     "items_and_prices"
+     "items"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "res_uom"
     ],
     [
      "trial/erpnext_estimate.py",
      "boms"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "parties"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "prices"
     ],
     [
      "trial/erpnext_estimate.py",
@@ -455,27 +467,27 @@
     },
     {
      "level": 2,
-     "line": 13,
+     "line": 14,
      "text": "Estimate to budget"
     },
     {
      "level": 2,
-     "line": 30,
+     "line": 31,
      "text": "Files"
     },
     {
      "level": 2,
-     "line": 44,
+     "line": 45,
      "text": "Sample estimate (mock)"
     },
     {
      "level": 2,
-     "line": 62,
+     "line": 63,
      "text": "What changed since the v15 trial"
     },
     {
      "level": 2,
-     "line": 72,
+     "line": 73,
      "text": "Top gaps"
     }
    ],
@@ -1100,7 +1112,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "40c7a368b02ce151",
+ "fingerprint": "aa60ed88685b54b2",
  "flows": [
   {
    "code": "tools/",
@@ -1397,205 +1409,226 @@
    "defs": [
     {
      "doc": "The site is missing something this script does not make (company, fiscal year, chart).",
-     "end": 45,
+     "end": 49,
      "kind": "class",
-     "line": 44,
+     "line": 48,
      "name": "NotReady"
     },
     {
      "doc": "REST session as the learning agent. Thin wrapper over /api/resource and /api/method.",
-     "end": 86,
+     "end": 90,
      "kind": "class",
-     "line": 48,
+     "line": 52,
      "name": "Site"
     },
     {
      "doc": "",
-     "end": 54,
+     "end": 58,
      "kind": "def",
-     "line": 51,
+     "line": 55,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 64,
+     "end": 68,
      "kind": "def",
-     "line": 56,
+     "line": 60,
      "name": "call"
-    },
-    {
-     "doc": "",
-     "end": 69,
-     "kind": "def",
-     "line": 66,
-     "name": "find"
     },
     {
      "doc": "",
      "end": 73,
      "kind": "def",
-     "line": 71,
-     "name": "first"
+     "line": 70,
+     "name": "find"
     },
     {
      "doc": "",
-     "end": 76,
+     "end": 77,
      "kind": "def",
      "line": 75,
-     "name": "get"
+     "name": "first"
     },
     {
      "doc": "",
      "end": 80,
      "kind": "def",
-     "line": 78,
+     "line": 79,
+     "name": "get"
+    },
+    {
+     "doc": "",
+     "end": 84,
+     "kind": "def",
+     "line": 82,
      "name": "insert"
     },
     {
      "doc": "",
-     "end": 83,
+     "end": 87,
      "kind": "def",
-     "line": 82,
+     "line": 86,
      "name": "update"
     },
     {
      "doc": "",
-     "end": 86,
+     "end": 90,
      "kind": "def",
-     "line": 85,
+     "line": 89,
      "name": "method"
     },
     {
      "doc": "",
-     "end": 95,
+     "end": 99,
      "kind": "def",
-     "line": 89,
+     "line": 93,
      "name": "_server_message"
     },
     {
      "doc": "Find a record by filters (cancelled ones ignored); create it from doc if none. Returns (name, create",
-     "end": 106,
+     "end": 110,
      "kind": "def",
-     "line": 98,
+     "line": 102,
      "name": "ensure"
     },
     {
      "doc": "",
-     "end": 114,
+     "end": 118,
      "kind": "def",
-     "line": 113,
+     "line": 117,
      "name": "_submittable"
     },
     {
      "doc": "Company, abbreviation, fiscal year and a VAT account must exist (made by the set-up wizard).",
-     "end": 133,
+     "end": 137,
      "kind": "def",
-     "line": 119,
+     "line": 123,
      "name": "preflight"
     },
     {
      "doc": "Map m, m2, nr, hour, litre to the site's UOM records; make a UOM only if none of the candidates exis",
-     "end": 144,
+     "end": 148,
      "kind": "def",
-     "line": 136,
+     "line": 140,
      "name": "resolve_uoms"
     },
     {
-     "doc": "",
-     "end": 157,
+     "doc": "Site UOM for a resource: counted resources use the fractional UOM so build-ups can hold 0.12 of a ba",
+     "end": 154,
      "kind": "def",
-     "line": 147,
+     "line": 151,
+     "name": "res_uom"
+    },
+    {
+     "doc": "Item group and the DRC tax category. Needs Item Manager and System or Accounts Manager.",
+     "end": 162,
+     "kind": "def",
+     "line": 157,
      "name": "masters"
     },
     {
-     "doc": "Cost-head expense accounts, a job cost centre, the DRC sales tax template and a tax rule that picks ",
-     "end": 186,
+     "doc": "Customer and suppliers. v16 gives create on these only to Sales User or Sales Master Manager (Custom",
+     "end": 174,
      "kind": "def",
-     "line": 160,
+     "line": 165,
+     "name": "parties"
+    },
+    {
+     "doc": "Cost-head expense accounts, a job cost centre, the DRC sales tax template and a tax rule that picks ",
+     "end": 203,
+     "kind": "def",
+     "line": 177,
      "name": "accounts"
     },
     {
-     "doc": "Resources (materials, labour) as non-stock purchase items with a buying price; measured items as",
-     "end": 214,
+     "doc": "Resources (materials, labour) as non-stock purchase items, with valuation_rate = the mock price so t",
+     "end": 228,
      "kind": "def",
-     "line": 189,
-     "name": "items_and_prices"
+     "line": 206,
+     "name": "items"
+    },
+    {
+     "doc": "The rate library: one Item Price per resource in Standard Buying, dated. Buying documents pick it up",
+     "end": 246,
+     "kind": "def",
+     "line": 231,
+     "name": "prices"
     },
     {
      "doc": "A BOM as a rate build-up for one unit. Waste is folded into each line's qty (BOM Item has no waste f",
-     "end": 225,
+     "end": 257,
      "kind": "def",
-     "line": 217,
+     "line": 249,
      "name": "bom_payload"
     },
     {
      "doc": "",
-     "end": 237,
+     "end": 269,
      "kind": "def",
-     "line": 228,
+     "line": 260,
      "name": "boms"
     },
     {
      "doc": "",
-     "end": 249,
+     "end": 281,
      "kind": "def",
-     "line": 240,
+     "line": 272,
      "name": "quotation_payload"
     },
     {
      "doc": "Submitted so it can become a sales order; submitting sends nothing.",
-     "end": 259,
+     "end": 291,
      "kind": "def",
-     "line": 252,
+     "line": 284,
      "name": "quotation"
     },
     {
      "doc": "Project first (so the order carries it), then Sales Order from the quotation, then one Task per line",
-     "end": 286,
+     "end": 318,
      "kind": "def",
-     "line": 262,
+     "line": 294,
      "name": "won_bid"
     },
     {
      "doc": "One Budget per cost head, through the v16 project costing API. Warn from purchase order onwards.",
-     "end": 301,
+     "end": 333,
      "kind": "def",
-     "line": 289,
+     "line": 321,
      "name": "budgets"
     },
     {
      "doc": "RFQ for the job's materials (rounded to packs) to two mock suppliers, no emails; one supplier quotat",
-     "end": 335,
+     "end": 367,
      "kind": "def",
-     "line": 304,
+     "line": 336,
      "name": "buying"
     },
     {
      "doc": "All steps in order; stops at the first failure and records it.",
-     "end": 367,
+     "end": 401,
      "kind": "def",
-     "line": 340,
+     "line": 372,
      "name": "run"
     },
     {
      "doc": "",
-     "end": 351,
+     "end": 383,
      "kind": "def",
-     "line": 344,
+     "line": 376,
      "name": "step"
     },
     {
      "doc": "",
-     "end": 371,
+     "end": 405,
      "kind": "class",
-     "line": 370,
+     "line": 404,
      "name": "StopRun"
     },
     {
      "doc": "",
-     "end": 385,
+     "end": 419,
      "kind": "def",
-     "line": 374,
+     "line": 408,
      "name": "main"
     }
    ],
@@ -1778,58 +1811,58 @@
    "defs": [
     {
      "doc": "",
-     "end": 37,
+     "end": 40,
      "kind": "def",
-     "line": 36,
+     "line": 39,
      "name": "email"
     },
     {
      "doc": "Logged-in REST session as Administrator.",
-     "end": 63,
+     "end": 66,
      "kind": "class",
-     "line": 40,
+     "line": 43,
      "name": "Site"
     },
     {
      "doc": "",
-     "end": 46,
+     "end": 49,
      "kind": "def",
-     "line": 43,
+     "line": 46,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 56,
+     "end": 59,
      "kind": "def",
-     "line": 48,
+     "line": 51,
      "name": "call"
     },
     {
      "doc": "",
-     "end": 63,
+     "end": 66,
      "kind": "def",
-     "line": 58,
+     "line": 61,
      "name": "exists"
     },
     {
      "doc": "",
-     "end": 75,
+     "end": 78,
      "kind": "def",
-     "line": 66,
+     "line": 69,
      "name": "setup_company"
     },
     {
      "doc": "",
-     "end": 96,
+     "end": 99,
      "kind": "def",
-     "line": 78,
+     "line": 81,
      "name": "make_users"
     },
     {
      "doc": "",
-     "end": 104,
+     "end": 107,
      "kind": "def",
-     "line": 99,
+     "line": 102,
      "name": "main"
     }
    ],
@@ -2149,44 +2182,44 @@
     },
     {
      "doc": "",
-     "end": 55,
+     "end": 60,
      "kind": "def",
      "line": 48,
      "name": "test_payloads_use_site_uoms_and_fold_waste_into_bom_qty"
     },
     {
      "doc": "",
-     "end": 95,
+     "end": 100,
      "kind": "def",
-     "line": 90,
+     "line": 95,
      "name": "test_ensure_is_idempotent_and_ignores_cancelled"
     },
     {
      "doc": "",
-     "end": 101,
+     "end": 106,
      "kind": "def",
-     "line": 98,
+     "line": 103,
      "name": "test_run_stops_at_preflight_without_company"
     },
     {
      "doc": "",
-     "end": 119,
+     "end": 124,
      "kind": "def",
-     "line": 113,
+     "line": 118,
      "name": "test_knowledge_files_load_and_have_a_date"
     },
     {
      "doc": "",
-     "end": 130,
+     "end": 135,
      "kind": "def",
-     "line": 122,
+     "line": 127,
      "name": "test_gaps_have_unique_ids_severity_and_evidence"
     },
     {
      "doc": "",
-     "end": 140,
+     "end": 145,
      "kind": "def",
-     "line": 133,
+     "line": 138,
      "name": "test_module_files_name_real_code"
     }
    ]

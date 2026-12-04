@@ -33,3 +33,5 @@ gotchas:
   - make_project maps base_grand_total into estimated_costing, i.e. the sell value incl. VAT (gaps G13).
   - Quotation has no free reference field; we use title "<job> estimate" to find it again.
 code: [trial/erpnext_estimate.py quotation_payload, trial/erpnext_estimate.py quotation, trial/erpnext_estimate.py won_bid]
+live:
+  status: not reached. The run stops at "customer and suppliers" (403); see gaps G22.

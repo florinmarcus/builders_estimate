@@ -1,6 +1,6 @@
 module: Accounts (VAT templates incl. domestic reverse charge, cost centres, Budget)
 seen: 2026-12-04
-verified: schema
+verified: live-records   # accounts, cost centre, DRC template, tax rule made; Budget not yet
 doctypes:
   - name: Account
     key_fields: [account_name, parent_account, company, is_group, root_type, report_type, account_type, account_category, tax_rate]
@@ -42,5 +42,20 @@ v16_changes:
   - Account gains account_category.
 gotchas:
   - No UK chart of accounts: only Standard and Standard with Numbers (live-call).
-  - VAT account name depends on the fixture; find it by account_type Tax and name like VAT%.
+  - VAT account name depends on the fixture; find it by account_type Tax and name like VAT%. Live it is "VAT - MIL".
+  - A tax template's name gets " - <abbr>" added to the title ("UK VAT domestic reverse charge (mock) - MIL"); find it by title and company.
+  - The fixture template "United Kingdom Tax - MIL" (VAT 20%) is not marked default.
 code: [trial/erpnext_estimate.py preflight, trial/erpnext_estimate.py accounts]
+live:   # confirmed 4 Dec 2026
+  chart: Standard, 95 accounts after set-up; fiscal year 2026-2027 from 2026-04-01
+  records:
+    accounts:   # group "Job costs (mock) - MIL" sits under "Direct Expenses - MIL"
+      - Job costs (mock) - MIL
+      - Materials (mock) - MIL
+      - Labour (mock) - MIL
+      - Preliminaries (mock) - MIL
+    cost_center: "J-002 (mock) - MIL"
+    tax_category: "Domestic Reverse Charge (mock)"
+    sales_tax_template: {"UK VAT domestic reverse charge (mock) - MIL": "one row, VAT - MIL, On Net Total, 0%"}
+    tax_rule: ACC-TAX-RULE-2026-00001
+  not_yet: Budget (step not reached)

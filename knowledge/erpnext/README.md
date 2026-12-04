@@ -4,11 +4,12 @@ What a learning agent found on the ERPNext v16 trial site, 4 Dec 2026, for an in
 estimating team. Mock data only. The YAML files hold the facts so code or a later agent can reuse them. This page
 is the overview for a person.
 
-**Status.** The site is not set up yet: the set-up wizard stopped before it made the company, chart, units and
-price lists (see `site.yaml`). So the sample estimate is built and checked in code
-(`trial/estimate_model.py`), and the site build (`trial/erpnext_estimate.py`) stops at its first check. It is
-ready to run once the wizard has finished. Module facts come from live doctype schemas and the v16 source code,
-not from records made on the site.
+**Status (4 Dec 2026, after the wizard was re-run).** On the live site the script has made the units, item group,
+tax category, cost-head accounts, job cost centre, DRC VAT template, tax rule, 21 items and 5 BOMs. The BOM
+costs match `trial/estimate_model.py` to the penny. A second run creates nothing. It stops at "customer and
+suppliers": the learning agent lacks the v16 master-data roles (gaps G22). Quotation, Sales Order, Project,
+budgets and buying are not yet on the site. Each module file has a `verified:` line and a `live:` block that
+says what is confirmed by live records and what rests on schema or source only.
 
 ## Estimate to budget
 
@@ -73,5 +74,5 @@ Margin £4,608.43. Full numbers: `python3 trial/erpnext_estimate.py --plan`.
 
 High: NRM 2 bill structure (G01), BOM not linked to quote line (G04), DRC VAT and return (G08), variations
 (G09), retention (G10), CIS (G11), applications for payment (G12), MCP OAuth metadata on http (G18), site set-up
-incomplete (G19). Medium: waste and pack rounding (G02, G03), BOM shared by jobs (G05), prelims and OH&P (G06),
-labour build-up not tied to timesheets (G07), make_project puts sell value in estimated cost (G13).
+incomplete at first, now fixed (G19). Medium: waste and pack rounding (G02, G03), BOM shared by jobs (G05), prelims and OH&P (G06),
+labour build-up not tied to timesheets (G07), make_project puts sell value in estimated cost (G13), whole-number count UOMs (G17), master-data roles (G22).
