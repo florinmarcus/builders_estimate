@@ -355,6 +355,17 @@
    "refs": [],
    "title": "Parking lot"
   },
+  "requirements/questions-for-firm.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Questions for the firm"
+    }
+   ],
+   "refs": [],
+   "title": "Questions for the firm"
+  },
   "requirements/status.md": {
    "headings": [
     {
@@ -724,7 +735,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "b7cbff085e3d8f49",
+ "fingerprint": "a392e37dc78d3c87",
  "flows": [
   {
    "code": "tools/",
