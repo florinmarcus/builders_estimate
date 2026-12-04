@@ -1,0 +1,37 @@
+module: Manufacturing BOM used as a rate build-up
+seen: 2026-12-04
+verified: schema
+idea: One BOM per measured item, quantity 1 in the item's unit (1 m2 of partition). Lines are resources with qty per unit. BOM total_cost = cost rate.
+doctypes:
+  - name: BOM
+    submittable: true
+    key_fields: [item, company, quantity, uom, currency, conversion_rate, rm_cost_as_per, buying_price_list,
+                 is_active, is_default, with_operations, items, raw_material_cost, operating_cost, total_cost,
+                 process_loss_percentage, project, secondary_items]
+    notes: rm_cost_as_per is one of Valuation Rate, Last Purchase Rate, Price List. Use Price List + Standard Buying so the Item Price rows are the rate library.
+  - name: BOM Item
+    key_fields: [item_code, qty, uom, rate, amount, stock_qty, conversion_factor, do_not_explode, bom_no]
+    notes: No waste field. Put gross qty (net x (1 + waste)) in qty.
+  - name: BOM Creator
+    notes: v16 tree editor for multi-level BOMs. Could hold a nested build-up (partition -> board layer -> fixings); not tried.
+steps:
+  - Resources and their buying prices exist.
+  - Insert BOM with docstatus 1 (submit). One per measured item.
+  - Read back total_cost and compare with trial/estimate_model.py build_up cost_rate.
+api:
+  - what: create and submit a build-up
+    call: POST /api/resource/BOM
+    payload: {item: EST-PAR70, company: Mock Interiors Ltd, quantity: 1, uom: Square Meter, currency: GBP, conversion_rate: 1,
+              rm_cost_as_per: Price List, buying_price_list: Standard Buying, is_active: 1, is_default: 1,
+              items: [{item_code: MAT-BRD125, qty: 2.2, uom: Square Meter, rate: 3.20}, {item_code: LAB-DRY, qty: 0.55, uom: Hour, rate: 30.00}],
+              docstatus: 1}
+  - what: refresh costs after a price change
+    call: POST /api/method/run_doc_method (BOM.update_cost) or erpnext.manufacturing.doctype.bom_update_tool.bom_update_tool.enqueue_update_cost
+v16_changes:
+  - Scrap items renamed "secondary items" (secondary_items table, secondary_items_cost).
+  - New is_phantom_bom, track_semi_finished_goods, cost_allocation fields.
+gotchas:
+  - Labour is just another item with hours as qty; there is no gang or productivity concept.
+  - A default BOM is shared by every job that sells the item, so a later price update changes old estimates (see gaps G05).
+  - The BOM is not linked to the Quotation Item (gaps G04).
+code: [trial/erpnext_estimate.py bom_payload, trial/erpnext_estimate.py boms, trial/estimate_model.py build_up]

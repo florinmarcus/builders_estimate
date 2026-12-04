@@ -1,0 +1,147 @@
+# Gaps for UK interior fit-out estimating in ERPNext v16 (W1.8). Machine-readable; see README.md.
+# severity: high = blocks the estimating flow or risks a wrong price/tax; medium = workaround a user must know;
+#           low = cosmetic or easy set-up.
+# evidence: live-call = seen on the site by API; schema = live get_doctype_schema on the v16 site; source = read in frappe/erpnext version-16;
+#           v15-trial = requirements/trial-results.md; not-tested = not run on v16 (site not set up).
+seen: 2026-12-04
+gaps:
+  - id: G01
+    area: Measurement
+    gap: No NRM 2 bill structure. No bill, section or item numbering, no preambles, no bill pages; a Quotation is a flat item list.
+    severity: high
+    workaround: Use Item Group or item code prefix for the bill section; carry the bill item reference in the line description.
+    fill: Custom "Bill" and "Bill Item" doctypes (cite NRM 2 by section number only), or BuildSuite Core BOQ groups (own codes, not NRM).
+    evidence: schema
+  - id: G02
+    area: Rate build-up
+    gap: BOM Item has no waste % field. Waste must be folded into the line qty, so the build-up hides net qty and waste.
+    severity: medium
+    workaround: qty = net qty per unit x (1 + waste); keep net and waste in our own model (trial/estimate_model.py).
+    fill: Custom fields on BOM Item (net_qty, waste_pct) with a validate hook; or our own rate build-up app.
+    evidence: schema
+  - id: G03
+    area: Rate build-up
+    gap: No rounding to whole boards, stud or track lengths, or packs. A BOM process_loss_percentage is output loss, not purchase rounding.
+    severity: medium
+    workaround: Sum materials over the job, then round up to packs in plain code (estimate_model.material_orders); order the rounded qty on the RFQ.
+    fill: A "material schedule" method on the estimate that sums and rounds per resource; item UOM conversion (m2 -> sheet).
+    evidence: schema
+  - id: G04
+    area: Rate build-up
+    gap: BOM cost is not linked to the quote line. A Quotation Item has no BOM link; the sell rate is typed or price-listed.
+    severity: high
+    workaround: Compute sell rate = BOM cost x (1 + overheads) x (1 + profit) in code and set rate on the line; check BOM total_cost against the model.
+    fill: Custom field bom_no on Quotation Item plus a server method that prices the line; or BuildSuite-style BOQ -> bid.
+    evidence: schema
+  - id: G05
+    area: Rate build-up
+    gap: "BOM is a manufacturing record: one default per item, no per-job snapshot. Changing a buying price and running update_cost moves the cost of every job using it."
+    severity: medium
+    workaround: One BOM per estimate item code (item code per job if prices must freeze); or keep the build-up snapshot in our own JSON.
+    fill: Snapshot rows per estimate (BuildSuite "explode" pattern).
+    evidence: source
+  - id: G06
+    area: Pricing
+    gap: Preliminaries, overheads and profit have no home. Only one margin per quote line (margin_type, margin_rate_or_amount).
+    severity: medium
+    workaround: Prelims as a lump-sum "nr 1" line; OH&P folded into line rates by code.
+    fill: Estimate header fields (prelims, overheads %, profit %) in a custom doctype.
+    evidence: schema
+  - id: G07
+    area: Labour
+    gap: Labour build-up is not linked to timesheets or activity costs. Labour is a non-stock purchase item in the BOM; Activity Type costing_rate is separate.
+    severity: medium
+    workaround: Labour items priced in Standard Buying; actual hours via Timesheet with Activity Type (v15 trial).
+    fill: Map labour items to Activity Types; compare estimated hours (BOM qty x item qty) with timesheet hours per task.
+    evidence: schema
+  - id: G08
+    area: VAT
+    gap: No UK domestic reverse charge (DRC) template or VAT return box logic. The UK fixture is one 20% template.
+    severity: high
+    workaround: Own "UK VAT domestic reverse charge (mock)" template with a 0% VAT row and the s55A note; Tax Category on the customer plus a Tax Rule picks it.
+    fill: Making Tax Digital app (free, v15/v16) for returns; check its DRC box mapping before relying on it.
+    evidence: source
+  - id: G09
+    area: Variations
+    gap: No variation (change order) record. No instruction link, status, or pricing from the same build-ups.
+    severity: high
+    workaround: Second Sales Order on the project with a VO reference (v15 trial).
+    fill: Custom "Variation" doctype linked to Project and Sales Order.
+    evidence: v15-trial
+  - id: G10
+    area: Retention
+    gap: No retention on sales or purchase side, no release dates.
+    severity: high
+    workaround: Negative 5% tax row to a retention account (v15 trial).
+    fill: Custom fields and an application-for-payment doctype; EPCForge has retention fields (note it applies them to gross incl. tax).
+    evidence: v15-trial
+  - id: G11
+    area: CIS
+    gap: No Construction Industry Scheme. Tax Withholding Category (built for Indian TDS) can deduct 20% but not split labour from materials; no verification, no CIS300 return. v16 adds a Tax Withholding Group, not CIS.
+    severity: high
+    workaround: Tax Withholding Category with a 1.00 threshold (v15 trial).
+    fill: Custom CIS app; no maintained open app found (searched 4 Dec 2026).
+    evidence: schema
+  - id: G12
+    area: Applications for payment
+    gap: No cumulative valuation (gross to date, less previous, less retention), no payment or pay less notice dates.
+    severity: high
+    workaround: Sales Invoice on measured qty (v15 trial).
+    fill: Custom doctype that makes the invoice.
+    evidence: v15-trial
+  - id: G13
+    area: Won bid to job
+    gap: Sales Order make_project maps base_grand_total (the selling price, incl. VAT) into Project estimated_costing. Estimated cost is then the sell value.
+    severity: medium
+    workaround: Make the Project first with estimated_costing = estimate cost total; link the Sales Order to it.
+    fill: Server method that makes the project from the estimate.
+    evidence: source
+  - id: G14
+    area: Budget
+    gap: Budget is one account per record in v16 (no accounts table). A budget by cost head needs one expense account and one Budget per head.
+    severity: low
+    workaround: Accounts "Materials (mock)", "Labour (mock)", "Preliminaries (mock)" under "Job costs (mock)"; create_project_budget per account.
+    fill: none needed; the v16 project costing API does this.
+    evidence: schema
+  - id: G15
+    area: Budget
+    gap: Timesheet labour cost does not post to the ledger, so budget variance misses own labour (v15 trial). Not re-checked on v16.
+    severity: medium
+    workaround: Read project total_costing_amount alongside the budget report.
+    fill: Journal from timesheets, or labour via subcontract invoices.
+    evidence: v15-trial
+  - id: G16
+    area: Stock
+    gap: Materials bought as stock items without a receipt sat in Stock Received But Not Billed and missed the job cost (v15). v16 adds item-wise inventory accounts; not re-checked.
+    severity: medium
+    workaround: Materials as non-stock items delivered to site.
+    fill: none needed for a subcontractor that does not hold stock.
+    evidence: v15-trial
+  - id: G17
+    area: Units
+    gap: UOMs come from fixtures made by the set-up wizard; names are words ("Square Meter"), not m2. Pack sizes need UOM conversion rows per item.
+    severity: low
+    workaround: Map m, m2, nr, hour to site UOMs by candidate names (erpnext_estimate.resolve_uoms).
+    fill: none needed.
+    evidence: source
+  - id: G18
+    area: MCP
+    gap: OAuth metadata advertises http:// URLs although the site is served on https (Caddy in front of the frappe_docker nginx). An MCP client following the metadata would be sent to http.
+    severity: high
+    workaround: none from the API.
+    fill: Set host_name https://<site> in site_config (needs a shell or a start-up script change and relaunch), or forward X-Forwarded-Proto https through the frontend nginx. Not tested.
+    evidence: live-call
+  - id: G19
+    area: Set-up
+    gap: The set-up wizard did not finish on the trial site (no company). In v16 it runs inside the web request.
+    severity: high
+    workaround: Re-run trial/erpnext_users.py as Administrator and check Company exists.
+    fill: Make erpnext_users.setup_company check the result and fail loudly.
+    evidence: live-call
+  - id: G20
+    area: Quotes
+    gap: No rate validity or clarifications/exclusions list on a quote beyond valid_till and free terms text.
+    severity: low
+    workaround: valid_till plus a Terms and Conditions template.
+    fill: Terms template per quote type.
+    evidence: schema

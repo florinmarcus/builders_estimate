@@ -95,3 +95,35 @@ flowchart LR
 
 Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
 `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
+
+## Sample estimate on ERPNext v16 (W1.8)
+
+A mock fit-out estimate, priced from rate build-ups, then the won-bid path to a job budget, built on the v16 site
+by a learning agent. What was learnt is stored in [knowledge/erpnext](../../knowledge/erpnext/README.md) (YAML per
+module, gaps with severity, MCP and add-ons). Mock data and made-up rates only.
+
+```mermaid
+flowchart LR
+    model["estimate_model.py<br/>build-ups, OH&P, VAT, cost heads<br/>plain sums, no network"] --> run["erpnext_estimate.py<br/>find or create each record"]
+    run --> pre["preflight<br/>company, fiscal year, VAT account"] --> masters["units, item group,<br/>customer, suppliers"]
+    masters --> acc["cost-head accounts, job cost centre,<br/>DRC VAT template, tax rule"] --> items["items + buying prices"]
+    items --> bom["BOM per measured item"] --> q["Quotation"] --> won["Project, Sales Order, Tasks"]
+    won --> bud["Budget per cost head"] --> buy["RFQ, Supplier Quotation,<br/>draft Purchase Order"]
+```
+
+- Logs in as `learning.agent@example.com`; the password comes from Parameter Store and is never printed.
+- Re-runnable: every step looks for its record first (fixed name, title, subject or reference) and creates only
+  what is missing. Cancelled records are ignored. It stops at the first failed step and saves what it did to
+  `trial/out/erpnext_estimate.json`.
+- Nothing is emailed. RFQ supplier rows have `send_email = 0`; the Purchase Order stays a draft.
+- `--plan` prints the estimate from the model alone.
+- 4 Dec 2026: the site's set-up wizard had not finished (no company), so the run stops at preflight. Re-run
+  `trial/erpnext_users.py` as Administrator first.
+
+Where in the code: `trial/estimate_model.py:build_up`, `trial/estimate_model.py:material_orders`,
+`trial/estimate_model.py:estimate`, `trial/erpnext_estimate.py:Site`, `trial/erpnext_estimate.py:ensure`,
+`trial/erpnext_estimate.py:preflight`, `trial/erpnext_estimate.py:resolve_uoms`,
+`trial/erpnext_estimate.py:masters`, `trial/erpnext_estimate.py:accounts`,
+`trial/erpnext_estimate.py:items_and_prices`, `trial/erpnext_estimate.py:boms`,
+`trial/erpnext_estimate.py:quotation`, `trial/erpnext_estimate.py:won_bid`, `trial/erpnext_estimate.py:budgets`,
+`trial/erpnext_estimate.py:buying`, `trial/erpnext_estimate.py:run`. Tests: `tests/test_erpnext_estimate.py`.

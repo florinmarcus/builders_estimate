@@ -1,0 +1,36 @@
+# Frappe's built-in MCP server on the trial site (W1.8). Read only: nothing was connected, no auth setting changed.
+seen: 2026-12-04
+endpoint: /api/v2/mcp
+present: true
+enabled: true                 # System Settings enable_mcp = 1 (live-call)
+transport: JSON-RPC over HTTP POST; Guest gets 401 with WWW-Authenticate Bearer resource_metadata=...
+protocol_version_answered: "2025-11-25"
+server_name: erpnext_18_169_224_89_sslip_io
+server_version: 16.63.1
+tools:                        # tools/list as learning.agent (System User) (live-call)
+  discover: [search_doctypes, get_doctype_schema, search_methods, get_method_schema, list_document_methods]
+  read: [list_documents, get_document, count_documents]
+  write: [create_document, update_document, delete_document]
+  methods: [call_method, call_document_method]
+instructions_sent: site name, connected user, installed apps; no agent_instructions text set
+permissions: Same as REST v2 for the logged-in user. Any desk (System User) user may use it; additional_mcp_roles is empty.
+useful_calls_seen:
+  - "search_methods 'project_budgets' -> create_project_budget, get_budget_defaults, get_budget_periods, get_project_budgets"
+  - "First search_methods call answers 'API discovery cache is being generated. Please try again in 10 seconds.'"
+connect_claude:
+  auth: OAuth 2.1 authorization code with PKCE (S256), scope mcp
+  metadata:
+    protected_resource: /.well-known/oauth-protected-resource/api/v2/mcp
+    authorization_server: /.well-known/oauth-authorization-server
+  dynamic_client_registration: enabled (OAuth Settings) at /api/method/frappe.integrations.oauth2.register_client
+  oauth_clients_now: 0
+  what_is_needed:
+    - Fix the scheme first. Metadata says http://erpnext.18-169-224-89.sslip.io for issuer, resource and every endpoint, while the site is on https. Needs host_name https://... in site_config or X-Forwarded-Proto https passed through the frontend nginx (server change: start-up script and relaunch). Not tested.
+    - "Then add a custom connector in Claude with URL https://<site>/api/v2/mcp. Claude registers itself (dynamic registration) or an admin makes an OAuth Client with the Claude callback URL; the user logs in and approves."
+    - Use a dedicated low-role user (e.g. estimator@example.com) for the connector, not a System Manager.
+    - Set agent_instructions with our rules (drafts only, never send, mock data).
+  not_done: Nothing connected; OAuth settings only read (rule from the brief).
+alternative_auth: API key and secret per user (token header) also work for REST and MCP; keys would go in Parameter Store.
+risks:
+  - call_method reaches every whitelisted method the user can call, including submit and cancel via call_document_method.
+  - No check of numbers the model writes; validation is the doctype's own. Our checks belong in server methods or our own code.

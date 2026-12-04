@@ -1,0 +1,46 @@
+module: Accounts (VAT templates incl. domestic reverse charge, cost centres, Budget)
+seen: 2026-12-04
+verified: schema
+doctypes:
+  - name: Account
+    key_fields: [account_name, parent_account, company, is_group, root_type, report_type, account_type, account_category, tax_rate]
+    notes: Cost heads are leaf expense accounts under a group "Job costs (mock)" under "Direct Expenses".
+  - name: Cost Center
+    key_fields: [cost_center_name, parent_cost_center, company, is_group]
+    notes: One per job, under the company root cost centre. Named "<name> - <abbr>".
+  - name: Sales Taxes and Charges Template
+    key_fields: [title, company, tax_category, is_default, taxes]
+  - name: Sales Taxes and Charges
+    key_fields: [charge_type, account_head, rate, description, included_in_print_rate, cost_center, project]
+  - name: Tax Category
+    key_fields: [title]
+  - name: Tax Rule
+    key_fields: [tax_type, tax_category, customer, sales_tax_template, purchase_tax_template, company, priority]
+    notes: Picks the template from the customer's tax category.
+  - name: Item Tax Template
+    key_fields: [title, company, taxes]
+    notes: Per-item override; not needed when the whole quote is DRC.
+  - name: Budget
+    submittable: true
+    key_fields: [budget_against, company, project, cost_center, account, budget_amount, from_fiscal_year, to_fiscal_year,
+                 distribution_frequency, budget_distribution, applicable_on_purchase_order, action_if_annual_budget_exceeded_on_po,
+                 applicable_on_booking_actual_expenses, action_if_annual_budget_exceeded, revision_of]
+    notes: Prefer the project costing API (projects.yaml) to build it.
+vat:
+  standard: Set-up fixture "United Kingdom Tax" template on the VAT account at 20% (source).
+  domestic_reverse_charge:
+    when: Construction services supplied to a VAT- and CIS-registered customer who is not the end user (an interiors subcontractor to a main contractor).
+    set_up:
+      - Tax Category "Domestic Reverse Charge (mock)".
+      - Sales Taxes and Charges Template "UK VAT domestic reverse charge (mock)" with one row, On Net Total, VAT account, rate 0, description of the reverse charge.
+      - Tax Rule tax_category -> template; customer tax_category = the DRC category.
+      - Quote and invoice terms carry the s55A note.
+    missing: VAT return box mapping for DRC (box 1 nil, box 6 net); needs the MTD app or custom work (gaps G08).
+v16_changes:
+  - Budget lost its accounts child table; one account per Budget, with from/to fiscal year, distribution table and revision_of.
+  - Accounts Settings gains use_legacy_budget_controller and enable_immutable_ledger.
+  - Account gains account_category.
+gotchas:
+  - No UK chart of accounts: only Standard and Standard with Numbers (live-call).
+  - VAT account name depends on the fixture; find it by account_type Tax and name like VAT%.
+code: [trial/erpnext_estimate.py preflight, trial/erpnext_estimate.py accounts]

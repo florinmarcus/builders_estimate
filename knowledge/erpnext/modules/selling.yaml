@@ -1,0 +1,35 @@
+module: Selling (Quotation, Sales Order)
+seen: 2026-12-04
+verified: schema
+doctypes:
+  - name: Quotation
+    submittable: true
+    key_fields: [quotation_to, party_name, company, title, transaction_date, valid_till, order_type, currency,
+                 selling_price_list, tax_category, taxes_and_charges, taxes, items, net_total, grand_total, terms, status]
+    notes: status runs Draft, Open, Replied, Partially Ordered, Ordered, Lost, Cancelled, Expired. Submitting sends nothing; emailing is a separate action we never take.
+  - name: Quotation Item
+    key_fields: [item_code, qty, uom, rate, price_list_rate, margin_type, margin_rate_or_amount, amount, item_tax_rate]
+    notes: No BOM link. Set rate from the build-up.
+  - name: Sales Order
+    submittable: true
+    key_fields: [customer, company, transaction_date, delivery_date, project, cost_center, po_no, po_date, items, taxes_and_charges]
+    notes: po_no carries the main contractor's order reference (we use the job ref as a mock).
+steps:
+  - Quotation with one line per measured item plus prelims, the DRC tax template, valid_till, terms with the DRC note.
+  - Submit the quotation (needed to map it to an order).
+  - On a win, make_sales_order maps it; set project, delivery_date, po_no; submit.
+api:
+  - what: quote -> order (mapped document, not saved)
+    call: POST /api/method/erpnext.selling.doctype.quotation.quotation.make_sales_order
+    payload: {source_name: SAL-QTN-2026-00001}
+  - what: order -> project (mapped document)
+    call: POST /api/method/erpnext.selling.doctype.sales_order.sales_order.make_project
+    payload: {source_name: SAL-ORD-2026-00001}
+v16_changes:
+  - item_wise_tax_details child table (Item Wise Tax Detail) replaces the old JSON item_wise_tax_detail text.
+  - has_unit_price_items, allow_zero_qty_in_quotation (Selling Settings) for schedule-of-rates quotes with no qty.
+  - Selling Settings enable_proforma_invoice.
+gotchas:
+  - make_project maps base_grand_total into estimated_costing, i.e. the sell value incl. VAT (gaps G13).
+  - Quotation has no free reference field; we use title "<job> estimate" to find it again.
+code: [trial/erpnext_estimate.py quotation_payload, trial/erpnext_estimate.py quotation, trial/erpnext_estimate.py won_bid]

@@ -1,0 +1,39 @@
+module: Buying (Request for Quotation, Supplier Quotation, Purchase Order)
+seen: 2026-12-04
+verified: schema
+doctypes:
+  - name: Request for Quotation
+    submittable: true
+    key_fields: [company, transaction_date, schedule_date, subject, message_for_supplier, suppliers, items, email_template]
+    notes: subject is required; we use it to find the RFQ again.
+  - name: Request for Quotation Supplier
+    key_fields: [supplier, email_id, send_email, email_sent, quote_status]
+    notes: Set send_email = 0 on every row so submit emails nobody.
+  - name: Request for Quotation Item
+    key_fields: [item_code, qty, uom, stock_uom, conversion_factor, schedule_date, project_name]
+  - name: Supplier Quotation
+    submittable: true
+    key_fields: [supplier, company, transaction_date, valid_till, quotation_number, project, items]
+  - name: Purchase Order
+    submittable: true
+    key_fields: [supplier, company, transaction_date, schedule_date, project, cost_center, ref_sq, items]
+    notes: ref_sq links back to the supplier quotation. Item rows carry project and expense account.
+steps:
+  - Material schedule from the estimate, summed over the job and rounded to packs (estimate_model.material_orders).
+  - RFQ to two mock suppliers, send_email 0, submit.
+  - Supplier quotation per supplier from the RFQ; rates typed from the supplier's reply; submit.
+  - Purchase order from the chosen supplier quotation, project on header and lines; left as a draft for the buyer.
+api:
+  - what: RFQ -> supplier quotation for one supplier
+    call: POST /api/method/erpnext.buying.doctype.request_for_quotation.request_for_quotation.make_supplier_quotation_from_rfq
+    payload: {source_name: PUR-RFQ-2026-00001, for_supplier: "Mock Drylining Merchant Ltd"}
+  - what: supplier quotation -> purchase order
+    call: POST /api/method/erpnext.buying.doctype.supplier_quotation.supplier_quotation.make_purchase_order
+    payload: {source_name: PUR-SQTN-2026-00001}
+v16_changes:
+  - Supplier gains warn_rfqs / prevent_rfqs / warn_pos / prevent_pos (scorecard standing).
+  - Supplier and Customer gain tax_withholding_group.
+gotchas:
+  - Buying prices learnt from a supplier quotation do not flow back into the BOM unless Item Price is updated (BuildSuite has a "push PO price to rate library" pattern).
+  - A submitted PO counts against a project Budget whose check starts at Purchase Order; keep POs draft in trials.
+code: [trial/erpnext_estimate.py buying, trial/estimate_model.py material_orders]

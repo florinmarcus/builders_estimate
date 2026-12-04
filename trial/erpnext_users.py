@@ -71,6 +71,8 @@ def setup_company(site: Site, admin_password: str) -> None:
         "full_name": "Trial Admin", "email": "trial.admin@example.com", "password": admin_password,
         "company_name": COMPANY, "company_abbr": ABBR, "chart_of_accounts": "Standard",
         "fy_start_date": "2026-04-01", "fy_end_date": "2027-03-31", "setup_demo": 0}})
+    if not site.exists("Company", COMPANY):  # the wizard can answer "ok" and still leave no company
+        raise RuntimeError("set-up wizard ran but no company exists; see the site's Error Log")
 
 
 def make_users(site: Site, ssm) -> list:

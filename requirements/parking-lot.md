@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P11
+Next free: P14
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -15,3 +15,6 @@ Next free: P11
 | P8 | Our take-off measures to NRM 1 (cost plans). The firm prices main contractors' NRM 2 bills. No NRM 2 take-off or bill reading yet | ask the firm first (Q5, Q6 in [questions](questions-for-firm.md)); builders-takeoff repo not checked |
 | P9 | ERPNext AWS trial server costs about £55-70 a month while it runs | tear down with `trial/erpnext_aws.py teardown` when the trial ends (Florin's call) |
 | P10 | No shell on the ERPNext trial server: the AWS user cannot make an IAM role for Session Manager, and SSH is closed | needs an IAM role from an account admin, if a shell is ever needed |
+| P11 | Sample estimate (W1.8) not yet built on the ERPNext v16 site: the set-up wizard stopped before making the company, so `trial/erpnext_estimate.py` stops at preflight; its API steps are untested on v16 | re-run `trial/erpnext_users.py` as Administrator, check Company exists, then run the estimate script |
+| P12 | ERPNext OAuth metadata advertises http:// URLs on the https site, so Claude cannot connect to `/api/v2/mcp` by OAuth yet | needs `host_name` in site config or X-Forwarded-Proto through the frontend nginx: a start-up script change and relaunch (Florin's call) |
+| P13 | Waste % and rounding to packs live in our model (`trial/estimate_model.py`), not in ERPNext: BOM lines carry gross qty only | decide where the rate build-up engine lives (ERPNext custom fields, BuildSuite Core, or our own code) |

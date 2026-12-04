@@ -1,0 +1,20 @@
+module: Stock settings for non-stock site materials
+seen: 2026-12-04
+verified: schema
+doctypes:
+  - name: Stock Settings
+    key_fields: [valuation_method, stock_uom, allow_negative_stock, auto_insert_price_list_rate_if_missing,
+                 allow_uom_with_conversion_rate_defined_in_item, auto_reserve_stock]
+    notes: Nothing needs changing for a subcontractor that buys to site. auto_insert_price_list_rate_if_missing would write prices from transactions into the rate library; leave off to keep the library deliberate.
+decision:
+  rule: Materials and labour are non-stock items (is_stock_item = 0).
+  why: >-
+    Materials are delivered to site and charged straight to the job. In the v15 trial, stock items bought without
+    a goods receipt sat in "Stock Received But Not Billed" and never reached the project cost.
+  effect: Purchase Invoice lines post to the expense account (cost head) with the project, so they show in project costing and the budget check.
+v16_changes:
+  - Stock reservation settings (auto_reserve_stock, allow_partial_reservation); not relevant to non-stock items.
+  - Item-wise inventory accounts on Item Default; not re-checked for non-stock.
+gotchas:
+  - A BOM on a non-stock item is allowed by the schema; whether v16 refuses it on submit is not yet tested (site not set up).
+code: [trial/erpnext_estimate.py items_and_prices]

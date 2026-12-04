@@ -1,0 +1,41 @@
+# The ERPNext v16 trial site as seen by the learning agent (W1.8). Mock data only.
+# evidence: live-call = seen through the REST or MCP API on the date; source = read in frappe/erpnext version-16.
+seen: 2026-12-04
+url_from: trial/erpnext_aws.py _site()
+login_as: learning.agent@example.com   # password in Parameter Store /builders-lab/erpnext-trial/users; never printed
+versions:            # GET /api/method/frappe.utils.change_log.get_versions (live-call)
+  frappe: 16.63.1
+  erpnext: 16.62.0
+installed_apps: [frappe, erpnext]   # Installed Applications single (live-call)
+setup_state:         # live-call, 4 Dec 2026 23:40 UTC
+  system_settings_setup_complete: 0
+  frappe_stage_done: true          # Installed Application frappe.is_setup_complete = 1
+  erpnext_stage_done: false        # erpnext.is_setup_complete = 0
+  counts: {Company: 0, Account: 0, UOM: 0, Item: 0, User: 9}
+  error_log:
+    - "Setup failed: language and region (1st try): admin@example.invalid rejected as an email address"
+    - "Setup failed: language and region (2nd try): duplicate user admin@example.com"
+    - "3rd try (email trial.admin@example.com): system settings and user saved; ERPNext stages (fixtures, company) never ran; no error logged"
+  effect: >-
+    No company, chart, UOMs, item groups or price lists. Every estimating record needs them, so the
+    sample estimate could not be built. trial/erpnext_estimate.py stops at preflight with a clear message.
+  fix: >-
+    Re-run the set-up wizard as Administrator (trial/erpnext_users.py setup_company). Note: in v16
+    setup_complete runs synchronously inside the web request (source: setup_wizard.py process_setup_stages),
+    so a slow ERPNext stage can be cut off by the web server timeout; check Company exists afterwards.
+system_settings:     # live-call
+  country: United Kingdom
+  currency: GBP
+  time_zone: Europe/London
+  date_format: dd-mm-yyyy
+  enable_mcp: 1
+  additional_mcp_roles: []
+oauth_settings:      # live-call
+  show_auth_server_metadata: 1
+  show_protected_resource_metadata: 1
+  enable_dynamic_client_registration: 1
+  skip_authorization: 0
+oauth_clients: 0
+frappe_flow: not set up (Flow Provider, Flow Model, Flow Agent lists empty; rule 6 says keep it off)
+charts_for_uk: [Standard, Standard with Numbers]   # get_charts_for_country (live-call); no UK chart, as in v15
+uk_tax_fixture: "one 'United Kingdom Tax' template, VAT account at 20% (source: setup_wizard/data/country_wise_tax.json)"

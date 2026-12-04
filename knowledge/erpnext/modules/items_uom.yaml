@@ -1,0 +1,47 @@
+module: Items and units of measure
+seen: 2026-12-04
+verified: schema   # doctype fields read live; records not yet made (site set-up incomplete)
+doctypes:
+  - name: UOM
+    key_fields: [uom_name, symbol, common_code, category, must_be_whole_number, enabled]
+    notes: Made by set-up fixtures (Meter, Square Meter, Nos, Hour, Litre are the expected names). common_code holds the UN/ECE code.
+  - name: UOM Category
+    key_fields: [category_name]
+    notes: Groups units (length, area). New grouping field on UOM.
+  - name: Item
+    key_fields: [item_code, item_name, item_group, stock_uom, is_stock_item, is_purchase_item, is_sales_item,
+                 include_item_in_manufacturing, purchase_uom, sales_uom, uoms, item_defaults, default_bom, valuation_rate, standard_rate]
+    notes: >-
+      Three kinds for estimating. Resource (material or labour): non-stock, purchase item, in manufacturing.
+      Measured item (m2 partition, nr door set): non-stock, sales item, has a default BOM. Prelims: non-stock sales item, nr.
+  - name: UOM Conversion Detail
+    key_fields: [uom, conversion_factor]
+    notes: Child of Item (uoms). Use it for packs, e.g. 1 sheet = 2.88 m2 of plasterboard.
+  - name: Item Price
+    key_fields: [item_code, price_list, uom, price_list_rate, valid_from, valid_upto, supplier, note]
+    notes: The rate library. One row per item per price list (Standard Buying for resources); dated with valid_from.
+  - name: Item Group
+    key_fields: [item_group_name, parent_item_group, is_group]
+steps:
+  - Map our units (m, m2, nr, hour) to the site UOM names; create a UOM only if none exists.
+  - Item Group "Fit-out (mock)".
+  - Resource items, then an Item Price in Standard Buying per resource.
+  - Measured items and the prelims item.
+api:
+  - what: find a UOM
+    call: GET /api/resource/UOM?filters=[["name","=","Square Meter"]]
+  - what: create a resource item
+    call: POST /api/resource/Item
+    payload: {item_code: MAT-BRD125, item_name: "Plasterboard 12.5 mm (mock)", item_group: "Fit-out (mock)",
+              stock_uom: "Square Meter", is_stock_item: 0, is_purchase_item: 1, is_sales_item: 0, include_item_in_manufacturing: 1}
+  - what: buying price
+    call: POST /api/resource/Item Price
+    payload: {item_code: MAT-BRD125, price_list: Standard Buying, uom: "Square Meter", price_list_rate: 3.20, valid_from: "2026-12-01"}
+v16_changes:
+  - UOM gains category and common_code.
+  - Item Default gains default_inventory_account and purchase_expense_account (item-wise inventory accounts).
+  - Item has purchase_tax_withholding_category and sales_tax_withholding_category.
+gotchas:
+  - UOMs, Item Groups and Price Lists do not exist until the set-up wizard has run (UOM count was 0 on the site).
+  - UOM names are words, not symbols. Do not hard-code "m2".
+code: [trial/erpnext_estimate.py resolve_uoms, trial/erpnext_estimate.py items_and_prices]

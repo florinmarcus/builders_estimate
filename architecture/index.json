@@ -183,6 +183,11 @@
      "level": 2,
      "line": 70,
      "text": "ERPNext v16 on AWS (W1.7)"
+    },
+    {
+     "level": 2,
+     "line": 99,
+     "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
    "refs": [
@@ -289,6 +294,70 @@
     [
      "trial/erpnext_users.py",
      "make_users"
+    ],
+    [
+     "trial/estimate_model.py",
+     "build_up"
+    ],
+    [
+     "trial/estimate_model.py",
+     "material_orders"
+    ],
+    [
+     "trial/estimate_model.py",
+     "estimate"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "Site"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "ensure"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "preflight"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "resolve_uoms"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "masters"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "accounts"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "items_and_prices"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "boms"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "quotation"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "won_bid"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "budgets"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "buying"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "run"
     ]
    ],
    "title": "ERP trial: ERPNext and Odoo Community (W1.1)"
@@ -376,6 +445,42 @@
    ],
    "refs": [],
    "title": "Decisions"
+  },
+  "knowledge/erpnext/README.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "ERPNext v16 for fit-out estimating: what we learnt (W1.8)"
+    },
+    {
+     "level": 2,
+     "line": 13,
+     "text": "Estimate to budget"
+    },
+    {
+     "level": 2,
+     "line": 30,
+     "text": "Files"
+    },
+    {
+     "level": 2,
+     "line": 44,
+     "text": "Sample estimate (mock)"
+    },
+    {
+     "level": 2,
+     "line": 62,
+     "text": "What changed since the v15 trial"
+    },
+    {
+     "level": 2,
+     "line": 72,
+     "text": "Top gaps"
+    }
+   ],
+   "refs": [],
+   "title": "ERPNext v16 for fit-out estimating: what we learnt (W1.8)"
   },
   "requirements/parking-lot.md": {
    "headings": [
@@ -995,7 +1100,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "4af796755c88c602",
+ "fingerprint": "40c7a368b02ce151",
  "flows": [
   {
    "code": "tools/",
@@ -1288,6 +1393,214 @@
    ],
    "doc": "ERPNext v16 trial server on AWS (W1.7). Mock data only; one EC2, thrown away after the trial."
   },
+  "trial/erpnext_estimate.py": {
+   "defs": [
+    {
+     "doc": "The site is missing something this script does not make (company, fiscal year, chart).",
+     "end": 45,
+     "kind": "class",
+     "line": 44,
+     "name": "NotReady"
+    },
+    {
+     "doc": "REST session as the learning agent. Thin wrapper over /api/resource and /api/method.",
+     "end": 86,
+     "kind": "class",
+     "line": 48,
+     "name": "Site"
+    },
+    {
+     "doc": "",
+     "end": 54,
+     "kind": "def",
+     "line": 51,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 64,
+     "kind": "def",
+     "line": 56,
+     "name": "call"
+    },
+    {
+     "doc": "",
+     "end": 69,
+     "kind": "def",
+     "line": 66,
+     "name": "find"
+    },
+    {
+     "doc": "",
+     "end": 73,
+     "kind": "def",
+     "line": 71,
+     "name": "first"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 75,
+     "name": "get"
+    },
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 78,
+     "name": "insert"
+    },
+    {
+     "doc": "",
+     "end": 83,
+     "kind": "def",
+     "line": 82,
+     "name": "update"
+    },
+    {
+     "doc": "",
+     "end": 86,
+     "kind": "def",
+     "line": 85,
+     "name": "method"
+    },
+    {
+     "doc": "",
+     "end": 95,
+     "kind": "def",
+     "line": 89,
+     "name": "_server_message"
+    },
+    {
+     "doc": "Find a record by filters (cancelled ones ignored); create it from doc if none. Returns (name, create",
+     "end": 106,
+     "kind": "def",
+     "line": 98,
+     "name": "ensure"
+    },
+    {
+     "doc": "",
+     "end": 114,
+     "kind": "def",
+     "line": 113,
+     "name": "_submittable"
+    },
+    {
+     "doc": "Company, abbreviation, fiscal year and a VAT account must exist (made by the set-up wizard).",
+     "end": 133,
+     "kind": "def",
+     "line": 119,
+     "name": "preflight"
+    },
+    {
+     "doc": "Map m, m2, nr, hour, litre to the site's UOM records; make a UOM only if none of the candidates exis",
+     "end": 144,
+     "kind": "def",
+     "line": 136,
+     "name": "resolve_uoms"
+    },
+    {
+     "doc": "",
+     "end": 157,
+     "kind": "def",
+     "line": 147,
+     "name": "masters"
+    },
+    {
+     "doc": "Cost-head expense accounts, a job cost centre, the DRC sales tax template and a tax rule that picks ",
+     "end": 186,
+     "kind": "def",
+     "line": 160,
+     "name": "accounts"
+    },
+    {
+     "doc": "Resources (materials, labour) as non-stock purchase items with a buying price; measured items as",
+     "end": 214,
+     "kind": "def",
+     "line": 189,
+     "name": "items_and_prices"
+    },
+    {
+     "doc": "A BOM as a rate build-up for one unit. Waste is folded into each line's qty (BOM Item has no waste f",
+     "end": 225,
+     "kind": "def",
+     "line": 217,
+     "name": "bom_payload"
+    },
+    {
+     "doc": "",
+     "end": 237,
+     "kind": "def",
+     "line": 228,
+     "name": "boms"
+    },
+    {
+     "doc": "",
+     "end": 249,
+     "kind": "def",
+     "line": 240,
+     "name": "quotation_payload"
+    },
+    {
+     "doc": "Submitted so it can become a sales order; submitting sends nothing.",
+     "end": 259,
+     "kind": "def",
+     "line": 252,
+     "name": "quotation"
+    },
+    {
+     "doc": "Project first (so the order carries it), then Sales Order from the quotation, then one Task per line",
+     "end": 286,
+     "kind": "def",
+     "line": 262,
+     "name": "won_bid"
+    },
+    {
+     "doc": "One Budget per cost head, through the v16 project costing API. Warn from purchase order onwards.",
+     "end": 301,
+     "kind": "def",
+     "line": 289,
+     "name": "budgets"
+    },
+    {
+     "doc": "RFQ for the job's materials (rounded to packs) to two mock suppliers, no emails; one supplier quotat",
+     "end": 335,
+     "kind": "def",
+     "line": 304,
+     "name": "buying"
+    },
+    {
+     "doc": "All steps in order; stops at the first failure and records it.",
+     "end": 367,
+     "kind": "def",
+     "line": 340,
+     "name": "run"
+    },
+    {
+     "doc": "",
+     "end": 351,
+     "kind": "def",
+     "line": 344,
+     "name": "step"
+    },
+    {
+     "doc": "",
+     "end": 371,
+     "kind": "class",
+     "line": 370,
+     "name": "StopRun"
+    },
+    {
+     "doc": "",
+     "end": 385,
+     "kind": "def",
+     "line": 374,
+     "name": "main"
+    }
+   ],
+   "doc": "Build the sample fit-out estimate on the ERPNext v16 AWS trial site, then the won-bid path (W1.8)."
+  },
   "trial/erpnext_scenario.py": {
    "defs": [
     {
@@ -1500,27 +1813,88 @@
     },
     {
      "doc": "",
-     "end": 73,
+     "end": 75,
      "kind": "def",
      "line": 66,
      "name": "setup_company"
     },
     {
      "doc": "",
-     "end": 94,
+     "end": 96,
      "kind": "def",
-     "line": 76,
+     "line": 78,
      "name": "make_users"
     },
     {
      "doc": "",
-     "end": 102,
+     "end": 104,
      "kind": "def",
-     "line": 97,
+     "line": 99,
      "name": "main"
     }
    ],
    "doc": "Company set-up and mock users on the ERPNext AWS trial site (W1.7). Mock data only; no real names."
+  },
+  "trial/estimate_model.py": {
+   "defs": [
+    {
+     "doc": "A priced resource: a material or a labour grade. `pack` is the buying unit size (0 = no rounding).",
+     "end": 41,
+     "kind": "class",
+     "line": 33,
+     "name": "Resource"
+    },
+    {
+     "doc": "",
+     "end": 48,
+     "kind": "class",
+     "line": 45,
+     "name": "Component"
+    },
+    {
+     "doc": "",
+     "end": 58,
+     "kind": "class",
+     "line": 52,
+     "name": "MeasuredItem"
+    },
+    {
+     "doc": "Round half up to pence (money), avoiding binary float surprises.",
+     "end": 108,
+     "kind": "def",
+     "line": 106,
+     "name": "r2"
+    },
+    {
+     "doc": "",
+     "end": 112,
+     "kind": "def",
+     "line": 111,
+     "name": "uplift"
+    },
+    {
+     "doc": "Rate build-up for one unit of a measured item: material and labour lines, cost rate, sell rate.",
+     "end": 131,
+     "kind": "def",
+     "line": 115,
+     "name": "build_up"
+    },
+    {
+     "doc": "Job totals per material, summed first, then rounded up to whole packs (boards, lengths, bags).",
+     "end": 149,
+     "kind": "def",
+     "line": 134,
+     "name": "material_orders"
+    },
+    {
+     "doc": "The whole estimate: build-ups, quote lines, prelims, totals, VAT treatment and cost heads for the bu",
+     "end": 176,
+     "kind": "def",
+     "line": 152,
+     "name": "estimate"
+    }
+   ],
+   "doc": "Sample fit-out estimate as plain data and plain sums (W1.8). No network, no model."
   },
   "trial/odoo_company.py": {
    "defs": [],
@@ -1740,6 +2114,80 @@
      "kind": "def",
      "line": 22,
      "name": "test_mock_users_use_reserved_domain_and_cover_the_commercial_team"
+    }
+   ]
+  },
+  "tests/test_erpnext_estimate.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 22,
+     "kind": "def",
+     "line": 16,
+     "name": "test_build_up_partition_by_hand"
+    },
+    {
+     "doc": "",
+     "end": 32,
+     "kind": "def",
+     "line": 25,
+     "name": "test_estimate_totals_add_up_and_drc_charges_no_vat"
+    },
+    {
+     "doc": "",
+     "end": 41,
+     "kind": "def",
+     "line": 35,
+     "name": "test_material_orders_sum_first_then_round_up_to_packs"
+    },
+    {
+     "doc": "",
+     "end": 45,
+     "kind": "def",
+     "line": 44,
+     "name": "test_r2_rounds_half_up"
+    },
+    {
+     "doc": "",
+     "end": 55,
+     "kind": "def",
+     "line": 48,
+     "name": "test_payloads_use_site_uoms_and_fold_waste_into_bom_qty"
+    },
+    {
+     "doc": "",
+     "end": 95,
+     "kind": "def",
+     "line": 90,
+     "name": "test_ensure_is_idempotent_and_ignores_cancelled"
+    },
+    {
+     "doc": "",
+     "end": 101,
+     "kind": "def",
+     "line": 98,
+     "name": "test_run_stops_at_preflight_without_company"
+    },
+    {
+     "doc": "",
+     "end": 119,
+     "kind": "def",
+     "line": 113,
+     "name": "test_knowledge_files_load_and_have_a_date"
+    },
+    {
+     "doc": "",
+     "end": 130,
+     "kind": "def",
+     "line": 122,
+     "name": "test_gaps_have_unique_ids_severity_and_evidence"
+    },
+    {
+     "doc": "",
+     "end": 140,
+     "kind": "def",
+     "line": 133,
+     "name": "test_module_files_name_real_code"
     }
    ]
   },

@@ -1,0 +1,37 @@
+module: Projects (Project, Task, project budget)
+seen: 2026-12-04
+verified: schema   # plus source read of erpnext/projects/doctype/project/costing/ (version-16)
+doctypes:
+  - name: Project
+    key_fields: [project_name, company, customer, sales_order, status, expected_start_date, expected_end_date,
+                 cost_center, estimated_costing, total_costing_amount, total_purchase_cost, total_sales_amount,
+                 gross_margin, per_gross_margin, percent_complete_method, project_template]
+    notes: estimated_costing should hold the estimate's cost, not its sell value.
+  - name: Task
+    key_fields: [subject, project, status, exp_start_date, exp_end_date, expected_time, task_weight, parent_task, is_group]
+    notes: One task per quote line gives a place to book hours against each measured item.
+  - name: Project Template
+    key_fields: [project_type, tasks]
+    notes: Could hold a standard fit-out task list.
+steps:
+  - Project from the estimate (cost total as estimated_costing, job cost centre, dates).
+  - Sales order carries the project; then Project.sales_order is set.
+  - One Task per quote line.
+  - One Budget per cost head through the v16 project costing API.
+api:
+  - what: budgets already on the project
+    call: GET /api/method/erpnext.projects.doctype.project.costing.project_budgets.get_project_budgets?project=PROJ-0001
+  - what: create and submit a budget on one account
+    call: POST /api/method/erpnext.projects.doctype.project.costing.project_budgets.create_project_budget
+    payload: {project: PROJ-0001, account: "Materials (mock) - MIL", amount: 8270.11, action: Warn,
+              check_from: Purchase Order, split: Yearly}
+    notes: action is Stop, Warn or Ignore; check_from is Expense, Purchase Order or Material Request (later stages are checked too).
+  - what: costing tab data
+    call: GET /api/method/erpnext.projects.doctype.project.costing.project_costing.get_project_costing?project=PROJ-0001
+v16_changes:
+  - New project Costing tab and API (costing/project_costing.py, project_budgets.py, accounts.py) with ledger, commitments and budgets per project.
+  - Budget is one account per record (see accounts.yaml).
+gotchas:
+  - make_project from a sales order puts the sell value in estimated_costing (gaps G13).
+  - Timesheet labour does not post to the ledger, so budget variance misses it (v15 trial; not re-checked).
+code: [trial/erpnext_estimate.py won_bid, trial/erpnext_estimate.py budgets]

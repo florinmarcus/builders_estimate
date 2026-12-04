@@ -1,0 +1,51 @@
+# Add-on apps worth considering for the trial site, and what installing needs (W1.8).
+# Facts about each app are from research/oss-study-erpnext.md (code read 4 Dec 2026) or the page named in source.
+seen: 2026-12-04
+installed_now: [frappe 16.63.1, erpnext 16.62.0]
+how_to_install_here:
+  shell_on_server: none (no SSH, no Session Manager; parking lot P10)
+  route: >-
+    Build a custom image with frappe_docker: apps.json lists the apps (url, branch version-16); docker build with
+    images/layered/Containerfile, FRAPPE_BRANCH=version-16 and apps.json passed as a build secret; push it to a
+    registry the server can pull from; point the compose file at CUSTOM_IMAGE/CUSTOM_TAG; then on the server
+    `bench --site <site> install-app <app>` and migrate. Here that means changing trial/erpnext_aws.py user_data
+    (build or pull the image, run install-app in the create-site step) and relaunching. A build needs Docker Hub
+    and GitHub access from wherever it runs.
+  source: https://github.com/frappe/frappe_docker/blob/main/docs/02-setup/02-build-setup.md (seen 4 Dec 2026)
+  not_done: nothing installed; server unchanged.
+apps:
+  - name: BuildSuite Core
+    repo: https://github.com/BuildSuite-io/buildsuite_core
+    licence: MIT
+    fits: Rate library with history, assemblies, explode to snapshot rows, BOQ revisions, BOQ -> bid, won bid -> project with budget per work package. Closest to our estimating need.
+    misses: Waste, rounding to packs, OH&P split, NRM, UK VAT/CIS (India-first; seeds GST templates).
+    worth: high, as a study and trial install on a throwaway site
+    risk: beta; possible read leak in cost report endpoints (from reading, not confirmed); Indian chart and taxes seeded.
+  - name: Making Tax Digital (VAT)
+    repo: https://github.com/imorphr/making-tax-digital
+    licence: not stated on the marketplace page
+    fits: UK MTD VAT returns to HMRC from ERPNext; v15 and v16; free on Frappe Cloud marketplace.
+    misses: Not checked whether it maps DRC sales to the right VAT boxes.
+    worth: high once accounts are used for real; not needed for estimating
+    source: https://cloud.frappe.io/marketplace/apps/making_tax_digital (seen 4 Dec 2026)
+  - name: Frappe Assistant Core (FAC)
+    repo: https://github.com/buildswithpaul/Frappe_Assistant_Core
+    licence: AGPL-3.0
+    fits: Fuller MCP server (24 tools, audit log, signed consent for destructive calls, skills and prompt templates).
+    misses: Built-in Frappe MCP already covers CRUD and methods; FAC adds heavy dependencies; FAC Chat uses a paid cloud.
+    worth: low for now; built-in MCP first. Learn ideas, do not copy code.
+  - name: EPCForge
+    repo: https://github.com/invento-software-limited/epcforge
+    licence: MIT
+    fits: BOQ with milestones and retention fields.
+    misses: No rate analysis; budget from BOQ bug (from reading); no tests.
+    worth: low
+  - name: HRMS
+    repo: https://github.com/frappe/hrms
+    licence: GPL-3.0 (as for ERPNext; not re-checked)
+    fits: Employees, timesheet costing per employee (Activity Cost) for own labour.
+    worth: medium, only if own operatives' hours are tracked in ERPNext
+do_not_enable:
+  - Frappe Flow or any in-site AI (rule 6: no model calls from our server).
+  - FAC Chat (sends chats to a paid cloud service).
+uk_cis_app: none found open and maintained (web search 4 Dec 2026; same result as W1.1).
