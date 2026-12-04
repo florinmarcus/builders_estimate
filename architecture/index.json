@@ -148,6 +148,114 @@
    ],
    "title": "Loop: hooks and checks"
   },
+  "architecture/design/trial.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "ERP trial: ERPNext and Odoo Community (W1.1)"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Test flow"
+    },
+    {
+     "level": 2,
+     "line": 25,
+     "text": "How it was installed"
+    },
+    {
+     "level": 2,
+     "line": 48,
+     "text": "Rerun"
+    },
+    {
+     "level": 2,
+     "line": 57,
+     "text": "Where in the code"
+    }
+   ],
+   "refs": [
+    [
+     "trial/odoo_rpc.py",
+     "call"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "quote"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "rate_buildup"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "variation"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "purchase"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "sub_invoice"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "application"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "drc_sale"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "cis_suffered"
+    ],
+    [
+     "trial/odoo_scenario.py",
+     "actual_vs_budget"
+    ],
+    [
+     "trial/erpnext_scenario.py",
+     "setup"
+    ],
+    [
+     "trial/erpnext_scenario.py",
+     "quote"
+    ],
+    [
+     "trial/erpnext_scenario.py",
+     "budget"
+    ],
+    [
+     "trial/erpnext_scenario.py",
+     "sub_invoice"
+    ],
+    [
+     "trial/erpnext_scenario.py",
+     "application"
+    ],
+    [
+     "trial/erpnext_scenario.py",
+     "cis_suffered"
+    ],
+    [
+     "trial/erpnext_scenario.py",
+     "actual_vs_budget"
+    ],
+    [
+     "trial/screenshots.py",
+     "odoo_shots"
+    ],
+    [
+     "trial/screenshots.py",
+     "erpnext_shots"
+    ]
+   ],
+   "title": "ERP trial: ERPNext and Odoo Community (W1.1)"
+  },
   "architecture/flows.md": {
    "headings": [
     {
@@ -223,6 +331,42 @@
    "refs": [],
    "title": "Status"
   },
+  "requirements/trial-results.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "ERP trial results (W1.1)"
+    },
+    {
+     "level": 2,
+     "line": 8,
+     "text": "Results"
+    },
+    {
+     "level": 2,
+     "line": 32,
+     "text": "Notes"
+    },
+    {
+     "level": 2,
+     "line": 53,
+     "text": "Blocks met"
+    },
+    {
+     "level": 2,
+     "line": 61,
+     "text": "What it would take to fill each gap"
+    },
+    {
+     "level": 2,
+     "line": 79,
+     "text": "Sources"
+    }
+   ],
+   "refs": [],
+   "title": "ERP trial results (W1.1)"
+  },
   "requirements/workplan.md": {
    "headings": [
     {
@@ -246,7 +390,7 @@
    "title": "Research"
   }
  },
- "fingerprint": "2a06e303eb9b56ee",
+ "fingerprint": "eb81c6b0885b99ed",
  "flows": [
   {
    "code": "tools/",
@@ -255,6 +399,10 @@
   {
    "code": "tests/",
    "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "trial/",
+   "doc": "architecture/design/trial.md"
   }
  ],
  "modules": {
@@ -445,6 +593,373 @@
     }
    ],
    "doc": "Where is <topic>? Run it before reading code."
+  },
+  "trial/erpnext_scenario.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 26,
+     "kind": "class",
+     "line": 25,
+     "name": "ErpError"
+    },
+    {
+     "doc": "",
+     "end": 43,
+     "kind": "def",
+     "line": 29,
+     "name": "http"
+    },
+    {
+     "doc": "",
+     "end": 47,
+     "kind": "def",
+     "line": 46,
+     "name": "method"
+    },
+    {
+     "doc": "",
+     "end": 52,
+     "kind": "def",
+     "line": 50,
+     "name": "insert"
+    },
+    {
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 55,
+     "name": "get"
+    },
+    {
+     "doc": "",
+     "end": 64,
+     "kind": "def",
+     "line": 59,
+     "name": "exists"
+    },
+    {
+     "doc": "",
+     "end": 77,
+     "kind": "def",
+     "line": 67,
+     "name": "step"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 68,
+     "name": "wrap"
+    },
+    {
+     "doc": "",
+     "end": 95,
+     "kind": "def",
+     "line": 84,
+     "name": "setup"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 98,
+     "name": "account"
+    },
+    {
+     "doc": "",
+     "end": 108,
+     "kind": "def",
+     "line": 106,
+     "name": "supplier_group"
+    },
+    {
+     "doc": "",
+     "end": 115,
+     "kind": "def",
+     "line": 111,
+     "name": "item"
+    },
+    {
+     "doc": "",
+     "end": 131,
+     "kind": "def",
+     "line": 119,
+     "name": "items"
+    },
+    {
+     "doc": "",
+     "end": 143,
+     "kind": "def",
+     "line": 135,
+     "name": "rate_buildup"
+    },
+    {
+     "doc": "",
+     "end": 162,
+     "kind": "def",
+     "line": 147,
+     "name": "quote"
+    },
+    {
+     "doc": "",
+     "end": 172,
+     "kind": "def",
+     "line": 166,
+     "name": "budget"
+    },
+    {
+     "doc": "",
+     "end": 182,
+     "kind": "def",
+     "line": 176,
+     "name": "variation"
+    },
+    {
+     "doc": "",
+     "end": 201,
+     "kind": "def",
+     "line": 186,
+     "name": "purchase"
+    },
+    {
+     "doc": "",
+     "end": 227,
+     "kind": "def",
+     "line": 205,
+     "name": "sub_invoice"
+    },
+    {
+     "doc": "",
+     "end": 239,
+     "kind": "def",
+     "line": 231,
+     "name": "timesheet"
+    },
+    {
+     "doc": "",
+     "end": 264,
+     "kind": "def",
+     "line": 243,
+     "name": "application"
+    },
+    {
+     "doc": "",
+     "end": 274,
+     "kind": "def",
+     "line": 268,
+     "name": "drc_sale"
+    },
+    {
+     "doc": "",
+     "end": 289,
+     "kind": "def",
+     "line": 278,
+     "name": "cis_suffered"
+    },
+    {
+     "doc": "",
+     "end": 305,
+     "kind": "def",
+     "line": 293,
+     "name": "actual_vs_budget"
+    }
+   ],
+   "doc": "Mock fit-out scenario on a local ERPNext v15 trial, through the Frappe REST API."
+  },
+  "trial/odoo_company.py": {
+   "defs": [],
+   "doc": "Create the mock UK company (gets the l10n_uk chart) and move the admin user to it. Needs Odoo runnin"
+  },
+  "trial/odoo_rpc.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 19,
+     "kind": "class",
+     "line": 18,
+     "name": "OdooError"
+    },
+    {
+     "doc": "",
+     "end": 31,
+     "kind": "def",
+     "line": 22,
+     "name": "_rpc"
+    },
+    {
+     "doc": "",
+     "end": 38,
+     "kind": "def",
+     "line": 37,
+     "name": "call"
+    },
+    {
+     "doc": "",
+     "end": 44,
+     "kind": "def",
+     "line": 41,
+     "name": "ref"
+    }
+   ],
+   "doc": "Small JSON-RPC helper for the local Odoo 19 Community trial (mock data only)."
+  },
+  "trial/odoo_scenario.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 21,
+     "kind": "def",
+     "line": 19,
+     "name": "call"
+    },
+    {
+     "doc": "",
+     "end": 34,
+     "kind": "def",
+     "line": 24,
+     "name": "step"
+    },
+    {
+     "doc": "",
+     "end": 33,
+     "kind": "def",
+     "line": 25,
+     "name": "wrap"
+    },
+    {
+     "doc": "",
+     "end": 38,
+     "kind": "def",
+     "line": 37,
+     "name": "uom"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 41,
+     "name": "tax"
+    },
+    {
+     "doc": "",
+     "end": 49,
+     "kind": "def",
+     "line": 45,
+     "name": "account"
+    },
+    {
+     "doc": "",
+     "end": 72,
+     "kind": "def",
+     "line": 53,
+     "name": "products"
+    },
+    {
+     "doc": "",
+     "end": 96,
+     "kind": "def",
+     "line": 76,
+     "name": "rate_buildup"
+    },
+    {
+     "doc": "",
+     "end": 114,
+     "kind": "def",
+     "line": 100,
+     "name": "quote"
+    },
+    {
+     "doc": "",
+     "end": 126,
+     "kind": "def",
+     "line": 118,
+     "name": "budget"
+    },
+    {
+     "doc": "",
+     "end": 137,
+     "kind": "def",
+     "line": 130,
+     "name": "variation"
+    },
+    {
+     "doc": "",
+     "end": 160,
+     "kind": "def",
+     "line": 141,
+     "name": "purchase"
+    },
+    {
+     "doc": "",
+     "end": 184,
+     "kind": "def",
+     "line": 164,
+     "name": "sub_invoice"
+    },
+    {
+     "doc": "",
+     "end": 194,
+     "kind": "def",
+     "line": 188,
+     "name": "timesheet"
+    },
+    {
+     "doc": "",
+     "end": 214,
+     "kind": "def",
+     "line": 198,
+     "name": "application"
+    },
+    {
+     "doc": "",
+     "end": 227,
+     "kind": "def",
+     "line": 218,
+     "name": "drc_sale"
+    },
+    {
+     "doc": "",
+     "end": 243,
+     "kind": "def",
+     "line": 231,
+     "name": "cis_suffered"
+    },
+    {
+     "doc": "",
+     "end": 256,
+     "kind": "def",
+     "line": 247,
+     "name": "actual_vs_budget"
+    }
+   ],
+   "doc": "Mock fit-out scenario on a local Odoo 19 Community trial, through XML-RPC."
+  },
+  "trial/screenshots.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "def",
+     "line": 20,
+     "name": "odoo_shots"
+    },
+    {
+     "doc": "",
+     "end": 63,
+     "kind": "def",
+     "line": 43,
+     "name": "erpnext_shots"
+    },
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "def",
+     "line": 66,
+     "name": "main"
+    }
+   ],
+   "doc": "Screenshots of the mock trial records (Playwright, device scale factor 1)."
   }
  },
  "tests": {

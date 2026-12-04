@@ -7,3 +7,4 @@ fails when a Python file is not covered by a row, or a row's doc is missing.
 |---|---|
 | tools/ | architecture/design/loop.md |
 | tests/ | architecture/design/loop.md |
+| trial/ | architecture/design/trial.md |

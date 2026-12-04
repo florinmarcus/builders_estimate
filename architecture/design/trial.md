@@ -1,0 +1,68 @@
+# ERP trial: ERPNext and Odoo Community (W1.1)
+
+Can a free, open-source ERP run the estimating and commercial flow of a UK interior fit-out specialist
+subcontractor? We installed both products locally, ran the same mock job through each by API, and recorded what
+works. Results: [trial results](../../requirements/trial-results.md).
+
+## Test flow
+
+```mermaid
+flowchart LR
+    items["items in m, m2<br/>partition, ceiling, board"] --> bom["rate build-up<br/>labour + materials per unit"]
+    bom --> quote["quote"] --> so["sales order<br/>(quote accepted)"] --> job["project + budget"]
+    job --> vo["variation"]
+    job --> po["purchase order<br/>materials"] --> bill["supplier bill"]
+    job --> sub["labour-only sub invoice<br/>DRC + CIS 20%"]
+    job --> ts["timesheet hours"]
+    so --> app["application for payment<br/>measured %, less 5% retention"]
+    app --> drc["sales invoice<br/>VAT reverse charge"] --> pay["payment<br/>less CIS suffered"]
+    bill & sub & ts --> avb["actual vs budget"]
+```
+
+Each box is one scripted step. A step ends as **PASS** (built in), **WORKAROUND** (done with set-up or a trick that
+a user would have to know) or **FAIL** (missing or broken).
+
+## How it was installed
+
+```mermaid
+flowchart TB
+    subgraph container["trial container (local only, thrown away)"]
+        pg[("Postgres 16")] --- odoo["Odoo 19.0 Community<br/>from github.com/odoo/odoo"]
+        maria[("MariaDB 10.11")] --- frappe["Frappe v15 + ERPNext v15<br/>from github.com/frappe, via bench"]
+        redis[("Redis x2")] --- frappe
+    end
+    scripts["trial/*.py<br/>JSON-RPC and REST"] --> odoo & frappe
+    shots["trial/screenshots.py<br/>Playwright"] --> odoo & frappe
+```
+
+- Docker images were the first choice (`odoo:19`, `frappe/erpnext`). Docker Hub refused anonymous pulls
+  (429 Too Many Requests), so both run from official source instead.
+- ERPNext front-end assets could not be built: `yarn install` needs a package from `codeload.github.com`, which the
+  network policy of the trial container blocks (403). The server, database and REST API work; the desk UI does not
+  load. ERPNext screenshots are therefore the server-rendered print view of each record, not the screen.
+- Odoo: `trial/odoo_setup.sh` makes the database and installs the modules; `trial/odoo_company.py` adds a GB company,
+  which gets the `l10n_uk` chart, and a warehouse.
+- ERPNext: `bench new-site ... --install-app erpnext`; the set-up wizard runs inside `trial/erpnext_scenario.py`.
+- Versions seen 4 Dec 2026: Odoo 19.0 commit 32b73431; Frappe version-15 1b762ed; ERPNext version-15 377d04a.
+
+## Rerun
+
+1. Start both servers (Odoo on 8069, `bench serve` on 8000) on fresh databases.
+2. `python3 trial/odoo_company.py`, then `python3 trial/odoo_scenario.py` and `python3 trial/erpnext_scenario.py`.
+   Results go to `trial/out/*.json` (not in git).
+3. `python trial/screenshots.py` (needs Playwright) writes `architecture/img/trial/*.png`.
+
+The scenario is not idempotent: run it once per fresh database.
+
+## Where in the code
+
+Odoo: `trial/odoo_rpc.py:call`, `trial/odoo_company.py`, `trial/odoo_scenario.py:quote`,
+`trial/odoo_scenario.py:rate_buildup`, `trial/odoo_scenario.py:variation`, `trial/odoo_scenario.py:purchase`,
+`trial/odoo_scenario.py:sub_invoice`, `trial/odoo_scenario.py:application`, `trial/odoo_scenario.py:drc_sale`,
+`trial/odoo_scenario.py:cis_suffered`, `trial/odoo_scenario.py:actual_vs_budget`.
+
+ERPNext: `trial/erpnext_scenario.py:setup`, `trial/erpnext_scenario.py:quote`, `trial/erpnext_scenario.py:budget`,
+`trial/erpnext_scenario.py:sub_invoice`, `trial/erpnext_scenario.py:application`,
+`trial/erpnext_scenario.py:cis_suffered`, `trial/erpnext_scenario.py:actual_vs_budget`.
+
+Screenshots: `trial/screenshots.py:odoo_shots`, `trial/screenshots.py:erpnext_shots`.
