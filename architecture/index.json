@@ -887,48 +887,7 @@
      "text": "Sources"
     }
    ],
-   "refs": [
-    [
-     "costs/buildup.py",
-     "buildup_rate"
-    ],
-    [
-     "boq/service.py",
-     "_derived_unit_rate_str"
-    ],
-    [
-     "formula_engine.py",
-     "FormulaEvaluator"
-    ],
-    [
-     "labor_rates/rate_math.py",
-     "build_up"
-    ],
-    [
-     "waste_factors/waste_math.py",
-     "apply"
-    ],
-    [
-     "boq/service.py",
-     "_compute_total"
-    ],
-    [
-     "boq/service.py",
-     "_calculate_markup_amounts"
-    ],
-    [
-     "ai/prompts.py",
-     "PLAN_READ_VISION_PROMPT"
-    ],
-    [
-     "cost_match/matcher.py",
-     "score_match"
-    ],
-    [
-     "cost_plan/engine.py",
-     "build_nrm1_cost_plan"
-    ]
-   ],
+   "refs": [],
    "title": "How two open-source estimating projects work: Bidwright and OpenConstructionERP"
   },
   "research/trials-and-anthropic-lists.md": {
@@ -1003,7 +962,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "beec1ce0f27ead55",
+ "fingerprint": "9914de9b9e229e15",
  "flows": [
   {
    "code": "tools/",

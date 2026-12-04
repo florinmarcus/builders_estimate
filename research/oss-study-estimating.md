@@ -241,9 +241,9 @@ converter is proprietary freeware, not AGPL (`NOTICE`).
 ### 4.3 How a quantity becomes a price
 
 1. **Quantity** from take-off, a CAD/BIM quantity link, an import (Excel, GAEB, PDF) or typing. Stored to 4 dp.
-2. **Unit rate from a cost item** (`costs/buildup.py:buildup_rate`): sum over component rows of `cost`, or else
+2. **Unit rate from a cost item** (`costs/buildup.py` → `buildup_rate`): sum over component rows of `cost`, or else
    `quantity x unit_rate` (missing quantity = 1), rounded half up to 2 dp. Items with variants have no single rate.
-3. **Unit rate from resource rows** (`boq/service.py:_derived_unit_rate_str`): per-unit rows give
+3. **Unit rate from resource rows** (`boq/service.py` → `_derived_unit_rate_str`): per-unit rows give
    `sum(qty x rate)`; whole-position rows give `sum / position quantity`. FX converts each row to the project
    currency.
 4. **Assembly** (`assemblies/service.py`):
@@ -252,18 +252,18 @@ converter is proprietary freeware, not AGPL (`NOTICE`).
      `+ rental_days x fuel_cost`.
    - `_compute_assembly_total`: `sum(component totals) x bid_factor`.
    - Applied to a BoQ: `effective_rate = total_rate x regional_factor` (if a region is set), then FX.
-   - Quantities can come from `formula_engine.py:FormulaEvaluator` (`${height} * ${length}`, `if()`, `lookup()`),
+   - Quantities can come from `formula_engine.py` → `FormulaEvaluator` (`${height} * ${length}`, `if()`, `lookup()`),
      a hand-written safe parser.
-5. **Labour rate** (`labor_rates/rate_math.py:build_up`, `crew_rate`):
+5. **Labour rate** (`labor_rates/rate_math.py` → `build_up`, `crew_rate`):
    `all_in_rate = base_wage + sum(base_wage x pct / 100) + sum(fixed)`. Percentages are not compounded. Crew:
    `total = sum(count x all_in_rate)`, `blended = total / headcount`. Decimal, half up at 2 dp.
-6. **Waste** (`waste_factors/waste_math.py:apply`, `batch_net_to_gross`): `gross = net x factor` (factor >= 1),
+6. **Waste** (`waste_factors/waste_math.py` → `apply`, `batch_net_to_gross`): `gross = net x factor` (factor >= 1),
    factor looked up by category, 4 dp half up; unmatched categories use 1.0 and are flagged.
 7. **Cutting** (`cutting/linear.py`, `cutting/sheet.py`): 1D cutting stock (first-fit decreasing, swaps, small
    branch and bound) and 2D guillotine sheet packing (largest pieces first, best area fit, kerf, trim, grain lock,
    offcuts reused). Purpose stated: "Replaces a flat waste percentage with a measured one".
-8. **Position total** (`boq/service.py:_compute_total`): `quantity x unit_rate`, 4 dp, banker's rounding.
-9. **Markup cascade** (`boq/service.py:_calculate_markup_amounts`): in order; base = direct cost, or direct cost +
+8. **Position total** (`boq/service.py` → `_compute_total`): `quantity x unit_rate`, 4 dp, banker's rounding.
+9. **Markup cascade** (`boq/service.py` → `_calculate_markup_amounts`): in order; base = direct cost, or direct cost +
    preceding markups for `cumulative` / `subtotal`; tax lines exclude tax-inclusive costs. Types: percentage
    (`base x pct / 100`), fixed, banded (rate table), escalation (`base x (index factor - 1)`). Rollup quantised to
    2 dp half up (`_round_currency`). A second engine (`methodology.cascade`) rounds each step and is knowingly not
@@ -280,7 +280,7 @@ converter is proprietary freeware, not AGPL (`NOTICE`).
   wall edges; counts left out on scans on purpose.
 - **Scale** (`takeoff/scale_detect.py`): reads "SCALE 1:100" style notes from the text layer; a one-click
   calibration the user confirms.
-- **Vision LLM** (`takeoff/plan_read.py` + `ai/prompts.py:PLAN_READ_VISION_PROMPT`): the model proposes a scale
+- **Vision LLM** (`takeoff/plan_read.py` + `ai/prompts.py` → `PLAN_READ_VISION_PROMPT`): the model proposes a scale
   reference, room polygons and symbol points in 0-1 coordinates; code recomputes area (shoelace), checks
   self-intersection and scale plausibility. The prompt tells the model to treat text in the image as labels, not
   instructions.
@@ -302,7 +302,7 @@ converter is proprietary freeware, not AGPL (`NOTICE`).
     The service rule is: the model "NEVER invents a unit rate or a code" (`ai_estimator/service.py`).
   - `boq/ai_prompts.py`: improve a description, suggest missing prerequisite items, check scope, escalate a rate.
 - **Matching**:
-  - `cost_match/matcher.py:score_match` (no AI): accent folding, multilingual synonym concepts, unit families.
+  - `cost_match/matcher.py` → `score_match` (no AI): accent folding, multilingual synonym concepts, unit families.
     `base = 0.65 x query_coverage + 0.35 x term_overlap`; `confidence = base x unit_factor` (0.55 on a unit
     mismatch). Green >= 0.75, review >= 0.45.
   - `costs/matcher.py`: rapidfuzz lexical, optional semantic, hybrid `0.6 x lexical + 0.4 x semantic`.
@@ -321,7 +321,7 @@ converter is proprietary freeware, not AGPL (`NOTICE`).
   final account templates with a CIS deduction line.
 - `tax_withholding/data.py`: UK CIS (materials and VAT excluded from the deduction) and the VAT domestic reverse
   charge with invoice wording.
-- `cost_plan/engine.py:build_nrm1_cost_plan` and `cost_plan/data/nrm1_elements.json`: regroups bill lines into NRM 1
+- `cost_plan/engine.py` → `build_nrm1_cost_plan` and `cost_plan/data/nrm1_elements.json`: regroups bill lines into NRM 1
   groups and elements by the line's or its parent's code; group 0 kept apart from groups 1-8.
 - `app/core/validation/rules/__init__.py`: NRM rules (classification required, valid element, completeness, base
   date, cost-plan stage, contractor costs present, risk allowance present) and UK rules (contract form, payment
