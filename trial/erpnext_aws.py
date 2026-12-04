@@ -51,9 +51,9 @@ curl -sSfL {PWD_YML} -o pwd.yml
 set +x  # keep passwords out of the console log
 DBPW=$(openssl rand -hex 24)
 sed -i "s/_ROOT_PASSWORD: admin/_ROOT_PASSWORD: $DBPW/; s/--db-root-password=admin/--db-root-password=$DBPW/" pwd.yml
-test "$(grep -c ': admin$\\|=admin ' pwd.yml)" = 0  # no default password left
 sed -i "s/--admin-password=admin/--admin-password={start_password}/" pwd.yml
 sed -i 's/- "8080:8080"/- "127.0.0.1:8080:8080"/' pwd.yml
+test "$(grep -c ': admin$\\|=admin ' pwd.yml)" = 0  # no default password left
 set -x
 df -h /
 docker compose -p erpnext -f pwd.yml pull --quiet
