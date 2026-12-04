@@ -66,3 +66,32 @@ ERPNext: `trial/erpnext_scenario.py:setup`, `trial/erpnext_scenario.py:quote`, `
 `trial/erpnext_scenario.py:cis_suffered`, `trial/erpnext_scenario.py:actual_vs_budget`.
 
 Screenshots: `trial/screenshots.py:odoo_shots`, `trial/screenshots.py:erpnext_shots`.
+
+## ERPNext v16 on AWS (W1.7)
+
+A second, web-reachable ERPNext for hands-on use and for connecting Claude (Frappe's MCP connector). Mock data only.
+One throwaway server; delete it when the trial ends.
+
+```mermaid
+flowchart LR
+    you["browser / Claude connector"] -->|HTTPS| caddy["Caddy<br/>Let's Encrypt cert"]
+    subgraph ec2["EC2 t3.large, eu-west-2, default VPC<br/>firewall: 80 and 443 only, no SSH"]
+        caddy -->|127.0.0.1:8080| fe["ERPNext v16<br/>Frappe pwd.yml, Docker"]
+        fe --- db[("MariaDB")] & rd[("Redis x2")]
+    end
+    ssm[("Parameter Store<br/>/builders-lab/erpnext-trial/")] -.->|admin password| script["trial/erpnext_aws.py"]
+    script -->|launch, status, rotate, teardown| ec2
+```
+
+- Address: `erpnext.<ip-with-dashes>.sslip.io`. sslip.io maps the name to the fixed IP, so no domain is needed.
+- The start-up script installs Docker, Frappe's official `pwd.yml` (ERPNext v16.62.0 images) and Caddy. The
+  database password is made on the server and never leaves it. ERPNext listens on localhost only.
+- The start-up password is one-time: it sits in the user-data, so `rotate` swaps it for the password kept in
+  Parameter Store and deletes the one-time copy.
+- Limits of the AWS user: no IAM (so no Session Manager role), no Route 53, no price API. Changes go through the
+  start-up script or the web API; to change the server, tear it down and launch again.
+- Frappe Flow (AI inside ERPNext) stays off: rule 6, no model calls from our server.
+- Cost estimate (not checked against the price API): about £55-70 a month while running.
+
+Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
+`trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`.

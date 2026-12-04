@@ -178,6 +178,11 @@
      "level": 2,
      "line": 57,
      "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 70,
+     "text": "ERPNext v16 on AWS (W1.7)"
     }
    ],
    "refs": [
@@ -256,6 +261,26 @@
     [
      "trial/screenshots.py",
      "erpnext_shots"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "launch"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "user_data"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "status"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "rotate"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "teardown"
     ]
    ],
    "title": "ERP trial: ERPNext and Odoo Community (W1.1)"
@@ -962,7 +987,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "9914de9b9e229e15",
+ "fingerprint": "872698db94910d0d",
  "flows": [
   {
    "code": "tools/",
@@ -1165,6 +1190,95 @@
     }
    ],
    "doc": "Where is <topic>? Run it before reading code."
+  },
+  "trial/erpnext_aws.py": {
+   "defs": [
+    {
+     "doc": "Public name for the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certificate.",
+     "end": 31,
+     "kind": "def",
+     "line": 29,
+     "name": "hostname"
+    },
+    {
+     "doc": "Start-up script: Docker + Frappe's official pwd.yml (ERPNext v16), Caddy in front for HTTPS.",
+     "end": 58,
+     "kind": "def",
+     "line": 34,
+     "name": "user_data"
+    },
+    {
+     "doc": "",
+     "end": 63,
+     "kind": "def",
+     "line": 61,
+     "name": "_ec2"
+    },
+    {
+     "doc": "",
+     "end": 68,
+     "kind": "def",
+     "line": 66,
+     "name": "_ssm"
+    },
+    {
+     "doc": "",
+     "end": 72,
+     "kind": "def",
+     "line": 71,
+     "name": "_tags"
+    },
+    {
+     "doc": "Resources made by this script, found by tag.",
+     "end": 82,
+     "kind": "def",
+     "line": 75,
+     "name": "_find"
+    },
+    {
+     "doc": "",
+     "end": 114,
+     "kind": "def",
+     "line": 85,
+     "name": "launch"
+    },
+    {
+     "doc": "",
+     "end": 121,
+     "kind": "def",
+     "line": 117,
+     "name": "_site"
+    },
+    {
+     "doc": "",
+     "end": 136,
+     "kind": "def",
+     "line": 124,
+     "name": "status"
+    },
+    {
+     "doc": "",
+     "end": 143,
+     "kind": "def",
+     "line": 139,
+     "name": "_login"
+    },
+    {
+     "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
+     "end": 157,
+     "kind": "def",
+     "line": 146,
+     "name": "rotate"
+    },
+    {
+     "doc": "",
+     "end": 175,
+     "kind": "def",
+     "line": 160,
+     "name": "teardown"
+    }
+   ],
+   "doc": "ERPNext v16 trial server on AWS (W1.7). Mock data only; one EC2, thrown away after the trial."
   },
   "trial/erpnext_scenario.py": {
    "defs": [
@@ -1535,6 +1649,24 @@
   }
  },
  "tests": {
+  "tests/test_erpnext_aws.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 10,
+     "kind": "def",
+     "line": 9,
+     "name": "test_hostname_maps_ip_to_sslip"
+    },
+    {
+     "doc": "",
+     "end": 19,
+     "kind": "def",
+     "line": 13,
+     "name": "test_user_data_binds_localhost_and_replaces_default_passwords"
+    }
+   ]
+  },
   "tests/test_tools.py": {
    "tests": [
     {

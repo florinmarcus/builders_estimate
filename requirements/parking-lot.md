@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P9
+Next free: P11
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -13,3 +13,5 @@ Next free: P9
 | P6 | Trial scenario is not idempotent; it needs a fresh database per run | one-off trial |
 | P7 | Odoo Enterprise (CIS return, MTD, budgets) not tested | Enterprise needs a licence |
 | P8 | Our take-off measures to NRM 1 (cost plans). The firm prices main contractors' NRM 2 bills. No NRM 2 take-off or bill reading yet | ask the firm first (Q5, Q6 in [questions](questions-for-firm.md)); builders-takeoff repo not checked |
+| P9 | ERPNext AWS trial server costs about £55-70 a month while it runs | tear down with `trial/erpnext_aws.py teardown` when the trial ends (Florin's call) |
+| P10 | No shell on the ERPNext trial server: the AWS user cannot make an IAM role for Session Manager, and SSH is closed | needs an IAM role from an account admin, if a shell is ever needed |
