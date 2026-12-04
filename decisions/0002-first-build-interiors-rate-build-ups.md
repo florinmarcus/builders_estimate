@@ -4,8 +4,11 @@ Status: proposed (4 Dec 2026), waiting for Florin's yes
 
 ## Context
 
-- Research (`research/estimating-tools.md` section 3): no UK manufacturer tool found that turns m and m2 into boards,
-  studs, track, grid and fixings. Firms appear to do it in spreadsheets (a guess, not sourced).
+- Research W1.2 said no UK tool turns m and m2 into boards, studs, track and fixings. **W1.3 found that wrong**
+  (`research/interiors-tools-landscape.md`): Quofix (£49.99/mo, British Gypsum, Knauf, Siniat systems), Nexley (AI,
+  £799/mo), KOPE (layout from a model), Drywall Easy Estimate (Excel), free merchant calculators. What still holds: no
+  live, free UK manufacturer tool that also gives labour. So the engine is not unique; its edge must be reading the
+  tender pack and BoQ with Claude, the firm's own rates and library, and handing over to the job budget.
 - AI take-off is already sold (Kreo, Togal). Raw metres alone are not our edge.
 - The ERP trial (W1.1) left the ERP choice open. Variations, applications, retention and CIS need custom work in
   either. That is post-contract; the bid comes first.
@@ -39,7 +42,7 @@ flowchart LR
 
 ## Options considered
 
-- **Rate build-ups first (chosen).** Fills the gap research found; sits right after builders-takeoff; needs no ERP.
+- **Rate build-ups first (chosen).** Core of every priced line; rivals exist (Quofix, Nexley), so demo them first; sits right after builders-takeoff; needs no ERP.
 - **BoQ pricing first.** Needs rates to price with; the build-up engine is under it anyway. Comes second.
 - **ERP custom apps first (variations, applications, CIS).** Post-contract; ERP not chosen; CIS carries HMRC risk.
 - **Better AI take-off.** Head-on with Kreo and Togal; no clear edge.

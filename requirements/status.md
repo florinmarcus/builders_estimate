@@ -13,4 +13,9 @@ applications for payment, notices, retention or CIS without custom work. ERPNext
 has the UK VAT chart with domestic reverse charge. ERPNext desk UI not tested (P2).
 [Trial results](trial-results.md).
 
-Next: decide what to build first (Florin).
+W1.3 (4 Dec 2026): market scan. The "no UK tool" claim was wrong: Quofix, Nexley, KOPE and merchant calculators turn
+m and m2 into materials. ERPNext v16.60 has Frappe Flow (AI, alpha/beta, bring your own key; Anthropic is one
+provider) and an MCP server; no Anthropic sponsorship found. Bluebeam Max links Claude via MCP.
+[Landscape](../research/interiors-tools-landscape.md).
+
+Next: Florin decides on ADR 0002 (proposed); demos of Quofix and Nexley; the firm's documents and estimates.

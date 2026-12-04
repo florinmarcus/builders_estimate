@@ -316,17 +316,17 @@
     },
     {
      "level": 2,
-     "line": 15,
+     "line": 18,
      "text": "Decision"
     },
     {
      "level": 2,
-     "line": 40,
+     "line": 43,
      "text": "Options considered"
     },
     {
      "level": 2,
-     "line": 47,
+     "line": 50,
      "text": "Consequences"
     }
    ],
@@ -565,9 +565,95 @@
    ],
    "refs": [],
    "title": "Estimating and bidding after the take-off: research"
+  },
+  "research/interiors-tools-landscape.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Interiors tools landscape: quantities to materials, AI estimating, open ERPs with AI"
+    },
+    {
+     "level": 2,
+     "line": 16,
+     "text": "1. Summary table"
+    },
+    {
+     "level": 2,
+     "line": 50,
+     "text": "2. Method"
+    },
+    {
+     "level": 2,
+     "line": 88,
+     "text": "3. Question A: quantities to materials and labour"
+    },
+    {
+     "level": 3,
+     "line": 90,
+     "text": "3.1 Manufacturers"
+    },
+    {
+     "level": 3,
+     "line": 103,
+     "text": "3.2 Merchants and distributors"
+    },
+    {
+     "level": 3,
+     "line": 115,
+     "text": "3.3 Software that does it"
+    },
+    {
+     "level": 3,
+     "line": 124,
+     "text": "3.4 The \"no UK manufacturer tool\" claim"
+    },
+    {
+     "level": 2,
+     "line": 140,
+     "text": "4. Question B: ERPNext (Frappe) and AI, and any link to Anthropic"
+    },
+    {
+     "level": 3,
+     "line": 171,
+     "text": "4.1 Other open-source ERPs and estimating tools with AI"
+    },
+    {
+     "level": 2,
+     "line": 186,
+     "text": "5. Question C: AI estimating beyond take-off"
+    },
+    {
+     "level": 2,
+     "line": 205,
+     "text": "6. Corrections to estimating-tools.md"
+    },
+    {
+     "level": 2,
+     "line": 216,
+     "text": "7. Gaps that remain"
+    },
+    {
+     "level": 2,
+     "line": 226,
+     "text": "8. Worth a demo"
+    },
+    {
+     "level": 2,
+     "line": 234,
+     "text": "9. What our product could still add"
+    },
+    {
+     "level": 2,
+     "line": 245,
+     "text": "Sources (all seen 4 Dec 2026)"
+    }
+   ],
+   "refs": [],
+   "title": "Interiors tools landscape: quantities to materials, AI estimating, open ERPs with AI"
   }
  },
- "fingerprint": "2eade174ff0b26f4",
+ "fingerprint": "19498127a6d4b3a3",
  "flows": [
   {
    "code": "tools/",
