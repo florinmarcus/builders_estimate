@@ -17,3 +17,11 @@ def test_user_data_binds_localhost_and_replaces_default_passwords():
     assert "--admin-password=start123" in ud
     assert "MYSQL_ROOT_PASSWORD: $DBPW" in ud
     assert "erpnext.1-2-3-4.sslip.io {" in ud
+
+
+def test_mock_users_use_reserved_domain_and_cover_the_commercial_team():
+    import erpnext_users
+    emails = [erpnext_users.email(k) for k in erpnext_users.USERS]
+    assert all(e.endswith("@example.invalid") for e in emails)
+    for role in ("commercial.manager", "qs", "estimator", "buyer", "procurement.manager", "learning.agent"):
+        assert role in erpnext_users.USERS

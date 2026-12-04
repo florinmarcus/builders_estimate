@@ -281,6 +281,14 @@
     [
      "trial/erpnext_aws.py",
      "teardown"
+    ],
+    [
+     "trial/erpnext_users.py",
+     "setup_company"
+    ],
+    [
+     "trial/erpnext_users.py",
+     "make_users"
     ]
    ],
    "title": "ERP trial: ERPNext and Odoo Community (W1.1)"
@@ -987,7 +995,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "872698db94910d0d",
+ "fingerprint": "4ba60b1f6965a19f",
  "flows": [
   {
    "code": "tools/",
@@ -1202,79 +1210,79 @@
     },
     {
      "doc": "Start-up script: Docker + Frappe's official pwd.yml (ERPNext v16), Caddy in front for HTTPS.",
-     "end": 58,
+     "end": 64,
      "kind": "def",
      "line": 34,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 63,
+     "end": 69,
      "kind": "def",
-     "line": 61,
+     "line": 67,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 68,
+     "end": 74,
      "kind": "def",
-     "line": 66,
+     "line": 72,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 72,
+     "end": 78,
      "kind": "def",
-     "line": 71,
+     "line": 77,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 82,
+     "end": 88,
      "kind": "def",
-     "line": 75,
+     "line": 81,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 114,
+     "end": 120,
      "kind": "def",
-     "line": 85,
+     "line": 91,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 121,
+     "end": 127,
      "kind": "def",
-     "line": 117,
+     "line": 123,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 136,
+     "end": 142,
      "kind": "def",
-     "line": 124,
+     "line": 130,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 143,
+     "end": 149,
      "kind": "def",
-     "line": 139,
+     "line": 145,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 157,
+     "end": 163,
      "kind": "def",
-     "line": 146,
+     "line": 152,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 175,
+     "end": 181,
      "kind": "def",
-     "line": 160,
+     "line": 166,
      "name": "teardown"
     }
    ],
@@ -1452,6 +1460,67 @@
     }
    ],
    "doc": "Mock fit-out scenario on a local ERPNext v15 trial, through the Frappe REST API."
+  },
+  "trial/erpnext_users.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 37,
+     "kind": "def",
+     "line": 36,
+     "name": "email"
+    },
+    {
+     "doc": "Logged-in REST session as Administrator.",
+     "end": 63,
+     "kind": "class",
+     "line": 40,
+     "name": "Site"
+    },
+    {
+     "doc": "",
+     "end": 46,
+     "kind": "def",
+     "line": 43,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 48,
+     "name": "call"
+    },
+    {
+     "doc": "",
+     "end": 63,
+     "kind": "def",
+     "line": 58,
+     "name": "exists"
+    },
+    {
+     "doc": "",
+     "end": 73,
+     "kind": "def",
+     "line": 66,
+     "name": "setup_company"
+    },
+    {
+     "doc": "",
+     "end": 94,
+     "kind": "def",
+     "line": 76,
+     "name": "make_users"
+    },
+    {
+     "doc": "",
+     "end": 102,
+     "kind": "def",
+     "line": 97,
+     "name": "main"
+    }
+   ],
+   "doc": "Company set-up and mock users on the ERPNext AWS trial site (W1.7). Mock data only; no real names."
   },
   "trial/odoo_company.py": {
    "defs": [],
@@ -1664,6 +1733,13 @@
      "kind": "def",
      "line": 13,
      "name": "test_user_data_binds_localhost_and_replaces_default_passwords"
+    },
+    {
+     "doc": "",
+     "end": 27,
+     "kind": "def",
+     "line": 22,
+     "name": "test_mock_users_use_reserved_domain_and_cover_the_commercial_team"
     }
    ]
   },

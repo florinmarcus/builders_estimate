@@ -94,4 +94,4 @@ flowchart LR
 - Cost estimate (not checked against the price API): about £55-70 a month while running.
 
 Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
-`trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`.
+`trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.

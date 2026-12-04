@@ -38,7 +38,11 @@ def user_data(host: str, start_password: str) -> str:
     """
     return f"""#!/bin/bash
 set -euxo pipefail
+exec > >(tee -a /dev/console) 2>&1
 export DEBIAN_FRONTEND=noninteractive
+growpart /dev/nvme0n1 1 || true
+resize2fs /dev/nvme0n1p1 || true
+df -h / ; lsblk
 apt-get update
 apt-get install -y docker.io docker-compose-v2 caddy openssl curl
 systemctl enable --now docker
@@ -48,7 +52,9 @@ DBPW=$(openssl rand -hex 24)
 sed -i "s/MYSQL_ROOT_PASSWORD: admin/MYSQL_ROOT_PASSWORD: $DBPW/; s/--db-root-password=admin/--db-root-password=$DBPW/" pwd.yml
 sed -i "s/--admin-password=admin/--admin-password={start_password}/" pwd.yml
 sed -i 's/- "8080:8080"/- "127.0.0.1:8080:8080"/' pwd.yml
+df -h /
 docker compose -p erpnext -f pwd.yml up -d
+df -h / ; docker system df
 cat > /etc/caddy/Caddyfile <<'EOF'
 {host} {{
     reverse_proxy 127.0.0.1:8080
