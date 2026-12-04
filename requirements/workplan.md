@@ -12,3 +12,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.6 | Research: static code study of open-source ERPNext pieces (Frappe MCP, Flow, EPCForge, BuildSuite Core, Frappe Assistant Core) ([study](../research/oss-study-erpnext.md)) | research worker | done |
 | W1.5 | Research: static code study of open-source estimating tools Bidwright and OpenConstructionERP ([study](../research/oss-study-estimating.md)) | research worker | done |
 | W1.7 | ERPNext v16 trial server on AWS: one EC2, Docker, HTTPS, mock data; script to launch, check, rotate password, tear down ([trial](../architecture/design/trial.md)) | manager | in progress |
+| W1.8 | Learning agent: learn ERPNext v16 estimating modules on the AWS trial site, build a complete sample estimate, check MCP and add-on apps, store learnings in a structured form | learning worker | in progress |
