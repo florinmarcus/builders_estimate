@@ -35,3 +35,9 @@ def test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash():
     assert "OE_BIND=127.0.0.1" in ud and "API_PUBLIC_PORT=127.0.0.1:3001" in ud
     assert "set-config host_name https://erpnext.1-2-3-4.sslip.io" in ud
     assert subprocess.run(["bash", "-n"], input=ud, text=True).returncode == 0
+
+
+def test_user_data_trusts_caddy_https_header_for_oauth_links():
+    ud = erpnext_aws.user_data("1.2.3.4", "start123")
+    assert 'FORWARDED_ALLOW_IPS: "*"' in ud  # gunicorn trusts nginx's X-Forwarded-Proto
+    assert 'TRUST_UPSTREAM_FORWARDED_PROTO: "on"' in ud  # nginx keeps Caddy's https

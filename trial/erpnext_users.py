@@ -44,9 +44,12 @@ class Site:
     """Logged-in REST session as Administrator."""
 
     def __init__(self, url: str, password: str):
-        self.url = url
+        self.url, self.password = url, password
+        self.login()
+
+    def login(self) -> None:
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
-        self.call("POST", "/api/method/login", {"usr": "Administrator", "pwd": password})
+        self.call("POST", "/api/method/login", {"usr": "Administrator", "pwd": self.password})
 
     def call(self, method: str, path: str, data=None):
         body = json.dumps(data).encode() if data is not None else None
@@ -66,16 +69,32 @@ class Site:
             return False
 
 
+def _reset_setup_flags(site: Site) -> None:
+    """Mark set-up as not done, so the wizard runs its stages again."""
+    site.call("POST", "/api/method/frappe.client.set_value", {"doctype": "System Settings", "name": "System Settings",
+                                                              "fieldname": "setup_complete", "value": 0})
+    for app in site.call("GET", "/api/resource/Installed%20Application")["data"]:
+        site.call("POST", "/api/method/frappe.client.set_value", {"doctype": "Installed Application",
+                                                                  "name": app["name"],
+                                                                  "fieldname": "is_setup_complete", "value": 0})
+
+
 def setup_company(site: Site, admin_password: str) -> None:
-    if site.exists("Company", COMPANY):
-        return
-    site.call("POST", "/api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete", {"args": {
-        "language": "English", "country": "United Kingdom", "timezone": "Europe/London", "currency": "GBP",
-        "full_name": "Trial Admin", "email": "trial.admin@example.com", "password": admin_password,
-        "company_name": COMPANY, "company_abbr": ABBR, "chart_of_accounts": "Standard",
-        "fy_start_date": "2026-04-01", "fy_end_date": "2027-03-31", "setup_demo": 0}})
-    if not site.exists("Company", COMPANY):  # the wizard can answer "ok" and still leave no company
-        raise RuntimeError("set-up wizard ran but no company exists; see the site's Error Log")
+    # On a fresh v16 site the first wizard run can answer "ok", mark set-up done and still make no company
+    # (seen twice, Dec 2026). A second run after resetting the flags works.
+    for attempt in range(2):
+        if site.exists("Company", COMPANY):
+            return
+        if attempt:
+            _reset_setup_flags(site)
+        site.call("POST", "/api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete", {"args": {
+            "language": "English", "country": "United Kingdom", "timezone": "Europe/London", "currency": "GBP",
+            "full_name": "Trial Admin", "email": "trial.admin@example.com", "password": admin_password,
+            "company_name": COMPANY, "company_abbr": ABBR, "chart_of_accounts": "Standard",
+            "fy_start_date": "2026-04-01", "fy_end_date": "2027-03-31", "setup_demo": 0}})
+        site.login()  # the wizard switches the session to the new trial admin user
+    if not site.exists("Company", COMPANY):
+        raise RuntimeError("set-up wizard ran twice but no company exists; see the site's Error Log")
 
 
 def make_users(site: Site, ssm) -> list:

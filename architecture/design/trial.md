@@ -111,11 +111,16 @@ flowchart LR
 - Treat both as untrusted code: mock data only, no AWS keys or other secrets on the server.
 - AI: no API keys are on the server. Bidwright ships a small local embedding model (Ollama). Florin agreed to try
   all three tools on the trial server (5 Dec 2026); this is a trial-only exception to rule 6, gone at teardown.
-- The start-up script also sets ERPNext's `host_name` to its https address, so the MCP login links use https (P12).
-- Rebuilding wipes ERPNext data; `trial/erpnext_users.py` and `trial/erpnext_estimate.py` rebuild it.
+- MCP login links (P12): Caddy ends TLS and sends `X-Forwarded-Proto: https`. Frappe's nginx passes it on only with
+  `TRUST_UPSTREAM_FORWARDED_PROTO=on`, and gunicorn trusts it only from listed IPs (`FORWARDED_ALLOW_IPS`; the
+  backend port is open only inside Docker, so `*` is safe). The start-up script sets both, plus `host_name`.
+- `rebuild` makes a new server from the current script and keeps the IP, so links stay the same. It wipes the
+  data; then run `rotate`, `trial/erpnext_users.py` and `trial/erpnext_estimate.py`.
+- Set-up wizard quirk (v16, seen twice): the first run can answer "ok" and leave no company. `setup_company`
+  resets the "set-up done" flags and runs it once more, logging back in as Administrator after each run.
 
 Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
-`trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
+`trial/erpnext_aws.py:rebuild`, `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
 
 ## Sample estimate on ERPNext v16 (W1.8)
 

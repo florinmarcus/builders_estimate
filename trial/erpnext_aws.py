@@ -1,6 +1,7 @@
 """Shared trial server on AWS: ERPNext v16, OpenConstructionERP, Bidwright (W1.7, W1.9). Mock data only; one EC2, thrown away after the trial.
 
   python3 trial/erpnext_aws.py launch     # fixed IP, firewall group, server; prints the web address
+  python3 trial/erpnext_aws.py rebuild    # new server from this script, same IP (data lost; re-run set-up)
   python3 trial/erpnext_aws.py status     # server state and whether the site answers
   python3 trial/erpnext_aws.py rotate     # swap the start-up password for the one in Parameter Store
   python3 trial/erpnext_aws.py teardown   # delete server, IP and group (by tag)
@@ -82,6 +83,9 @@ DBPW=$(openssl rand -hex 24)
 sed -i "s/_ROOT_PASSWORD: admin/_ROOT_PASSWORD: $DBPW/; s/--db-root-password=admin/--db-root-password=$DBPW/" pwd.yml
 sed -i "s/--admin-password=admin/--admin-password={start_password}/" pwd.yml
 sed -i 's/- "8080:8080"/- "127.0.0.1:8080:8080"/' pwd.yml
+# Caddy ends TLS: trust its X-Forwarded-Proto in nginx and gunicorn, so ERPNext makes https links (P12)
+sed -i '/^  backend:/,/^  [a-z]/ s/^      DB_HOST: db$/&\\n      FORWARDED_ALLOW_IPS: "*"/; s/^      FRAPPE_SITE_NAME_HEADER: frontend$/&\\n      TRUST_UPSTREAM_FORWARDED_PROTO: "on"/' pwd.yml
+test "$(grep -c 'FORWARDED_ALLOW_IPS: "\\*"\\|TRUST_UPSTREAM_FORWARDED_PROTO: "on"' pwd.yml)" = 2
 test "$(grep -c ': admin$\\|=admin ' pwd.yml)" = 0  # no default password left
 set -x
 docker compose -p erpnext -f pwd.yml pull --quiet
@@ -219,12 +223,24 @@ def rotate() -> None:
     print("rotated")
 
 
-def teardown() -> None:
-    ec2 = _ec2()
-    found = _find(ec2)
+def _terminate(ec2, found: dict) -> None:
     if found["instance"]:
         ec2.terminate_instances(InstanceIds=[found["instance"]["InstanceId"]])
         ec2.get_waiter("instance_terminated").wait(InstanceIds=[found["instance"]["InstanceId"]])
+
+
+def rebuild() -> str:
+    """New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:
+    run rotate, erpnext_users.py and erpnext_estimate.py again afterwards."""
+    ec2 = _ec2()
+    _terminate(ec2, _find(ec2))
+    return launch()
+
+
+def teardown() -> None:
+    ec2 = _ec2()
+    found = _find(ec2)
+    _terminate(ec2, found)
     if found["eip"]:
         ec2.release_address(AllocationId=found["eip"]["AllocationId"])
     if found["sg"]:
@@ -238,7 +254,7 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    cmds = {"launch": launch, "status": status, "rotate": rotate, "teardown": teardown}
+    cmds = {"launch": launch, "rebuild": rebuild, "status": status, "rotate": rotate, "teardown": teardown}
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         raise SystemExit(__doc__)
     cmds[sys.argv[1]]()

@@ -191,7 +191,7 @@
     },
     {
      "level": 2,
-     "line": 120,
+     "line": 125,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -283,6 +283,10 @@
     [
      "trial/erpnext_aws.py",
      "status"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "rebuild"
     ],
     [
      "trial/erpnext_aws.py",
@@ -1117,7 +1121,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "069f0cd3fd54eed4",
+ "fingerprint": "197fb38f177dde9a",
  "flows": [
   {
    "code": "tools/",
@@ -1325,86 +1329,100 @@
    "defs": [
     {
      "doc": "Public name for one app on the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certifi",
-     "end": 37,
+     "end": 38,
      "kind": "def",
-     "line": 35,
+     "line": 36,
      "name": "hostname"
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 120,
+     "end": 124,
      "kind": "def",
-     "line": 40,
+     "line": 41,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 125,
+     "end": 129,
      "kind": "def",
-     "line": 123,
+     "line": 127,
      "name": "_ec2"
-    },
-    {
-     "doc": "",
-     "end": 130,
-     "kind": "def",
-     "line": 128,
-     "name": "_ssm"
     },
     {
      "doc": "",
      "end": 134,
      "kind": "def",
-     "line": 133,
+     "line": 132,
+     "name": "_ssm"
+    },
+    {
+     "doc": "",
+     "end": 138,
+     "kind": "def",
+     "line": 137,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 144,
+     "end": 148,
      "kind": "def",
-     "line": 137,
+     "line": 141,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 176,
+     "end": 180,
      "kind": "def",
-     "line": 147,
+     "line": 151,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 183,
+     "end": 187,
      "kind": "def",
-     "line": 179,
+     "line": 183,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 198,
+     "end": 202,
      "kind": "def",
-     "line": 186,
+     "line": 190,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 205,
+     "end": 209,
      "kind": "def",
-     "line": 201,
+     "line": 205,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 219,
+     "end": 223,
      "kind": "def",
-     "line": 208,
+     "line": 212,
      "name": "rotate"
     },
     {
      "doc": "",
+     "end": 229,
+     "kind": "def",
+     "line": 226,
+     "name": "_terminate"
+    },
+    {
+     "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
      "end": 237,
      "kind": "def",
-     "line": 222,
+     "line": 232,
+     "name": "rebuild"
+    },
+    {
+     "doc": "",
+     "end": 253,
+     "kind": "def",
+     "line": 240,
      "name": "teardown"
     }
    ],
@@ -1823,51 +1841,65 @@
     },
     {
      "doc": "Logged-in REST session as Administrator.",
-     "end": 66,
+     "end": 69,
      "kind": "class",
      "line": 43,
      "name": "Site"
     },
     {
      "doc": "",
-     "end": 49,
+     "end": 48,
      "kind": "def",
      "line": 46,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 59,
+     "end": 52,
      "kind": "def",
-     "line": 51,
+     "line": 50,
+     "name": "login"
+    },
+    {
+     "doc": "",
+     "end": 62,
+     "kind": "def",
+     "line": 54,
      "name": "call"
     },
     {
      "doc": "",
-     "end": 66,
+     "end": 69,
      "kind": "def",
-     "line": 61,
+     "line": 64,
      "name": "exists"
     },
     {
-     "doc": "",
-     "end": 78,
+     "doc": "Mark set-up as not done, so the wizard runs its stages again.",
+     "end": 79,
      "kind": "def",
-     "line": 69,
+     "line": 72,
+     "name": "_reset_setup_flags"
+    },
+    {
+     "doc": "",
+     "end": 97,
+     "kind": "def",
+     "line": 82,
      "name": "setup_company"
     },
     {
      "doc": "",
-     "end": 99,
+     "end": 118,
      "kind": "def",
-     "line": 81,
+     "line": 100,
      "name": "make_users"
     },
     {
      "doc": "",
-     "end": 107,
+     "end": 126,
      "kind": "def",
-     "line": 102,
+     "line": 121,
      "name": "main"
     }
    ],
@@ -2159,6 +2191,13 @@
      "kind": "def",
      "line": 30,
      "name": "test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash"
+    },
+    {
+     "doc": "",
+     "end": 43,
+     "kind": "def",
+     "line": 40,
+     "name": "test_user_data_trusts_caddy_https_header_for_oauth_links"
     }
    ]
   },
