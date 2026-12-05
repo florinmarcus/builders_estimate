@@ -31,6 +31,6 @@ Bidwright (assemblies, labour units, audit ledger, draft checks; AGPL). Reuse id
 W1.7, W1.8 (5 Dec 2026): ERPNext v16 live on AWS (mock data). A sample fit-out estimate runs end to end by script:
 items, rate build-ups (BOM), quote £36,437.54 net with reverse charge, sales order, project, budgets by cost head,
 RFQ, supplier quote, draft PO. Same total as the plain-sums model. Learnings in `knowledge/erpnext/` (24 gaps).
-Claude's connector is on; login links fixed to https in the start-up script (W1.9, check after rebuild).
+W1.9: one EC2 runs ERPNext, OpenConstructionERP and Bidwright. ERPNext login links now https (P12 fixed), so Claude can connect by OAuth.
 
 Next: Florin decides on ADR 0002 (proposed); demos of Quofix and Nexley; the firm's documents and estimates.

@@ -7,6 +7,7 @@ Run after `trial/erpnext_aws.py rotate`.
 """
 import json
 import secrets
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -79,22 +80,33 @@ def _reset_setup_flags(site: Site) -> None:
                                                                   "fieldname": "is_setup_complete", "value": 0})
 
 
-def setup_company(site: Site, admin_password: str) -> None:
-    # On a fresh v16 site the first wizard run can answer "ok", mark set-up done and still make no company
-    # (seen twice, Dec 2026). A second run after resetting the flags works.
-    for attempt in range(2):
-        if site.exists("Company", COMPANY):
+def wait_for_erpnext(site: Site, minutes: int = 30) -> None:
+    """The site is made first and ERPNext is installed on it minutes later. The set-up wizard run in that gap
+    answers "ok", marks set-up done and makes no company (seen twice, Dec 2026)."""
+    for _ in range(minutes):
+        if "erpnext" in site.call("GET", "/api/method/frappe.utils.change_log.get_versions")["message"]:
             return
-        if attempt:
-            _reset_setup_flags(site)
-        site.call("POST", "/api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete", {"args": {
-            "language": "English", "country": "United Kingdom", "timezone": "Europe/London", "currency": "GBP",
-            "full_name": "Trial Admin", "email": "trial.admin@example.com", "password": admin_password,
-            "company_name": COMPANY, "company_abbr": ABBR, "chart_of_accounts": "Standard",
-            "fy_start_date": "2026-04-01", "fy_end_date": "2027-03-31", "setup_demo": 0}})
-        site.login()  # the wizard switches the session to the new trial admin user
+        time.sleep(60)
+        site.login()
+    raise RuntimeError(f"ERPNext not installed on the site after {minutes} minutes")
+
+
+def setup_company(site: Site, admin_password: str) -> None:
+    if site.exists("Company", COMPANY):
+        return
+    wait_for_erpnext(site)
+    setup_done = site.call("GET", "/api/method/frappe.client.get_value?doctype=System%20Settings"
+                                  "&fieldname=setup_complete")["message"]["setup_complete"]
+    if int(setup_done or 0):  # an early run marked set-up done with no company: undo that first
+        _reset_setup_flags(site)
+    site.call("POST", "/api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete", {"args": {
+        "language": "English", "country": "United Kingdom", "timezone": "Europe/London", "currency": "GBP",
+        "full_name": "Trial Admin", "email": "trial.admin@example.com", "password": admin_password,
+        "company_name": COMPANY, "company_abbr": ABBR, "chart_of_accounts": "Standard",
+        "fy_start_date": "2026-04-01", "fy_end_date": "2027-03-31", "setup_demo": 0}})
+    site.login()  # the wizard switches the session to the new trial admin user
     if not site.exists("Company", COMPANY):
-        raise RuntimeError("set-up wizard ran twice but no company exists; see the site's Error Log")
+        raise RuntimeError("set-up wizard ran but no company exists; see the site's Error Log")
 
 
 def make_users(site: Site, ssm) -> list:

@@ -116,11 +116,12 @@ flowchart LR
   backend port is open only inside Docker, so `*` is safe). The start-up script sets both, plus `host_name`.
 - `rebuild` makes a new server from the current script and keeps the IP, so links stay the same. It wipes the
   data; then run `rotate`, `trial/erpnext_users.py` and `trial/erpnext_estimate.py`.
-- Set-up wizard quirk (v16, seen twice): the first run can answer "ok" and leave no company. `setup_company`
-  resets the "set-up done" flags and runs it once more, logging back in as Administrator after each run.
+- Set-up wizard timing: the site answers before ERPNext is installed on it (minutes later). A wizard run in that
+  gap says "ok", marks set-up done and makes no company. `wait_for_erpnext` waits for ERPNext first;
+  `setup_company` undoes an early "set-up done" flag, runs the wizard, then logs back in as Administrator.
 
 Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
-`trial/erpnext_aws.py:rebuild`, `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
+`trial/erpnext_aws.py:rebuild`, `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:wait_for_erpnext`, `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
 
 ## Sample estimate on ERPNext v16 (W1.8)
 
