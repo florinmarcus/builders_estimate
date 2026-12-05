@@ -4,12 +4,12 @@ What a learning agent found on the ERPNext v16 trial site, 4 Dec 2026, for an in
 estimating team. Mock data only. The YAML files hold the facts so code or a later agent can reuse them. This page
 is the overview for a person.
 
-**Status (4 Dec 2026, after the wizard was re-run).** On the live site the script has made the units, item group,
-tax category, cost-head accounts, job cost centre, DRC VAT template, tax rule, 21 items and 5 BOMs. The BOM
-costs match `trial/estimate_model.py` to the penny. A second run creates nothing. It stops at "customer and
-suppliers": the learning agent lacks the v16 master-data roles (gaps G22). Quotation, Sales Order, Project,
-budgets and buying are not yet on the site. Each module file has a `verified:` line and a `live:` block that
-says what is confirmed by live records and what rests on schema or source only.
+**Status (5 Dec 2026).** The whole sample is on the live site, made by `trial/erpnext_estimate.py` as the
+learning agent: 21 items, 5 BOMs, 15 buying prices, customer, 2 suppliers, DRC VAT template, Quotation
+SAL-QTN-2026-00001 (net £36,437.54, the same as the model), Sales Order SAL-ORD-2026-00001, Project PROJ-0001
+with 6 tasks and 3 budgets by cost head, RFQ PUR-RFQ-2026-00001, Supplier Quotation PUR-SQTN-2026-00001 and draft
+Purchase Order PUR-ORD-2026-00001. Re-runs create nothing new. Each module file has a `verified:` line and a
+`live:` block: what is confirmed by live records, and what rests on schema or source only.
 
 ## Estimate to budget
 
@@ -68,6 +68,8 @@ Margin £4,608.43. Full numbers: `python3 trial/erpnext_estimate.py --plan`.
 - **Taxes** per line move to an `item_wise_tax_details` table. Still no UK chart and no DRC template.
 - **UOM** has a category and UN/ECE code. Item Default has item-wise inventory accounts.
 - **Set-up wizard** runs inside the web request and needs a valid user email (`.invalid` refused).
+- **Roles**: Customer, Supplier and Item Price need the Master Manager roles; Task needs Projects User.
+- **RFQ** by REST needs `status: Draft` sent. Count UOMs (Nos, Unit, Set, Box) refuse fractions.
 - **MCP server** is built in and on (`/api/v2/mcp`, 13 tools). Frappe Flow exists but is off.
 
 ## Top gaps
@@ -75,4 +77,4 @@ Margin £4,608.43. Full numbers: `python3 trial/erpnext_estimate.py --plan`.
 High: NRM 2 bill structure (G01), BOM not linked to quote line (G04), DRC VAT and return (G08), variations
 (G09), retention (G10), CIS (G11), applications for payment (G12), MCP OAuth metadata on http (G18), site set-up
 incomplete at first, now fixed (G19). Medium: waste and pack rounding (G02, G03), BOM shared by jobs (G05), prelims and OH&P (G06),
-labour build-up not tied to timesheets (G07), make_project puts sell value in estimated cost (G13), whole-number count UOMs (G17), master-data roles (G22).
+labour build-up not tied to timesheets (G07), make_project puts sell value in estimated cost (G13), whole-number count UOMs (G17), quote rates written into Standard Selling (G23). Fixed: master-data roles (G22).

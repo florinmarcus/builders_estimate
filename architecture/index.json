@@ -487,7 +487,7 @@
     },
     {
      "level": 2,
-     "line": 73,
+     "line": 75,
      "text": "Top gaps"
     }
    ],
@@ -1112,7 +1112,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "aa60ed88685b54b2",
+ "fingerprint": "035d540cfacf057b",
  "flows": [
   {
    "code": "tools/",
@@ -1598,37 +1598,37 @@
     },
     {
      "doc": "RFQ for the job's materials (rounded to packs) to two mock suppliers, no emails; one supplier quotat",
-     "end": 367,
+     "end": 368,
      "kind": "def",
      "line": 336,
      "name": "buying"
     },
     {
      "doc": "All steps in order; stops at the first failure and records it.",
-     "end": 401,
+     "end": 402,
      "kind": "def",
-     "line": 372,
+     "line": 373,
      "name": "run"
     },
     {
      "doc": "",
-     "end": 383,
+     "end": 384,
      "kind": "def",
-     "line": 376,
+     "line": 377,
      "name": "step"
     },
     {
      "doc": "",
-     "end": 405,
+     "end": 406,
      "kind": "class",
-     "line": 404,
+     "line": 405,
      "name": "StopRun"
     },
     {
      "doc": "",
-     "end": 419,
+     "end": 420,
      "kind": "def",
-     "line": 408,
+     "line": 409,
      "name": "main"
     }
    ],

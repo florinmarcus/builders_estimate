@@ -1,6 +1,6 @@
 module: Selling (Quotation, Sales Order)
 seen: 2026-12-04
-verified: schema
+verified: live-records
 doctypes:
   - name: Quotation
     submittable: true
@@ -33,5 +33,13 @@ gotchas:
   - make_project maps base_grand_total into estimated_costing, i.e. the sell value incl. VAT (gaps G13).
   - Quotation has no free reference field; we use title "<job> estimate" to find it again.
 code: [trial/erpnext_estimate.py quotation_payload, trial/erpnext_estimate.py quotation, trial/erpnext_estimate.py won_bid]
-live:
-  status: not reached. The run stops at "customer and suppliers" (403); see gaps G22.
+live:   # confirmed 4-5 Dec 2026
+  records:
+    customer: Mock Main Contractor Two Ltd (tax_category Domestic Reverse Charge (mock))
+    quotation: {name: SAL-QTN-2026-00001, net_total: 36437.54, grand_total: 36437.54, vat_row: "0%, 0.00", status_now: Ordered}
+    sales_order: {name: SAL-ORD-2026-00001, net_total: 36437.54, project: PROJ-0001, po_no: J-002 (mock)}
+  quote_vs_model: "36437.54 = 36437.54: rates set from the model, ERPNext only multiplies qty x rate and adds up"
+  observed:
+    - "Insert with docstatus 1 returns status Draft; the Quotation later shows Ordered, but the Sales Order still shows status Draft with docstatus 1 (gaps G24)."
+    - "Stock Settings auto_insert_price_list_rate_if_missing is 1 after set-up: the quote wrote each sell rate into Standard Selling as a new Item Price (6 rows) (gaps G23)."
+  rerun: second and third runs found the quotation and order, created none

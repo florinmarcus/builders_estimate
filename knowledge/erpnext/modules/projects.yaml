@@ -1,6 +1,6 @@
 module: Projects (Project, Task, project budget)
 seen: 2026-12-04
-verified: schema   # plus source read of erpnext/projects/doctype/project/costing/ (version-16)
+verified: live-records   # plus source read of erpnext/projects/doctype/project/costing/ (version-16)
 doctypes:
   - name: Project
     key_fields: [project_name, company, customer, sales_order, status, expected_start_date, expected_end_date,
@@ -35,5 +35,14 @@ gotchas:
   - make_project from a sales order puts the sell value in estimated_costing (gaps G13).
   - Timesheet labour does not post to the ledger, so budget variance misses it (v15 trial; not re-checked).
 code: [trial/erpnext_estimate.py won_bid, trial/erpnext_estimate.py budgets]
-live:
-  status: not reached. The run stops at "customer and suppliers" (403); see gaps G22.
+live:   # confirmed 5 Dec 2026
+  records:
+    project: {name: PROJ-0001, project_name: "J-002 Office fit-out, Level 2 (mock)", estimated_costing: 31829.11, sales_order: SAL-ORD-2026-00001, cost_center: J-002 (mock) - MIL}
+    tasks: [TASK-2026-00001 .. TASK-2026-00006, one per quote line]
+    budgets:
+      BUDGET-00000001: {account: Materials (mock) - MIL, amount: 8270.11}
+      BUDGET-00000002: {account: Labour (mock) - MIL, amount: 17559.00}
+      BUDGET-00000003: {account: Preliminaries (mock) - MIL, amount: 6000.00}
+    budget_rule: "get_project_budgets says 'Warns on orders', Yearly, fiscal year 2026-2027, Active"
+  not_tried: make_project (we made the Project first; its mapping of base_grand_total to estimated_costing is from source)
+  rerun: found project, tasks and budgets, created none

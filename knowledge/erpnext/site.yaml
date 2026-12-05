@@ -11,8 +11,8 @@ setup_state:         # live-call
   first_look: "4 Dec 2026 23:40 UTC: wizard incomplete (no company, 0 UOMs, 0 accounts). Error Log: .invalid email refused, then a duplicate user; a third try saved settings but no ERPNext stages."
   now: "after the coordinator re-ran the wizard as Administrator: setup_complete 1, company Mock Interiors Ltd (abbr MIL, GBP), 95 accounts, 239 UOMs, 2 price lists, 5 warehouses, fiscal year 2026-2027"
   note: "In v16 setup_complete runs synchronously inside the web request (source: setup_wizard.py process_setup_stages)."
-learning_agent_roles: [System Manager, Sales Manager, Purchase Manager, Projects Manager, Manufacturing Manager, Item Manager, Stock Manager, Accounts Manager]
-learning_agent_missing_for_estimate: [Sales Master Manager (Customer, Item Price), Purchase Master Manager (Supplier, Item Price), Projects User (Task)]
+learning_agent_roles: [System Manager, Sales Manager, Purchase Manager, Projects Manager, Manufacturing Manager, Item Manager, Stock Manager, Accounts Manager, Sales Master Manager, Purchase Master Manager, Sales User, Purchase User, Projects User]
+learning_agent_roles_note: "The last five were added 5 Dec 2026 (gaps G22); without them Customer, Supplier, Item Price and Task create gave 403."
 system_settings:     # live-call
   country: United Kingdom
   currency: GBP

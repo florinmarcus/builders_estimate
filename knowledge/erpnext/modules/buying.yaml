@@ -1,6 +1,6 @@
 module: Buying (Request for Quotation, Supplier Quotation, Purchase Order)
 seen: 2026-12-04
-verified: schema
+verified: live-records
 doctypes:
   - name: Request for Quotation
     submittable: true
@@ -37,5 +37,11 @@ gotchas:
   - Buying prices learnt from a supplier quotation do not flow back into the BOM unless Item Price is updated (BuildSuite has a "push PO price to rate library" pattern).
   - A submitted PO counts against a project Budget whose check starts at Purchase Order; keep POs draft in trials.
 code: [trial/erpnext_estimate.py buying, trial/estimate_model.py material_orders]
-live:
-  status: not reached. The run stops at "customer and suppliers" (403); see gaps G22.
+live:   # confirmed 5 Dec 2026
+  records:
+    suppliers: [Mock Drylining Merchant Ltd, Mock Builders Merchant Ltd]
+    rfq: {name: PUR-RFQ-2026-00001, status: Submitted, items: 10, send_email: 0 on both rows, email_sent: 0}
+    supplier_quotation: {name: PUR-SQTN-2026-00001, net_total: 7557.06, project: PROJ-0001}
+    purchase_order: {name: PUR-ORD-2026-00001, docstatus: 0 (draft), net_total: 7557.06, ref_sq: PUR-SQTN-2026-00001}
+  fix_needed: "RFQ insert by REST failed 'Value missing: Status'; status Draft must be sent (v16)."
+  rerun: found all three, created none

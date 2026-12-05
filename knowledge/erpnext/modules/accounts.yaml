@@ -1,6 +1,6 @@
 module: Accounts (VAT templates incl. domestic reverse charge, cost centres, Budget)
 seen: 2026-12-04
-verified: live-records   # accounts, cost centre, DRC template, tax rule made; Budget not yet
+verified: live-records
 doctypes:
   - name: Account
     key_fields: [account_name, parent_account, company, is_group, root_type, report_type, account_type, account_category, tax_rate]
@@ -58,4 +58,4 @@ live:   # confirmed 4 Dec 2026
     tax_category: "Domestic Reverse Charge (mock)"
     sales_tax_template: {"UK VAT domestic reverse charge (mock) - MIL": "one row, VAT - MIL, On Net Total, 0%"}
     tax_rule: ACC-TAX-RULE-2026-00001
-  not_yet: Budget (step not reached)
+  budgets: BUDGET-00000001..3, one per cost head, made by create_project_budget (projects.yaml)

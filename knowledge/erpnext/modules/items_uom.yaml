@@ -47,6 +47,7 @@ gotchas:
   - Nos, Unit, Set and Box are whole-number UOMs (must_be_whole_number = 1). A BOM line of 1.26 Nos is refused
     ("Quantity (1.26) cannot be a fraction"). Counted resources used in fractions get their own UOM "Nr (part)".
   - Item Price create needs Sales Master Manager or Purchase Master Manager; Item Manager is not enough.
+  - auto_insert_price_list_rate_if_missing is on after set-up, so every quote rate becomes a Standard Selling price.
 code: [trial/erpnext_estimate.py resolve_uoms, trial/erpnext_estimate.py res_uom, trial/erpnext_estimate.py items, trial/erpnext_estimate.py prices]
 live:   # confirmed on the site, 4 Dec 2026
   uoms_after_setup: 239
@@ -54,4 +55,4 @@ live:   # confirmed on the site, 4 Dec 2026
   whole_number: {Nos: 1, Unit: 1, Set: 1, Box: 1, Hour: 0, Meter: 0, Square Meter: 0, Litre: 0}
   price_lists: [Standard Buying, Standard Selling]
   records: 21 items (15 resources MAT-*/LAB-*, 5 measured EST-*, EST-PRELIMS) in Item Group "Fit-out (mock)"
-  not_yet: Item Price rows (403 for learning.agent, see gaps G22)
+  item_prices: "15 in Standard Buying (resources, valid_from 2026-12-01); 6 in Standard Selling written by the quotation itself (gaps G23)"

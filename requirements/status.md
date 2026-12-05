@@ -28,4 +28,9 @@ library, assemblies, BoQ to budget; MIT), OpenConstructionERP (Decimal engines, 
 Bidwright (assemblies, labour units, audit ledger, draft checks; AGPL). Reuse ideas, not AGPL code or data.
 [Estimating study](../research/oss-study-estimating.md), [ERPNext study](../research/oss-study-erpnext.md).
 
+W1.7, W1.8 (5 Dec 2026): ERPNext v16 live on AWS (mock data). A sample fit-out estimate runs end to end by script:
+items, rate build-ups (BOM), quote £36,437.54 net with reverse charge, sales order, project, budgets by cost head,
+RFQ, supplier quote, draft PO. Same total as the plain-sums model. Learnings in `knowledge/erpnext/` (24 gaps).
+Claude's connector is on but cannot log in yet (P12).
+
 Next: Florin decides on ADR 0002 (proposed); demos of Quofix and Nexley; the firm's documents and estimates.

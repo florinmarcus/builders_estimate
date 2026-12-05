@@ -118,9 +118,9 @@ flowchart LR
   `trial/out/erpnext_estimate.json`.
 - Nothing is emailed. RFQ supplier rows have `send_email = 0`; the Purchase Order stays a draft.
 - `--plan` prints the estimate from the model alone.
-- 4 Dec 2026, after the wizard was re-run: steps up to the BOMs pass and a re-run creates nothing new. The run
-  stops at "customer and suppliers": the learning agent lacks the v16 roles that may create a Customer, Supplier
-  or Item Price (Sales Master Manager, Purchase Master Manager) and a Task (Projects User).
+- 5 Dec 2026: the full run passes on the live site and a re-run creates nothing new. Quotation net £36,437.54,
+  the same as the model. It needed the v16 master-data roles on the learning agent (Sales and Purchase Master
+  Manager, Projects User) and `status: Draft` on the RFQ. Records and findings: `knowledge/erpnext/`.
 - BOM lines cost from the item's `valuation_rate` (set to the mock price), so the build-up does not wait for the
   price list. Counted resources (bags, hangers) use a fractional UOM "Nr (part)": Nos is whole-number in v16.
 

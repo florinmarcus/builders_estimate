@@ -101,8 +101,8 @@ gaps:
     gap: Budget is one account per record in v16 (no accounts table). A budget by cost head needs one expense account and one Budget per head.
     severity: low
     workaround: Accounts "Materials (mock)", "Labour (mock)", "Preliminaries (mock)" under "Job costs (mock)"; create_project_budget per account.
-    fill: none needed; the v16 project costing API does this.
-    evidence: schema
+    fill: none needed; the v16 project costing API does this (BUDGET-00000001..3 made live).
+    evidence: live-call
   - id: G15
     area: Budget
     gap: Timesheet labour cost does not post to the ledger, so budget variance misses own labour (v15 trial). Not re-checked on v16.
@@ -157,5 +157,19 @@ gaps:
     gap: "v16 splits master data from transactions: Customer, Supplier and Item Price need Sales Master Manager or Purchase Master Manager (Customer also Sales User); Task needs Projects User. Sales, Purchase and Projects Manager are not enough. The learning agent and the mock team roles miss these."
     severity: medium
     workaround: "Add Sales Master Manager, Purchase Master Manager and Projects User to the users that keep customers, suppliers, rates and tasks."
-    fill: "Fix the role lists in trial/erpnext_users.py USERS (manager's file)."
+    fill: "Done 5 Dec 2026: the roles were added in trial/erpnext_users.py and the full run then passed. Keep them in the mock team role lists."
+    evidence: live-call
+  - id: G23
+    area: Pricing
+    gap: "Stock Settings auto_insert_price_list_rate_if_missing is on after set-up. Submitting the quote wrote each job's sell rate into Standard Selling, so the next quote picks up this job's rates as defaults."
+    severity: medium
+    workaround: "Turn the setting off, or price each quote from the build-up and ignore Standard Selling."
+    fill: "Decide whether sell rates live in a price list at all; for a subcontractor they are per job."
+    evidence: live-call
+  - id: G24
+    area: Selling
+    gap: "A Sales Order inserted by REST with docstatus 1 stays at status Draft (docstatus 1, per_billed 0). The insert response for the Quotation also said Draft. Lists and reports filtered by status will miss it."
+    severity: low
+    workaround: "Filter on docstatus, not status; or insert as draft then call submit."
+    fill: "Insert then submit (frappe.client.submit) in the script; not yet tried."
     evidence: live-call

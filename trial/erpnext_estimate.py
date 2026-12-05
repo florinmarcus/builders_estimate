@@ -340,6 +340,7 @@ def buying(site, project: str, uoms: dict) -> dict:
     subject = f"{em.JOB} drylining and finishes materials"
     rfq, rfq_new = ensure(site, "Request for Quotation", [["subject", "=", subject]], {
         "company": COMPANY, "transaction_date": "2026-12-04", "schedule_date": "2027-01-08", "subject": subject,
+        "status": "Draft",  # v16: required and not defaulted on insert by REST
         "message_for_supplier": "Please quote for the attached quantities (mock trial).",
         "suppliers": [{"supplier": s, "send_email": 0} for s in em.SUPPLIERS],
         "items": [{"item_code": o["resource"], "qty": o["order_qty"], "uom": res_uom(uoms, o["resource"]),
