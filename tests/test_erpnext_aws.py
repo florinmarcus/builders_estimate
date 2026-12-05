@@ -11,7 +11,7 @@ def test_hostname_maps_ip_to_sslip():
 
 
 def test_user_data_binds_localhost_and_replaces_default_passwords():
-    ud = erpnext_aws.user_data("erpnext.1-2-3-4.sslip.io", "start123")
+    ud = erpnext_aws.user_data("1.2.3.4", "start123")
     assert ud.startswith("#!/bin/bash")
     assert "127.0.0.1:8080:8080" in ud
     assert "--admin-password=start123" in ud
@@ -25,3 +25,13 @@ def test_mock_users_use_reserved_domain_and_cover_the_commercial_team():
     assert all(e.endswith("@example.com") for e in emails)
     for role in ("commercial.manager", "qs", "estimator", "buyer", "procurement.manager", "learning.agent"):
         assert role in erpnext_users.USERS
+
+
+def test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash():
+    import subprocess
+    ud = erpnext_aws.user_data("1.2.3.4", "start123")
+    for app, port in (("erpnext", 8080), ("oce", 8081), ("bidwright", 3000), ("bidwright-api", 3001)):
+        assert f"{app}.1-2-3-4.sslip.io {{\n    reverse_proxy 127.0.0.1:{port}" in ud
+    assert "OE_BIND=127.0.0.1" in ud and "API_PUBLIC_PORT=127.0.0.1:3001" in ud
+    assert "set-config host_name https://erpnext.1-2-3-4.sslip.io" in ud
+    assert subprocess.run(["bash", "-n"], input=ud, text=True).returncode == 0

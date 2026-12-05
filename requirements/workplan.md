@@ -13,3 +13,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.5 | Research: static code study of open-source estimating tools Bidwright and OpenConstructionERP ([study](../research/oss-study-estimating.md)) | research worker | done |
 | W1.7 | ERPNext v16 trial server on AWS: one EC2, Docker, HTTPS, mock data; script to launch, check, rotate password, tear down ([trial](../architecture/design/trial.md)) | manager | done |
 | W1.8 | Learning agent: learn ERPNext v16 estimating modules on the AWS trial site, build a complete sample estimate, check MCP and add-on apps, store learnings in a structured form ([knowledge](../knowledge/erpnext/README.md)) | learning worker | done |
+| W1.9 | Shared trial server: add OpenConstructionERP and Bidwright to the ERPNext EC2; fix ERPNext MCP login links (P12); connect Claude to ERPNext ([trial](../architecture/design/trial.md)) | manager | in progress |

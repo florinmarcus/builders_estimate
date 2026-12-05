@@ -185,8 +185,13 @@
      "text": "ERPNext v16 on AWS (W1.7)"
     },
     {
+     "level": 3,
+     "line": 96,
+     "text": "Shared trial server: OpenConstructionERP and Bidwright too (W1.9)"
+    },
+    {
      "level": 2,
-     "line": 99,
+     "line": 120,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -1112,7 +1117,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "035d540cfacf057b",
+ "fingerprint": "069f0cd3fd54eed4",
  "flows": [
   {
    "code": "tools/",
@@ -1319,91 +1324,91 @@
   "trial/erpnext_aws.py": {
    "defs": [
     {
-     "doc": "Public name for the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certificate.",
-     "end": 31,
+     "doc": "Public name for one app on the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certifi",
+     "end": 37,
      "kind": "def",
-     "line": 29,
+     "line": 35,
      "name": "hostname"
     },
     {
-     "doc": "Start-up script: Docker + Frappe's official pwd.yml (ERPNext v16), Caddy in front for HTTPS.",
-     "end": 68,
+     "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
+     "end": 120,
      "kind": "def",
-     "line": 34,
+     "line": 40,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 73,
+     "end": 125,
      "kind": "def",
-     "line": 71,
+     "line": 123,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 78,
+     "end": 130,
      "kind": "def",
-     "line": 76,
+     "line": 128,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 82,
+     "end": 134,
      "kind": "def",
-     "line": 81,
+     "line": 133,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 92,
+     "end": 144,
      "kind": "def",
-     "line": 85,
+     "line": 137,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 124,
+     "end": 176,
      "kind": "def",
-     "line": 95,
+     "line": 147,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 131,
+     "end": 183,
      "kind": "def",
-     "line": 127,
+     "line": 179,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 146,
+     "end": 198,
      "kind": "def",
-     "line": 134,
+     "line": 186,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 153,
+     "end": 205,
      "kind": "def",
-     "line": 149,
+     "line": 201,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 167,
+     "end": 219,
      "kind": "def",
-     "line": 156,
+     "line": 208,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 185,
+     "end": 237,
      "kind": "def",
-     "line": 170,
+     "line": 222,
      "name": "teardown"
     }
    ],
-   "doc": "ERPNext v16 trial server on AWS (W1.7). Mock data only; one EC2, thrown away after the trial."
+   "doc": "Shared trial server on AWS: ERPNext v16, OpenConstructionERP, Bidwright (W1.7, W1.9). Mock data only"
   },
   "trial/erpnext_estimate.py": {
    "defs": [
@@ -2147,6 +2152,13 @@
      "kind": "def",
      "line": 22,
      "name": "test_mock_users_use_reserved_domain_and_cover_the_commercial_team"
+    },
+    {
+     "doc": "",
+     "end": 37,
+     "kind": "def",
+     "line": 30,
+     "name": "test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash"
     }
    ]
   },

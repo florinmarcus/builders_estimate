@@ -93,6 +93,27 @@ flowchart LR
 - Frappe Flow (AI inside ERPNext) stays off: rule 6, no model calls from our server.
 - Cost estimate (not checked against the price API): about £55-70 a month while running.
 
+### Shared trial server: OpenConstructionERP and Bidwright too (W1.9)
+
+The same EC2 also runs the two open-source estimating tools from the W1.5 study, so we can try them hands-on.
+Nobody uses two at once, so they share one t3.large (8 GB) with 8 GB of swap, on an 80 GB disk.
+
+```mermaid
+flowchart LR
+    you["browser / Claude"] -->|HTTPS| caddy["Caddy"]
+    caddy -->|erpnext.*| erp["ERPNext v16 :8080"]
+    caddy -->|oce.*| oce["OpenConstructionERP :8081<br/>+ Postgres"]
+    caddy -->|bidwright.*| bw["Bidwright web :3000"]
+    caddy -->|bidwright-api.*| bwapi["Bidwright API :3001<br/>+ Postgres, Redis, worker, Ollama"]
+```
+
+- Published images, compose files pinned to the commits studied in W1.5. All apps listen on 127.0.0.1 only.
+- Treat both as untrusted code: mock data only, no AWS keys or other secrets on the server.
+- AI: no API keys are on the server. Bidwright ships a small local embedding model (Ollama). Florin agreed to try
+  all three tools on the trial server (5 Dec 2026); this is a trial-only exception to rule 6, gone at teardown.
+- The start-up script also sets ERPNext's `host_name` to its https address, so the MCP login links use https (P12).
+- Rebuilding wipes ERPNext data; `trial/erpnext_users.py` and `trial/erpnext_estimate.py` rebuild it.
+
 Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
 `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
 

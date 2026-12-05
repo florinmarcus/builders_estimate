@@ -1,4 +1,4 @@
-"""ERPNext v16 trial server on AWS (W1.7). Mock data only; one EC2, thrown away after the trial.
+"""Shared trial server on AWS: ERPNext v16, OpenConstructionERP, Bidwright (W1.7, W1.9). Mock data only; one EC2, thrown away after the trial.
 
   python3 trial/erpnext_aws.py launch     # fixed IP, firewall group, server; prints the web address
   python3 trial/erpnext_aws.py status     # server state and whether the site answers
@@ -18,34 +18,63 @@ from http.cookiejar import CookieJar
 
 TAG = "builders-estimate-erpnext-trial"
 REGION = "eu-west-2"
-INSTANCE_TYPE = "t3.large"  # 2 vCPU, 8 GB; ERPNext wants about 8 GB
-DISK_GB = 60
+INSTANCE_TYPE = "t3.large"  # 2 vCPU, 8 GB (+8 GB swap); one app in use at a time
+DISK_GB = 80
 PARAM = "/builders-lab/erpnext-trial/admin-password"
 UBUNTU_OWNER = "099720109477"  # Canonical
 UBUNTU_NAME = "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"
 PWD_YML = "https://raw.githubusercontent.com/frappe/frappe_docker/main/pwd.yml"
 
 
-def hostname(ip: str) -> str:
-    """Public name for the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certificate."""
-    return "erpnext." + ip.replace(".", "-") + ".sslip.io"
+OCE_COMPOSE = ("https://raw.githubusercontent.com/datadrivenconstruction/OpenConstructionERP/"
+               "57db09140e7368f63653472258e0ab1c5d775489/")  # commit studied in W1.5
+BIDWRIGHT_COMPOSE = ("https://raw.githubusercontent.com/braedonsaunders/bidwright/"
+                     "9cc8dfc15601f8470160db7efe3bd434fca9a401/scripts/launcher/docker-compose.yml")
 
 
-def user_data(host: str, start_password: str) -> str:
-    """Start-up script: Docker + Frappe's official pwd.yml (ERPNext v16), Caddy in front for HTTPS.
+def hostname(ip: str, app: str = "erpnext") -> str:
+    """Public name for one app on the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certificate."""
+    return app + "." + ip.replace(".", "-") + ".sslip.io"
 
-    ERPNext listens on 127.0.0.1:8080 only; the database password is made on the server and never leaves it.
+
+def user_data(ip: str, start_password: str) -> str:
+    """Start-up script for the shared trial server (W1.7, W1.9).
+
+    ERPNext v16 (Frappe's official pwd.yml), OpenConstructionERP and Bidwright (their published images), each on
+    127.0.0.1 only, with Caddy in front for HTTPS, one name per app. 8 GB swap so all three fit in 8 GB of memory.
+    Database passwords are made on the server and never leave it. No AI keys are put on the server.
     """
+    erp, oce, bw, bwapi = (hostname(ip, a) for a in ("erpnext", "oce", "bidwright", "bidwright-api"))
     return f"""#!/bin/bash
 set -euxo pipefail
-(while true; do echo "DISKWATCH $(df -h / | tail -1) $(du -sh /var/lib/docker /var/log /var/cache 2>/dev/null | tr '\\n' ' ')" > /dev/console; sleep 30; done) &
+(while true; do echo "DISKWATCH $(df -h / | tail -1) $(free -m | awk '/Mem/{{print "mem_used_mb="$3}}')" > /dev/console; sleep 60; done) &
 export DEBIAN_FRONTEND=noninteractive
 growpart /dev/nvme0n1 1 || true
 resize2fs /dev/nvme0n1p1 || true
-df -h / > /dev/console; lsblk > /dev/console
+fallocate -l 8G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
 apt-get -qq update
 apt-get -qq install -y docker.io docker-compose-v2 caddy openssl curl
 systemctl enable --now docker
+
+# Caddy first, so the HTTPS certificates are ready while the apps start
+cat > /etc/caddy/Caddyfile <<'CADDY'
+{erp} {{
+    reverse_proxy 127.0.0.1:8080
+}}
+{oce} {{
+    reverse_proxy 127.0.0.1:8081
+}}
+{bw} {{
+    reverse_proxy 127.0.0.1:3000
+}}
+{bwapi} {{
+    reverse_proxy 127.0.0.1:3001
+}}
+CADDY
+systemctl restart caddy
+
+# ERPNext v16
 mkdir -p /opt/erpnext && cd /opt/erpnext
 curl -sSfL {PWD_YML} -o pwd.yml
 set +x  # keep passwords out of the console log
@@ -55,16 +84,39 @@ sed -i "s/--admin-password=admin/--admin-password={start_password}/" pwd.yml
 sed -i 's/- "8080:8080"/- "127.0.0.1:8080:8080"/' pwd.yml
 test "$(grep -c ': admin$\\|=admin ' pwd.yml)" = 0  # no default password left
 set -x
-df -h /
 docker compose -p erpnext -f pwd.yml pull --quiet
 docker compose -p erpnext -f pwd.yml up -d --quiet-pull
-df -h / ; docker system df
-cat > /etc/caddy/Caddyfile <<'EOF'
-{host} {{
-    reverse_proxy 127.0.0.1:8080
-}}
-EOF
-systemctl restart caddy
+
+# OpenConstructionERP (published image, its own Postgres)
+mkdir -p /opt/oce && cd /opt/oce
+curl -sSfL {OCE_COMPOSE}docker-compose.quickstart.yml -o base.yml
+curl -sSfL {OCE_COMPOSE}docker-compose.quickstart.image.yml -o image.yml
+set +x
+{{ echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"; echo "JWT_SECRET=$(openssl rand -hex 32)";
+   echo "OE_BIND=127.0.0.1"; echo "OE_PORT=8081"; echo "OE_ALLOWED_ORIGINS=https://{oce}"; }} > .env
+chmod 600 .env
+set -x
+docker compose -p oce -f base.yml -f image.yml pull --quiet app postgres
+docker compose -p oce -f base.yml -f image.yml up -d --no-build
+
+# Bidwright (published images; ships a local embedding model, Ollama)
+mkdir -p /opt/bidwright && cd /opt/bidwright
+curl -sSfL {BIDWRIGHT_COMPOSE} -o docker-compose.yml
+{{ echo "API_PUBLIC_PORT=127.0.0.1:3001"; echo "WEB_PUBLIC_PORT=127.0.0.1:3000";
+   echo "NEXT_PUBLIC_API_BASE_URL=https://{bwapi}"; }} > .env
+docker compose -p bidwright pull --quiet
+docker compose -p bidwright up -d
+
+# ERPNext: tell Frappe its public https address, so the MCP (Claude) login links use https (P12)
+cd /opt/erpnext
+for i in $(seq 1 60); do
+  docker compose -p erpnext -f pwd.yml exec -T backend test -f sites/frontend/site_config.json && break
+  sleep 20
+done
+docker compose -p erpnext -f pwd.yml exec -T backend bench --site frontend set-config host_name https://{erp}
+docker compose -p erpnext -f pwd.yml restart backend
+df -h / ; free -m ; docker system df
+echo TRIAL-SERVER-READY
 """
 
 
@@ -114,7 +166,7 @@ def launch() -> str:
                          Description="ERPNext trial one-time start-up password (replaced by rotate)")
     inst = ec2.run_instances(
         ImageId=ami, InstanceType=INSTANCE_TYPE, MinCount=1, MaxCount=1, SecurityGroupIds=[sg],
-        UserData=user_data(host, start_password),
+        UserData=user_data(eip["PublicIp"], start_password),
         BlockDeviceMappings=[{"DeviceName": "/dev/sda1", "Ebs": {"VolumeSize": DISK_GB, "VolumeType": "gp3"}}],
         MetadataOptions={"HttpTokens": "required"},
         TagSpecifications=_tags("instance") + _tags("volume"))["Instances"][0]
