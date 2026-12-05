@@ -5,6 +5,8 @@
 OCE has four real access levels: viewer < editor < manager < admin ("estimator", "qs", "surveyor" are other
 names for editor). The first account to sign up on a fresh install becomes admin. Passwords are made here and
 stored as one SecureString JSON in Parameter Store (USERS_PARAM, email -> password); never printed.
+Assemblies are private to the user who makes them, so the recipe made here (as admin) is not visible to the
+estimator (seen 5 Dec 2026).
 """
 import json
 import secrets

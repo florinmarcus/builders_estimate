@@ -91,29 +91,33 @@ role (owner, project manager, estimator, member).
 Made by `trial/oce_users.py` (functions `admin_login`, `make_users`, `make_project`). Re-running it changes nothing
 that is already there.
 
-What each level may do, from the live permission list (**Users** page is admin only; checked by API 5 Dec 2026,
-not clicked for every role):
+What each level may do, from the live permission list (`/api/v1/admin/permissions/matrix`, 5 Dec 2026). Rows
+marked * were also tried live with that role:
 
 | Action | viewer | editor | manager | admin |
 |---|---|---|---|---|
 | Open projects, bills, recipes, rates, reports | yes | yes | yes | yes |
-| Add or change bill lines and quantities, export the bill | yes | yes | yes | yes |
+| Add or change bill lines and quantities, export the bill * | yes | yes | yes | yes |
 | Delete bill lines, import a bill | no | yes | yes | yes |
 | Make or change projects | no | yes | yes | yes |
-| Make or change assemblies (recipes) and library rates | no | yes | yes | yes |
-| Add or change markups (prelims, overheads, profit) | no | yes | yes | yes |
+| Make or change assemblies (recipes) and library rates * | no | yes | yes | yes |
+| Add or change markups (prelims, overheads, profit) * | **yes in practice** (list says no) | yes | yes | yes |
 | Delete markups, delete library rates, delete projects | no | no | yes | yes |
 | Make RFQs and purchase orders (draft) | no | yes | yes | yes |
 | Approve or issue purchase orders, award a tender, open sealed bids | no | no | yes | yes |
-| See the user list | no | no | yes | yes |
+| See the user list * | no | no | yes | yes |
 | Make users, change roles | no | no | no | yes |
 
-Odd: a viewer may change bill lines and quantities (`boq.update` is set to viewer). Fine for assistants, but it
-means "viewer" is not read-only on bills.
+Seen live: a viewer (assistant estimator) changed a quantity and **also changed a markup** (prelims 10% to 11%,
+in the UI and by API), although the list says markups need editor. A viewer was refused "users.list" and
+"assemblies.create" (403). So "viewer" is not read-only on bills or markups. Values were set back.
+
+Assemblies (recipes) are private to the user who made them: our recipe MOCK-PART-01 was made by trial.admin, and
+the estimator cannot see it (empty list, 404), even as a member of J-002. Each estimator builds their own recipes.
 
 ## First login (every user, once)
 
-**Checked 5 Dec 2026** (admin, estimator, qs).
+**Checked 5 Dec 2026** (all eight users).
 
 1. Open https://oce.18-169-224-89.sslip.io . The page **Sign in** shows. Type the email, then the password, press
    Enter.
@@ -127,9 +131,13 @@ means "viewer" is not read-only on bills.
 8. If a box "What will you use?" shows (admin only), click **Later**.
 9. If a small box "Sidebar navigation, Step 1 of 8" shows, press Esc, then click **Exit tour**.
 
-Warning for us: on 5 Dec 2026 the admin's wizard (step 4, modules for the whole workspace) was the last setting
-changed before the app stopped starting after a server restart. Cause not confirmed. On a rebuilt site, prefer
-**Skip setup - open in English** on step 1 for the admin until this is understood.
+Do not click **Skip setup - open in English** on step 1: it gives US English labels (**Bid Schedule** instead of
+**Bill of Quantities**) and a short 55-link menu without Procurement or Variations. If that happened, Settings has
+a "restart onboarding" action (not clicked; we reset it by API, `DELETE /api/v1/users/me/onboarding/complete/`).
+
+Admin only: do **not** run the wizard again as trial.admin, and do not change workspace modules. On 5 Dec 2026 the
+app stopped starting after a server restart; the cause was a database password mismatch, but the admin wizard was
+under suspicion and the manager asked us to leave it alone.
 
 ## What everyone sees after login
 
@@ -145,7 +153,8 @@ OPERATIONS, ON SITE, RESOURCES & ASSETS, QUALITY, HANDOVER & COMMISSIONING, SAFE
 COMMUNICATION, DOCUMENTS, REAL ESTATE, FINANCE, CONTROLS & BI, RATE BUILD-UP, AI ESTIMATING, AUTOMATION & AI.
 Bottom: **System**, **Settings**, **Users**, **Edit menu**, **About**.
 
-The estimator and the QS saw the same 202 links as the admin; the menu does not shrink by role. Pages a role may
+All eight users saw the same links (202 for editor roles, 200 to 202 for others); the menu does not shrink by
+role. Pages a role may
 not use open but refuse the action. Tip: the menu is long; scroll inside it, or use **Find a module…** at the
 top and type the page name.
 
@@ -200,7 +209,7 @@ In construction terms: the [rate build-up](../glossary.md#rate-build-up) for 1 m
 
 ### E4. Change a rate
 
-**Checked 5 Dec 2026** (as admin; the estimator has the same right).
+**Checked 5 Dec 2026** (admin and estimator).
 
 1. In the bill, find line **2.1** (Suspended grid ceiling).
 2. Double-click the number in **Unit Rate** (32.00). It becomes a box.
@@ -208,21 +217,22 @@ In construction terms: the [rate build-up](../glossary.md#rate-build-up) for 1 m
 4. **Total** for 2.1 and **GRAND TOTAL** change at once. (Seen: 33.00 x 240 = £7,920.00.)
 5. To undo: the curved arrow "Undo (Ctrl+Z)" in the toolbar, or type the old rate again.
 
-State on 5 Dec 2026: line 2.1 was left at **33.00** (not 32.00) because the server stopped before we could set it
-back. Grand total is then £27,317.44.
+State on 5 Dec 2026: line 2.1 is back at 32.00 (the estimator set it back); grand total £26,629.44.
 
 In construction terms: re-price one measured item in the [bill of quantities](../glossary.md#bill-of-quantities).
 
 ### E5. See or change markups
 
-**Checked 5 Dec 2026** (seen; not changed).
+**Checked 5 Dec 2026** (commercial manager changed prelims 10% to 12% and back).
 
 1. In the bill, scroll down to the box **Markups & Overheads** (with a count, 3).
 2. Rows: **MARKUP NAME**, **CATEGORY**, **%**, **AMOUNT**, **ACTIVE**. Our rows: Preliminaries (mock) Overhead
    10.00%; Overheads (mock) Overhead 5.00%; Profit (mock) Profit 5.00%.
 3. Buttons: **Add Markup**, **Apply Regional Template** (has a UK template: prelims 13%, overheads 5%, profit 5%,
    then risk, contingency and VAT 20%; no source for the numbers).
-4. Click a percentage to change it (not checked).
+4. To change one: click its percentage once (for example **10.00%**). A box opens. Press Ctrl+A, type the new
+   number (12), press Enter. **AMOUNT** and **Grand Total** change at once.
+5. The **ACTIVE** switch turns a markup off; the bin icon deletes it (manager and up). Set it back after a demo.
 
 In construction terms: [preliminaries](../glossary.md#preliminaries) and
 [overheads and profit](../glossary.md#overheads-and-profit) on top of direct cost.
@@ -244,10 +254,15 @@ send.)
 
 ### E7. Open the recipe library
 
-**Not checked** (link seen in menu).
+**Checked 5 Dec 2026** (as trial.admin, who made the recipe; the estimator sees "No assemblies yet").
 
-1. Left menu, under COST DATA, click **Assemblies**. Our recipe is **MOCK-PART-01 Metal stud partition, 2 x 12.5 mm
-   board each side (mock)**.
+1. Left menu, under COST DATA, click **Assemblies**. Page "Reusable cost recipes for common construction
+   elements", buttons **Export**, **Browse Library**, **Import**, **New Assembly**.
+2. Click **MOCK-PART-01** (Metal stud partition, 2 x 12.5 mm board each side (mock)).
+3. The recipe page shows code, category **Partitions**, unit **m²**, **GBP**; buttons **Apply to BOQ**,
+   **Cost DB**, **From Catalog**, **Add material**; a **Parameters** box ("Add parameter"); then a table
+   **DESCRIPTION**, **TYPE** (Mat, Labor, Equip, Oper, Sub, OH), **FACTOR**, **QUANTITY**, **UNIT**, **UNIT COST**,
+   **TOTAL**.
 
 In construction terms: the [assembly](../glossary.md#assembly) library.
 
@@ -255,22 +270,27 @@ Cannot do (editor): delete markups, delete library rates, delete projects, appro
 
 ## Assistant estimator (1 and 2)
 
-OCE role viewer. **Not checked live**: the server stopped before these logins were finished.
+OCE role viewer. Login, wizard and menu **checked 5 Dec 2026** for both; tasks checked for assistant.estimator1.
 
-- Sees: the same menu as everyone (expected; checked for editor only).
-- Main tasks: E1 open the project, E2 see the bill, E3 see a build-up, E4 change a quantity or rate in the bill,
-  E6 export. Same clicks as the estimator.
-- Cannot do: make or change assemblies, library rates or markups; delete lines; make projects.
+- Sees: the same menu as everyone.
+- Main tasks: E1 open the project, E2 see the bill, then change a quantity: double-click the number in
+  **Quantity** (line 3.2, 120.000), Ctrl+A, type 121, Enter (**checked**, then set back to 120). Same clicks as the
+  estimator for E3 and E6.
+- Cannot do: make assemblies or library rates (refused, checked by API), see users (refused), delete lines, make
+  projects. Can, wrongly, change markups (see the table above).
 
 In construction terms: measures and enters quantities from [take-off](../glossary.md#take-off) for the
 [estimator](../glossary.md#estimator) to price.
 
 ## Quantity surveyor (QS)
 
-OCE role editor. Login and menu **checked 5 Dec 2026**; tasks below **not checked** for this user (same rights as
-the estimator, whose paths are checked).
+OCE role editor. Login, menu and Variations page **checked 5 Dec 2026**; E1, E2, E5, E6 use the same clicks as the
+estimator.
 
-- Main tasks: E1, E2, E5, E6; later, after a win, **Variations** (under CHANGE) for changes to the job.
+- Variations (**checked**): with J-002 picked, left menu under CHANGE click **Variations**. Page text "Track
+  variation notices, requests, orders, daywork and EoT claims through to final account." Button **New Notice**;
+  counters **OPEN NOTICES**, **PENDING REQUESTS**, **ACTIVE ORDERS**, **COST IMPACT**, **SCHEDULE (DAYS)**,
+  **OPEN EOT CLAIMS**; tabs **Notices**, **Requests**, **Orders**, **Daywork**, **EoT Claims**. All zero for J-002.
 - Cannot do: delete markups or projects, approve orders, manage users.
 
 In construction terms: the [quantity surveyor](../glossary.md#quantity-surveyor) checks the bill and later
@@ -278,7 +298,7 @@ values [variations](../glossary.md#variation).
 
 ## Commercial manager
 
-OCE role manager. **Not checked live** (wizard reached, then the server stopped).
+OCE role manager. Login, wizard, menu and E5 (change a markup) **checked 5 Dec 2026**.
 
 - Main tasks: E2 read totals, E5 set markups, E6 export; on the bill page top: **Submit for Review**, **Lock
   Estimate** (locks the bill; changes then need **Create Revision**). Project hub: status drop-down **Active /
@@ -292,9 +312,12 @@ In construction terms: sets [overheads and profit](../glossary.md#overheads-and-
 
 ## Buyer
 
-OCE role editor. **Not checked live.**
+OCE role editor. Login, wizard, menu and the Procurement page **checked 5 Dec 2026**.
 
-- Main pages (menu labels seen): **Procurement** ("Quick vendor quotes (RFQ) through to purchase orders"),
+- Open Procurement (**checked**): pick J-002 (Projects, then the card), then left menu under PROCUREMENT click
+  **Procurement**. Page "Manage purchase orders and goods receipts", tabs **Requisitions**, **Purchase Orders**,
+  **Goods Receipts**, **Vendors**, **Catalog**; "No purchase orders"; button **New Purchase Order** (not clicked).
+- Other pages (menu labels seen): **Procurement** ("Quick vendor quotes (RFQ) through to purchase orders"),
   **Tenders**, **Subcontract packages**, **Quote capture**, **Supplier Catalogues**, all under PROCUREMENT.
 - Main tasks: make an RFQ and a draft purchase order from the bill's materials.
 - Cannot do: approve, issue or cancel purchase orders.
@@ -304,7 +327,8 @@ In construction terms: buys boards, studs and ceiling grid against the job's
 
 ## Procurement manager
 
-OCE role manager. **Not checked live.** Same pages as the buyer, plus may approve and issue purchase orders and
+OCE role manager. Login, wizard, menu and the Procurement page **checked 5 Dec 2026** (same page as the buyer).
+Same pages as the buyer, plus may approve and issue purchase orders and
 change procurement settings.
 
 In construction terms: approves orders against the [budget](../glossary.md#budget).
@@ -338,14 +362,16 @@ Missing or weak (seen 5 Dec 2026):
 - Cost breakdown counts lines with no build-up as **Material** (69.2% Material for our bill), which is wrong.
 - A resource rate is stored as 1.0499999999999998 (float), shown as 1.05.
 - The menu is huge (202 links) and the same for every role; a guide like this one is needed.
+- Assemblies are private to their maker: no shared recipe library for the estimating team (seen).
 - Project hub showed **GRAND TOTAL £0.00** and **POSITIONS 0** while the bill held £26,629.44.
 
 Risks:
 
-- **Demo login is on.** Anyone on the internet can press "Demo login" and get the seeded demo **admin** account
-  with no password (API `POST /api/v1/users/auth/demo-login/`). That admin can see and change our mock users and
-  data. Fix: an admin sets demo login off (`PUT /api/v1/users/auth/demo-login/settings/`) and deactivates the demo
-  accounts, or the server's compose sets demo seeding off. Not done: needs Florin's yes.
+- **Demo login** gave the seeded demo **admin** account with no password (`POST /api/v1/users/auth/demo-login/`).
+  Closed at the proxy on 5 Dec 2026 (403). A rebuilt server must keep that block, or turn demo seeding off.
+- Permission gaps: a viewer can change markups (above).
 - App reports `"env":"development"` in `/api/health`.
 - Invisible zero-width characters in the page footer (also seen in its repo by our code study).
-- The app stopped starting after a server restart on 5 Dec 2026 (manager investigating).
+- The app stopped starting after a server restart on 5 Dec 2026: database password mismatch; the boot script now
+  resets it.
+- Demo login: now refused at our proxy (Caddy returns 403). The demo accounts still exist inside the app.

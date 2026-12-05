@@ -196,12 +196,12 @@
     },
     {
      "level": 3,
-     "line": 154,
+     "line": 155,
      "text": "Bidwright users and mock bid (W1.12)"
     },
     {
      "level": 2,
-     "line": 170,
+     "line": 171,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -1189,87 +1189,87 @@
     },
     {
      "level": 2,
-     "line": 114,
+     "line": 118,
      "text": "First login (every user, once)"
     },
     {
      "level": 2,
-     "line": 134,
+     "line": 142,
      "text": "What everyone sees after login"
     },
     {
      "level": 2,
-     "line": 155,
+     "line": 164,
      "text": "Estimator"
     },
     {
      "level": 3,
-     "line": 160,
+     "line": 169,
      "text": "E1. Open the project"
     },
     {
      "level": 3,
-     "line": 171,
+     "line": 180,
      "text": "E2. See the bill and its totals"
     },
     {
      "level": 3,
-     "line": 187,
+     "line": 196,
      "text": "E3. See a rate build-up"
     },
     {
      "level": 3,
-     "line": 201,
+     "line": 210,
      "text": "E4. Change a rate"
     },
     {
      "level": 3,
-     "line": 216,
+     "line": 224,
      "text": "E5. See or change markups"
     },
     {
      "level": 3,
-     "line": 230,
+     "line": 240,
      "text": "E6. Export the bill"
     },
     {
      "level": 3,
-     "line": 245,
+     "line": 255,
      "text": "E7. Open the recipe library"
     },
     {
      "level": 2,
-     "line": 256,
+     "line": 271,
      "text": "Assistant estimator (1 and 2)"
     },
     {
      "level": 2,
-     "line": 268,
+     "line": 285,
      "text": "Quantity surveyor (QS)"
     },
     {
      "level": 2,
-     "line": 279,
+     "line": 299,
      "text": "Commercial manager"
     },
     {
      "level": 2,
-     "line": 293,
+     "line": 313,
      "text": "Buyer"
     },
     {
      "level": 2,
-     "line": 305,
+     "line": 328,
      "text": "Procurement manager"
     },
     {
      "level": 2,
-     "line": 312,
+     "line": 336,
      "text": "Admin"
     },
     {
      "level": 2,
-     "line": 318,
+     "line": 342,
      "text": "Notes for us"
     }
    ],
@@ -1894,7 +1894,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "1f16b289b62a0105",
+ "fingerprint": "ccacb6e0aee3f29d",
  "flows": [
   {
    "code": "tools/",
@@ -2963,100 +2963,100 @@
    "defs": [
     {
      "doc": "",
-     "end": 72,
+     "end": 74,
      "kind": "def",
-     "line": 71,
+     "line": 73,
      "name": "email"
     },
     {
      "doc": "24 characters; OCE wants at least 12 with a letter and a digit.",
-     "end": 80,
+     "end": 82,
      "kind": "def",
-     "line": 75,
+     "line": 77,
      "name": "new_password"
     },
     {
      "doc": "",
-     "end": 87,
+     "end": 89,
      "kind": "def",
-     "line": 83,
+     "line": 85,
      "name": "site_url"
     },
     {
      "doc": "JSON calls to the OCE REST API with a bearer token.",
-     "end": 111,
+     "end": 113,
      "kind": "class",
-     "line": 90,
+     "line": 92,
      "name": "Api"
     },
     {
      "doc": "",
-     "end": 94,
+     "end": 96,
      "kind": "def",
-     "line": 93,
+     "line": 95,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 107,
+     "end": 109,
      "kind": "def",
-     "line": 96,
+     "line": 98,
      "name": "call"
     },
     {
      "doc": "",
-     "end": 111,
+     "end": 113,
      "kind": "def",
-     "line": 109,
+     "line": 111,
      "name": "login"
     },
     {
      "doc": "",
-     "end": 115,
+     "end": 117,
      "kind": "def",
-     "line": 114,
+     "line": 116,
      "name": "_items"
     },
     {
      "doc": "",
-     "end": 122,
+     "end": 124,
      "kind": "def",
-     "line": 118,
+     "line": 120,
      "name": "load_passwords"
     },
     {
      "doc": "",
-     "end": 127,
+     "end": 129,
      "kind": "def",
-     "line": 125,
+     "line": 127,
      "name": "save_passwords"
     },
     {
      "doc": "Log in as the trial admin; on a fresh install, sign up first (the first account becomes admin).",
-     "end": 140,
+     "end": 142,
      "kind": "def",
-     "line": 130,
+     "line": 132,
      "name": "admin_login"
     },
     {
      "doc": "Create or update each mock user; returns email -> user id.",
-     "end": 161,
+     "end": 163,
      "kind": "def",
-     "line": 143,
+     "line": 145,
      "name": "make_users"
     },
     {
      "doc": "The mock fit-out job: project, bill with sections and lines, markups, one rate build-up, team.",
-     "end": 197,
+     "end": 199,
      "kind": "def",
-     "line": 164,
+     "line": 166,
      "name": "make_project"
     },
     {
      "doc": "",
-     "end": 206,
+     "end": 208,
      "kind": "def",
-     "line": 200,
+     "line": 202,
      "name": "main"
     }
    ],

@@ -146,7 +146,8 @@ Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_dat
   lines, an assembly, markups). Re-runs make nothing new. Passwords: one SecureString JSON in
   `/builders-lab/oce-trial/users`, never printed.
 - OCE has only four real levels (admin, manager, editor, viewer); our role names map onto them.
-- Guide: [knowledge/oce](../../knowledge/oce/README.md). Part of it is not checked live yet (OCE was down).
+- Guide: [knowledge/oce](../../knowledge/oce/README.md), all paths checked live 5 Dec 2026. Viewers can still change markups;
+  assemblies are private to their maker (no shared recipe library).
 
 Where in the code: `trial/oce_users.py:admin_login`, `trial/oce_users.py:make_users`,
 `trial/oce_users.py:make_project`.
