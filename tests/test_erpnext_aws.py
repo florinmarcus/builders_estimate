@@ -30,8 +30,13 @@ def test_mock_users_use_reserved_domain_and_cover_the_commercial_team():
 def test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash():
     import subprocess
     ud = erpnext_aws.user_data("1.2.3.4", "start123")
-    for app, port in (("erpnext", 8080), ("oce", 8081), ("bidwright", 3000), ("bidwright-api", 3001)):
+    for app, port in (("erpnext", 8080), ("oce", 8081)):
         assert f"{app}.1-2-3-4.sslip.io {{\n    reverse_proxy 127.0.0.1:{port}" in ud
+    caddy = erpnext_aws.caddyfile("1.2.3.4")
+    bw = caddy[caddy.index("bidwright.1-2-3-4"):caddy.index("bidwright-api.1-2-3-4")]
+    assert "handle /api/* {\n        reverse_proxy 127.0.0.1:3001" in bw  # web app calls its API on its own host
+    assert "reverse_proxy 127.0.0.1:3000" in bw
+    assert caddy.count("handle /api/auth/signup* {\n        respond 403") == 2  # open sign-up refused
     assert "OE_BIND=127.0.0.1" in ud and "API_PUBLIC_PORT=127.0.0.1:3001" in ud
     assert "set-config host_name https://erpnext.1-2-3-4.sslip.io" in ud
     assert subprocess.run(["bash", "-n"], input=ud, text=True).returncode == 0
@@ -47,3 +52,11 @@ def test_user_data_installs_erpnext_watchdog():
     ud = erpnext_aws.user_data("1.2.3.4", "start123")
     assert "/etc/cron.d/erpnext-watchdog" in ud
     assert "-w '%{http_code}'" in ud and "restart frontend" in ud
+
+
+def test_boot_patch_keeps_old_caddy_config_if_invalid_and_is_valid_bash():
+    import subprocess
+    bp = erpnext_aws.boot_patch("1.2.3.4")
+    assert "caddy validate" in bp and "Caddyfile.bak /etc/caddy/Caddyfile" in bp
+    assert "/etc/cron.d/erpnext-watchdog" in bp
+    assert subprocess.run(["bash", "-n"], input=bp, text=True).returncode == 0

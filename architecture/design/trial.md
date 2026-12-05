@@ -127,7 +127,29 @@ flowchart LR
   `setup_company` undoes an early "set-up done" flag, runs the wizard, then logs back in as Administrator.
 
 Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
-`trial/erpnext_aws.py:rebuild`, `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:wait_for_erpnext`, `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
+`trial/erpnext_aws.py:rebuild`, `trial/erpnext_aws.py:patch`, `trial/erpnext_aws.py:boot_patch`,
+`trial/erpnext_aws.py:caddyfile`, `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:wait_for_erpnext`, `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
+
+- Caddy: Bidwright's web app calls `/api/*` on its own host, so that path goes to its API. Bidwright has open
+  sign-up and no switch to turn it off, so `/api/auth/signup` is refused on both its hosts (P14).
+- `patch` applies today's Caddy config and the watchdog to the running server without a rebuild: stop, set a
+  boot script as user-data, start. Data and IP stay. Caddy's old config is kept if the new one fails its check.
+
+### Bidwright users and mock bid (W1.12)
+
+```mermaid
+flowchart LR
+    users["bidwright_users.py<br/>first admin + org (setup/init),<br/>one user per role"] --> bid["bidwright_bid.py<br/>catalogs, ratebook, labour units,<br/>assembly, J-002 worksheet, OH&P"]
+    bid --> guide["knowledge/bidwright/guide.md<br/>click paths per role"]
+```
+
+- Passwords: one SecureString JSON in `/builders-lab/bidwright-trial/users`, saved before the first call; never
+  printed. Users are made by the admin with a password set, so no email is needed.
+- Mock bid J-002 matches the offline plan (`--plan`): cost £22,925.40, total £26,245.00. Re-runs make nothing new.
+- Roles are mostly labels in Bidwright (a Viewer could change a cost). Fine for a trial with mock data only (P14).
+
+Where in the code: `trial/bidwright_users.py:setup`, `trial/bidwright_users.py:make_users`,
+`trial/bidwright_bid.py:totals`, `trial/bidwright_bid.py:main`. Guide: [knowledge/bidwright](../../knowledge/bidwright/README.md).
 
 ## Sample estimate on ERPNext v16 (W1.8)
 

@@ -2,6 +2,7 @@
 
   python3 trial/erpnext_aws.py launch     # fixed IP, firewall group, server; prints the web address
   python3 trial/erpnext_aws.py rebuild    # new server from this script, same IP (data lost; re-run set-up)
+  python3 trial/erpnext_aws.py patch      # apply new Caddy config and watchdog to the running server (data kept)
   python3 trial/erpnext_aws.py status     # server state and whether the site answers
   python3 trial/erpnext_aws.py rotate     # swap the start-up password for the one in Parameter Store
   python3 trial/erpnext_aws.py teardown   # delete server, IP and group (by tag)
@@ -38,6 +39,37 @@ def hostname(ip: str, app: str = "erpnext") -> str:
     return app + "." + ip.replace(".", "-") + ".sslip.io"
 
 
+# Every 2 minutes: if ERPNext does not answer, start its containers and restart its nginx. Frappe's nginx keeps
+# the backend's old address after a backend restart (502, seen 5 Dec 2026).
+WATCHDOG = """cat > /usr/local/bin/erpnext-watchdog <<'WATCHDOG'
+#!/bin/bash
+code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: frontend' http://127.0.0.1:8080/api/method/ping)
+[ "$code" = 200 ] && exit 0
+cd /opt/erpnext && docker compose -p erpnext -f pwd.yml up -d --no-recreate && \\
+  docker compose -p erpnext -f pwd.yml restart frontend && logger "erpnext-watchdog: ping $code, restarted frontend"
+WATCHDOG
+chmod 755 /usr/local/bin/erpnext-watchdog
+echo '*/2 * * * * root /usr/local/bin/erpnext-watchdog' > /etc/cron.d/erpnext-watchdog
+"""
+
+
+def caddyfile(ip: str) -> str:
+    """Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.
+
+    Bidwright's web app calls /api/* on its own host, so that path goes to its API. Bidwright has open sign-up
+    and no setting to turn it off, so the sign-up path is refused on both its hosts (W1.12).
+    """
+    erp, oce, bw, bwapi = (hostname(ip, a) for a in ("erpnext", "oce", "bidwright", "bidwright-api"))
+    block = "    handle /api/auth/signup* {\n        respond 403\n    }\n"
+    return (f"cat > /etc/caddy/Caddyfile <<'CADDY'\n"
+            f"{erp} {{\n    reverse_proxy 127.0.0.1:8080\n}}\n"
+            f"{oce} {{\n    reverse_proxy 127.0.0.1:8081\n}}\n"
+            f"{bw} {{\n{block}    handle /api/* {{\n        reverse_proxy 127.0.0.1:3001\n    }}\n"
+            f"    handle {{\n        reverse_proxy 127.0.0.1:3000\n    }}\n}}\n"
+            f"{bwapi} {{\n{block}    handle {{\n        reverse_proxy 127.0.0.1:3001\n    }}\n}}\n"
+            "CADDY\nsystemctl restart caddy\n")
+
+
 def user_data(ip: str, start_password: str) -> str:
     """Start-up script for the shared trial server (W1.7, W1.9).
 
@@ -46,6 +78,7 @@ def user_data(ip: str, start_password: str) -> str:
     Database passwords are made on the server and never leave it. No AI keys are put on the server.
     """
     erp, oce, bw, bwapi = (hostname(ip, a) for a in ("erpnext", "oce", "bidwright", "bidwright-api"))
+    caddy = caddyfile(ip)
     return f"""#!/bin/bash
 set -euxo pipefail
 (while true; do echo "DISKWATCH $(df -h / | tail -1) $(free -m | awk '/Mem/{{print "mem_used_mb="$3}}')" > /dev/console; sleep 60; done) &
@@ -59,21 +92,7 @@ apt-get -qq install -y docker.io docker-compose-v2 caddy openssl curl
 systemctl enable --now docker
 
 # Caddy first, so the HTTPS certificates are ready while the apps start
-cat > /etc/caddy/Caddyfile <<'CADDY'
-{erp} {{
-    reverse_proxy 127.0.0.1:8080
-}}
-{oce} {{
-    reverse_proxy 127.0.0.1:8081
-}}
-{bw} {{
-    reverse_proxy 127.0.0.1:3000
-}}
-{bwapi} {{
-    reverse_proxy 127.0.0.1:3001
-}}
-CADDY
-systemctl restart caddy
+{caddy}
 
 # ERPNext v16
 mkdir -p /opt/erpnext && cd /opt/erpnext
@@ -123,16 +142,7 @@ docker compose -p erpnext -f pwd.yml restart backend frontend
 # Self-heal: Frappe's nginx keeps the backend's old address after a backend restart (502), and some containers
 # do not come back after a reboot. Every 2 minutes: if ERPNext does not answer, start its containers and
 # restart its nginx.
-cat > /usr/local/bin/erpnext-watchdog <<'WATCHDOG'
-#!/bin/bash
-code=$(curl -s -o /dev/null -m 20 -w '%{{http_code}}' -H 'Host: frontend' http://127.0.0.1:8080/api/method/ping)
-[ "$code" = 200 ] && exit 0
-cd /opt/erpnext && docker compose -p erpnext -f pwd.yml up -d --no-recreate && \
-  docker compose -p erpnext -f pwd.yml restart frontend && logger "erpnext-watchdog: ping $code, restarted frontend"
-WATCHDOG
-chmod 755 /usr/local/bin/erpnext-watchdog
-echo '*/2 * * * * root /usr/local/bin/erpnext-watchdog' > /etc/cron.d/erpnext-watchdog
-df -h / ; free -m ; docker system df
+{WATCHDOG}df -h / ; free -m ; docker system df
 echo TRIAL-SERVER-READY
 """
 
@@ -242,6 +252,43 @@ def _terminate(ec2, found: dict) -> None:
         ec2.get_waiter("instance_terminated").wait(InstanceIds=[found["instance"]["InstanceId"]])
 
 
+def boot_patch(ip: str) -> str:
+    """Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ERPNext
+    watchdog. Output goes to the EC2 console log; lines that look like secrets are dropped."""
+    return ("#!/bin/bash\n"
+            "exec > >(grep --line-buffered -v -i -E 'pass|secret|token|key=|jwt' | sed 's/^/BOOTPATCH /' "
+            "> /dev/console) 2>&1\n"
+            "cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak\n"
+            + caddyfile(ip) +
+            "if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then\n"
+            "  cp /etc/caddy/Caddyfile.bak /etc/caddy/Caddyfile && systemctl restart caddy && echo CADDY-KEPT-OLD\n"
+            "fi\n"
+            + WATCHDOG +
+            "sleep 90\n/usr/local/bin/erpnext-watchdog\n"
+            "docker ps --format '{{.Names}} | {{.Status}}'\necho PATCH-DONE\n")
+
+
+def patch() -> None:
+    """Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-data to
+    a script cloud-init runs at every boot, start it. Data and IP stay. All three apps are down for a few minutes."""
+    from email.mime.multipart import MIMEMultipart
+    from email.mime.text import MIMEText
+    ec2 = _ec2()
+    found = _find(ec2)
+    if not (found["instance"] and found["eip"]):
+        raise SystemExit("no trial server")
+    msg = MIMEMultipart()
+    msg.attach(MIMEText("#cloud-config\ncloud_final_modules:\n- [scripts-user, always]\n", "cloud-config"))
+    msg.attach(MIMEText(boot_patch(found["eip"]["PublicIp"]), "x-shellscript"))
+    iid = found["instance"]["InstanceId"]
+    ec2.stop_instances(InstanceIds=[iid])
+    ec2.get_waiter("instance_stopped").wait(InstanceIds=[iid])
+    ec2.modify_instance_attribute(InstanceId=iid, UserData={"Value": msg.as_string().encode()})
+    ec2.start_instances(InstanceIds=[iid])
+    ec2.get_waiter("instance_running").wait(InstanceIds=[iid])
+    print("patched; look for PATCH-DONE in the console log")
+
+
 def rebuild() -> str:
     """New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:
     run rotate, erpnext_users.py and erpnext_estimate.py again afterwards."""
@@ -267,7 +314,7 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    cmds = {"launch": launch, "rebuild": rebuild, "status": status, "rotate": rotate, "teardown": teardown}
+    cmds = {"launch": launch, "rebuild": rebuild, "patch": patch, "status": status, "rotate": rotate, "teardown": teardown}
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         raise SystemExit(__doc__)
     cmds[sys.argv[1]]()

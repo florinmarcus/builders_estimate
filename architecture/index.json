@@ -190,8 +190,13 @@
      "text": "Shared trial server: OpenConstructionERP and Bidwright too (W1.9)"
     },
     {
+     "level": 3,
+     "line": 138,
+     "text": "Bidwright users and mock bid (W1.12)"
+    },
+    {
      "level": 2,
-     "line": 132,
+     "line": 154,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -290,6 +295,18 @@
     ],
     [
      "trial/erpnext_aws.py",
+     "patch"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "boot_patch"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "caddyfile"
+    ],
+    [
+     "trial/erpnext_aws.py",
      "rotate"
     ],
     [
@@ -307,6 +324,22 @@
     [
      "trial/erpnext_users.py",
      "make_users"
+    ],
+    [
+     "trial/bidwright_users.py",
+     "setup"
+    ],
+    [
+     "trial/bidwright_users.py",
+     "make_users"
+    ],
+    [
+     "trial/bidwright_bid.py",
+     "totals"
+    ],
+    [
+     "trial/bidwright_bid.py",
+     "main"
     ],
     [
      "trial/estimate_model.py",
@@ -470,6 +503,86 @@
    ],
    "refs": [],
    "title": "Decisions"
+  },
+  "knowledge/bidwright/README.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Bidwright trial site"
+    }
+   ],
+   "refs": [],
+   "title": "Bidwright trial site"
+  },
+  "knowledge/bidwright/guide.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Bidwright trial: role guide and click paths (W1.12)"
+    },
+    {
+     "level": 2,
+     "line": 6,
+     "text": "How Claude uses this"
+    },
+    {
+     "level": 2,
+     "line": 36,
+     "text": "Main areas"
+    },
+    {
+     "level": 2,
+     "line": 73,
+     "text": "Roles"
+    },
+    {
+     "level": 3,
+     "line": 96,
+     "text": "Admin: admin, commercial.manager"
+    },
+    {
+     "level": 3,
+     "line": 159,
+     "text": "Estimator: estimator, qs, assistant.estimator1, assistant.estimator2, procurement.manager"
+    },
+    {
+     "level": 3,
+     "line": 267,
+     "text": "Viewer: buyer"
+    },
+    {
+     "level": 2,
+     "line": 285,
+     "text": "Features that need AI keys (not on this server)"
+    },
+    {
+     "level": 2,
+     "line": 300,
+     "text": "Gaps for a UK interior fit-out subcontractor"
+    },
+    {
+     "level": 2,
+     "line": 317,
+     "text": "The mock bid (J-002)"
+    }
+   ],
+   "refs": [
+    [
+     "trial/bidwright_users.py",
+     "setup"
+    ],
+    [
+     "trial/bidwright_users.py",
+     "make_users"
+    ],
+    [
+     "trial/bidwright_bid.py",
+     "totals"
+    ]
+   ],
+   "title": "Bidwright trial: role guide and click paths (W1.12)"
   },
   "knowledge/erpnext/README.md": {
    "headings": [
@@ -1586,7 +1699,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "6175eb983d50aad2",
+ "fingerprint": "eed788622de01105",
  "flows": [
   {
    "code": "tools/",
@@ -1790,104 +1903,317 @@
    ],
    "doc": "Where is <topic>? Run it before reading code."
   },
-  "trial/erpnext_aws.py": {
+  "trial/bidwright_bid.py": {
    "defs": [
     {
-     "doc": "Public name for one app on the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certifi",
-     "end": 38,
+     "doc": "",
+     "end": 60,
      "kind": "def",
-     "line": 36,
-     "name": "hostname"
+     "line": 59,
+     "name": "labour_rate"
     },
     {
-     "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 137,
+     "doc": "Material cost per m2 of partition from the assembly (no labour; that is its own line).",
+     "end": 65,
      "kind": "def",
-     "line": 41,
-     "name": "user_data"
+     "line": 63,
+     "name": "assembly_rate"
     },
     {
      "doc": "",
-     "end": 142,
+     "end": 74,
      "kind": "def",
-     "line": 140,
-     "name": "_ec2"
+     "line": 68,
+     "name": "line_cost"
+    },
+    {
+     "doc": "",
+     "end": 83,
+     "kind": "def",
+     "line": 77,
+     "name": "totals"
+    },
+    {
+     "doc": "Idempotent set-up through the API, as the mock estimator.",
+     "end": 207,
+     "kind": "class",
+     "line": 86,
+     "name": "Bid"
+    },
+    {
+     "doc": "",
+     "end": 90,
+     "kind": "def",
+     "line": 89,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 101,
+     "kind": "def",
+     "line": 92,
+     "name": "catalog"
+    },
+    {
+     "doc": "",
+     "end": 116,
+     "kind": "def",
+     "line": 103,
+     "name": "ratebook"
+    },
+    {
+     "doc": "",
+     "end": 129,
+     "kind": "def",
+     "line": 118,
+     "name": "labour_units"
+    },
+    {
+     "doc": "",
+     "end": 144,
+     "kind": "def",
+     "line": 131,
+     "name": "assembly"
     },
     {
      "doc": "",
      "end": 147,
      "kind": "def",
-     "line": 145,
+     "line": 146,
+     "name": "workspace"
+    },
+    {
+     "doc": "",
+     "end": 156,
+     "kind": "def",
+     "line": 149,
+     "name": "project"
+    },
+    {
+     "doc": "",
+     "end": 207,
+     "kind": "def",
+     "line": 158,
+     "name": "run"
+    },
+    {
+     "doc": "",
+     "end": 218,
+     "kind": "def",
+     "line": 210,
+     "name": "main"
+    }
+   ],
+   "doc": "Mock rate library and one mock bid on the Bidwright trial site (W1.12). Mock data only; made-up rate"
+  },
+  "trial/bidwright_users.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 35,
+     "kind": "def",
+     "line": 34,
+     "name": "email"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 38,
+     "name": "api_url"
+    },
+    {
+     "doc": "JSON calls to the Bidwright API, with a bearer token once logged in.",
+     "end": 66,
+     "kind": "class",
+     "line": 45,
+     "name": "Api"
+    },
+    {
+     "doc": "",
+     "end": 49,
+     "kind": "def",
+     "line": 48,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 61,
+     "kind": "def",
+     "line": 51,
+     "name": "call"
+    },
+    {
+     "doc": "",
+     "end": 66,
+     "kind": "def",
+     "line": 63,
+     "name": "login"
+    },
+    {
+     "doc": "What to do per user: (\"create\" | \"update\", key, payload). Passwords come from `stored`.",
+     "end": 79,
+     "kind": "def",
+     "line": 69,
+     "name": "plan"
+    },
+    {
+     "doc": "",
+     "end": 89,
+     "kind": "def",
+     "line": 82,
+     "name": "load_passwords"
+    },
+    {
+     "doc": "",
+     "end": 94,
+     "kind": "def",
+     "line": 92,
+     "name": "save_passwords"
+    },
+    {
+     "doc": "First run: super admin + organisation + its admin user, then the entity categories the app needs.",
+     "end": 104,
+     "kind": "def",
+     "line": 97,
+     "name": "setup"
+    },
+    {
+     "doc": "",
+     "end": 115,
+     "kind": "def",
+     "line": 107,
+     "name": "make_users"
+    },
+    {
+     "doc": "",
+     "end": 124,
+     "kind": "def",
+     "line": 118,
+     "name": "main"
+    }
+   ],
+   "doc": "First admin, organisation and mock users on the Bidwright trial site (W1.12). Mock data only; no rea"
+  },
+  "trial/erpnext_aws.py": {
+   "defs": [
+    {
+     "doc": "Public name for one app on the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certifi",
+     "end": 39,
+     "kind": "def",
+     "line": 37,
+     "name": "hostname"
+    },
+    {
+     "doc": "Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.",
+     "end": 70,
+     "kind": "def",
+     "line": 56,
+     "name": "caddyfile"
+    },
+    {
+     "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
+     "end": 147,
+     "kind": "def",
+     "line": 73,
+     "name": "user_data"
+    },
+    {
+     "doc": "",
+     "end": 152,
+     "kind": "def",
+     "line": 150,
+     "name": "_ec2"
+    },
+    {
+     "doc": "",
+     "end": 157,
+     "kind": "def",
+     "line": 155,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 151,
+     "end": 161,
      "kind": "def",
-     "line": 150,
+     "line": 160,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 161,
+     "end": 171,
      "kind": "def",
-     "line": 154,
+     "line": 164,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 193,
+     "end": 203,
      "kind": "def",
-     "line": 164,
+     "line": 174,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 200,
+     "end": 210,
      "kind": "def",
-     "line": 196,
+     "line": 206,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 215,
+     "end": 225,
      "kind": "def",
-     "line": 203,
+     "line": 213,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 222,
+     "end": 232,
      "kind": "def",
-     "line": 218,
+     "line": 228,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 236,
+     "end": 246,
      "kind": "def",
-     "line": 225,
+     "line": 235,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 242,
+     "end": 252,
      "kind": "def",
-     "line": 239,
+     "line": 249,
      "name": "_terminate"
     },
     {
-     "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 250,
+     "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
+     "end": 268,
      "kind": "def",
-     "line": 245,
+     "line": 255,
+     "name": "boot_patch"
+    },
+    {
+     "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
+     "end": 289,
+     "kind": "def",
+     "line": 271,
+     "name": "patch"
+    },
+    {
+     "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
+     "end": 297,
+     "kind": "def",
+     "line": 292,
      "name": "rebuild"
     },
     {
      "doc": "",
-     "end": 266,
+     "end": 313,
      "kind": "def",
-     "line": 253,
+     "line": 300,
      "name": "teardown"
     }
    ],
@@ -2634,6 +2960,38 @@
   }
  },
  "tests": {
+  "tests/test_bidwright.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 16,
+     "kind": "def",
+     "line": 10,
+     "name": "test_users_cover_the_commercial_team_with_bidwright_roles"
+    },
+    {
+     "doc": "",
+     "end": 26,
+     "kind": "def",
+     "line": 19,
+     "name": "test_plan_creates_missing_users_updates_existing_and_skips_the_first_admin"
+    },
+    {
+     "doc": "",
+     "end": 41,
+     "kind": "def",
+     "line": 29,
+     "name": "test_load_passwords_keeps_stored_ones_and_makes_the_rest"
+    },
+    {
+     "doc": "",
+     "end": 53,
+     "kind": "def",
+     "line": 44,
+     "name": "test_mock_bid_sums_match_the_live_quote"
+    }
+   ]
+  },
   "tests/test_erpnext_aws.py": {
    "tests": [
     {
@@ -2659,24 +3017,31 @@
     },
     {
      "doc": "",
-     "end": 37,
+     "end": 42,
      "kind": "def",
      "line": 30,
      "name": "test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash"
     },
     {
      "doc": "",
-     "end": 43,
+     "end": 48,
      "kind": "def",
-     "line": 40,
+     "line": 45,
      "name": "test_user_data_trusts_caddy_https_header_for_oauth_links"
     },
     {
      "doc": "",
-     "end": 49,
+     "end": 54,
      "kind": "def",
-     "line": 46,
+     "line": 51,
      "name": "test_user_data_installs_erpnext_watchdog"
+    },
+    {
+     "doc": "",
+     "end": 62,
+     "kind": "def",
+     "line": 57,
+     "name": "test_boot_patch_keeps_old_caddy_config_if_invalid_and_is_valid_bash"
     }
    ]
   },
