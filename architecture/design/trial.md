@@ -114,6 +114,12 @@ flowchart LR
 - MCP login links (P12): Caddy ends TLS and sends `X-Forwarded-Proto: https`. Frappe's nginx passes it on only with
   `TRUST_UPSTREAM_FORWARDED_PROTO=on`, and gunicorn trusts it only from listed IPs (`FORWARDED_ALLOW_IPS`; the
   backend port is open only inside Docker, so `*` is safe). The start-up script sets both, plus `host_name`.
+- Self-heal: Frappe's nginx keeps the backend's old address after a backend restart, so ERPNext gives 502 (seen
+  5 Dec 2026). A cron job (`erpnext-watchdog`, every 2 minutes) starts ERPNext's containers and restarts its nginx
+  when ERPNext does not answer.
+- No shell, but a way in: stop the server, replace its user-data with a MIME script that runs at every boot
+  (cloud-init `scripts-user, always`), start it. Output written to `/dev/console` shows in the EC2 console log.
+  Used on 5 Dec 2026 to find the 502 cause; drop lines that look like secrets before writing them.
 - `rebuild` makes a new server from the current script and keeps the IP, so links stay the same. It wipes the
   data; then run `rotate`, `trial/erpnext_users.py` and `trial/erpnext_estimate.py`.
 - Set-up wizard timing: the site answers before ERPNext is installed on it (minutes later). A wizard run in that

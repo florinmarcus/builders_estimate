@@ -191,7 +191,7 @@
     },
     {
      "level": 2,
-     "line": 126,
+     "line": 132,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -1586,7 +1586,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "727a5a70697c2318",
+ "fingerprint": "6175eb983d50aad2",
  "flows": [
   {
    "code": "tools/",
@@ -1801,93 +1801,93 @@
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 124,
+     "end": 137,
      "kind": "def",
      "line": 41,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 129,
+     "end": 142,
      "kind": "def",
-     "line": 127,
+     "line": 140,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 134,
+     "end": 147,
      "kind": "def",
-     "line": 132,
+     "line": 145,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 138,
+     "end": 151,
      "kind": "def",
-     "line": 137,
+     "line": 150,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 148,
+     "end": 161,
      "kind": "def",
-     "line": 141,
+     "line": 154,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 180,
+     "end": 193,
      "kind": "def",
-     "line": 151,
+     "line": 164,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 187,
+     "end": 200,
      "kind": "def",
-     "line": 183,
+     "line": 196,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 202,
+     "end": 215,
      "kind": "def",
-     "line": 190,
+     "line": 203,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 209,
+     "end": 222,
      "kind": "def",
-     "line": 205,
+     "line": 218,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 223,
+     "end": 236,
      "kind": "def",
-     "line": 212,
+     "line": 225,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 229,
+     "end": 242,
      "kind": "def",
-     "line": 226,
+     "line": 239,
      "name": "_terminate"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 237,
+     "end": 250,
      "kind": "def",
-     "line": 232,
+     "line": 245,
      "name": "rebuild"
     },
     {
      "doc": "",
-     "end": 253,
+     "end": 266,
      "kind": "def",
-     "line": 240,
+     "line": 253,
      "name": "teardown"
     }
    ],
@@ -2670,6 +2670,13 @@
      "kind": "def",
      "line": 40,
      "name": "test_user_data_trusts_caddy_https_header_for_oauth_links"
+    },
+    {
+     "doc": "",
+     "end": 49,
+     "kind": "def",
+     "line": 46,
+     "name": "test_user_data_installs_erpnext_watchdog"
     }
    ]
   },

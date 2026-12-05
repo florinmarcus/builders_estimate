@@ -118,7 +118,20 @@ for i in $(seq 1 60); do
   sleep 20
 done
 docker compose -p erpnext -f pwd.yml exec -T backend bench --site frontend set-config host_name https://{erp}
-docker compose -p erpnext -f pwd.yml restart backend
+docker compose -p erpnext -f pwd.yml restart backend frontend
+
+# Self-heal: Frappe's nginx keeps the backend's old address after a backend restart (502), and some containers
+# do not come back after a reboot. Every 2 minutes: if ERPNext does not answer, start its containers and
+# restart its nginx.
+cat > /usr/local/bin/erpnext-watchdog <<'WATCHDOG'
+#!/bin/bash
+code=$(curl -s -o /dev/null -m 20 -w '%{{http_code}}' -H 'Host: frontend' http://127.0.0.1:8080/api/method/ping)
+[ "$code" = 200 ] && exit 0
+cd /opt/erpnext && docker compose -p erpnext -f pwd.yml up -d --no-recreate && \
+  docker compose -p erpnext -f pwd.yml restart frontend && logger "erpnext-watchdog: ping $code, restarted frontend"
+WATCHDOG
+chmod 755 /usr/local/bin/erpnext-watchdog
+echo '*/2 * * * * root /usr/local/bin/erpnext-watchdog' > /etc/cron.d/erpnext-watchdog
 df -h / ; free -m ; docker system df
 echo TRIAL-SERVER-READY
 """

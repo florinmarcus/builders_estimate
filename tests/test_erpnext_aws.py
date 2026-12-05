@@ -41,3 +41,9 @@ def test_user_data_trusts_caddy_https_header_for_oauth_links():
     ud = erpnext_aws.user_data("1.2.3.4", "start123")
     assert 'FORWARDED_ALLOW_IPS: "*"' in ud  # gunicorn trusts nginx's X-Forwarded-Proto
     assert 'TRUST_UPSTREAM_FORWARDED_PROTO: "on"' in ud  # nginx keeps Caddy's https
+
+
+def test_user_data_installs_erpnext_watchdog():
+    ud = erpnext_aws.user_data("1.2.3.4", "start123")
+    assert "/etc/cron.d/erpnext-watchdog" in ud
+    assert "-w '%{http_code}'" in ud and "restart frontend" in ud
