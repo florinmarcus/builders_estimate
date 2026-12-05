@@ -62,3 +62,9 @@ def test_boot_patch_keeps_old_caddy_config_if_invalid_and_is_valid_bash():
     assert "caddy validate" in bp and "Caddyfile.bak /etc/caddy/Caddyfile" in bp
     assert "/etc/cron.d/erpnext-watchdog" in bp
     assert subprocess.run(["bash", "-n"], input=bp, text=True).returncode == 0
+
+
+def test_boot_patch_resyncs_oce_db_password_from_env_on_the_server():
+    bp = erpnext_aws.boot_patch("1.2.3.4")
+    assert ". /opt/oce/.env" in bp and "ALTER USER oe PASSWORD" in bp
+    assert "docker exec -i oce-postgres-1 psql" in bp  # stdin, so the password is not on a command line

@@ -53,6 +53,16 @@ echo '*/2 * * * * root /usr/local/bin/erpnext-watchdog' > /etc/cron.d/erpnext-wa
 """
 
 
+# OpenConstructionERP's app was refused by its own Postgres after a restart ("password authentication failed for
+# user oe", 5 Dec 2026; cause not confirmed, its set-up wizard is the suspect). Set the role's password back to the
+# one in /opt/oce/.env, over the container's local socket, then restart the app. The password stays on the server.
+OCE_DB_SYNC = """sleep 30
+( . /opt/oce/.env && printf "ALTER USER oe PASSWORD '%s';\\n" "$POSTGRES_PASSWORD" ) | \\
+  docker exec -i oce-postgres-1 psql -q -U oe -d openestimate >/dev/null && echo OCE-DB-PASSWORD-SYNCED
+docker restart oce-app-1 >/dev/null
+"""
+
+
 def caddyfile(ip: str) -> str:
     """Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.
 
@@ -266,7 +276,7 @@ def boot_patch(ip: str) -> str:
             "if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then\n"
             "  cp /etc/caddy/Caddyfile.bak /etc/caddy/Caddyfile && systemctl restart caddy && echo CADDY-KEPT-OLD\n"
             "fi\n"
-            + WATCHDOG +
+            + WATCHDOG + OCE_DB_SYNC +
             "sleep 90\n/usr/local/bin/erpnext-watchdog\n"
             "docker ps --format '{{.Names}} | {{.Status}}'\n"
             "docker logs --tail 200 oce-app-1 2>&1 | grep -i -E 'error|refused|fail|denied|timeout' | tail -15\n"

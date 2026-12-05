@@ -134,6 +134,9 @@ Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_dat
   sign-up and no switch to turn it off, so `/api/auth/signup` is refused on both its hosts (P14).
 - OpenConstructionERP has a password-free demo login as an admin account: Caddy refuses
   `/api/v1/users/auth/demo-login` (found in W1.11).
+- OpenConstructionERP's app was refused by its own Postgres after a restart (password mismatch; cause not
+  confirmed, its set-up wizard is the suspect). `boot_patch` sets the role's password back to the one in
+  `/opt/oce/.env` at each boot, over the container's local socket; the password stays on the server.
 - `patch` applies today's Caddy config and the watchdog to the running server without a rebuild: stop, set a
   boot script as user-data, start. Data and IP stay. Caddy's old config is kept if the new one fails its check.
 

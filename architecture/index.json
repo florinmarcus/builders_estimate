@@ -191,12 +191,12 @@
     },
     {
      "level": 3,
-     "line": 140,
+     "line": 143,
      "text": "Bidwright users and mock bid (W1.12)"
     },
     {
      "level": 2,
-     "line": 156,
+     "line": 159,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -1699,7 +1699,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "ff2db457d3dd4223",
+ "fingerprint": "bc50f6604905dea0",
  "flows": [
   {
    "code": "tools/",
@@ -2106,114 +2106,114 @@
     },
     {
      "doc": "Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.",
-     "end": 72,
+     "end": 82,
      "kind": "def",
-     "line": 56,
+     "line": 66,
      "name": "caddyfile"
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 149,
+     "end": 159,
      "kind": "def",
-     "line": 75,
+     "line": 85,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 154,
+     "end": 164,
      "kind": "def",
-     "line": 152,
+     "line": 162,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 159,
+     "end": 169,
      "kind": "def",
-     "line": 157,
+     "line": 167,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 163,
+     "end": 173,
      "kind": "def",
-     "line": 162,
+     "line": 172,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 173,
+     "end": 183,
      "kind": "def",
-     "line": 166,
+     "line": 176,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 205,
+     "end": 215,
      "kind": "def",
-     "line": 176,
+     "line": 186,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 212,
+     "end": 222,
      "kind": "def",
-     "line": 208,
+     "line": 218,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 227,
+     "end": 237,
      "kind": "def",
-     "line": 215,
+     "line": 225,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 234,
+     "end": 244,
      "kind": "def",
-     "line": 230,
+     "line": 240,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 248,
+     "end": 258,
      "kind": "def",
-     "line": 237,
+     "line": 247,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 254,
+     "end": 264,
      "kind": "def",
-     "line": 251,
+     "line": 261,
      "name": "_terminate"
     },
     {
      "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
-     "end": 273,
+     "end": 283,
      "kind": "def",
-     "line": 257,
+     "line": 267,
      "name": "boot_patch"
     },
     {
      "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
-     "end": 294,
+     "end": 304,
      "kind": "def",
-     "line": 276,
+     "line": 286,
      "name": "patch"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 302,
+     "end": 312,
      "kind": "def",
-     "line": 297,
+     "line": 307,
      "name": "rebuild"
     },
     {
      "doc": "",
-     "end": 318,
+     "end": 328,
      "kind": "def",
-     "line": 305,
+     "line": 315,
      "name": "teardown"
     }
    ],
@@ -3042,6 +3042,13 @@
      "kind": "def",
      "line": 59,
      "name": "test_boot_patch_keeps_old_caddy_config_if_invalid_and_is_valid_bash"
+    },
+    {
+     "doc": "",
+     "end": 70,
+     "kind": "def",
+     "line": 67,
+     "name": "test_boot_patch_resyncs_oce_db_password_from_env_on_the_server"
     }
    ]
   },
