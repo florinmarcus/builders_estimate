@@ -132,6 +132,8 @@ Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_dat
 
 - Caddy: Bidwright's web app calls `/api/*` on its own host, so that path goes to its API. Bidwright has open
   sign-up and no switch to turn it off, so `/api/auth/signup` is refused on both its hosts (P14).
+- OpenConstructionERP has a password-free demo login as an admin account: Caddy refuses
+  `/api/v1/users/auth/demo-login` (found in W1.11).
 - `patch` applies today's Caddy config and the watchdog to the running server without a rebuild: stop, set a
   boot script as user-data, start. Data and IP stay. Caddy's old config is kept if the new one fails its check.
 

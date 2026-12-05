@@ -191,12 +191,12 @@
     },
     {
      "level": 3,
-     "line": 138,
+     "line": 140,
      "text": "Bidwright users and mock bid (W1.12)"
     },
     {
      "level": 2,
-     "line": 154,
+     "line": 156,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -1699,7 +1699,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "eed788622de01105",
+ "fingerprint": "f3f12760f3adbf58",
  "flows": [
   {
    "code": "tools/",
@@ -2106,114 +2106,114 @@
     },
     {
      "doc": "Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.",
-     "end": 70,
+     "end": 72,
      "kind": "def",
      "line": 56,
      "name": "caddyfile"
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 147,
+     "end": 149,
      "kind": "def",
-     "line": 73,
+     "line": 75,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 152,
+     "end": 154,
      "kind": "def",
-     "line": 150,
+     "line": 152,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 157,
+     "end": 159,
      "kind": "def",
-     "line": 155,
+     "line": 157,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 161,
+     "end": 163,
      "kind": "def",
-     "line": 160,
+     "line": 162,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 171,
+     "end": 173,
      "kind": "def",
-     "line": 164,
+     "line": 166,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 203,
+     "end": 205,
      "kind": "def",
-     "line": 174,
+     "line": 176,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 210,
+     "end": 212,
      "kind": "def",
-     "line": 206,
+     "line": 208,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 225,
+     "end": 227,
      "kind": "def",
-     "line": 213,
+     "line": 215,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 232,
+     "end": 234,
      "kind": "def",
-     "line": 228,
+     "line": 230,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 246,
+     "end": 248,
      "kind": "def",
-     "line": 235,
+     "line": 237,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 252,
+     "end": 254,
      "kind": "def",
-     "line": 249,
+     "line": 251,
      "name": "_terminate"
     },
     {
      "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
-     "end": 268,
+     "end": 271,
      "kind": "def",
-     "line": 255,
+     "line": 257,
      "name": "boot_patch"
     },
     {
      "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
-     "end": 289,
+     "end": 292,
      "kind": "def",
-     "line": 271,
+     "line": 274,
      "name": "patch"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 297,
+     "end": 300,
      "kind": "def",
-     "line": 292,
+     "line": 295,
      "name": "rebuild"
     },
     {
      "doc": "",
-     "end": 313,
+     "end": 316,
      "kind": "def",
-     "line": 300,
+     "line": 303,
      "name": "teardown"
     }
    ],
@@ -2625,79 +2625,79 @@
    "defs": [
     {
      "doc": "",
-     "end": 41,
+     "end": 47,
      "kind": "def",
-     "line": 40,
+     "line": 46,
      "name": "email"
     },
     {
      "doc": "Logged-in REST session as Administrator.",
-     "end": 70,
+     "end": 76,
      "kind": "class",
-     "line": 44,
+     "line": 50,
      "name": "Site"
     },
     {
      "doc": "",
-     "end": 49,
+     "end": 55,
      "kind": "def",
-     "line": 47,
+     "line": 53,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 53,
+     "end": 59,
      "kind": "def",
-     "line": 51,
+     "line": 57,
      "name": "login"
     },
     {
      "doc": "",
-     "end": 63,
+     "end": 69,
      "kind": "def",
-     "line": 55,
+     "line": 61,
      "name": "call"
     },
     {
      "doc": "",
-     "end": 70,
+     "end": 76,
      "kind": "def",
-     "line": 65,
+     "line": 71,
      "name": "exists"
     },
     {
      "doc": "Mark set-up as not done, so the wizard runs its stages again.",
-     "end": 80,
+     "end": 86,
      "kind": "def",
-     "line": 73,
+     "line": 79,
      "name": "_reset_setup_flags"
     },
     {
      "doc": "The site is made first and ERPNext is installed on it minutes later. The set-up wizard run in that g",
-     "end": 91,
+     "end": 97,
      "kind": "def",
-     "line": 83,
+     "line": 89,
      "name": "wait_for_erpnext"
     },
     {
      "doc": "",
-     "end": 109,
+     "end": 115,
      "kind": "def",
-     "line": 94,
+     "line": 100,
      "name": "setup_company"
     },
     {
      "doc": "",
-     "end": 130,
+     "end": 136,
      "kind": "def",
-     "line": 112,
+     "line": 118,
      "name": "make_users"
     },
     {
      "doc": "",
-     "end": 138,
+     "end": 144,
      "kind": "def",
-     "line": 133,
+     "line": 139,
      "name": "main"
     }
    ],
@@ -3017,30 +3017,30 @@
     },
     {
      "doc": "",
-     "end": 42,
+     "end": 44,
      "kind": "def",
      "line": 30,
      "name": "test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash"
     },
     {
      "doc": "",
-     "end": 48,
+     "end": 50,
      "kind": "def",
-     "line": 45,
+     "line": 47,
      "name": "test_user_data_trusts_caddy_https_header_for_oauth_links"
     },
     {
      "doc": "",
-     "end": 54,
+     "end": 56,
      "kind": "def",
-     "line": 51,
+     "line": 53,
      "name": "test_user_data_installs_erpnext_watchdog"
     },
     {
      "doc": "",
-     "end": 62,
+     "end": 64,
      "kind": "def",
-     "line": 57,
+     "line": 59,
      "name": "test_boot_patch_keeps_old_caddy_config_if_invalid_and_is_valid_bash"
     }
    ]

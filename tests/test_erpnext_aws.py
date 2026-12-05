@@ -30,13 +30,15 @@ def test_mock_users_use_reserved_domain_and_cover_the_commercial_team():
 def test_user_data_serves_all_three_apps_on_localhost_and_is_valid_bash():
     import subprocess
     ud = erpnext_aws.user_data("1.2.3.4", "start123")
-    for app, port in (("erpnext", 8080), ("oce", 8081)):
-        assert f"{app}.1-2-3-4.sslip.io {{\n    reverse_proxy 127.0.0.1:{port}" in ud
+    assert "erpnext.1-2-3-4.sslip.io {\n    reverse_proxy 127.0.0.1:8080" in ud
     caddy = erpnext_aws.caddyfile("1.2.3.4")
     bw = caddy[caddy.index("bidwright.1-2-3-4"):caddy.index("bidwright-api.1-2-3-4")]
     assert "handle /api/* {\n        reverse_proxy 127.0.0.1:3001" in bw  # web app calls its API on its own host
     assert "reverse_proxy 127.0.0.1:3000" in bw
     assert caddy.count("handle /api/auth/signup* {\n        respond 403") == 2  # open sign-up refused
+    oce = caddy[caddy.index("oce.1-2-3-4"):caddy.index("bidwright.1-2-3-4")]
+    assert "handle /api/v1/users/auth/demo-login* {\n        respond 403" in oce  # password-free admin login
+    assert "reverse_proxy 127.0.0.1:8081" in oce
     assert "OE_BIND=127.0.0.1" in ud and "API_PUBLIC_PORT=127.0.0.1:3001" in ud
     assert "set-config host_name https://erpnext.1-2-3-4.sslip.io" in ud
     assert subprocess.run(["bash", "-n"], input=ud, text=True).returncode == 0

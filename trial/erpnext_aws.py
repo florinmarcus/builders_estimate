@@ -58,12 +58,14 @@ def caddyfile(ip: str) -> str:
 
     Bidwright's web app calls /api/* on its own host, so that path goes to its API. Bidwright has open sign-up
     and no setting to turn it off, so the sign-up path is refused on both its hosts (W1.12).
+    OpenConstructionERP has a password-free demo login as an admin account, so that path is refused too (W1.11).
     """
     erp, oce, bw, bwapi = (hostname(ip, a) for a in ("erpnext", "oce", "bidwright", "bidwright-api"))
     block = "    handle /api/auth/signup* {\n        respond 403\n    }\n"
     return (f"cat > /etc/caddy/Caddyfile <<'CADDY'\n"
             f"{erp} {{\n    reverse_proxy 127.0.0.1:8080\n}}\n"
-            f"{oce} {{\n    reverse_proxy 127.0.0.1:8081\n}}\n"
+            f"{oce} {{\n    handle /api/v1/users/auth/demo-login* {{\n        respond 403\n    }}\n"
+            f"    handle {{\n        reverse_proxy 127.0.0.1:8081\n    }}\n}}\n"
             f"{bw} {{\n{block}    handle /api/* {{\n        reverse_proxy 127.0.0.1:3001\n    }}\n"
             f"    handle {{\n        reverse_proxy 127.0.0.1:3000\n    }}\n}}\n"
             f"{bwapi} {{\n{block}    handle {{\n        reverse_proxy 127.0.0.1:3001\n    }}\n}}\n"
@@ -265,7 +267,8 @@ def boot_patch(ip: str) -> str:
             "fi\n"
             + WATCHDOG +
             "sleep 90\n/usr/local/bin/erpnext-watchdog\n"
-            "docker ps --format '{{.Names}} | {{.Status}}'\necho PATCH-DONE\n")
+            "docker ps --format '{{.Names}} | {{.Status}}'\n"
+            "docker logs --tail 40 oce-app-1 2>&1\necho PATCH-DONE\n")
 
 
 def patch() -> None:
