@@ -14,3 +14,7 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.7 | ERPNext v16 trial server on AWS: one EC2, Docker, HTTPS, mock data; script to launch, check, rotate password, tear down ([trial](../architecture/design/trial.md)) | manager | done |
 | W1.8 | Learning agent: learn ERPNext v16 estimating modules on the AWS trial site, build a complete sample estimate, check MCP and add-on apps, store learnings in a structured form ([knowledge](../knowledge/erpnext/README.md)) | learning worker | done |
 | W1.9 | Shared trial server: add OpenConstructionERP and Bidwright to the ERPNext EC2; fix ERPNext MCP login links (P12); connect Claude to ERPNext ([trial](../architecture/design/trial.md)) | manager | in progress |
+| W1.10 | ERPNext role guide: click paths per commercial role, checked on the live trial site, so Claude can walk Florin through it ([guide](../knowledge/erpnext/guide.md)) | guide worker | in progress |
+| W1.11 | OpenConstructionERP: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/oce/guide.md)) | guide worker | in progress |
+| W1.12 | Bidwright: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/bidwright/guide.md)) | guide worker | in progress |
+| W1.13 | Construction glossary for a non-expert: estimating and fit-out terms in plain English, linked from the guides ([glossary](../knowledge/glossary.md)) | research worker | in progress |
