@@ -21,9 +21,15 @@ COMPANY, ABBR = "Mock Interiors Ltd", "MIL"
 # One mock user per role in the firm's commercial team, plus the learning agent. Emails use a reserved domain.
 USERS = {
     "commercial.manager": ("Commercial Manager (mock)",
-                           ["Sales Manager", "Purchase Manager", "Projects Manager", "Accounts User"]),
-    "qs": ("Quantity Surveyor (mock)", ["Projects User", "Accounts User", "Sales User"]),
-    "estimator": ("Estimator (mock)", ["Sales User", "Manufacturing User", "Item Manager", "Projects User"]),
+                           ["Sales Manager", "Purchase Manager", "Projects Manager", "Accounts User",
+                            # W1.10: Budget needs Accounts Manager; Task needs Projects User in v16
+                            "Accounts Manager", "Projects User"]),
+    "qs": ("Quantity Surveyor (mock)", ["Projects User", "Accounts User", "Sales User",
+                                        "Accounts Manager", "Stock User"]),  # W1.10: budget; read POs
+    "estimator": ("Estimator (mock)", ["Sales User", "Manufacturing User", "Item Manager", "Projects User",
+                                      # W1.10: Item Price (rate library) needs a Master Manager role in v16;
+                                      # Stock User reads RFQs and supplier quotes
+                                      "Purchase Master Manager", "Stock User"]),
     "assistant.estimator1": ("Assistant Estimator 1 (mock)", ["Sales User", "Manufacturing User"]),
     "assistant.estimator2": ("Assistant Estimator 2 (mock)", ["Sales User", "Manufacturing User"]),
     "buyer": ("Buyer (mock)", ["Purchase User", "Stock User"]),

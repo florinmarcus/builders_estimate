@@ -637,6 +637,62 @@
    "refs": [],
    "title": "ERPNext v16 for fit-out estimating: what we learnt (W1.8)"
   },
+  "knowledge/erpnext/guide.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "ERPNext v16 role guide: click paths for the J-002 sample job (W1.10)"
+    },
+    {
+     "level": 2,
+     "line": 37,
+     "text": "Getting around (all roles)"
+    },
+    {
+     "level": 2,
+     "line": 59,
+     "text": "The J-002 records (mock)"
+    },
+    {
+     "level": 2,
+     "line": 72,
+     "text": "Commercial Manager (`commercial.manager`)"
+    },
+    {
+     "level": 2,
+     "line": 129,
+     "text": "Quantity Surveyor (`qs`)"
+    },
+    {
+     "level": 2,
+     "line": 169,
+     "text": "Estimator (`estimator`)"
+    },
+    {
+     "level": 2,
+     "line": 215,
+     "text": "Assistant Estimator (`assistant.estimator1`, same for `assistant.estimator2`)"
+    },
+    {
+     "level": 2,
+     "line": 234,
+     "text": "Buyer (`buyer`)"
+    },
+    {
+     "level": 2,
+     "line": 272,
+     "text": "Procurement Manager (`procurement.manager`)"
+    },
+    {
+     "level": 2,
+     "line": 288,
+     "text": "Role changes made for this guide (5 Dec 2026)"
+    }
+   ],
+   "refs": [],
+   "title": "ERPNext v16 role guide: click paths for the J-002 sample job (W1.10)"
+  },
   "knowledge/glossary.md": {
    "headings": [
     {
@@ -1838,7 +1894,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "802407d8142caa11",
+ "fingerprint": "1f16b289b62a0105",
  "flows": [
   {
    "code": "tools/",
