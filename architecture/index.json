@@ -192,11 +192,16 @@
     {
      "level": 3,
      "line": 143,
+     "text": "OpenConstructionERP users and mock job (W1.11)"
+    },
+    {
+     "level": 3,
+     "line": 154,
      "text": "Bidwright users and mock bid (W1.12)"
     },
     {
      "level": 2,
-     "line": 159,
+     "line": 170,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -324,6 +329,18 @@
     [
      "trial/erpnext_users.py",
      "make_users"
+    ],
+    [
+     "trial/oce_users.py",
+     "admin_login"
+    ],
+    [
+     "trial/oce_users.py",
+     "make_users"
+    ],
+    [
+     "trial/oce_users.py",
+     "make_project"
     ],
     [
      "trial/bidwright_users.py",
@@ -1081,6 +1098,128 @@
    ],
    "title": "Construction glossary for a non-expert (W1.13)"
   },
+  "knowledge/oce/README.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "OpenConstructionERP (OCE) trial"
+    }
+   ],
+   "refs": [],
+   "title": "OpenConstructionERP (OCE) trial"
+  },
+  "knowledge/oce/guide.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "OpenConstructionERP (OCE): role guide with click paths"
+    },
+    {
+     "level": 2,
+     "line": 6,
+     "text": "How Claude uses this"
+    },
+    {
+     "level": 2,
+     "line": 23,
+     "text": "The app in one picture"
+    },
+    {
+     "level": 2,
+     "line": 74,
+     "text": "Users and OCE roles"
+    },
+    {
+     "level": 2,
+     "line": 114,
+     "text": "First login (every user, once)"
+    },
+    {
+     "level": 2,
+     "line": 134,
+     "text": "What everyone sees after login"
+    },
+    {
+     "level": 2,
+     "line": 155,
+     "text": "Estimator"
+    },
+    {
+     "level": 3,
+     "line": 160,
+     "text": "E1. Open the project"
+    },
+    {
+     "level": 3,
+     "line": 171,
+     "text": "E2. See the bill and its totals"
+    },
+    {
+     "level": 3,
+     "line": 187,
+     "text": "E3. See a rate build-up"
+    },
+    {
+     "level": 3,
+     "line": 201,
+     "text": "E4. Change a rate"
+    },
+    {
+     "level": 3,
+     "line": 216,
+     "text": "E5. See or change markups"
+    },
+    {
+     "level": 3,
+     "line": 230,
+     "text": "E6. Export the bill"
+    },
+    {
+     "level": 3,
+     "line": 245,
+     "text": "E7. Open the recipe library"
+    },
+    {
+     "level": 2,
+     "line": 256,
+     "text": "Assistant estimator (1 and 2)"
+    },
+    {
+     "level": 2,
+     "line": 268,
+     "text": "Quantity surveyor (QS)"
+    },
+    {
+     "level": 2,
+     "line": 279,
+     "text": "Commercial manager"
+    },
+    {
+     "level": 2,
+     "line": 293,
+     "text": "Buyer"
+    },
+    {
+     "level": 2,
+     "line": 305,
+     "text": "Procurement manager"
+    },
+    {
+     "level": 2,
+     "line": 312,
+     "text": "Admin"
+    },
+    {
+     "level": 2,
+     "line": 318,
+     "text": "Notes for us"
+    }
+   ],
+   "refs": [],
+   "title": "OpenConstructionERP (OCE): role guide with click paths"
+  },
   "requirements/parking-lot.md": {
    "headings": [
     {
@@ -1699,7 +1838,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "bc50f6604905dea0",
+ "fingerprint": "802407d8142caa11",
  "flows": [
   {
    "code": "tools/",
@@ -2764,6 +2903,109 @@
    ],
    "doc": "Sample fit-out estimate as plain data and plain sums (W1.8). No network, no model."
   },
+  "trial/oce_users.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 72,
+     "kind": "def",
+     "line": 71,
+     "name": "email"
+    },
+    {
+     "doc": "24 characters; OCE wants at least 12 with a letter and a digit.",
+     "end": 80,
+     "kind": "def",
+     "line": 75,
+     "name": "new_password"
+    },
+    {
+     "doc": "",
+     "end": 87,
+     "kind": "def",
+     "line": 83,
+     "name": "site_url"
+    },
+    {
+     "doc": "JSON calls to the OCE REST API with a bearer token.",
+     "end": 111,
+     "kind": "class",
+     "line": 90,
+     "name": "Api"
+    },
+    {
+     "doc": "",
+     "end": 94,
+     "kind": "def",
+     "line": 93,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 107,
+     "kind": "def",
+     "line": 96,
+     "name": "call"
+    },
+    {
+     "doc": "",
+     "end": 111,
+     "kind": "def",
+     "line": 109,
+     "name": "login"
+    },
+    {
+     "doc": "",
+     "end": 115,
+     "kind": "def",
+     "line": 114,
+     "name": "_items"
+    },
+    {
+     "doc": "",
+     "end": 122,
+     "kind": "def",
+     "line": 118,
+     "name": "load_passwords"
+    },
+    {
+     "doc": "",
+     "end": 127,
+     "kind": "def",
+     "line": 125,
+     "name": "save_passwords"
+    },
+    {
+     "doc": "Log in as the trial admin; on a fresh install, sign up first (the first account becomes admin).",
+     "end": 140,
+     "kind": "def",
+     "line": 130,
+     "name": "admin_login"
+    },
+    {
+     "doc": "Create or update each mock user; returns email -> user id.",
+     "end": 161,
+     "kind": "def",
+     "line": 143,
+     "name": "make_users"
+    },
+    {
+     "doc": "The mock fit-out job: project, bill with sections and lines, markups, one rate build-up, team.",
+     "end": 197,
+     "kind": "def",
+     "line": 164,
+     "name": "make_project"
+    },
+    {
+     "doc": "",
+     "end": 206,
+     "kind": "def",
+     "line": 200,
+     "name": "main"
+    }
+   ],
+   "doc": "Mock users and a mock fit-out job on the OpenConstructionERP (OCE) trial site (W1.11). Mock data onl"
+  },
   "trial/odoo_company.py": {
    "defs": [],
    "doc": "Create the mock UK company (gets the l10n_uk chart) and move the admin user to it. Needs Odoo runnin"
@@ -3123,6 +3365,38 @@
      "kind": "def",
      "line": 138,
      "name": "test_module_files_name_real_code"
+    }
+   ]
+  },
+  "tests/test_oce_users.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 18,
+     "kind": "def",
+     "line": 10,
+     "name": "test_users_cover_the_commercial_team_with_reserved_emails_and_valid_roles"
+    },
+    {
+     "doc": "",
+     "end": 24,
+     "kind": "def",
+     "line": 21,
+     "name": "test_new_password_meets_the_site_policy"
+    },
+    {
+     "doc": "",
+     "end": 33,
+     "kind": "def",
+     "line": 27,
+     "name": "test_mock_job_lines_are_marked_mock_and_priced"
+    },
+    {
+     "doc": "",
+     "end": 38,
+     "kind": "def",
+     "line": 36,
+     "name": "test_rate_build_up_adds_up"
     }
    ]
   },

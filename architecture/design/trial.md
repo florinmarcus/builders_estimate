@@ -140,6 +140,17 @@ Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_dat
 - `patch` applies today's Caddy config and the watchdog to the running server without a rebuild: stop, set a
   boot script as user-data, start. Data and IP stay. Caddy's old config is kept if the new one fails its check.
 
+### OpenConstructionERP users and mock job (W1.11)
+
+- `oce_users.py`: the first sign-up becomes admin; then one user per role and the mock job J-002 (bill, sections,
+  lines, an assembly, markups). Re-runs make nothing new. Passwords: one SecureString JSON in
+  `/builders-lab/oce-trial/users`, never printed.
+- OCE has only four real levels (admin, manager, editor, viewer); our role names map onto them.
+- Guide: [knowledge/oce](../../knowledge/oce/README.md). Part of it is not checked live yet (OCE was down).
+
+Where in the code: `trial/oce_users.py:admin_login`, `trial/oce_users.py:make_users`,
+`trial/oce_users.py:make_project`.
+
 ### Bidwright users and mock bid (W1.12)
 
 ```mermaid
