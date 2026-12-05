@@ -258,7 +258,8 @@ def boot_patch(ip: str) -> str:
     """Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ERPNext
     watchdog. Output goes to the EC2 console log; lines that look like secrets are dropped."""
     return ("#!/bin/bash\n"
-            "exec > >(grep --line-buffered -v -i -E 'pass|secret|token|key=|jwt' | sed 's/^/BOOTPATCH /' "
+            "exec > >(grep --line-buffered -v -i -E '(pass|secret|token|key|jwt)[a-z_]*.? *[=:]' "
+            "| sed 's/^/BOOTPATCH /' "
             "> /dev/console) 2>&1\n"
             "cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak\n"
             + caddyfile(ip) +
@@ -268,7 +269,8 @@ def boot_patch(ip: str) -> str:
             + WATCHDOG +
             "sleep 90\n/usr/local/bin/erpnext-watchdog\n"
             "docker ps --format '{{.Names}} | {{.Status}}'\n"
-            "docker logs --tail 40 oce-app-1 2>&1\necho PATCH-DONE\n")
+            "docker logs --tail 200 oce-app-1 2>&1 | grep -i -E 'error|refused|fail|denied|timeout' | tail -15\n"
+            "echo PATCH-DONE\n")
 
 
 def patch() -> None:

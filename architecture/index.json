@@ -1699,7 +1699,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "f3f12760f3adbf58",
+ "fingerprint": "ff2db457d3dd4223",
  "flows": [
   {
    "code": "tools/",
@@ -2190,30 +2190,30 @@
     },
     {
      "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
-     "end": 271,
+     "end": 273,
      "kind": "def",
      "line": 257,
      "name": "boot_patch"
     },
     {
      "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
-     "end": 292,
+     "end": 294,
      "kind": "def",
-     "line": 274,
+     "line": 276,
      "name": "patch"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 300,
+     "end": 302,
      "kind": "def",
-     "line": 295,
+     "line": 297,
      "name": "rebuild"
     },
     {
      "doc": "",
-     "end": 316,
+     "end": 318,
      "kind": "def",
-     "line": 303,
+     "line": 305,
      "name": "teardown"
     }
    ],
