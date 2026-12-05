@@ -507,6 +507,467 @@
    "refs": [],
    "title": "ERPNext v16 for fit-out estimating: what we learnt (W1.8)"
   },
+  "knowledge/glossary.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Construction glossary for a non-expert (W1.13)"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Life of a job"
+    },
+    {
+     "level": 2,
+     "line": 44,
+     "text": "People and firms"
+    },
+    {
+     "level": 3,
+     "line": 46,
+     "text": "Main contractor"
+    },
+    {
+     "level": 3,
+     "line": 53,
+     "text": "Tier 1 / tier 2"
+    },
+    {
+     "level": 3,
+     "line": 60,
+     "text": "Subcontractor"
+    },
+    {
+     "level": 3,
+     "line": 68,
+     "text": "Supplier vs subcontractor"
+    },
+    {
+     "level": 3,
+     "line": 75,
+     "text": "Estimator"
+    },
+    {
+     "level": 3,
+     "line": 82,
+     "text": "Quantity surveyor"
+    },
+    {
+     "level": 3,
+     "line": 89,
+     "text": "Commercial manager"
+    },
+    {
+     "level": 3,
+     "line": 95,
+     "text": "Buyer"
+    },
+    {
+     "level": 3,
+     "line": 101,
+     "text": "Procurement manager"
+    },
+    {
+     "level": 2,
+     "line": 107,
+     "text": "Tender stage"
+    },
+    {
+     "level": 3,
+     "line": 109,
+     "text": "Tender"
+    },
+    {
+     "level": 3,
+     "line": 117,
+     "text": "Tender pack"
+    },
+    {
+     "level": 3,
+     "line": 124,
+     "text": "Drawings"
+    },
+    {
+     "level": 3,
+     "line": 130,
+     "text": "Specification"
+    },
+    {
+     "level": 3,
+     "line": 137,
+     "text": "Package"
+    },
+    {
+     "level": 3,
+     "line": 143,
+     "text": "Scope"
+    },
+    {
+     "level": 3,
+     "line": 149,
+     "text": "Programme"
+    },
+    {
+     "level": 3,
+     "line": 156,
+     "text": "NRM"
+    },
+    {
+     "level": 3,
+     "line": 171,
+     "text": "Cost plan"
+    },
+    {
+     "level": 3,
+     "line": 178,
+     "text": "Take-off"
+    },
+    {
+     "level": 3,
+     "line": 186,
+     "text": "Bill of quantities"
+    },
+    {
+     "level": 3,
+     "line": 194,
+     "text": "BoQ line"
+    },
+    {
+     "level": 3,
+     "line": 200,
+     "text": "Measured works"
+    },
+    {
+     "level": 3,
+     "line": 206,
+     "text": "Provisional sum"
+    },
+    {
+     "level": 3,
+     "line": 213,
+     "text": "Prime cost sum"
+    },
+    {
+     "level": 3,
+     "line": 220,
+     "text": "Daywork"
+    },
+    {
+     "level": 3,
+     "line": 227,
+     "text": "Dayworks rates"
+    },
+    {
+     "level": 3,
+     "line": 234,
+     "text": "Exclusions"
+    },
+    {
+     "level": 3,
+     "line": 240,
+     "text": "Qualifications"
+    },
+    {
+     "level": 3,
+     "line": 246,
+     "text": "Clarifications"
+    },
+    {
+     "level": 3,
+     "line": 252,
+     "text": "Proposal"
+    },
+    {
+     "level": 2,
+     "line": 258,
+     "text": "Units and quantities"
+    },
+    {
+     "level": 3,
+     "line": 260,
+     "text": "m / m2 / nr / item"
+    },
+    {
+     "level": 3,
+     "line": 267,
+     "text": "Net vs gross"
+    },
+    {
+     "level": 3,
+     "line": 275,
+     "text": "Waste factor"
+    },
+    {
+     "level": 3,
+     "line": 282,
+     "text": "Pack size"
+    },
+    {
+     "level": 3,
+     "line": 288,
+     "text": "Unit rate"
+    },
+    {
+     "level": 2,
+     "line": 294,
+     "text": "Pricing"
+    },
+    {
+     "level": 3,
+     "line": 296,
+     "text": "Rate build-up"
+    },
+    {
+     "level": 3,
+     "line": 304,
+     "text": "Assembly"
+    },
+    {
+     "level": 3,
+     "line": 312,
+     "text": "Labour units"
+    },
+    {
+     "level": 3,
+     "line": 319,
+     "text": "Productivity"
+    },
+    {
+     "level": 3,
+     "line": 326,
+     "text": "Labour rate"
+    },
+    {
+     "level": 3,
+     "line": 334,
+     "text": "Gang rate"
+    },
+    {
+     "level": 3,
+     "line": 340,
+     "text": "Supplier quote"
+    },
+    {
+     "level": 3,
+     "line": 346,
+     "text": "Preliminaries"
+    },
+    {
+     "level": 3,
+     "line": 353,
+     "text": "Overheads and profit"
+    },
+    {
+     "level": 3,
+     "line": 361,
+     "text": "Markup"
+    },
+    {
+     "level": 3,
+     "line": 368,
+     "text": "Margin"
+    },
+    {
+     "level": 3,
+     "line": 374,
+     "text": "Contingency"
+    },
+    {
+     "level": 3,
+     "line": 380,
+     "text": "Risk"
+    },
+    {
+     "level": 3,
+     "line": 387,
+     "text": "Value engineering"
+    },
+    {
+     "level": 3,
+     "line": 393,
+     "text": "Estimate"
+    },
+    {
+     "level": 3,
+     "line": 401,
+     "text": "Adjudication"
+    },
+    {
+     "level": 3,
+     "line": 412,
+     "text": "Quote"
+    },
+    {
+     "level": 2,
+     "line": 419,
+     "text": "Tax"
+    },
+    {
+     "level": 3,
+     "line": 421,
+     "text": "Reverse charge VAT"
+    },
+    {
+     "level": 3,
+     "line": 435,
+     "text": "CIS"
+    },
+    {
+     "level": 2,
+     "line": 450,
+     "text": "Won bid and buying"
+    },
+    {
+     "level": 3,
+     "line": 452,
+     "text": "JCT subcontract"
+    },
+    {
+     "level": 3,
+     "line": 462,
+     "text": "Budget"
+    },
+    {
+     "level": 3,
+     "line": 470,
+     "text": "Cost head"
+    },
+    {
+     "level": 3,
+     "line": 477,
+     "text": "Handover to budget"
+    },
+    {
+     "level": 3,
+     "line": 484,
+     "text": "Lead time"
+    },
+    {
+     "level": 3,
+     "line": 490,
+     "text": "RFQ"
+    },
+    {
+     "level": 3,
+     "line": 498,
+     "text": "Purchase order"
+    },
+    {
+     "level": 2,
+     "line": 504,
+     "text": "On site and getting paid"
+    },
+    {
+     "level": 3,
+     "line": 506,
+     "text": "Variation"
+    },
+    {
+     "level": 3,
+     "line": 514,
+     "text": "Valuation"
+    },
+    {
+     "level": 3,
+     "line": 520,
+     "text": "Application for payment"
+    },
+    {
+     "level": 3,
+     "line": 527,
+     "text": "Payment notice"
+    },
+    {
+     "level": 3,
+     "line": 537,
+     "text": "Pay less notice"
+    },
+    {
+     "level": 3,
+     "line": 548,
+     "text": "Retention"
+    },
+    {
+     "level": 3,
+     "line": 557,
+     "text": "Contra charge"
+    },
+    {
+     "level": 3,
+     "line": 564,
+     "text": "Cost value reconciliation (CVR)"
+    },
+    {
+     "level": 3,
+     "line": 571,
+     "text": "Snagging"
+    },
+    {
+     "level": 3,
+     "line": 577,
+     "text": "Practical completion"
+    },
+    {
+     "level": 3,
+     "line": 584,
+     "text": "Defects period"
+    },
+    {
+     "level": 3,
+     "line": 591,
+     "text": "Final account"
+    },
+    {
+     "level": 2,
+     "line": 598,
+     "text": "Fit-out work types"
+    },
+    {
+     "level": 3,
+     "line": 600,
+     "text": "Drylining"
+    },
+    {
+     "level": 3,
+     "line": 607,
+     "text": "Stud partition"
+    },
+    {
+     "level": 3,
+     "line": 613,
+     "text": "Metal frame"
+    },
+    {
+     "level": 3,
+     "line": 619,
+     "text": "Plasterboard"
+    },
+    {
+     "level": 3,
+     "line": 626,
+     "text": "Suspended ceiling"
+    },
+    {
+     "level": 3,
+     "line": 633,
+     "text": "MF ceiling"
+    },
+    {
+     "level": 2,
+     "line": 640,
+     "text": "Where each word lives in ERPNext (quick map)"
+    }
+   ],
+   "refs": [
+    [
+     "trial/estimate_model.py",
+     "build_up"
+    ]
+   ],
+   "title": "Construction glossary for a non-expert (W1.13)"
+  },
   "requirements/parking-lot.md": {
    "headings": [
     {
@@ -1125,7 +1586,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "294a59ae78083af1",
+ "fingerprint": "727a5a70697c2318",
  "flows": [
   {
    "code": "tools/",

@@ -17,4 +17,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.10 | ERPNext role guide: click paths per commercial role, checked on the live trial site, so Claude can walk Florin through it ([guide](../knowledge/erpnext/guide.md)) | guide worker | in progress |
 | W1.11 | OpenConstructionERP: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/oce/guide.md)) | guide worker | in progress |
 | W1.12 | Bidwright: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/bidwright/guide.md)) | guide worker | in progress |
-| W1.13 | Construction glossary for a non-expert: estimating and fit-out terms in plain English, linked from the guides ([glossary](../knowledge/glossary.md)) | research worker | in progress |
+| W1.13 | Construction glossary for a non-expert: estimating and fit-out terms in plain English, linked from the guides ([glossary](../knowledge/glossary.md)) | research worker | done |
