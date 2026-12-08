@@ -21,17 +21,19 @@ src/builders_estimate/ the product code: eval harness (schema.py checks request.
                        schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet;
                        evals.py checks the mock jobs file); engine.py prices request.json with a rate library
                        into estimate.json (build-ups, waste, packs, trace); xlsx.py writes the draft xlsx and quote;
-                       intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes)
+                       intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes);
+                       run.py runs each option over every mock job and writes one % score sheet
 tests/                 pytest: the repo tools, the trial scripts, later the product
 evals/                 labelled cases (mock or public only), versioned name.vN.json (mock.v1.json: 3 made-up jobs; rates.mock.v1.json,
                        prelims.mock.v1.json: made-up library and prelims), MANIFEST.json
-                       with hashes;
+                       with hashes; recorded/: recorded option outputs (ERPNext read-backs, mock);
                        results/doccheck.jsonl is local and git-ignored
 process/               one JSON line per push attempt, a file per session (tools/gates.py); .spool/ is local
 sessions/              schema.v1.json for each session's open threads (sessions/<role>.json, tools/threads.py)
 .github/workflows/     ci.yml: on each push, pytest, the diagram and index checks, the doc drift warning, shellcheck
 .claude/settings.json  repo hooks for every Claude Code session: tools/gates.py on git commit and git push;
                        tools/threads.py around compaction
+runs/                  eval runner output (python3 -m builders_estimate.run): estimates in £, local and git-ignored
 pyproject.toml         the one list of Python dependencies; uv.lock pins versions and hashes; .python-version
 tools/                 gates.py: the hard gates (commit message, push checks, CI doc drift warning),
                        one process line per push attempt in process/<session>.jsonl;

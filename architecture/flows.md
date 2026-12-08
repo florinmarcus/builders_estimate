@@ -17,5 +17,6 @@ fails when a Python file is not covered by a row, or a row's doc is missing.
 | src/builders_estimate/bill.py | architecture/design/priced-bill.md |
 | src/builders_estimate/erpnext_read.py | architecture/design/direction2.md |
 | src/builders_estimate/intake.py | architecture/design/intake.md |
+| src/builders_estimate/run.py | architecture/design/evals.md |
 | trial/erpnext_direction2.py | architecture/design/direction2.md |
 | src/ | architecture/design/loop.md |

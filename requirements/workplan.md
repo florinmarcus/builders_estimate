@@ -29,3 +29,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.9 | Direction 1: one trial window, Bluebeam (case A) plus one estimating tool, run by hand on held-out jobs, scored on the same sheet | worker + Florin | proposed; waits for held-out jobs |
 | W2.10 | Blind case B mapping test: new mock bills without answers, mapped by a fresh reader following prompt v1, scored (closes P41) | worker | done |
 | W2.11 | Intake tool, code part of W2.5: take a job pack from a private folder outside git, give it a made-up ID, hash its files, set case and split by date, write the manifest `evals/jobs.vN.json`; tested on made-up packs only | worker | done |
+| W2.12 | Eval runner: one command runs each option over every mock job and writes one score sheet (% only), per option and case | worker | done |

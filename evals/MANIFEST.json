@@ -10,6 +10,7 @@
   "answers/case-b-key.v1.json": "d1c256e34b969674790ee6e3a02e7a6b856d047ee2863976394fcdde5e6abe26",
   "mappings/J-005.blind.v1.json": "4914252c6598d67930e753db9ffc6ffd37f32055b241a51fc4959e1f19d1e4dc",
   "mappings/J-006.blind.v1.json": "330db80cbea150e61184ad24ec4a77a1fb65e15619994d00f1c025e6860c0a09",
-  "mappings/J-007.blind.v1.json": "e25821963737300bbf77909360d9e0817dae0035ae596d5811653d6f18cf5e76"
+  "mappings/J-007.blind.v1.json": "e25821963737300bbf77909360d9e0817dae0035ae596d5811653d6f18cf5e76",
+  "recorded/erpnext.mock.v1.json": "cab15aa915399eb1d53af34d07ec31ca28715b9f2b41cb12500534b6e4bdfa12"
  }
 }

@@ -1,6 +1,6 @@
 # Status
 
-8 Dec 2026. Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
+8 Dec 2026. One command scores every option on every mock job into one % sheet (W2.12). Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
 read back into `estimate.json` and scored (W2.8). Direction 3, case B built on mock J-002: Claude's mapping by a versioned prompt, checked by plain code,
 priced by the engine, rates in a priced bill copy (W2.7). Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
 discovery written (W2.2). No real job yet.
@@ -21,6 +21,7 @@ discovery written (W2.2). No real job yet.
 | W2.8 Direction 2: ERPNext agent prices the mock jobs, quotation read back (`erpnext_read.py`), scored | done live on the trial site: draft quotations SAL-QTN-2026-00002/3/4; price delta J-002 +0.05%, J-003 -0.75%, J-004 -5.15%; 5/0/0 matched/missed/extra each; rate delta 0.03%; ADR 0013 waits for Florin's review |
 | W2.11 Intake tool (code part of W2.5): `intake.py`, `schemas/jobs.v1.json` | done on made-up packs only; W2.5 waits for the first real job (Q7) and the store (Q15, P22); ADR 0014 waits for Florin's review |
 | W2.10 Blind case B mapping test: `evals/mock.v2.json` (J-005..J-007, 23 items), answer key, fresh headless reader following `map_bill.v1` | done: 23 of 23 mapped as the key, 0 wrong, all 7 traps caught; price delta J-005 -12.6%, J-006 -30.9%, J-007 -0.4% (the gap is items rightly left unmapped); small and one-model (P46) |
+| W2.12 Eval runner `run.py`: every option over every mock job, one % sheet; runs in git-ignored `runs/` | done: 9 scored, 3 not run (d2 has no recording for J-005..J-007); every score equals the one recorded by hand; ADR 0015 waits for Florin's review |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -120,4 +121,31 @@ names, file names, exact dates or money. The ID-to-folder map stays in the store
 Tested on made-up packs in temporary folders only. Proposed ADR 0014. Shortcuts P47-P49.
 [Intake](../architecture/design/intake.md).
 
-Next: Florin reviews ADRs 0002-0014; the firm's first past job (Q7); a blind mock run for direction 2 (P44).
+W2.12 (8 Dec 2026): eval runner. `python3 -m builders_estimate.run [--option d3|d2|all] [--csv]` reads every mock
+job and the highest version of the rates, prelims, mapping and recorded files; prices each job with the engine (d3;
+case B through `bill.py` with the job's mapping file) or reads its recorded ERPNext quotation back (d2,
+`evals/recorded/erpnext.mock.v1.json`, mock data copied from the W2.8 run); checks and scores each against the mock
+sent estimate; writes one sheet. A job it cannot run is a "not run" row with the reason. Runs (with £) go to the
+git-ignored `runs/`; same inputs, same bytes. Proposed ADR 0015. Shortcuts P50-P52.
+[Runner](../architecture/design/evals.md#runner).
+
+Scoreboard. **Mock jobs: tests the harness, not the options (P16).** Price deltas to 0.01% are in `run.json`
+(d2 J-002 +0.05%, d2 rate delta 0.03%; P50).
+
+| Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| d2 erpnext v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d2 erpnext v1 | J-005 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-007 | B | mock | -0.4% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-004 | C | mock | -5.2% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+
+
+Next: Florin reviews ADRs 0002-0015; the firm's first past job (Q7); a blind mock run for direction 2 (P44).

@@ -14,3 +14,6 @@ evals/results/doccheck.jsonl
 process/.spool/
 # This clone's session role for tools/threads.py
 sessions/.role
+
+# Eval runner output (W2.12): estimates in pounds, even for mock jobs; the score sheet in git is 0nly
+runs/

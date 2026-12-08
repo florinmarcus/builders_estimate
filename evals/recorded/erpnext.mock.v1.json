@@ -1,0 +1,249 @@
+{
+ "schema": "recorded.v1",
+ "note": "Recorded read-backs of the draft ERPNext v16 quotations the direction 2 agent made on the mock trial site (W2.8, 8 Dec 2026, SAL-QTN-2026-00002 to -00004), trimmed to the fields the reader uses (as tests/fixtures/erpnext_quotation.J-002.mock.json). Made-up mock data only: mock company, mock customer, example.com user, mock rates. Read by python3 -m builders_estimate.run (W2.12). Never edit: a new run is a new version file.",
+ "option": "d2 erpnext v1",
+ "source": "ERPNext v16 Quotation, GET /api/resource/Quotation/<name>",
+ "recorded_on": "2026-12-08",
+ "reader": {
+  "prefix": "W28-",
+  "prelims_items": [
+   "PRELIMS"
+  ]
+ },
+ "jobs": {
+  "J-002": {
+   "name": "SAL-QTN-2026-00002",
+   "doctype": "Quotation",
+   "docstatus": 0,
+   "status": "Draft",
+   "title": "W2.8 mock J-002 estimate",
+   "owner": "estimator@example.com",
+   "party_name": "W2.8 mock main contractor",
+   "company": "Mock Interiors Ltd",
+   "currency": "GBP",
+   "transaction_date": "2026-12-08",
+   "net_total": 36455.24,
+   "grand_total": 36455.24,
+   "discount_amount": 0.0,
+   "terms": "VAT: domestic reverse charge (mock). Draft for an estimator to check, not sent.",
+   "items": [
+    {
+     "idx": 1,
+     "item_code": "W28-EST-CEIMF",
+     "item_name": "W2.8 mock: MF suspended plasterboard ceiling, one layer 12.5 mm (mock)",
+     "description": "2/B/1: MF suspended plasterboard ceiling, one layer 12.5 mm board (mock)",
+     "qty": 180.0,
+     "uom": "Square Meter",
+     "rate": 33.78,
+     "amount": 6080.4
+    },
+    {
+     "idx": 2,
+     "item_code": "W28-EST-LINDD",
+     "item_name": "W2.8 mock: Wall lining, 12.5 mm board on dabs (mock)",
+     "description": "2/B/2: Wall lining, 12.5 mm board on dabs to blockwork (mock)",
+     "qty": 150.0,
+     "uom": "Square Meter",
+     "rate": 18.31,
+     "amount": 2746.5
+    },
+    {
+     "idx": 3,
+     "item_code": "W28-EST-SKMDEC",
+     "item_name": "W2.8 mock: Skim coat and two coats emulsion on board (mock)",
+     "description": "2/B/3: Skim coat and two coats emulsion to board (mock)",
+     "qty": 570.0,
+     "uom": "Square Meter",
+     "rate": 17.45,
+     "amount": 9946.5
+    },
+    {
+     "idx": 4,
+     "item_code": "W28-EST-PAR70",
+     "item_name": "W2.8 mock: Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+     "description": "2/B/4: Partition type P1, 70 mm metal stud, one layer 12.5 mm board each side, to 3.0 m (mock)",
+     "qty": 240.0,
+     "uom": "Square Meter",
+     "rate": 32.08,
+     "amount": 7699.2
+    },
+    {
+     "idx": 5,
+     "item_code": "W28-EST-DOOR",
+     "item_name": "W2.8 mock: Door set FD30 with ironmongery, supply and fix (mock)",
+     "description": "2/B/5: Door set FD30, frame, leaf and ironmongery, supply and fix (mock)",
+     "qty": 8.0,
+     "uom": "Nos",
+     "rate": 389.23,
+     "amount": 3113.84
+    },
+    {
+     "idx": 6,
+     "item_code": "W28-PRELIMS",
+     "item_name": "W2.8 mock: Preliminaries (mock)",
+     "description": "Preliminaries (mock)",
+     "qty": 1.0,
+     "uom": "Unit",
+     "rate": 6868.8,
+     "amount": 6868.8
+    }
+   ]
+  },
+  "J-003": {
+   "name": "SAL-QTN-2026-00003",
+   "doctype": "Quotation",
+   "docstatus": 0,
+   "status": "Draft",
+   "title": "W2.8 mock J-003 estimate",
+   "owner": "estimator@example.com",
+   "party_name": "W2.8 mock main contractor",
+   "company": "Mock Interiors Ltd",
+   "currency": "GBP",
+   "transaction_date": "2026-12-08",
+   "net_total": 20821.4,
+   "grand_total": 20821.4,
+   "discount_amount": 0.0,
+   "terms": "VAT: domestic reverse charge (mock). Draft for an estimator to check, not sent.",
+   "items": [
+    {
+     "idx": 1,
+     "item_code": "W28-EST-PAR70",
+     "item_name": "W2.8 mock: Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+     "description": "T-001: Partition type P1, 70 mm stud, one layer 12.5 mm board each side, to 3.0 m (mock)",
+     "qty": 128.0,
+     "uom": "Square Meter",
+     "rate": 32.08,
+     "amount": 4106.24
+    },
+    {
+     "idx": 2,
+     "item_code": "W28-EST-PAR92D",
+     "item_name": "W2.8 mock: Metal stud partition 92 mm, two layers 15 mm fire board each side, 60 min (mock)",
+     "description": "T-002: Partition type P2, 92 mm stud, two layers 15 mm board each side, 60 min fire (mock)",
+     "qty": 48.0,
+     "uom": "Square Meter",
+     "rate": 56.79,
+     "amount": 2725.92
+    },
+    {
+     "idx": 3,
+     "item_code": "W28-EST-CEIMF",
+     "item_name": "W2.8 mock: MF suspended plasterboard ceiling, one layer 12.5 mm (mock)",
+     "description": "T-003: MF suspended plasterboard ceiling, one layer 12.5 mm board (mock)",
+     "qty": 205.0,
+     "uom": "Square Meter",
+     "rate": 33.78,
+     "amount": 6924.9
+    },
+    {
+     "idx": 4,
+     "item_code": "W28-EST-BLKHD",
+     "item_name": "W2.8 mock: Plasterboard bulkhead 300 x 300 mm on MF sections, per m run (mock)",
+     "description": "T-004: Plasterboard bulkhead, 300 x 300 mm (mock)",
+     "qty": 36.0,
+     "uom": "Meter",
+     "rate": 39.14,
+     "amount": 1409.04
+    },
+    {
+     "idx": 5,
+     "item_code": "W28-EST-DOOR",
+     "item_name": "W2.8 mock: Door set FD30 with ironmongery, supply and fix (mock)",
+     "description": "T-005: Door set FD30, frame, leaf and ironmongery (mock)",
+     "qty": 6.0,
+     "uom": "Nos",
+     "rate": 389.23,
+     "amount": 2335.38
+    },
+    {
+     "idx": 6,
+     "item_code": "W28-PRELIMS",
+     "item_name": "W2.8 mock: Preliminaries (mock)",
+     "description": "Preliminaries (mock)",
+     "qty": 1.0,
+     "uom": "Unit",
+     "rate": 3319.92,
+     "amount": 3319.92
+    }
+   ]
+  },
+  "J-004": {
+   "name": "SAL-QTN-2026-00004",
+   "doctype": "Quotation",
+   "docstatus": 0,
+   "status": "Draft",
+   "title": "W2.8 mock J-004 estimate",
+   "owner": "estimator@example.com",
+   "party_name": "W2.8 mock main contractor",
+   "company": "Mock Interiors Ltd",
+   "currency": "GBP",
+   "transaction_date": "2026-12-08",
+   "net_total": 9095.89,
+   "grand_total": 9095.89,
+   "discount_amount": 0.0,
+   "terms": "VAT: not confirmed (mock). Draft for an estimator to check, not sent.",
+   "items": [
+    {
+     "idx": 1,
+     "item_code": "W28-EST-PAR70",
+     "item_name": "W2.8 mock: Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+     "description": "4.1: Form stud partitions to stockroom, to 3.0 m (mock)",
+     "qty": 64.0,
+     "uom": "Square Meter",
+     "rate": 32.08,
+     "amount": 2053.12
+    },
+    {
+     "idx": 2,
+     "item_code": "W28-EST-CEIGR",
+     "item_name": "W2.8 mock: Suspended grid ceiling, 600 x 600 mineral tile (mock)",
+     "description": "4.3: Suspended grid ceiling, 600 x 600 mineral tile (mock)",
+     "qty": 140.0,
+     "uom": "Square Meter",
+     "rate": 21.13,
+     "amount": 2958.2
+    },
+    {
+     "idx": 3,
+     "item_code": "W28-EST-DOOR",
+     "item_name": "W2.8 mock: Door set FD30 with ironmongery, supply and fix (mock)",
+     "description": "4.4: Single doors to stockroom and WC, FD30 (mock)",
+     "qty": 3.0,
+     "uom": "Nos",
+     "rate": 389.23,
+     "amount": 1167.69
+    },
+    {
+     "idx": 4,
+     "item_code": "W28-EST-MKGD",
+     "item_name": "W2.8 mock: Make good walls after M&E first fix, per item (mock)",
+     "description": "4.5: Make good walls after M&E first fix (mock)",
+     "qty": 1.0,
+     "uom": "Unit",
+     "rate": 439.9,
+     "amount": 439.9
+    },
+    {
+     "idx": 5,
+     "item_code": "W28-EST-LINDD",
+     "item_name": "W2.8 mock: Wall lining, 12.5 mm board on dabs (mock)",
+     "description": "T-001: Wall lining on dabs to party wall, measured for schedule line 4.2 (mock)",
+     "qty": 54.0,
+     "uom": "Square Meter",
+     "rate": 18.31,
+     "amount": 988.74
+    },
+    {
+     "idx": 6,
+     "item_code": "W28-PRELIMS",
+     "item_name": "W2.8 mock: Preliminaries (mock)",
+     "description": "Preliminaries (mock)",
+     "qty": 1.0,
+     "uom": "Unit",
+     "rate": 1488.24,
+     "amount": 1488.24
+    }
+   ]
+  }
+ }
+}

@@ -24,6 +24,8 @@ flowchart LR
 - **MANIFEST.json** lists every eval file with its sha256. Add the line in the same commit as the file.
   `tests/test_evals_manifest.py` fails when a file is missing, changed or not listed.
 - **Holdout is never tuned on.** Look at holdout scores only to decide whether to keep a change, never to make one.
+- **Runs** of `python3 -m builders_estimate.run` go to `runs/` at the repo root, git-ignored: their estimates hold
+  £ ([runner](../architecture/design/evals.md#runner), W2.12).
 - **Results** go to `results/`. `results/doccheck.jsonl` is the advisory doc check's local log (tools/doccheck.py);
   it is git-ignored.
 
@@ -38,3 +40,4 @@ flowchart LR
 | `mock.v2.json` | 3 new made-up case B jobs only, J-005 to J-007: each request is the bill as sent (empty mapping and unpriced), plus a made-up "sent" estimate. Only new jobs, because v1 stays the record of J-002 to J-004, and a v2 bill must hold no answer | made up (W2.10); some sent lines priced by hand (no system), as an estimator would |
 | `jobs.vN.json` | none yet. The manifest of real past jobs, written only by `python3 -m builders_estimate.intake` (W2.11, [intake](../architecture/design/intake.md)): made-up IDs J-101 up, case, months, split, burnt, sha256 + kind + bytes per file; no names, no file names, no money. The packs stay in the private store | real jobs, once they come (W2.5) |
 | `mock.v1.json` | 3 made-up jobs in full: J-002 (case B), J-003 (A), J-004 (C); request, made-up "sent" estimate, matching table; check with `python3 -m builders_estimate.evals` | made up (W2.4); rates, systems and totals are invented, not any firm's prices |
+| `recorded/erpnext.mock.v1.json` | the W2.8 direction 2 output: the three draft ERPNext quotations for J-002 to J-004 as read back by REST, trimmed to the fields `erpnext_read.py` uses, plus the reader settings (prefix `W28-`, prelims item); input to `python3 -m builders_estimate.run` for option d2 | copied from the live run's `trial/out/w28/` (W2.12); mock company, mock customer, `example.com` user, mock rates only |

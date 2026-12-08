@@ -3,8 +3,9 @@
 How we pick the best of the three directions: each one prices the firm's past jobs, and we compare its draft with
 what the firm's own estimators sent. Same jobs, same scores, for all
 ([ADR 0003](../../decisions/0003-evaluation-first.md)). The harness (file checks, scorer, score sheet) is built
-(W2.3, [below](#harness)); three mock jobs are in `evals/mock.v1.json` ([below](#mock-jobs), W2.4); real jobs wait
-for the first pack (Q7).
+(W2.3, [below](#harness)); six mock jobs are in `evals/mock.v1.json` and `mock.v2.json` ([below](#mock-jobs), W2.4,
+W2.10); one command runs every option over them into one sheet ([runner](#runner), W2.12); real jobs wait for the
+first pack (Q7).
 
 ```mermaid
 flowchart LR
@@ -173,6 +174,81 @@ key is a separate file, `evals/answers/case-b-key.v1.json`, scored by
 `src/builders_estimate/evals.py:compare_to_key`.
 `python3 -m builders_estimate.evals evals/mock.v2.json` checks it.
 
+## Runner
+
+W2.12. One command runs each option over every mock job, scores each against the mock sent estimate and writes one
+score sheet.
+
+```mermaid
+flowchart LR
+    subgraph ev["evals/ (in git, mock)"]
+        mk[("mock.vN.json<br/>every version, every job")]
+        rl[("rates.mock, prelims.mock<br/>highest version")]
+        mp[("mappings/job.tag.vN.json<br/>highest N")]
+        rc[("recorded/erpnext.mock.vN.json<br/>ERPNext read-backs")]
+    end
+    mk --> rn["run.py<br/>per option, per job"]
+    rn --> d3["d3: engine.price<br/>case B: bill.py with the<br/>mapping file, if any"]
+    rn --> d2["d2: erpnext_read<br/>on the recorded quotation"]
+    rl & mp -.-> d3
+    rc -.-> d2
+    d3 & d2 --> est[("estimate.json<br/>£, runs/ only")]
+    est --> chk["schema checks"] --> sc["score.py<br/>vs mock sent"] --> sh["sheet.py<br/>% only"]
+    d3 & d2 -- "input missing,<br/>problems" --> nr["not run row<br/>+ reason"] --> sh
+```
+
+- **Option**: one way to make the draft, named on the sheet. `d3 v1` = our engine (direction 3): cases A and C with
+  the request's own mapping; case B through `bill.py` with the job's mapping file `mappings/<job>.<tag>.vN.json`
+  (highest N; two tags at the same N is a problem), else the request's own mapping. `d2 erpnext v1` = ERPNext
+  (direction 2): plain code reads the job's recorded quotation back. The runner never calls ERPNext (no network in
+  `src/`): a job with no recording is "not run". Direction 1 is run by hand ([above](#commercial-tools-scored-by-hand)).
+- **Run**: one call of the command. It reads every `mock.vN.json` and the highest version of the rates, prelims and
+  recorded files, and writes one folder. Same inputs, same bytes: no time stamps, sorted output.
+- **Not run**: a job an option cannot price, read back or score gets a row with a short reason (no file, no
+  mapping, problems: see run.json). Never dropped. Summary rows leave it out.
+- **Where runs go**: `--out`, default `runs/` at the repo root, **git-ignored**, also for mock jobs. A run folder
+  holds `d3/<job>.estimate.json` and `d2/<job>.estimate.json` (£), `run.json` (every input with its sha256, each
+  job's status, full problems, scores to 0.01%) and `sheet.md` or `sheet.csv`. Why out of git: the estimates hold £
+  (rules 1-2 for real jobs), and mock runs are rebuilt from versioned inputs by one command, so git needs only the
+  % sheet. Real jobs will run into the private store (P22).
+- **Recorded outputs** (`evals/recorded/`): an option that needs a live system is run once, by hand or by its trial
+  script, and its raw output kept as a versioned eval file. `recorded/erpnext.mock.v1.json` holds the three W2.8
+  quotations (J-002 to J-004), trimmed to the fields the reader uses, copied from the live run's `trial/out/w28/`:
+  mock company, mock customer, `example.com` user, mock rates only.
+- **Precision**: the sheet shows % to one place (ADR 0010), so d2's 1-3p BOM rounding shows as 0.0% (P50);
+  `run.json` holds two places.
+
+```
+python3 -m builders_estimate.run [--option d3|d2|all] [--evals DIR] [--out DIR] [--csv]
+```
+
+### Scoreboard (8 Dec 2026)
+
+**Mock jobs: tests the harness, not the options (P16).** Made-up data on both sides; d3 and d2 use the same
+mapping, library and prelims. Output of `python3 -m builders_estimate.run`:
+
+| Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| d2 erpnext v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d2 erpnext v1 | J-005 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-007 | B | mock | -0.4% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-004 | C | mock | -5.2% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+
+- Every score equals the one recorded by hand: [engine](engine.md#results-on-the-mock-jobs-8-dec-2026),
+  [blind test](priced-bill.md#blind-test), [direction 2](direction2.md#results-on-the-mock-jobs-8-dec-2026-live-trial-site). To
+  0.01% (run.json): d2 J-002 +0.05%, d2 rate delta 0.03% on each job; J-004 -5.15% on both (shown -5.1% and -5.2%,
+  either side of the half).
+- No summary rows: those are for held-out jobs only, and every job here is mock.
+- d2 has not priced J-005 to J-007 (no ERPNext run yet; P44).
+
 ## Where in the code
 
 - Files and checks: `src/builders_estimate/schema.py:load_json`, `src/builders_estimate/schema.py:check_shape`,
@@ -186,16 +262,25 @@ key is a separate file, `evals/answers/case-b-key.v1.json`, scored by
 - Mock jobs: `src/builders_estimate/evals.py:load_mock`, `src/builders_estimate/evals.py:check_job`,
   `src/builders_estimate/evals.py:check_mock`, `src/builders_estimate/evals.py:compare_to_key`,
   `src/builders_estimate/evals.py:main`; data in `evals/mock.v1.json`, `evals/mock.v2.json`.
-- Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`, `tests/test_eval_mock.py`; made-up fixtures in
-  `tests/eval_fixtures.py`.
+- Sheet rows: `src/builders_estimate/sheet.py:Row`, `src/builders_estimate/sheet.py:NotRun`,
+  `src/builders_estimate/sheet.py:not_run_cells`.
+- Runner: `src/builders_estimate/run.py:run`, `src/builders_estimate/run.py:run_d3`,
+  `src/builders_estimate/run.py:run_d2`, `src/builders_estimate/run.py:Inputs`,
+  `src/builders_estimate/run.py:mapping_file`, `src/builders_estimate/run.py:versions`,
+  `src/builders_estimate/run.py:latest`, `src/builders_estimate/run.py:score_record`,
+  `src/builders_estimate/run.py:write`, `src/builders_estimate/run.py:main`; recorded read-backs in
+  `evals/recorded/erpnext.mock.v1.json`.
+- Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`, `tests/test_eval_mock.py`, `tests/test_run.py`;
+  made-up fixtures in `tests/eval_fixtures.py`.
 
 ## Open points
 
-P16, P17, P18, P20, P21, P22, P25, P33, P35. Questions Q11, Q12, Q13, Q15, Q19.
+P16, P17, P18, P20, P21, P22, P25, P33, P35, P50, P51, P52. Questions Q11, Q12, Q13, Q15, Q19.
 
 ## Decisions
 
 [0003](../../decisions/0003-evaluation-first.md), [0004](../../decisions/0004-sent-price-is-the-baseline.md),
 [0005](../../decisions/0005-tuning-and-held-out-split.md),
 [0007](../../decisions/0007-one-internal-form-for-all-input-cases.md),
-[0010](../../decisions/0010-eval-harness-file-checks-and-score-definitions.md).
+[0010](../../decisions/0010-eval-harness-file-checks-and-score-definitions.md),
+[0015](../../decisions/0015-eval-runner-runs-out-of-git-recorded-outputs-in-evals.md).

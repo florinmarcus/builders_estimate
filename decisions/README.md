@@ -20,3 +20,4 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0012](0012-case-b-mapping-file-by-a-versioned-prompt.md) | Case B: Claude writes a mapping file by a versioned prompt; plain code checks it and writes a priced copy | proposed (W2.7), waiting for Florin's review | |
 | [0013](0013-direction-2-erpnext-quotation-read-back.md) | Direction 2: the ERPNext agent writes a draft quotation; plain code reads it back into estimate.json | proposed (W2.8), waiting for Florin's review | |
 | [0014](0014-job-intake-id-range-and-manifest-contents.md) | Job intake: real-job IDs J-101 to J-899; what the manifest may hold; sticky split rules | proposed (W2.11), waiting for Florin's review | |
+| [0015](0015-eval-runner-runs-out-of-git-recorded-outputs-in-evals.md) | Eval runner: runs stay out of git; live options scored from recorded outputs in evals/; not-run rows | proposed (W2.12), waiting for Florin's review | |

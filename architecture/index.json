@@ -55,6 +55,10 @@
   "decisions/0014-job-intake-id-range-and-manifest-contents.md": {
    "status": "Proposed (decided by Claude in W2.11, 8 Dec 2026); waiting for Florin's review",
    "title": "0014: Job intake: real-job IDs J-101 to J-899; what the manifest may hold; sticky split rules"
+  },
+  "decisions/0015-eval-runner-runs-out-of-git-recorded-outputs-in-evals.md": {
+   "status": "Proposed (decided by Claude in W2.12, 8 Dec 2026); waiting for Florin's review",
+   "title": "0015: Eval runner: runs stay out of git; live options are scored from recorded outputs in evals/; not-run rows"
   }
  },
  "docs": {
@@ -133,7 +137,7 @@
     },
     {
      "level": 2,
-     "line": 46,
+     "line": 48,
      "text": "`trial/`"
     }
    ],
@@ -602,7 +606,8 @@
     "0004",
     "0005",
     "0007",
-    "0010"
+    "0010",
+    "0015"
    ],
    "headings": [
     {
@@ -612,62 +617,73 @@
     },
     {
      "level": 2,
-     "line": 29,
+     "line": 30,
      "text": "Datasets"
     },
     {
      "level": 2,
-     "line": 52,
+     "line": 53,
      "text": "Two phases per option"
     },
     {
      "level": 2,
-     "line": 59,
+     "line": 60,
      "text": "Scores per job"
     },
     {
      "level": 2,
-     "line": 83,
+     "line": 84,
      "text": "Commercial tools, scored by hand"
     },
     {
      "level": 2,
-     "line": 98,
+     "line": 99,
      "text": "Few jobs: comparison, not statistics"
     },
     {
      "level": 2,
-     "line": 105,
+     "line": 106,
      "text": "Score sheet"
     },
     {
      "level": 2,
-     "line": 119,
+     "line": 120,
      "text": "Harness"
     },
     {
      "level": 2,
-     "line": 148,
+     "line": 149,
      "text": "Mock jobs"
     },
     {
      "level": 2,
-     "line": 176,
+     "line": 177,
+     "text": "Runner"
+    },
+    {
+     "level": 3,
+     "line": 225,
+     "text": "Scoreboard (8 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 252,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 192,
+     "line": 276,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 196,
+     "line": 280,
      "text": "Decisions"
     }
    ],
    "modules": [
     "src/builders_estimate/evals.py",
+    "src/builders_estimate/run.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
@@ -675,6 +691,7 @@
     "tests/test_eval_mock.py",
     "tests/test_eval_schema.py",
     "tests/test_eval_score.py",
+    "tests/test_run.py",
     "trial/estimate_model.py"
    ],
    "refs": [
@@ -760,6 +777,58 @@
     ],
     [
      "src/builders_estimate/evals.py",
+     "main"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "Row"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "NotRun"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "not_run_cells"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "run"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "run_d3"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "run_d2"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "Inputs"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "mapping_file"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "versions"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "latest"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "score_record"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "write"
+    ],
+    [
+     "src/builders_estimate/run.py",
      "main"
     ]
    ],
@@ -1617,6 +1686,7 @@
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/intake.py",
+    "src/builders_estimate/run.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
@@ -2097,6 +2167,39 @@
    "modules": [],
    "refs": [],
    "title": "0014: Job intake: real-job IDs J-101 to J-899; what the manifest may hold; sticky split rules"
+  },
+  "decisions/0015-eval-runner-runs-out-of-git-recorded-outputs-in-evals.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0015: Eval runner: runs stay out of git; live options are scored from recorded outputs in evals/; not-run rows"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 35,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 44,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0015: Eval runner: runs stay out of git; live options are scored from recorded outputs in evals/; not-run rows"
   },
   "decisions/README.md": {
    "adrs": [],
@@ -3629,7 +3732,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "36631a84e416dbd4",
+ "fingerprint": "23defaa148007b83",
  "flows": [
   {
    "code": "tools/",
@@ -3678,6 +3781,10 @@
   {
    "code": "src/builders_estimate/intake.py",
    "doc": "architecture/design/intake.md"
+  },
+  {
+   "code": "src/builders_estimate/run.py",
+   "doc": "architecture/design/evals.md"
   },
   {
    "code": "trial/erpnext_direction2.py",
@@ -4151,6 +4258,138 @@
    "doc": "Job intake: take a real past job into the evals without putting it in git (W2.11, code part of W2.5)",
    "lines": 438
   },
+  "src/builders_estimate/run.py": {
+   "defs": [
+    {
+     "doc": "Files <stem>.vN.json in folder, oldest first (by N, not by name: v10 after v9).",
+     "end": 51,
+     "kind": "def",
+     "line": 44,
+     "name": "versions"
+    },
+    {
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 54,
+     "name": "latest"
+    },
+    {
+     "doc": "The mapping file for a job: <job>.<tag>.vN.json with the highest N. Returns (path, \"\") or (None, rea",
+     "end": 72,
+     "kind": "def",
+     "line": 59,
+     "name": "mapping_file"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 75,
+     "name": "sha256"
+    },
+    {
+     "doc": "The eval files one run reads, and their sha256 (relative to the evals folder).",
+     "end": 133,
+     "kind": "class",
+     "line": 79,
+     "name": "Inputs"
+    },
+    {
+     "doc": "",
+     "end": 97,
+     "kind": "def",
+     "line": 82,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 100,
+     "kind": "def",
+     "line": 99,
+     "name": "_rel"
+    },
+    {
+     "doc": "",
+     "end": 110,
+     "kind": "def",
+     "line": 102,
+     "name": "_load"
+    },
+    {
+     "doc": "",
+     "end": 126,
+     "kind": "def",
+     "line": 112,
+     "name": "_load_mock"
+    },
+    {
+     "doc": "(mapping, its file, \"\") or (None, \"\", reason); (None, \"\", \"\") when the job has no mapping file.",
+     "end": 133,
+     "kind": "def",
+     "line": 128,
+     "name": "mapping"
+    },
+    {
+     "doc": "Round-trip through JSON text (as written to disk) and check the estimate.",
+     "end": 140,
+     "kind": "def",
+     "line": 136,
+     "name": "_checked"
+    },
+    {
+     "doc": "Price one job with the engine. Returns (estimate, how, []) or (None, short reason, problems).",
+     "end": 169,
+     "kind": "def",
+     "line": 143,
+     "name": "run_d3"
+    },
+    {
+     "doc": "Read one job's recorded ERPNext quotation back into estimate.json.",
+     "end": 188,
+     "kind": "def",
+     "line": 172,
+     "name": "run_d2"
+    },
+    {
+     "doc": "A JobScore as % to two places and counts (the sheet shows one place): for run.json and tests.",
+     "end": 202,
+     "kind": "def",
+     "line": 195,
+     "name": "score_record"
+    },
+    {
+     "doc": "",
+     "end": 198,
+     "kind": "def",
+     "line": 197,
+     "name": "p"
+    },
+    {
+     "doc": "Run the options over every mock job. Returns (sheet rows, per-job log, {(option, job): estimate}, in",
+     "end": 232,
+     "kind": "def",
+     "line": 205,
+     "name": "run"
+    },
+    {
+     "doc": "Write the run folder: estimates (pounds), run.json, the sheet. Same inputs, same bytes.",
+     "end": 244,
+     "kind": "def",
+     "line": 235,
+     "name": "write"
+    },
+    {
+     "doc": "",
+     "end": 269,
+     "kind": "def",
+     "line": 247,
+     "name": "main"
+    }
+   ],
+   "doc": "Eval runner: run each option over every mock job, score each against the mock sent estimate, write o",
+   "lines": 273
+  },
   "src/builders_estimate/schema.py": {
    "defs": [
     {
@@ -4320,50 +4559,71 @@
      "name": "Row"
     },
     {
-     "doc": "One decimal place and a % sign; 'n/a' for None.",
+     "doc": "A job an option did not run or could not score. The reason is short plain text with no money in it.",
      "end": 34,
+     "kind": "class",
+     "line": 28,
+     "name": "NotRun"
+    },
+    {
+     "doc": "One decimal place and a % sign; 'n/a' for None.",
+     "end": 44,
      "kind": "def",
-     "line": 27,
+     "line": 37,
      "name": "pct"
     },
     {
      "doc": "",
-     "end": 42,
+     "end": 52,
      "kind": "def",
-     "line": 37,
+     "line": 47,
      "name": "job_cells"
     },
     {
-     "doc": "Per option and case, held-out rows only: medians of |price delta|, rate and qty delta; summed counts",
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 55,
+     "name": "not_run_cells"
+    },
+    {
+     "doc": "",
      "end": 60,
      "kind": "def",
-     "line": 45,
+     "line": 59,
+     "name": "_key"
+    },
+    {
+     "doc": "Per option and case, held-out scored rows only: medians of |price delta|, rate and qty delta; summed",
+     "end": 79,
+     "kind": "def",
+     "line": 63,
      "name": "summary_cells"
     },
     {
-     "doc": "Header, job rows (by option, job), then summary rows. Raises ValueError if any cell holds a £ sign.",
-     "end": 69,
+     "doc": "Header, job rows (by option, case, job), then summary rows. Raises ValueError if any cell holds a £ ",
+     "end": 88,
      "kind": "def",
-     "line": 63,
+     "line": 82,
      "name": "table"
     },
     {
      "doc": "",
-     "end": 76,
+     "end": 95,
      "kind": "def",
-     "line": 72,
+     "line": 91,
      "name": "markdown"
     },
     {
      "doc": "",
-     "end": 82,
+     "end": 101,
      "kind": "def",
-     "line": 79,
+     "line": 98,
      "name": "csv_text"
     }
    ],
    "doc": "Score sheet: one row per option and job, one summary row per option and case, held-out jobs only (W2",
-   "lines": 82
+   "lines": 101
   },
   "src/builders_estimate/xlsx.py": {
    "defs": [
@@ -7624,6 +7884,91 @@
     }
    ],
    "uses": []
+  },
+  "tests/test_run.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 52,
+     "kind": "def",
+     "line": 41,
+     "name": "test_runner_reproduces_the_recorded_scores"
+    },
+    {
+     "doc": "",
+     "end": 65,
+     "kind": "def",
+     "line": 55,
+     "name": "test_every_job_has_a_row_per_option_and_d2_without_a_recording_is_not_run"
+    },
+    {
+     "doc": "",
+     "end": 79,
+     "kind": "def",
+     "line": 68,
+     "name": "test_sheet_is_percent_only"
+    },
+    {
+     "doc": "",
+     "end": 90,
+     "kind": "def",
+     "line": 82,
+     "name": "test_output_is_deterministic"
+    },
+    {
+     "doc": "",
+     "end": 109,
+     "kind": "def",
+     "line": 99,
+     "name": "test_missing_inputs_give_not_run_rows"
+    },
+    {
+     "doc": "",
+     "end": 123,
+     "kind": "def",
+     "line": 112,
+     "name": "test_no_rates_and_a_bad_mapping_are_not_run_with_the_problems_kept"
+    },
+    {
+     "doc": "",
+     "end": 135,
+     "kind": "def",
+     "line": 126,
+     "name": "test_two_mapping_files_at_the_same_version_are_a_problem_not_a_guess"
+    },
+    {
+     "doc": "",
+     "end": 144,
+     "kind": "def",
+     "line": 138,
+     "name": "test_not_run_rows_stay_out_of_held_out_summaries"
+    },
+    {
+     "doc": "",
+     "end": 150,
+     "kind": "def",
+     "line": 147,
+     "name": "test_versions_sort_by_number"
+    },
+    {
+     "doc": "",
+     "end": 155,
+     "kind": "def",
+     "line": 153,
+     "name": "test_out_inside_evals_is_refused"
+    },
+    {
+     "doc": "",
+     "end": 164,
+     "kind": "def",
+     "line": 158,
+     "name": "test_command_line_runs_one_option"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/run.py",
+    "src/builders_estimate/sheet.py"
+   ]
   },
   "tests/test_threads.py": {
    "tests": [

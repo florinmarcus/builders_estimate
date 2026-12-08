@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P50
+Next free: P53
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -49,3 +49,6 @@ Next free: P50
 | P47 | Intake guesses the case only from file kinds (a spreadsheet: B, else A; C never) and the kind only from the extension; a zip in a pack is hashed as one "other" file, not opened | a person gives the case anyway; revisit with the first real packs (W2.5) |
 | P48 | Intake split depends on intake order across separate runs: a newest job already tuning leaves held-out short, and a held-out job pushed out by newer jobs moves to tuning; months only in git, so the split is re-checked only with the store | take the first past jobs in one batch (`add --queue`, then `write`); revisit if it bites (ADR 0014) |
 | P49 | Intake's private side file (`intake-private.json`) is the only ID-to-folder map: no backup, no lock for two people at once; file counts, kinds and sizes are in git | store place, access, backup and deletion (P22, Q15) |
+| P50 | The score sheet shows % to one place (ADR 0010), so small gaps vanish: d2's 1-3p BOM rounding (J-002 +0.05%, rate delta 0.03%) shows as 0.0%. `run.json` holds two places | Florin's call whether the sheet should show two places (an ADR 0010 change) |
+| P51 | The eval runner reads mock jobs only; real jobs (`evals/jobs.vN.json`, packs in the private store) are not wired in | the private store (P22) and the first real job (Q7) |
+| P52 | The runner uses the highest version of rates, prelims and recorded files for every job (no per-job pin, no rate as at the return date, P25); d2 scores come from the W2.8 recording, not a fresh ERPNext run, and J-005 to J-007 have none | a d2 run on the mock.v2 jobs (P44); dated rates (Q16) |
