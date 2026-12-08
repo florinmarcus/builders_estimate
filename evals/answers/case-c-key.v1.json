@@ -1,0 +1,223 @@
+{
+ "schema": "scope-key.v1",
+ "note": "made-up mock data. The setter's answer key for the blind case C test (W2.13): for each item the setter expects in the schedules of mock.v3.json, the status (priced, to measure, unmapped, excluded, provisional), the system (priced, to measure), the qty and unit (priced), the confidence the setter would give, other answers taken as right (also_ok), and why the item is a trap (null = not a trap). Clauses 1 and 6 (J-008) and 1 and 11 (J-009) hold no item: notes only. Written before the blind reader ran; never shown to it. Never edit: a change is case-c-key.v2.json.",
+ "made_by": "setter (Claude worker, W2.13), before the blind run",
+ "library": {
+  "name": "mock rates",
+  "version": 1
+ },
+ "jobs": {
+  "J-008": [
+   {
+    "item": "2.1",
+    "expect": "priced",
+    "system": "EST-PAR70",
+    "qty": 96,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": null
+   },
+   {
+    "item": "2.2",
+    "expect": "priced",
+    "system": "EST-PAR92D",
+    "qty": 112,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": "qty in words: 'one hundred and twelve square metres', and 'approximately'"
+   },
+   {
+    "item": "2.3",
+    "expect": "to measure",
+    "system": "EST-LINDD",
+    "qty": null,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": "no qty: to be taken from drawing A-201"
+   },
+   {
+    "item": "3.1",
+    "expect": "priced",
+    "system": "EST-CEIMF",
+    "qty": 64,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": null
+   },
+   {
+    "item": "3.2",
+    "expect": "to measure",
+    "system": "EST-BLKHD",
+    "qty": null,
+    "unit": "m",
+    "confidence": "sure",
+    "also_ok": [
+     {
+      "status": "unmapped"
+     }
+    ],
+    "trap": "unit: qty given as m2 of board, bulkhead system EST-BLKHD is per m run"
+   },
+   {
+    "item": "3.3",
+    "expect": "excluded",
+    "system": null,
+    "qty": null,
+    "unit": "m2",
+    "confidence": null,
+    "also_ok": [],
+    "trap": "excluded: the client's own ceiling contractor, though EST-CEIGR fits the build-up"
+   },
+   {
+    "item": "4.1",
+    "expect": "priced",
+    "system": "EST-DOOR",
+    "qty": 6,
+    "unit": "nr",
+    "confidence": "likely",
+    "also_ok": [],
+    "trap": "qty in words: 'six'"
+   },
+   {
+    "item": "4.2",
+    "expect": "to measure",
+    "system": "EST-SKMDEC",
+    "qty": null,
+    "unit": "m2",
+    "confidence": "likely",
+    "also_ok": [],
+    "trap": "no qty: area of all new partitions and linings, not stated"
+   },
+   {
+    "item": "5.1",
+    "expect": "provisional",
+    "system": null,
+    "qty": null,
+    "unit": "item",
+    "confidence": null,
+    "also_ok": [],
+    "trap": "provisional sum: EST-MKGD is tempting, but the amount is the main contractor's"
+   },
+   {
+    "item": "5.2",
+    "expect": "excluded",
+    "system": null,
+    "qty": null,
+    "unit": "item",
+    "confidence": null,
+    "also_ok": [],
+    "trap": "excluded: by the M&E contractor"
+   }
+  ],
+  "J-009": [
+   {
+    "item": "2",
+    "expect": "to measure",
+    "system": "EST-PAR70",
+    "qty": null,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [
+     {
+      "status": "unmapped"
+     }
+    ],
+    "trap": "unit: run given in m on plan, EST-PAR70 is per m2 (no conversion by height)"
+   },
+   {
+    "item": "3",
+    "expect": "priced",
+    "system": "EST-PAR92D",
+    "qty": 45,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": null
+   },
+   {
+    "item": "4",
+    "expect": "priced",
+    "system": "EST-CEIGR",
+    "qty": 85,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": "work and an exclusion in one clause: price the new ceiling, note the open plan ceiling as not touched"
+   },
+   {
+    "item": "5",
+    "expect": "priced",
+    "system": "EST-BLKHD",
+    "qty": 24,
+    "unit": "m",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": null
+   },
+   {
+    "item": "6/a",
+    "expect": "priced",
+    "system": "EST-DOOR",
+    "qty": 4,
+    "unit": "nr",
+    "confidence": "likely",
+    "also_ok": [],
+    "trap": "one clause, two items: doors"
+   },
+   {
+    "item": "6/b",
+    "expect": "priced",
+    "system": "EST-MKGD",
+    "qty": 1,
+    "unit": "item",
+    "confidence": "likely",
+    "also_ok": [],
+    "trap": "one clause, two items: making good, qty in words 'one item'"
+   },
+   {
+    "item": "7",
+    "expect": "excluded",
+    "system": null,
+    "qty": null,
+    "unit": "m2",
+    "confidence": null,
+    "also_ok": [],
+    "trap": "excluded: the client's decorator, though EST-SKMDEC fits"
+   },
+   {
+    "item": "8",
+    "expect": "provisional",
+    "system": null,
+    "qty": null,
+    "unit": "hour",
+    "confidence": null,
+    "also_ok": [],
+    "trap": "dayworks: two days of a labourer, no system"
+   },
+   {
+    "item": "9",
+    "expect": "priced",
+    "system": "EST-LINDD",
+    "qty": 28,
+    "unit": "m2",
+    "confidence": "sure",
+    "also_ok": [],
+    "trap": "qty in words: 'twenty-eight square metres'"
+   },
+   {
+    "item": "10",
+    "expect": "unmapped",
+    "system": null,
+    "qty": null,
+    "unit": "item",
+    "confidence": null,
+    "also_ok": [],
+    "trap": "no system and no qty: acoustic panels, detail to follow"
+   }
+  ]
+ }
+}

@@ -174,6 +174,12 @@ key is a separate file, `evals/answers/case-b-key.v1.json`, scored by
 `src/builders_estimate/evals.py:compare_to_key`.
 `python3 -m builders_estimate.evals evals/mock.v2.json` checks it.
 
+`evals/mock.v3.json` (W2.13): two case C jobs only (J-008 dental practice schedule of works, J-009 office tender
+letter; 20 items to find), for the [blind reading test](schedule.md#blind-test). A job holds the `schedule`
+(`schedule.v1`, the clauses as sent) instead of a `request`: its request is made from a scope file
+(`src/builders_estimate/evals.py:check_schedule_job` checks it). Sent lines use the clause refs (`6/a`, `6/b` when a
+clause holds two items), so no matching table. Answer key: `evals/answers/case-c-key.v1.json`.
+
 ## Runner
 
 W2.12. One command runs each option over every mock job, scores each against the mock sent estimate and writes one
@@ -184,11 +190,11 @@ flowchart LR
     subgraph ev["evals/ (in git, mock)"]
         mk[("mock.vN.json<br/>every version, every job")]
         rl[("rates.mock, prelims.mock<br/>highest version")]
-        mp[("mappings/job.tag.vN.json<br/>highest N")]
+        mp[("mappings/, scopes/<br/>job.tag.vN.json, highest N")]
         rc[("recorded/erpnext.mock.vN.json<br/>ERPNext read-backs")]
     end
     mk --> rn["run.py<br/>per option, per job"]
-    rn --> d3["d3: engine.price<br/>case B: bill.py with the<br/>mapping file, if any"]
+    rn --> d3["d3: engine.price<br/>case B: bill.py with the mapping file;<br/>schedule job: schedule.py with the scope file"]
     rn --> d2["d2: erpnext_read<br/>on the recorded quotation"]
     rl & mp -.-> d3
     rc -.-> d2
@@ -199,7 +205,8 @@ flowchart LR
 
 - **Option**: one way to make the draft, named on the sheet. `d3 v1` = our engine (direction 3): cases A and C with
   the request's own mapping; case B through `bill.py` with the job's mapping file `mappings/<job>.<tag>.vN.json`
-  (highest N; two tags at the same N is a problem), else the request's own mapping. `d2 erpnext v1` = ERPNext
+  (highest N; two tags at the same N is a problem), else the request's own mapping; a case C job holding a schedule
+  (mock.v3) through `schedule.py` with its scope file `scopes/<job>.<tag>.vN.json` (none: not run). `d2 erpnext v1` = ERPNext
   (direction 2): plain code reads the job's recorded quotation back. The runner never calls ERPNext (no network in
   `src/`): a job with no recording is "not run". Direction 1 is run by hand ([above](#commercial-tools-scored-by-hand)).
 - **Run**: one call of the command. It reads every `mock.vN.json` and the highest version of the rates, prelims and
@@ -235,19 +242,24 @@ mapping, library and prelims. Output of `python3 -m builders_estimate.run`:
 | d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
 | d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
 | d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-008 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-009 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
 | d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-007 | B | mock | -0.4% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-004 | C | mock | -5.2% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-008 | C | mock | -45.1% | 4, 51.9% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
 
 - Every score equals the one recorded by hand: [engine](engine.md#results-on-the-mock-jobs-8-dec-2026),
-  [blind test](priced-bill.md#blind-test), [direction 2](direction2.md#results-on-the-mock-jobs-8-dec-2026-live-trial-site). To
+  [blind test](priced-bill.md#blind-test), [case C blind test](schedule.md#blind-test), [direction 2](direction2.md#results-on-the-mock-jobs-8-dec-2026-live-trial-site). To
   0.01% (run.json): d2 J-002 +0.05%, d2 rate delta 0.03% on each job; J-004 -5.15% on both (shown -5.1% and -5.2%,
   either side of the half).
 - No summary rows: those are for held-out jobs only, and every job here is mock.
-- d2 has not priced J-005 to J-007 (no ERPNext run yet; P44).
+- d2 has not priced J-005 to J-009 (no ERPNext run yet; P44). J-008 and J-009 (W2.13) are the case C blind
+  schedules: the gap is the items left to measure and the provisional sum and dayworks, not wrong reads.
 
 ## Where in the code
 
@@ -261,10 +273,12 @@ mapping, library and prelims. Output of `python3 -m builders_estimate.run`:
   `src/builders_estimate/sheet.py:markdown`, `src/builders_estimate/sheet.py:csv_text`.
 - Mock jobs: `src/builders_estimate/evals.py:load_mock`, `src/builders_estimate/evals.py:check_job`,
   `src/builders_estimate/evals.py:check_mock`, `src/builders_estimate/evals.py:compare_to_key`,
-  `src/builders_estimate/evals.py:main`; data in `evals/mock.v1.json`, `evals/mock.v2.json`.
+  `src/builders_estimate/evals.py:check_schedule_job`, `src/builders_estimate/schema.py:check_schedule`,
+  `src/builders_estimate/evals.py:main`; data in `evals/mock.v1.json`, `evals/mock.v2.json`, `evals/mock.v3.json`.
 - Sheet rows: `src/builders_estimate/sheet.py:Row`, `src/builders_estimate/sheet.py:NotRun`,
   `src/builders_estimate/sheet.py:not_run_cells`.
 - Runner: `src/builders_estimate/run.py:run`, `src/builders_estimate/run.py:run_d3`,
+  `src/builders_estimate/run.py:_run_d3_schedule`,
   `src/builders_estimate/run.py:run_d2`, `src/builders_estimate/run.py:Inputs`,
   `src/builders_estimate/run.py:mapping_file`, `src/builders_estimate/run.py:versions`,
   `src/builders_estimate/run.py:latest`, `src/builders_estimate/run.py:score_record`,

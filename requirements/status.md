@@ -1,6 +1,6 @@
 # Status
 
-8 Dec 2026. One command scores every option on every mock job into one % sheet (W2.12). Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
+8 Dec 2026. Direction 3, case C built and tested blind: Claude reads a main contractor's schedule of works into a scope file; plain code checks each qty against the clause's own words and prices what has a qty; a fresh reader read two new mock schedules as the answer key, 20 of 20 (W2.13). One command scores every option on every mock job into one % sheet (W2.12). Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
 read back into `estimate.json` and scored (W2.8). Direction 3, case B built on mock J-002: Claude's mapping by a versioned prompt, checked by plain code,
 priced by the engine, rates in a priced bill copy (W2.7). Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
 discovery written (W2.2). No real job yet.
@@ -22,6 +22,7 @@ discovery written (W2.2). No real job yet.
 | W2.11 Intake tool (code part of W2.5): `intake.py`, `schemas/jobs.v1.json` | done on made-up packs only; W2.5 waits for the first real job (Q7) and the store (Q15, P22); ADR 0014 waits for Florin's review |
 | W2.10 Blind case B mapping test: `evals/mock.v2.json` (J-005..J-007, 23 items), answer key, fresh headless reader following `map_bill.v1` | done: 23 of 23 mapped as the key, 0 wrong, all 7 traps caught; price delta J-005 -12.6%, J-006 -30.9%, J-007 -0.4% (the gap is items rightly left unmapped); small and one-model (P46) |
 | W2.12 Eval runner `run.py`: every option over every mock job, one % sheet; runs in git-ignored `runs/` | done: 9 scored, 3 not run (d2 has no recording for J-005..J-007); every score equals the one recorded by hand; ADR 0015 waits for Florin's review |
+| W2.13 Direction 3, case C: prompt `read_schedule.v1`, `scope.v1`, `schedule.py` checks and prices; blind test on `evals/mock.v3.json` (J-008, J-009) | done: 20 of 20 items as the key (status, system, qty), 16 of 16 traps caught; price delta J-008 -45.1%, J-009 -25.3% (the gap is items to measure, a provisional sum and dayworks: 32-52% of sent line value); reader's first check failed on field rules, fixed by it; ADR 0016 waits for Florin's review |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -129,6 +130,20 @@ sent estimate; writes one sheet. A job it cannot run is a "not run" row with the
 git-ignored `runs/`; same inputs, same bytes. Proposed ADR 0015. Shortcuts P50-P52.
 [Runner](../architecture/design/evals.md#runner).
 
+W2.13 (8 Dec 2026): direction 3, case C. A schedule of works comes in as `schedule.v1` (the main contractor's
+numbered clauses, prose as sent). Claude follows `src/builders_estimate/prompts/read_schedule.v1.md` to write
+`scope.json` (`scope.v1`): one item per thing to price, ref = clause ref, status priced (with `qty_text`, the
+clause's own words for the qty), to measure, unmapped, excluded or provisional; notes carry exclusions and
+assumptions into the quote. `schedule.py` checks it (every clause used, systems exist, units agree, each priced qty
+found in its clause and read back from digits or number words), makes the request, prices with the engine and
+puts each question and exclusion into the draft. Blind test: a setter wrote two prose schedules (`evals/mock.v3.json`,
+J-008, J-009; 20 items, 16 traps: qty in words, no qty, unit mismatch, by others, provisional sum, dayworks, no
+system, two items in one clause) and a key (`evals/answers/case-c-key.v1.json`); a fresh headless reader wrote
+`evals/scopes/J-00x.blind.v1.json`. 20 of 20 as the key, every trap caught; 3 confidences differ. Price delta vs the
+made-up sent: J-008 -45.1%, J-009 -25.3%, all from items not priced (to measure, provisional, dayworks). The runner
+covers both (d3 scored, d2 not run). Proposed ADR 0016. Shortcuts P53-P55.
+[Schedule](../architecture/design/schedule.md).
+
 Scoreboard. **Mock jobs: tests the harness, not the options (P16).** Price deltas to 0.01% are in `run.json`
 (d2 J-002 +0.05%, d2 rate delta 0.03%; P50).
 
@@ -140,12 +155,17 @@ Scoreboard. **Mock jobs: tests the harness, not the options (P16).** Price delta
 | d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
 | d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
 | d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-008 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-009 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
 | d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-007 | B | mock | -0.4% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-004 | C | mock | -5.2% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-008 | C | mock | -45.1% | 4, 51.9% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
 
 
-Next: Florin reviews ADRs 0002-0015; the firm's first past job (Q7); a blind mock run for direction 2 (P44).
+Next: Florin reviews ADRs 0002-0016; the firm's first past job (Q7); a blind mock run for direction 2 (P44); case A
+take-off, which case C's "to measure" items also wait for (P24, P54).

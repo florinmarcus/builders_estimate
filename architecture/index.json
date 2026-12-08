@@ -59,6 +59,10 @@
   "decisions/0015-eval-runner-runs-out-of-git-recorded-outputs-in-evals.md": {
    "status": "Proposed (decided by Claude in W2.12, 8 Dec 2026); waiting for Florin's review",
    "title": "0015: Eval runner: runs stay out of git; live options are scored from recorded outputs in evals/; not-run rows"
+  },
+  "decisions/0016-case-c-scope-file-by-a-versioned-prompt.md": {
+   "status": "Proposed (decided by Claude in W2.13, 8 Dec 2026); waiting for Florin's review",
+   "title": "0016: Case C: Claude reads the schedule into a scope file by a versioned prompt; plain code checks each qty against the clause's own words"
   }
  },
  "docs": {
@@ -137,7 +141,7 @@
     },
     {
      "level": 2,
-     "line": 48,
+     "line": 51,
      "text": "`trial/`"
     }
    ],
@@ -190,12 +194,12 @@
     },
     {
      "level": 2,
-     "line": 80,
+     "line": 81,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 94,
+     "line": 95,
      "text": "Flows"
     }
    ],
@@ -203,6 +207,7 @@
     "src/builders_estimate/bill.py",
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/intake.py",
+    "src/builders_estimate/schedule.py",
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py",
@@ -657,27 +662,27 @@
     },
     {
      "level": 2,
-     "line": 177,
+     "line": 183,
      "text": "Runner"
     },
     {
      "level": 3,
-     "line": 225,
+     "line": 232,
      "text": "Scoreboard (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 252,
+     "line": 264,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 276,
+     "line": 290,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 280,
+     "line": 294,
      "text": "Decisions"
     }
    ],
@@ -698,6 +703,10 @@
     [
      "src/builders_estimate/evals.py",
      "compare_to_key"
+    ],
+    [
+     "src/builders_estimate/evals.py",
+     "check_schedule_job"
     ],
     [
      "src/builders_estimate/schema.py",
@@ -777,6 +786,14 @@
     ],
     [
      "src/builders_estimate/evals.py",
+     "check_schedule_job"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_schedule"
+    ],
+    [
+     "src/builders_estimate/evals.py",
      "main"
     ],
     [
@@ -798,6 +815,10 @@
     [
      "src/builders_estimate/run.py",
      "run_d3"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "_run_d3_schedule"
     ],
     [
      "src/builders_estimate/run.py",
@@ -873,7 +894,7 @@
     },
     {
      "level": 2,
-     "line": 91,
+     "line": 95,
      "text": "Open points"
     }
    ],
@@ -1369,6 +1390,113 @@
    "refs": [],
    "title": "Business process: price request to job budget"
   },
+  "architecture/design/schedule.md": {
+   "adrs": [
+    "0006",
+    "0016"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Direction 3, case C: the schedule of works"
+    },
+    {
+     "level": 2,
+     "line": 38,
+     "text": "Steps"
+    },
+    {
+     "level": 2,
+     "line": 53,
+     "text": "scope.json (`scope.v1`)"
+    },
+    {
+     "level": 2,
+     "line": 77,
+     "text": "Checks (`check_scope`)"
+    },
+    {
+     "level": 2,
+     "line": 87,
+     "text": "Blind test"
+    },
+    {
+     "level": 2,
+     "line": 156,
+     "text": "Commands"
+    },
+    {
+     "level": 2,
+     "line": 168,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 180,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/run.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/schema.py",
+    "tests/test_schedule.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/schedule.py",
+     "read_qty"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "check_scope"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "read_qty"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_schedule"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "to_request"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "price_with_scope"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "price"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "summary"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "main"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "compare_to_key"
+    ],
+    [
+     "src/builders_estimate/evals.py",
+     "check_schedule_job"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "run_d3"
+    ]
+   ],
+   "title": "Direction 3, case C: the schedule of works"
+  },
   "architecture/design/trial.md": {
    "adrs": [],
    "headings": [
@@ -1687,6 +1815,7 @@
     "src/builders_estimate/evals.py",
     "src/builders_estimate/intake.py",
     "src/builders_estimate/run.py",
+    "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
@@ -2201,6 +2330,55 @@
    "refs": [],
    "title": "0015: Eval runner: runs stay out of git; live options are scored from recorded outputs in evals/; not-run rows"
   },
+  "decisions/0016-case-c-scope-file-by-a-versioned-prompt.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0016: Case C: Claude reads the schedule into a scope file by a versioned prompt; plain code checks each qty against the clause's own words"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 38,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 48,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/score.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/schedule.py",
+     "check_scope"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "compare_to_key"
+    ],
+    [
+     "src/builders_estimate/score.py",
+     "score"
+    ]
+   ],
+   "title": "0016: Case C: Claude reads the schedule into a scope file by a versioned prompt; plain code checks each qty against the clause's own words"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -2226,12 +2404,13 @@
     },
     {
      "level": 2,
-     "line": 18,
+     "line": 19,
      "text": "Rules"
     }
    ],
    "modules": [
     "src/builders_estimate/evals.py",
+    "src/builders_estimate/schedule.py",
     "tests/test_evals_manifest.py",
     "tools/doccheck.py",
     "trial/estimate_model.py"
@@ -2239,6 +2418,10 @@
    "refs": [
     [
      "src/builders_estimate/evals.py",
+     "compare_to_key"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
      "compare_to_key"
     ]
    ],
@@ -3724,6 +3907,44 @@
    "refs": [],
    "title": "Prompt map_bill.v1: map bill items to the firm's systems"
   },
+  "src/builders_estimate/prompts/read_schedule.v1.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Prompt read_schedule.v1: read a schedule of works into items to price"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Your job"
+    },
+    {
+     "level": 2,
+     "line": 13,
+     "text": "Inputs"
+    },
+    {
+     "level": 2,
+     "line": 22,
+     "text": "Rules"
+    },
+    {
+     "level": 2,
+     "line": 60,
+     "text": "Output: `scope.json`"
+    },
+    {
+     "level": 2,
+     "line": 85,
+     "text": "Before you finish"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Prompt read_schedule.v1: read a schedule of works into items to price"
+  },
   "tools/doccheck_prompt.v1.md": {
    "adrs": [],
    "headings": [],
@@ -3732,7 +3953,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "23defaa148007b83",
+ "fingerprint": "d9f46397b5b0913c",
  "flows": [
   {
    "code": "tools/",
@@ -3773,6 +3994,10 @@
   {
    "code": "src/builders_estimate/bill.py",
    "doc": "architecture/design/priced-bill.md"
+  },
+  {
+   "code": "src/builders_estimate/schedule.py",
+   "doc": "architecture/design/schedule.md"
   },
   {
    "code": "src/builders_estimate/erpnext_read.py",
@@ -4033,42 +4258,49 @@
    "defs": [
     {
      "doc": "Read a mock.vN.json file (numbers as Decimal). Check it with check_mock before use.",
-     "end": 24,
+     "end": 27,
      "kind": "def",
-     "line": 22,
+     "line": 25,
      "name": "load_mock"
     },
     {
      "doc": "One mock job: request and sent pass their checks; id and case agree; the matching table resolves.",
-     "end": 60,
+     "end": 65,
      "kind": "def",
-     "line": 27,
+     "line": 30,
      "name": "check_job"
     },
     {
-     "doc": "The whole file: schema field, a note, unique job ids, every job checked.",
-     "end": 75,
+     "doc": "A blind case C job (mock.v3, W2.13): the schedule as sent and the sent estimate pass their checks; c",
+     "end": 90,
      "kind": "def",
-     "line": 63,
+     "line": 68,
+     "name": "check_schedule_job"
+    },
+    {
+     "doc": "The whole file: schema field, a note, unique job ids, every job checked.",
+     "end": 105,
+     "kind": "def",
+     "line": 93,
      "name": "check_mock"
     },
     {
      "doc": "A mapping.v1 against the setter's answer key for one job (W2.10). Each key entry: item, expect (a sy",
-     "end": 96,
+     "end": 126,
      "kind": "def",
-     "line": 78,
+     "line": 108,
      "name": "compare_to_key"
     },
     {
      "doc": "",
-     "end": 109,
+     "end": 139,
      "kind": "def",
-     "line": 99,
+     "line": 129,
      "name": "main"
     }
    ],
    "doc": "Load and check the mock eval jobs, evals/mock.vN.json (W2.4). Plain code, standard library only, no ",
-   "lines": 113
+   "lines": 143
   },
   "src/builders_estimate/intake.py": {
    "defs": [
@@ -4262,133 +4494,237 @@
    "defs": [
     {
      "doc": "Files <stem>.vN.json in folder, oldest first (by N, not by name: v10 after v9).",
-     "end": 51,
+     "end": 54,
      "kind": "def",
-     "line": 44,
+     "line": 47,
      "name": "versions"
     },
     {
      "doc": "",
-     "end": 56,
+     "end": 59,
      "kind": "def",
-     "line": 54,
+     "line": 57,
      "name": "latest"
     },
     {
      "doc": "The mapping file for a job: <job>.<tag>.vN.json with the highest N. Returns (path, \"\") or (None, rea",
-     "end": 72,
+     "end": 75,
      "kind": "def",
-     "line": 59,
+     "line": 62,
      "name": "mapping_file"
     },
     {
      "doc": "",
-     "end": 76,
+     "end": 79,
      "kind": "def",
-     "line": 75,
+     "line": 78,
      "name": "sha256"
     },
     {
      "doc": "The eval files one run reads, and their sha256 (relative to the evals folder).",
-     "end": 133,
+     "end": 137,
      "kind": "class",
-     "line": 79,
-     "name": "Inputs"
-    },
-    {
-     "doc": "",
-     "end": 97,
-     "kind": "def",
      "line": 82,
-     "name": "__init__"
+     "name": "Inputs"
     },
     {
      "doc": "",
      "end": 100,
      "kind": "def",
-     "line": 99,
+     "line": 85,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 102,
      "name": "_rel"
     },
     {
      "doc": "",
-     "end": 110,
+     "end": 113,
      "kind": "def",
-     "line": 102,
+     "line": 105,
      "name": "_load"
     },
     {
      "doc": "",
-     "end": 126,
+     "end": 129,
      "kind": "def",
-     "line": 112,
+     "line": 115,
      "name": "_load_mock"
     },
     {
-     "doc": "(mapping, its file, \"\") or (None, \"\", reason); (None, \"\", \"\") when the job has no mapping file.",
-     "end": 133,
+     "doc": "(mapping, its file, \"\") or (None, \"\", reason); (None, \"\", \"\") when the job has no mapping file. fold",
+     "end": 137,
      "kind": "def",
-     "line": 128,
+     "line": 131,
      "name": "mapping"
     },
     {
      "doc": "Round-trip through JSON text (as written to disk) and check the estimate.",
-     "end": 140,
+     "end": 144,
      "kind": "def",
-     "line": 136,
+     "line": 140,
      "name": "_checked"
     },
     {
      "doc": "Price one job with the engine. Returns (estimate, how, []) or (None, short reason, problems).",
-     "end": 169,
+     "end": 175,
      "kind": "def",
-     "line": 143,
+     "line": 147,
      "name": "run_d3"
     },
     {
-     "doc": "Read one job's recorded ERPNext quotation back into estimate.json.",
-     "end": 188,
+     "doc": "A case C job with a schedule: price through its scope file, or not run if it has none.",
+     "end": 190,
      "kind": "def",
-     "line": 172,
+     "line": 178,
+     "name": "_run_d3_schedule"
+    },
+    {
+     "doc": "Read one job's recorded ERPNext quotation back into estimate.json.",
+     "end": 211,
+     "kind": "def",
+     "line": 193,
      "name": "run_d2"
     },
     {
      "doc": "A JobScore as % to two places and counts (the sheet shows one place): for run.json and tests.",
-     "end": 202,
+     "end": 225,
      "kind": "def",
-     "line": 195,
+     "line": 218,
      "name": "score_record"
     },
     {
      "doc": "",
-     "end": 198,
+     "end": 221,
      "kind": "def",
-     "line": 197,
+     "line": 220,
      "name": "p"
     },
     {
      "doc": "Run the options over every mock job. Returns (sheet rows, per-job log, {(option, job): estimate}, in",
-     "end": 232,
+     "end": 255,
      "kind": "def",
-     "line": 205,
+     "line": 228,
      "name": "run"
     },
     {
      "doc": "Write the run folder: estimates (pounds), run.json, the sheet. Same inputs, same bytes.",
-     "end": 244,
+     "end": 267,
      "kind": "def",
-     "line": 235,
+     "line": 258,
      "name": "write"
     },
     {
      "doc": "",
-     "end": 269,
+     "end": 292,
      "kind": "def",
-     "line": 247,
+     "line": 270,
      "name": "main"
     }
    ],
    "doc": "Eval runner: run each option over every mock job, score each against the mock sent estimate, write o",
-   "lines": 273
+   "lines": 296
+  },
+  "src/builders_estimate/schedule.py": {
+   "defs": [
+    {
+     "doc": "Lower case, one space between words, plain hyphens and quotes: the form two texts are compared in.",
+     "end": 69,
+     "kind": "def",
+     "line": 66,
+     "name": "norm"
+    },
+    {
+     "doc": "A number written in words at the start of words (e.g. one hundred and twelve). Returns (value, words",
+     "end": 90,
+     "kind": "def",
+     "line": 72,
+     "name": "_words_number"
+    },
+    {
+     "doc": "The first number in text (digits like 1,250 or 42.5, or plain words like forty-two) and the unit rig",
+     "end": 115,
+     "kind": "def",
+     "line": 93,
+     "name": "read_qty"
+    },
+    {
+     "doc": "The clause a scope ref belongs to: 3.2/a -> 3.2.",
+     "end": 122,
+     "kind": "def",
+     "line": 120,
+     "name": "clause_of"
+    },
+    {
+     "doc": "All checks for one scope.json against its schedule and library. Empty list = fine.",
+     "end": 167,
+     "kind": "def",
+     "line": 125,
+     "name": "check_scope"
+    },
+    {
+     "doc": "A priced qty must be stated in its clause: qty_text is in the clause word for word, and reads as qty",
+     "end": 186,
+     "kind": "def",
+     "line": 170,
+     "name": "_check_qty"
+    },
+    {
+     "doc": "A request.v1 (case C) from a checked scope file: every item except the excluded ones; priced items m",
+     "end": 214,
+     "kind": "def",
+     "line": 191,
+     "name": "to_request"
+    },
+    {
+     "doc": "Check the scope file, make the request, price with the engine, then put each item's own question (to",
+     "end": 246,
+     "kind": "def",
+     "line": 217,
+     "name": "price_with_scope"
+    },
+    {
+     "doc": "Scope refs by status, in schedule order: what is priced, what waits to be measured, what is excluded",
+     "end": 254,
+     "kind": "def",
+     "line": 249,
+     "name": "summary"
+    },
+    {
+     "doc": "A scope.v1 against the setter's answer key for one job (W2.13). Each key entry: item (ref), expect (",
+     "end": 288,
+     "kind": "def",
+     "line": 257,
+     "name": "compare_to_key"
+    },
+    {
+     "doc": "",
+     "end": 271,
+     "kind": "def",
+     "line": 266,
+     "name": "fits"
+    },
+    {
+     "doc": "(schedule, mock job or None) from a schedule.v1 file, or a mock.vN.json file with --job.",
+     "end": 301,
+     "kind": "def",
+     "line": 293,
+     "name": "load_schedule"
+    },
+    {
+     "doc": "",
+     "end": 367,
+     "kind": "def",
+     "line": 304,
+     "name": "main"
+    }
+   ],
+   "doc": "Direction 3, case C: check Claude's scope.json against the schedule of works, turn it into a request",
+   "lines": 371
   },
   "src/builders_estimate/schema.py": {
    "defs": [
@@ -4463,22 +4799,29 @@
      "name": "check_estimate_against_request"
     },
     {
-     "doc": "Check one file by its own `schema` field. request.v1 and estimate.v1 in full; mapping.v1 by shape on",
-     "end": 202,
+     "doc": "One schedule.json (case C input): shape, a real return date, clause refs and document names unique.",
+     "end": 193,
      "kind": "def",
      "line": 185,
+     "name": "check_schedule"
+    },
+    {
+     "doc": "Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v",
+     "end": 216,
+     "kind": "def",
+     "line": 196,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 217,
+     "end": 231,
      "kind": "def",
-     "line": 205,
+     "line": 219,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 221
+   "lines": 235
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -7889,85 +8232,195 @@
    "tests": [
     {
      "doc": "",
-     "end": 52,
+     "end": 56,
      "kind": "def",
-     "line": 41,
+     "line": 44,
      "name": "test_runner_reproduces_the_recorded_scores"
     },
     {
      "doc": "",
-     "end": 65,
+     "end": 70,
      "kind": "def",
-     "line": 55,
+     "line": 59,
      "name": "test_every_job_has_a_row_per_option_and_d2_without_a_recording_is_not_run"
     },
     {
      "doc": "",
-     "end": 79,
+     "end": 84,
      "kind": "def",
-     "line": 68,
+     "line": 73,
      "name": "test_sheet_is_percent_only"
     },
     {
      "doc": "",
-     "end": 90,
+     "end": 95,
      "kind": "def",
-     "line": 82,
+     "line": 87,
      "name": "test_output_is_deterministic"
     },
     {
      "doc": "",
-     "end": 109,
+     "end": 114,
      "kind": "def",
-     "line": 99,
+     "line": 104,
      "name": "test_missing_inputs_give_not_run_rows"
     },
     {
      "doc": "",
-     "end": 123,
+     "end": 127,
      "kind": "def",
-     "line": 112,
+     "line": 117,
+     "name": "test_schedule_job_without_a_scope_file_or_with_a_bad_one_is_not_run"
+    },
+    {
+     "doc": "",
+     "end": 141,
+     "kind": "def",
+     "line": 130,
      "name": "test_no_rates_and_a_bad_mapping_are_not_run_with_the_problems_kept"
     },
     {
      "doc": "",
-     "end": 135,
+     "end": 153,
      "kind": "def",
-     "line": 126,
+     "line": 144,
      "name": "test_two_mapping_files_at_the_same_version_are_a_problem_not_a_guess"
-    },
-    {
-     "doc": "",
-     "end": 144,
-     "kind": "def",
-     "line": 138,
-     "name": "test_not_run_rows_stay_out_of_held_out_summaries"
-    },
-    {
-     "doc": "",
-     "end": 150,
-     "kind": "def",
-     "line": 147,
-     "name": "test_versions_sort_by_number"
-    },
-    {
-     "doc": "",
-     "end": 155,
-     "kind": "def",
-     "line": 153,
-     "name": "test_out_inside_evals_is_refused"
     },
     {
      "doc": "",
      "end": 164,
      "kind": "def",
-     "line": 158,
+     "line": 156,
+     "name": "test_not_run_rows_stay_out_of_held_out_summaries"
+    },
+    {
+     "doc": "",
+     "end": 170,
+     "kind": "def",
+     "line": 167,
+     "name": "test_versions_sort_by_number"
+    },
+    {
+     "doc": "",
+     "end": 175,
+     "kind": "def",
+     "line": 173,
+     "name": "test_out_inside_evals_is_refused"
+    },
+    {
+     "doc": "",
+     "end": 184,
+     "kind": "def",
+     "line": 178,
      "name": "test_command_line_runs_one_option"
     }
    ],
    "uses": [
     "src/builders_estimate/run.py",
     "src/builders_estimate/sheet.py"
+   ]
+  },
+  "tests/test_schedule.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "def",
+     "line": 65,
+     "name": "test_read_qty_digits_and_words"
+    },
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "def",
+     "line": 70,
+     "name": "test_mock_v3_checks_clean_ids_new_and_schedules_hold_no_answer"
+    },
+    {
+     "doc": "",
+     "end": 91,
+     "kind": "def",
+     "line": 81,
+     "name": "test_answer_key_uses_clause_refs_and_library_codes"
+    },
+    {
+     "doc": "",
+     "end": 111,
+     "kind": "def",
+     "line": 95,
+     "name": "test_blind_scope_passes_checks_and_scores_reproduce"
+    },
+    {
+     "doc": "",
+     "end": 126,
+     "kind": "def",
+     "line": 114,
+     "name": "test_compare_to_key_counts_wrong_missing_and_extra"
+    },
+    {
+     "doc": "",
+     "end": 162,
+     "kind": "def",
+     "line": 159,
+     "name": "test_each_scope_problem_is_found"
+    },
+    {
+     "doc": "Clause 2 gives 38 m on plan: priced as EST-PAR70 per m2 at 38 is caught by the unit in the words.",
+     "end": 171,
+     "kind": "def",
+     "line": 165,
+     "name": "test_a_qty_in_a_unit_the_check_reads_is_refused_even_if_the_system_unit_agrees"
+    },
+    {
+     "doc": "",
+     "end": 181,
+     "kind": "def",
+     "line": 174,
+     "name": "test_request_from_scope_leaves_out_exclusions_and_checks_clean"
+    },
+    {
+     "doc": "",
+     "end": 194,
+     "kind": "def",
+     "line": 184,
+     "name": "test_draft_carries_questions_exclusions_and_assumptions"
+    },
+    {
+     "doc": "",
+     "end": 200,
+     "kind": "def",
+     "line": 197,
+     "name": "test_bad_scope_prices_nothing"
+    },
+    {
+     "doc": "",
+     "end": 206,
+     "kind": "def",
+     "line": 203,
+     "name": "test_inputs_are_not_changed"
+    },
+    {
+     "doc": "",
+     "end": 221,
+     "kind": "def",
+     "line": 209,
+     "name": "test_cli_check_run_and_refuses_to_write_over_an_input"
+    },
+    {
+     "doc": "Rules 5 and 6: no mail, network, HTTP or model client imported; no send function.",
+     "end": 232,
+     "kind": "def",
+     "line": 224,
+     "name": "test_schedule_has_no_way_to_send"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/run.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py"
    ]
   },
   "tests/test_threads.py": {

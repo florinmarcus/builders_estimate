@@ -1,7 +1,7 @@
 """Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.
 
-The contract is in schemas/request.v1.json, schemas/estimate.v1.json, schemas/mapping.v1.json and schemas/jobs.v1.json
-(JSON Schema words). This file reads them with its own small checker, not a JSON Schema library: it knows only the keywords in
+The contract is in schemas/request.v1.json, schemas/estimate.v1.json, schemas/mapping.v1.json, schemas/jobs.v1.json,
+schemas/schedule.v1.json and schemas/scope.v1.json (JSON Schema words). This file reads them with its own small checker, not a JSON Schema library: it knows only the keywords in
 KEYWORDS, and a test fails if a schema uses another. Then plain-code checks the schema cannot say: unique refs, cross references, totals that add
 up within a penny. Every check returns a list of plain-English problems; an empty list means the file passed.
 
@@ -19,7 +19,7 @@ from decimal import Decimal
 from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
-NAMES = ("request.v1", "estimate.v1", "mapping.v1", "jobs.v1")
+NAMES = ("request.v1", "estimate.v1", "mapping.v1", "jobs.v1", "schedule.v1", "scope.v1")
 PENNY = Decimal("0.01")
 # The JSON Schema keywords this checker understands. Annotation-only words are accepted and do nothing.
 KEYWORDS = {"type", "required", "properties", "additionalProperties", "items", "enum", "minimum", "pattern",
@@ -182,9 +182,21 @@ def check_estimate_against_request(estimate: dict, request: dict) -> list[str]:
     return out
 
 
+def check_schedule(doc: dict) -> list[str]:
+    """One schedule.json (case C input): shape, a real return date, clause refs and document names unique."""
+    out = check_shape(doc, load_schema("schedule.v1"))
+    if out:
+        return out
+    out += _date_ok(doc["return_by"], "return_by")
+    out += [f"clauses: ref {r!r} is used more than once" for r in _duplicates([c["ref"] for c in doc["clauses"]])]
+    out += [f"documents: name {n!r} is used more than once" for n in _duplicates([d["name"] for d in doc["documents"]])]
+    return out
+
+
 def check_file(path: str | Path) -> list[str]:
-    """Check one file by its own `schema` field. request.v1 and estimate.v1 in full; mapping.v1 by shape only (its
-    checks against a request and a library are bill.py:check_mapping); jobs.v1 in full by intake.py:check_manifest."""
+    """Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v1 and
+    scope.v1 by shape only (their checks against a request or schedule and a library are bill.py:check_mapping and
+    schedule.py:check_scope); jobs.v1 in full by intake.py:check_manifest."""
     try:
         doc = load_json(path)
     except (OSError, ValueError) as e:
@@ -194,8 +206,10 @@ def check_file(path: str | Path) -> list[str]:
         return check_request(doc)
     if kind == "estimate.v1":
         return check_estimate(doc)
-    if kind == "mapping.v1":
-        return check_shape(doc, load_schema("mapping.v1"))
+    if kind in ("mapping.v1", "scope.v1"):
+        return check_shape(doc, load_schema(kind))
+    if kind == "schedule.v1":
+        return check_schedule(doc)
     if kind == "jobs.v1":
         from builders_estimate.intake import check_manifest  # here, not at the top: intake imports this module
         return check_manifest(doc)

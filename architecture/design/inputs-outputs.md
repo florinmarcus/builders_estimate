@@ -83,6 +83,10 @@ assumptions, questions and trace are optional, so the firm's sent estimate (line
 - **Case B also writes the prices back into a copy of the bill**, in the bill's order, so the estimator can return
   it: [priced bill](priced-bill.md) (W2.7; the main contractor's own file and layout: P40). The mapping comes from
   Claude as its own `mapping.json`.
+- **Case C** (W2.13): Claude reads the main contractor's schedule into a `scope.json` (items with the qty the
+  schedule states, or "to measure", excluded, provisional, unmapped; exclusions and assumptions for the quote);
+  plain code checks it and makes the request: [schedule](schedule.md). The "measure the rest" step waits for
+  take-off (P24, P54).
 - **Draft quote**: cover text, price, inclusions, exclusions, qualifications, validity. Never sent by us (rule 5).
 - `estimate.json` is what the [eval harness](evals.md) scores; the xlsx is made from it, never read back.
 - Built for direction 3 (W2.6): the [engine](engine.md) writes `estimate.json`, the draft xlsx (the sheets above

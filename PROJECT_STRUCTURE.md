@@ -21,11 +21,14 @@ src/builders_estimate/ the product code: eval harness (schema.py checks request.
                        schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet;
                        evals.py checks the mock jobs file); engine.py prices request.json with a rate library
                        into estimate.json (build-ups, waste, packs, trace); xlsx.py writes the draft xlsx and quote;
+                       schedule.py checks Claude's scope.json for a case C schedule of works and prices it;
+                       prompts/ the versioned prompts Claude follows (map_bill, read_schedule);
                        intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes);
                        run.py runs each option over every mock job and writes one % score sheet
 tests/                 pytest: the repo tools, the trial scripts, later the product
 evals/                 labelled cases (mock or public only), versioned name.vN.json (mock.v1.json: 3 made-up jobs; rates.mock.v1.json,
-                       prelims.mock.v1.json: made-up library and prelims), MANIFEST.json
+                       prelims.mock.v1.json: made-up library and prelims; mappings/, scopes/: Claude's
+                       case B and C outputs; answers/: blind-test keys), MANIFEST.json
                        with hashes; recorded/: recorded option outputs (ERPNext read-backs, mock);
                        results/doccheck.jsonl is local and git-ignored
 process/               one JSON line per push attempt, a file per session (tools/gates.py); .spool/ is local

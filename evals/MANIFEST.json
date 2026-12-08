@@ -11,6 +11,11 @@
   "mappings/J-005.blind.v1.json": "4914252c6598d67930e753db9ffc6ffd37f32055b241a51fc4959e1f19d1e4dc",
   "mappings/J-006.blind.v1.json": "330db80cbea150e61184ad24ec4a77a1fb65e15619994d00f1c025e6860c0a09",
   "mappings/J-007.blind.v1.json": "e25821963737300bbf77909360d9e0817dae0035ae596d5811653d6f18cf5e76",
-  "recorded/erpnext.mock.v1.json": "cab15aa915399eb1d53af34d07ec31ca28715b9f2b41cb12500534b6e4bdfa12"
+  "recorded/erpnext.mock.v1.json": "cab15aa915399eb1d53af34d07ec31ca28715b9f2b41cb12500534b6e4bdfa12",
+  "mock.v3.json": "4557a5337d35c04be151e9c2e5f465fe20d95a0791681cc2eb36d3b83020f115",
+  "prelims.mock.v3.json": "f54880dc9f7134675d4cded1b999fb7ffd617cbb99344e7be3a699c98e47fe40",
+  "answers/case-c-key.v1.json": "c60d5e9d508b245f05ec250577d29eb486ab7470d59e6d246b9817a7065b04c9",
+  "scopes/J-008.blind.v1.json": "60ad1da7450cbed946b2a6fe46495dd8cc99c7051682f57e754b9ccc4a88774c",
+  "scopes/J-009.blind.v1.json": "6a22b1561d88d8f837c6e470dd73cce61bcd48dcbebe2ba0848df9af02e237be"
  }
 }

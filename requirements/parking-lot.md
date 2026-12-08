@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P53
+Next free: P56
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -52,3 +52,6 @@ Next free: P53
 | P50 | The score sheet shows % to one place (ADR 0010), so small gaps vanish: d2's 1-3p BOM rounding (J-002 +0.05%, rate delta 0.03%) shows as 0.0%. `run.json` holds two places | Florin's call whether the sheet should show two places (an ADR 0010 change) |
 | P51 | The eval runner reads mock jobs only; real jobs (`evals/jobs.vN.json`, packs in the private store) are not wired in | the private store (P22) and the first real job (Q7) |
 | P52 | The runner uses the highest version of rates, prelims and recorded files for every job (no per-job pin, no rate as at the return date, P25); d2 scores come from the W2.8 recording, not a fresh ERPNext run, and J-005 to J-007 have none | a d2 run on the mock.v2 jobs (P44); dated rates (Q16) |
+| P53 | Case C schedules come in as `schedule.v1` (clauses typed as text); no reader for the PDF, Word or email itself, so a person or Claude copies the clauses as they are | the first real case C pack (Q14) |
+| P54 | Case C "to measure" items are not priced in the draft: they wait for a take-off (case A tooling, P24); on the blind mock jobs this is 32-52% of the sent lines' value | case A take-off (after C, ADR 0006) |
+| P55 | The W2.13 blind case C test is small and one-model: 20 items in 2 schedules on a 9-system library, setter and reader both Claude (same model); 20 of 20 as the key, so it may be too easy; the reader's first check failed on field rules (fixed by it); the schedules are now in git, so not blind for a later run | new schedules (mock.v4) by someone else; a real schedule (Q14); the estimator's checks (P42) |

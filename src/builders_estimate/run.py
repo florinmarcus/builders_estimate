@@ -5,7 +5,9 @@ sheet (W2.12). Plain code, standard library only, no model, no network.
 
 Options (architecture/design/options.md):
 - d3: our engine. Case B prices through bill.py with the job's mapping file (evals/mappings/<job>.<tag>.vN.json,
-  highest N) if there is one, else with the request's own mapping. Cases A and C use the request's own mapping.
+  highest N) if there is one, else with the request's own mapping. A case C job with a schedule (mock.v3) prices
+  through schedule.py with its scope file (evals/scopes/<job>.<tag>.vN.json, highest N). Other case A and C jobs use
+  the request's own mapping.
 - d2: ERPNext. Plain code reads the recorded quotations (evals/recorded/erpnext.mock.vN.json) back into
   estimate.json. The runner never calls ERPNext: a job with no recorded read-back is "not run".
 
@@ -29,6 +31,7 @@ from builders_estimate.bill import price_with_mapping
 from builders_estimate.engine import EngineError, dumps, price
 from builders_estimate.erpnext_read import quotation_to_estimate
 from builders_estimate.evals import check_job
+from builders_estimate.schedule import price_with_scope
 from builders_estimate.schema import check_estimate, load_json
 from builders_estimate.score import score
 from builders_estimate.sheet import NotRun, Row, csv_text, markdown
@@ -125,9 +128,10 @@ class Inputs:
                 self.bad_jobs[job["id"]] = f"{len(problems)} problem(s) in {self._rel(p)}; see run.json"
                 self.problems += problems
 
-    def mapping(self, job: str) -> tuple[dict | None, str, str]:
-        """(mapping, its file, "") or (None, "", reason); (None, "", "") when the job has no mapping file."""
-        path, why = mapping_file(self.evals / "mappings", job)
+    def mapping(self, job: str, folder: str = "mappings") -> tuple[dict | None, str, str]:
+        """(mapping, its file, "") or (None, "", reason); (None, "", "") when the job has no mapping file. folder
+        "scopes" for a case C scope file."""
+        path, why = mapping_file(self.evals / folder, job)
         if path is None:
             return None, "", why
         return self._load(path), self._rel(path), ""
@@ -148,6 +152,8 @@ def run_d3(job: dict, inp: Inputs) -> tuple[dict | None, str, list[str]]:
         return None, "no prelims file prelims.mock.vN.json", []
     if job["id"] not in (inp.prelims.get("jobs") or {}):
         return None, f"no prelims for {job['id']} in {inp._rel(inp.prelims_path)}", []
+    if "schedule" in job:
+        return _run_d3_schedule(job, inp)
     req, how = job["request"], "request's own mapping"
     try:
         if job["case"] == "B":
@@ -169,6 +175,21 @@ def run_d3(job: dict, inp: Inputs) -> tuple[dict | None, str, list[str]]:
     return (est, how, []) if est else (None, "estimate fails the checks; see run.json", problems)
 
 
+def _run_d3_schedule(job: dict, inp: Inputs) -> tuple[dict | None, str, list[str]]:
+    """A case C job with a schedule: price through its scope file, or not run if it has none."""
+    scope, where, why = inp.mapping(job["id"], "scopes")
+    if why:
+        return None, why, []
+    if scope is None:
+        return None, "no scope file for the schedule (evals/scopes/)", []
+    try:
+        est = price_with_scope(job["schedule"], scope, inp.rates, inp.prelims, OPTIONS["d3"])
+    except EngineError as e:
+        return None, "engine or scope problems; see run.json", [str(e)]
+    est, problems = _checked(est)
+    return (est, f"scope file {where}", []) if est else (None, "estimate fails the checks; see run.json", problems)
+
+
 def run_d2(job: dict, inp: Inputs) -> tuple[dict | None, str, list[str]]:
     """Read one job's recorded ERPNext quotation back into estimate.json."""
     rec = inp.recorded
@@ -177,6 +198,8 @@ def run_d2(job: dict, inp: Inputs) -> tuple[dict | None, str, list[str]]:
     q = (rec.get("jobs") or {}).get(job["id"])
     if q is None:
         return None, "no recorded ERPNext read-back for this job", []
+    if "request" not in job:
+        return None, "a schedule job has no request to read a quotation back against", []
     reader = rec.get("reader") or {}
     est, problems = quotation_to_estimate(q, job["request"], rec.get("option", OPTIONS["d2"]),
                                           prefix=reader.get("prefix", ""),

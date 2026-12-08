@@ -1,7 +1,8 @@
 """Load and check the mock eval jobs, evals/mock.vN.json (W2.4). Plain code, standard library only, no model.
 
 One file holds every mock job in full: the request (request.v1), the estimate the firm "sent" (estimate.v1, made
-up) and, for cases A and C, the matching table {"request item ref": "sent line ref"} (P20). Every check returns a
+up) and, for cases A and C, the matching table {"request item ref": "sent line ref"} (P20). A blind case C job
+(mock.v3, W2.13) holds the schedule (schedule.v1) instead of a request: its request is made from a scope file. Every check returns a
 list of plain-English problems; an empty list means the file passed.
 
   python3 -m builders_estimate.evals [FILE.json]   # default evals/mock.v1.json; exit 1 on a problem
@@ -13,10 +14,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from builders_estimate.schema import check_estimate, check_estimate_against_request, check_request, load_json
+from builders_estimate.schema import (check_estimate, check_estimate_against_request, check_request, check_schedule,
+                                      load_json)
 
 MOCK = Path(__file__).resolve().parents[2] / "evals" / "mock.v1.json"
 JOB_KEYS = {"id", "case", "title", "request", "sent", "matches"}
+SCHEDULE_JOB_KEYS = {"id", "case", "title", "schedule", "sent", "matches"}
 
 
 def load_mock(path: str | Path = MOCK) -> dict:
@@ -29,6 +32,8 @@ def check_job(job: dict) -> list[str]:
     Case B: the sent lines use the bill item refs, so they must match the request directly (no table). A blind
     case B job (mock.v2, W2.10) has an empty mapping and unpriced list: the bill as the main contractor sent it."""
     at = job.get("id", "?")
+    if isinstance(job, dict) and set(job) == SCHEDULE_JOB_KEYS:
+        return check_schedule_job(job)
     if not isinstance(job, dict) or set(job) != JOB_KEYS:
         return [f"{at}: a job needs exactly the fields {', '.join(sorted(JOB_KEYS))}"]
     req = job["request"]
@@ -57,6 +62,31 @@ def check_job(job: dict) -> list[str]:
     out += [f"{at} matches: {v} is not a sent line" for v in table.values() if v not in lines]
     if len(set(table.values())) != len(table):
         out.append(f"{at} matches: a sent line is matched more than once")
+    return out
+
+
+def check_schedule_job(job: dict) -> list[str]:
+    """A blind case C job (mock.v3, W2.13): the schedule as sent and the sent estimate pass their checks; case C;
+    ids agree; no matching table (sent lines use the clause refs, as the scope file does: 6, or 6/a and 6/b)."""
+    at = job["id"]
+    out = [f"{at} schedule: {p}" for p in check_schedule(job["schedule"])]
+    out += [f"{at} sent: {p}" for p in check_estimate(job["sent"])]
+    if out:
+        return out
+    if job["case"] != "C":
+        out.append(f"{at}: a job with a schedule is case C, not {job['case']}")
+    if job["schedule"]["job"] != at:
+        out.append(f"{at}: schedule says {job['schedule']['job']}")
+    head = job["sent"]["estimate"]
+    if head["option"] != "sent":
+        out.append(f"{at} sent: option should be 'sent'")
+    if (head["request"], head["case"]) != (at, job["case"]):
+        out.append(f"{at} sent: is for {head['request']} case {head['case']}")
+    if job["matches"] != {}:
+        out.append(f"{at} matches: a schedule job matches by clause ref; leave the table empty")
+    clauses = {c["ref"] for c in job["schedule"]["clauses"]}
+    out += [f"{at} sent: line {ln['ref']} is not a clause ref (or clause/a)" for ln in job["sent"]["lines"]
+            if ln["ref"].split("/")[0] not in clauses]
     return out
 
 
