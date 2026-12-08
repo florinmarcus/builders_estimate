@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P43
+Next free: P46
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -33,7 +33,7 @@ Next free: P43
 | P28 | `architecture/workspace.dsl` is not validated or drawn (no Structurizr CLI) | add a check or render when the containers are real |
 | P29 | The index check sees only tracked or staged files: stage new files before `tools/index.py` | on purpose, so another session's unstaged work does not change the map; revisit if it confuses workers |
 | P30 | Advisory doc check (`tools/doccheck.py`) runs a model on the developer's own plan at each push; not judged yet | judge from its local log after a week of pushes; drop it if noise |
-| P31 | CI has not run on GitHub yet; actions pinned by tag, not by SHA | check the first run after the push; pin SHAs if wanted |
+| P31 | CI actions pinned by tag, not by SHA (CI runs green on GitHub since W2.1) | pin SHAs if wanted |
 | P33 | The coded score sheet has no set-up hours, check hours, time saved or run cost columns; they are logged by hand | add when the first timed run exists (Q11) |
 | P35 | Mock jobs have no documents: the hashes in `evals/mock.v1.json` are of the text `mock file: <name>`, so no run can read a drawing, spec or bill for them; no mock A/C candidate draft yet, only test-built ones | made-up PDFs and a bill xlsx when a direction first reads packs |
 | P36 | Packs are for ordering only: unit rates price the need with waste, as the trial model does; the cost of the pack surplus (Materials sheet, whole packs) is not charged | ask the firm whether they price whole packs (Q9) |
@@ -43,3 +43,6 @@ Next free: P43
 | P40 | Case B priced bill is a new workbook in bill order made from the request's items; rates are not written into the main contractor's own bill file (its sheets, cells, formulas, layout) | a real bill file (P35, Q9) |
 | P41 | The J-002 mapping (`evals/mappings/J-002.mock.v1.json`) is not a blind test: the mock request already held a hand-written mapping, visible to the Claude that mapped; only one case B mock job, read from item text only | a blind run: a mock bill with no mapping in it, by a fresh session, on several jobs |
 | P42 | The estimator's check of each mapping (accept, change) is not recorded, so mapping accuracy cannot be measured beyond the price score | first real case B job; ties to P26 |
+| P43 | Direction 2 reader brings lines and totals only: no materials, labour or per-line build-up from the ERPNext BOMs into `estimate.json`, so the xlsx Materials and Labour sheets are empty for it | read the BOMs too, if direction 2 goes on past the mock jobs |
+| P44 | Direction 2 run is Claude's REST calls written as a re-runnable script (`trial/erpnext_direction2.py`), not a free run through ERPNext's MCP server; it used the request's own mapping, so not blind (as P41) | a blind mock job, a fresh session, ERPNext MCP |
+| P45 | Direction 2 BOMs are drafts, not default, one per system for all jobs (no per-job snapshot, G05); VAT is text in the quotation terms, no tax template; the quotations were not opened in the desk UI | if direction 2 is chosen for a real build |

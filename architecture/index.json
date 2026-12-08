@@ -47,6 +47,10 @@
   "decisions/0012-case-b-mapping-file-by-a-versioned-prompt.md": {
    "status": "Proposed (decided by Claude in W2.7, 8 Dec 2026); waiting for Florin's review",
    "title": "0012: Case B: Claude writes a mapping file by a versioned prompt; plain code checks it and writes a priced copy"
+  },
+  "decisions/0013-direction-2-erpnext-quotation-read-back.md": {
+   "status": "Proposed (decided by Claude in W2.8, 8 Dec 2026); waiting for Florin's review",
+   "title": "0013: Direction 2: the ERPNext agent writes a draft quotation; plain code reads it back into estimate.json"
   }
  },
  "docs": {
@@ -178,20 +182,22 @@
     },
     {
      "level": 2,
-     "line": 78,
+     "line": 79,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 92,
+     "line": 93,
      "text": "Flows"
     }
    ],
    "modules": [
     "src/builders_estimate/bill.py",
+    "src/builders_estimate/erpnext_read.py",
     "tools/index.py",
     "tools/next_id.py",
-    "tools/where.py"
+    "tools/where.py",
+    "trial/erpnext_direction2.py"
    ],
    "refs": [],
    "title": "Architecture"
@@ -308,6 +314,133 @@
     ]
    ],
    "title": "Data model"
+  },
+  "architecture/design/direction2.md": {
+   "adrs": [
+    "0013"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Direction 2: ERPNext agent prices the mock jobs (W2.8)"
+    },
+    {
+     "level": 2,
+     "line": 21,
+     "text": "Steps"
+    },
+    {
+     "level": 2,
+     "line": 43,
+     "text": "Results on the mock jobs (8 Dec 2026, live trial site)"
+    },
+    {
+     "level": 2,
+     "line": 59,
+     "text": "Fair test: what the agent did by hand, what ERPNext could not hold"
+    },
+    {
+     "level": 2,
+     "line": 80,
+     "text": "Commands"
+    },
+    {
+     "level": 2,
+     "line": 91,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 107,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/erpnext_read.py",
+    "tests/test_erpnext_read.py",
+    "trial/erpnext_direction2.py",
+    "trial/erpnext_estimate.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "quotation_to_estimate"
+    ],
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "split_ref"
+    ],
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "plain_text"
+    ],
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "main"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "plan"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "bom_lines"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "uplift"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "enter_items"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "enter_boms"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "enter_customer"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "quotation_doc"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "enter_quotation"
+    ],
+    [
+     "trial/erpnext_direction2.py",
+     "run"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "Site"
+    ],
+    [
+     "trial/erpnext_estimate.py",
+     "ensure"
+    ],
+    [
+     "tests/test_erpnext_read.py",
+     "test_recorded_quotation_becomes_a_checked_estimate"
+    ],
+    [
+     "tests/test_erpnext_read.py",
+     "test_recorded_quotation_scores_against_the_mock_sent"
+    ],
+    [
+     "tests/test_erpnext_read.py",
+     "test_problems_not_guesses"
+    ],
+    [
+     "tests/test_erpnext_read.py",
+     "test_quotation_is_a_draft_with_refs_first"
+    ]
+   ],
+   "title": "Direction 2: ERPNext agent prices the mock jobs (W2.8)"
   },
   "architecture/design/engine.md": {
    "adrs": [
@@ -830,7 +963,8 @@
    "adrs": [
     "0003",
     "0008",
-    "0012"
+    "0012",
+    "0013"
    ],
    "headings": [
     {
@@ -840,22 +974,22 @@
     },
     {
      "level": 2,
-     "line": 24,
+     "line": 25,
      "text": "Candidates"
     },
     {
      "level": 2,
-     "line": 38,
+     "line": 39,
      "text": "Order of trials"
     },
     {
      "level": 2,
-     "line": 48,
+     "line": 49,
      "text": "Fair play"
     },
     {
      "level": 2,
-     "line": 56,
+     "line": 57,
      "text": "Open points"
     }
    ],
@@ -1334,12 +1468,14 @@
    "modules": [
     "src/builders_estimate/bill.py",
     "src/builders_estimate/engine.py",
+    "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
     "src/builders_estimate/xlsx.py",
-    "tools/index.py"
+    "tools/index.py",
+    "trial/erpnext_direction2.py"
    ],
    "refs": [],
    "title": "Flow map"
@@ -1748,6 +1884,39 @@
     ]
    ],
    "title": "0012: Case B: Claude writes a mapping file by a versioned prompt; plain code checks it and writes a priced copy"
+  },
+  "decisions/0013-direction-2-erpnext-quotation-read-back.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0013: Direction 2: the ERPNext agent writes a draft quotation; plain code reads it back into estimate.json"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 31,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 39,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0013: Direction 2: the ERPNext agent writes a draft quotation; plain code reads it back into estimate.json"
   },
   "decisions/README.md": {
    "adrs": [],
@@ -2589,6 +2758,7 @@
     "tools/index.py",
     "tools/next_id.py",
     "trial/erpnext_aws.py",
+    "trial/erpnext_direction2.py",
     "trial/estimate_model.py"
    ],
    "refs": [],
@@ -2617,7 +2787,8 @@
     }
    ],
    "modules": [
-    "src/builders_estimate/engine.py"
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/erpnext_read.py"
    ],
    "refs": [],
    "title": "Status"
@@ -3272,7 +3443,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "43cc82bde84f9509",
+ "fingerprint": "be79389929f059f7",
  "flows": [
   {
    "code": "tools/",
@@ -3313,6 +3484,14 @@
   {
    "code": "src/builders_estimate/bill.py",
    "doc": "architecture/design/priced-bill.md"
+  },
+  {
+   "code": "src/builders_estimate/erpnext_read.py",
+   "doc": "architecture/design/direction2.md"
+  },
+  {
+   "code": "trial/erpnext_direction2.py",
+   "doc": "architecture/design/direction2.md"
   },
   {
    "code": "src/",
@@ -3511,6 +3690,47 @@
    ],
    "doc": "Build-up engine: price a request.json with a rate library into an estimate.json (W2.6, ADR 0008, 001",
    "lines": 453
+  },
+  "src/builders_estimate/erpnext_read.py": {
+   "defs": [
+    {
+     "doc": "A number as Decimal; floats from JSON through their text (ERPNext sends floats).",
+     "end": 43,
+     "kind": "def",
+     "line": 37,
+     "name": "D"
+    },
+    {
+     "doc": "ERPNext text fields may hold HTML (<div>, <p>, &amp;): tags out, entities decoded, spaces squeezed.",
+     "end": 48,
+     "kind": "def",
+     "line": 46,
+     "name": "plain_text"
+    },
+    {
+     "doc": "'2/B/1: MF ceiling' -> ('2/B/1', 'MF ceiling'). No 'ref: ' at the start -> (None, the text).",
+     "end": 55,
+     "kind": "def",
+     "line": 51,
+     "name": "split_ref"
+    },
+    {
+     "doc": "One ERPNext Quotation dict and the request it prices -> (estimate.v1 dict, []) or (None, problems).",
+     "end": 139,
+     "kind": "def",
+     "line": 58,
+     "name": "quotation_to_estimate"
+    },
+    {
+     "doc": "",
+     "end": 164,
+     "kind": "def",
+     "line": 142,
+     "name": "main"
+    }
+   ],
+   "doc": "Turn an ERPNext Quotation (its REST JSON) into an estimate.json (W2.8, direction 2). Plain code, sta",
+   "lines": 168
   },
   "src/builders_estimate/evals.py": {
    "defs": [
@@ -4902,6 +5122,103 @@
    "doc": "Shared trial server on AWS: ERPNext v16, OpenConstructionERP, Bidwright (W1.7, W1.9). Mock data only",
    "lines": 335
   },
+  "trial/erpnext_direction2.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 47,
+     "kind": "def",
+     "line": 46,
+     "name": "money"
+    },
+    {
+     "doc": "The mock jobs, rate library and prelims (Decimal numbers).",
+     "end": 53,
+     "kind": "def",
+     "line": 50,
+     "name": "inputs"
+    },
+    {
+     "doc": "(1 + overheads %) x (1 + profit %). ERPNext has no markup on a BOM, so the agent types it into each ",
+     "end": 61,
+     "kind": "def",
+     "line": 56,
+     "name": "uplift"
+    },
+    {
+     "doc": "One BOM row per build-up line. BOM Item has no waste field (G02): waste is folded into the qty.",
+     "end": 72,
+     "kind": "def",
+     "line": 64,
+     "name": "bom_lines"
+    },
+    {
+     "doc": "What the agent enters, with no network: systems used, their BOM rows, and per job the quotation line",
+     "end": 98,
+     "kind": "def",
+     "line": 75,
+     "name": "plan"
+    },
+    {
+     "doc": "",
+     "end": 104,
+     "kind": "def",
+     "line": 103,
+     "name": "_num"
+    },
+    {
+     "doc": "Resources as non-stock purchase items costed at the mock price (valuation_rate); systems and prelims",
+     "end": 127,
+     "kind": "def",
+     "line": 107,
+     "name": "enter_items"
+    },
+    {
+     "doc": "One draft BOM per system (a rate build-up for one unit), costed at valuation rate. Returns",
+     "end": 146,
+     "kind": "def",
+     "line": 130,
+     "name": "enter_boms"
+    },
+    {
+     "doc": "",
+     "end": 153,
+     "kind": "def",
+     "line": 149,
+     "name": "enter_customer"
+    },
+    {
+     "doc": "The draft quotation the agent types: one line per mapped item, rate = ERPNext BOM cost x uplift to t",
+     "end": 169,
+     "kind": "def",
+     "line": 156,
+     "name": "quotation_doc"
+    },
+    {
+     "doc": "Find the draft by title, else insert it as a draft. Never submitted.",
+     "end": 177,
+     "kind": "def",
+     "line": 172,
+     "name": "enter_quotation"
+    },
+    {
+     "doc": "",
+     "end": 206,
+     "kind": "def",
+     "line": 180,
+     "name": "run"
+    },
+    {
+     "doc": "",
+     "end": 220,
+     "kind": "def",
+     "line": 209,
+     "name": "main"
+    }
+   ],
+   "doc": "Direction 2 (W2.8): the agent prices the mock jobs in ERPNext as the estimator, then plain code read",
+   "lines": 224
+  },
   "trial/erpnext_estimate.py": {
    "defs": [
     {
@@ -6213,6 +6530,80 @@
    "uses": [
     "trial/erpnext_estimate.py",
     "trial/estimate_model.py"
+   ]
+  },
+  "tests/test_erpnext_read.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "def",
+     "line": 36,
+     "name": "test_split_ref_and_html"
+    },
+    {
+     "doc": "",
+     "end": 54,
+     "kind": "def",
+     "line": 43,
+     "name": "test_recorded_quotation_becomes_a_checked_estimate"
+    },
+    {
+     "doc": "",
+     "end": 61,
+     "kind": "def",
+     "line": 57,
+     "name": "test_recorded_quotation_scores_against_the_mock_sent"
+    },
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "def",
+     "line": 64,
+     "name": "test_problems_not_guesses"
+    },
+    {
+     "doc": "",
+     "end": 83,
+     "kind": "def",
+     "line": 81,
+     "name": "test_wrong_job_fails_the_cross_check"
+    },
+    {
+     "doc": "",
+     "end": 94,
+     "kind": "def",
+     "line": 86,
+     "name": "test_cli_writes_the_estimate"
+    },
+    {
+     "doc": "",
+     "end": 105,
+     "kind": "def",
+     "line": 97,
+     "name": "test_plan_folds_waste_and_maps_every_line"
+    },
+    {
+     "doc": "",
+     "end": 116,
+     "kind": "def",
+     "line": 108,
+     "name": "test_quotation_is_a_draft_with_refs_first"
+    },
+    {
+     "doc": "",
+     "end": 122,
+     "kind": "def",
+     "line": 119,
+     "name": "test_trial_script_never_submits_or_emails"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/erpnext_read.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
+    "trial/erpnext_direction2.py"
    ]
   },
   "tests/test_eval_mock.py": {

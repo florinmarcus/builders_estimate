@@ -2,7 +2,8 @@
 
 Three ways to give the estimators a draft. We pick by score, not by opinion ([evals](evals.md),
 [ADR 0003](../../decisions/0003-evaluation-first.md)). Harness built (W2.3); direction 3 case B built on mock data
-(W2.7): [priced bill](priced-bill.md).
+(W2.7): [priced bill](priced-bill.md). Direction 2, ERPNext, run live on the three mock jobs and scored (W2.8):
+[direction 2](direction2.md).
 
 ```mermaid
 flowchart TB
@@ -30,7 +31,7 @@ flowchart TB
 | 1 | Nexley | 20-minute set-up call; the firm's outputs per m2 | xlsx BoQ export | 7 days free, £799/mo (vendor, 4 Dec 2026); AI model not named |
 | 1 | Chalkstring | a sample of the firm's rates before the trial | export not confirmed: may be typed | 30 days free, UK specialist contractors only (vendor, 4 Dec 2026) |
 | 1 | Causeway, Access, Togal | demo only, no hands-on found | not planned | [trials](../../research/trials-and-anthropic-lists.md) |
-| 2 | ERPNext v16 + Claude agent | Items, BOMs (build-ups), price lists from the tuning jobs; custom fields for waste and bill refs | agent writes a Quotation; script reads it back by API | W1.8: a learning agent built a full mock job by API, same total as the plain-sums model ([knowledge](../../knowledge/erpnext/README.md)); 24 gaps, e.g. no bill structure (G01), no waste or pack rounding (G02, G03) ([gaps](../../knowledge/erpnext/gaps.yaml)) |
+| 2 | ERPNext v16 + Claude agent | Items, BOMs (build-ups), price lists from the tuning jobs; custom fields for waste and bill refs | agent writes a Quotation; script reads it back by API | W1.8: a learning agent built a full mock job by API, same total as the plain-sums model ([knowledge](../../knowledge/erpnext/README.md)); 24 gaps, e.g. no bill structure (G01), no waste or pack rounding (G02, G03) ([gaps](../../knowledge/erpnext/gaps.yaml)); W2.8: the agent priced J-002, J-003, J-004 as the estimator, draft quotations read back by plain code: price delta +0.05%, -0.75%, -5.15%, all lines matched; BOM rows rounded to the penny move 4 of 9 rates by 1-3p ([direction 2](direction2.md), [ADR 0013](../../decisions/0013-direction-2-erpnext-quotation-read-back.md)) |
 | 2 | Bidwright | UK units, GBP, VAT; the firm's assemblies and labour units | its API, read back | W1.5, W1.12: good ideas (assemblies, labour units, line ledger, pack check); USD, no VAT or CIS; AGPL ([study](../../research/oss-study-estimating.md), [guide](../../knowledge/bidwright/guide.md)) |
 | 2 | OpenConstructionERP | the firm's own prices (its UK rates come from a foreign base, licence "pending") | its API, read back | W1.5, W1.11: Decimal engines, waste, cutting optimisers, UK pack; very large; AGPL ([study](../../research/oss-study-estimating.md), [guide](../../knowledge/oce/guide.md)) |
 | 3 | Our own | the firm's systems and rates as files; bill wording to systems | writes estimate.json itself | trial model `trial/estimate_model.py` (mock J-002); [ADR 0008](../../decisions/0008-rate-build-up-engine-in-our-own-code.md); W2.7 case B on mock J-002: Claude's mapping by prompt v1, price delta 0.0% vs the made-up sent estimate ([priced bill](priced-bill.md), [ADR 0012](../../decisions/0012-case-b-mapping-file-by-a-versioned-prompt.md)) |
@@ -55,4 +56,4 @@ flowchart TB
 
 ## Open points
 
-P9, P16, P21. Questions Q3, Q8, Q15.
+P9, P16, P21, P43-P45. Questions Q3, Q8, Q15.

@@ -1,0 +1,168 @@
+"""Turn an ERPNext Quotation (its REST JSON) into an estimate.json (W2.8, direction 2). Plain code, standard library
+only, no model, no network: the trial script fetches the quotation (trial/erpnext_direction2.py), this file only
+converts a dict that is already here, so it is tested offline on a made-up recorded quotation.
+
+  python3 -m builders_estimate.erpnext_read QUOTATION.json REQUEST.json [-o OUT.json] [--option "d2 erpnext v1"]
+      [--prefix W28-] [--prelims-item W28-PRELIMS]
+
+How a quotation carries what estimate.json needs (ERPNext has no bill structure, G01):
+- each line's description starts "<request item ref>: " (the agent types it); the ref is the estimate line ref;
+- item code = the system code, after an optional record prefix (W28-EST-PAR70 -> EST-PAR70);
+- the prelims item's lines go to totals.prelims, not to lines;
+- UOM names map back to our units by UOM_TO_UNIT; an unknown UOM is a problem, not a guess.
+Overheads and profit are inside the rates (the agent typed them in), so totals.overheads and totals.profit are 0.
+Design: architecture/design/direction2.md.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import re
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+from builders_estimate.engine import dumps
+from builders_estimate.schema import check_estimate, check_estimate_against_request, load_json
+
+PENNY = Decimal("0.01")
+# The trial site's UOM names (trial/erpnext_estimate.py:resolve_uoms) -> estimate.v1 units. "Unit" is used for
+# lump-sum items ("item"): the site has no lump-sum UOM and Nos already means nr.
+UOM_TO_UNIT = {"Meter": "m", "Metre": "m", "Square Meter": "m2", "Square Metre": "m2", "Cubic Meter": "m3",
+               "Nos": "nr", "Unit": "item", "Hour": "hour", "Week": "week", "Kg": "kg", "Tonne": "t"}
+REF_AT_START = re.compile(r"^\s*(\S+?):\s+(.+)$", re.S)
+TAG = re.compile(r"<[^>]+>")
+
+
+def D(x) -> Decimal:
+    """A number as Decimal; floats from JSON through their text (ERPNext sends floats)."""
+    if isinstance(x, Decimal):
+        return x
+    if isinstance(x, float):
+        return Decimal(repr(x))
+    return Decimal(x if x is not None else 0)
+
+
+def plain_text(text) -> str:
+    """ERPNext text fields may hold HTML (<div>, <p>, &amp;): tags out, entities decoded, spaces squeezed."""
+    return " ".join(html.unescape(TAG.sub(" ", str(text or ""))).split())
+
+
+def split_ref(description) -> tuple[str | None, str]:
+    """'2/B/1: MF ceiling' -> ('2/B/1', 'MF ceiling'). No 'ref: ' at the start -> (None, the text)."""
+    text = plain_text(description)
+    m = REF_AT_START.match(text)
+    return (m.group(1), m.group(2).strip()) if m else (None, text)
+
+
+def quotation_to_estimate(quotation: dict, request: dict, option: str = "d2 erpnext v1", version: int = 1,
+                          prefix: str = "", prelims_items: tuple[str, ...] = ("PRELIMS",)) -> tuple[dict | None, list[str]]:
+    """One ERPNext Quotation dict and the request it prices -> (estimate.v1 dict, []) or (None, problems).
+
+    Lines are read in the quotation's row order. Money and quantities are Decimal; the line total is ERPNext's
+    `amount`, the unit rate its `rate`. The result passes schema.check_estimate and check_estimate_against_request,
+    or the problems from those checks come back instead."""
+    out: list[str] = []
+    if quotation.get("doctype", "Quotation") != "Quotation":
+        return None, [f"not a Quotation: doctype {quotation.get('doctype')!r}"]
+    name = quotation.get("name", "?")
+    if quotation.get("docstatus") == 2:
+        out.append(f"{name}: cancelled (docstatus 2)")
+    if quotation.get("currency", "GBP") != "GBP":
+        out.append(f"{name}: currency {quotation.get('currency')!r}, expected GBP")
+    if D(quotation.get("discount_amount")) != 0:
+        out.append(f"{name}: has a discount of {quotation.get('discount_amount')}; estimate.v1 has no discount field")
+    head = request["request"]
+    mapping = {m["item"]: m for m in request.get("mapping", [])}
+    items = {it["ref"]: it for it in request.get("items", [])}
+    prelims_codes = {prefix + p for p in prelims_items} | set(prelims_items)
+
+    lines, trace, prelims = [], [], Decimal(0)
+    for row in sorted(quotation.get("items", []), key=lambda r: r.get("idx", 0)):
+        code, idx = row.get("item_code", ""), row.get("idx", "?")
+        src = f"ERPNext Quotation {name}, row {idx}"
+        if code in prelims_codes:
+            prelims += D(row.get("amount"))
+            trace.append({"ref": "prelims", "field": f"row:{idx}", "formula": f"{code}: amount {row.get('amount')}",
+                          "source": src})
+            continue
+        ref, text = split_ref(row.get("description") or row.get("item_name"))
+        unit = UOM_TO_UNIT.get(row.get("uom", ""))
+        if ref is None:
+            out.append(f"row {idx} ({code}): description does not start with '<item ref>: '")
+            continue
+        if unit is None:
+            out.append(f"row {idx} ({code}): UOM {row.get('uom')!r} has no estimate unit (UOM_TO_UNIT)")
+            continue
+        qty, rate, amount = D(row.get("qty")), D(row.get("rate")), D(row.get("amount"))
+        line = {"ref": ref, "system": code[len(prefix):] if prefix and code.startswith(prefix) else code,
+                "description": text or code, "qty": qty, "unit": unit, "unit_rate": rate, "total": amount}
+        if ref in mapping and "confidence" in mapping[ref]:
+            line["confidence"] = mapping[ref]["confidence"]
+        lines.append(line)
+        trace.append({"ref": ref, "field": "unit_rate", "formula": f"ERPNext rate {row.get('rate')} x qty "
+                                                                   f"{row.get('qty')} = amount {row.get('amount')}",
+                      "source": src})
+    if not lines:
+        out.append(f"{name}: no priced lines")
+    if out:
+        return None, out
+
+    lines_total = sum((ln["total"] for ln in lines), Decimal(0))
+    net = D(quotation.get("net_total"))
+    if abs(lines_total + prelims - net) > PENNY:
+        out.append(f"{name}: net_total {net} is not lines {lines_total} + prelims {prelims}")
+    assumptions = [{"kind": "source", "text": f"read back from ERPNext Quotation {name} "
+                                              f"(docstatus {quotation.get('docstatus')}, status "
+                                              f"{quotation.get('status', '?')}): a draft for an estimator to check"},
+                   {"kind": "pricing", "text": "overheads and profit are inside the ERPNext rates and prelims"}]
+    for u in request.get("unpriced", []):
+        assumptions.append({"item": u["item"], "kind": "not priced", "text": u["reason"]})
+    for ref in sorted(set(mapping) - {ln["ref"] for ln in lines}):
+        assumptions.append({"item": ref, "kind": "not priced", "text": "mapped in the request, no line in ERPNext"})
+    est = {"schema": "estimate.v1",
+           "estimate": {"request": head["id"], "case": head["case"], "option": option, "version": version,
+                        "made_by": f"ERPNext Quotation {name} by {quotation.get('owner', '?')}"},
+           "lines": lines,
+           "totals": {"lines": lines_total, "prelims": prelims, "overheads": Decimal(0), "profit": Decimal(0),
+                      "net_total": net},
+           "assumptions": assumptions, "trace": trace}
+    if quotation.get("transaction_date"):
+        est["estimate"]["rates_as_at"] = str(quotation["transaction_date"])[:10]
+    terms = plain_text(quotation.get("terms"))
+    vat = terms or head.get("vat_treatment")
+    if vat:
+        est["totals"]["vat_note"] = vat
+    trace.append({"ref": "totals", "field": "net_total", "formula": f"ERPNext net_total {quotation.get('net_total')}",
+                  "source": f"ERPNext Quotation {name}"})
+    out += check_estimate(est) + check_estimate_against_request(est, request)
+    return (None, out) if out else (est, [])
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python3 -m builders_estimate.erpnext_read", description=__doc__.split("\n")[0])
+    ap.add_argument("quotation", help="an ERPNext Quotation as JSON (GET /api/resource/Quotation/<name>, 'data')")
+    ap.add_argument("request", help="the request.v1 file it prices")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--option", default="d2 erpnext v1")
+    ap.add_argument("--prefix", default="", help="record prefix on item codes, e.g. W28-")
+    ap.add_argument("--prelims-item", action="append", default=None, help="item code(s) of prelims lines")
+    a = ap.parse_args(argv)
+    q = load_json(a.quotation)
+    q = q.get("data", q)
+    est, problems = quotation_to_estimate(q, load_json(a.request), a.option, prefix=a.prefix,
+                                          prelims_items=tuple(a.prelims_item or ["PRELIMS"]))
+    if est is None:
+        for p in problems:
+            print(f"- {p}", file=sys.stderr)
+        return 1
+    text = dumps(est)
+    if a.out:
+        Path(a.out).write_text(text)
+    else:
+        print(text, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
