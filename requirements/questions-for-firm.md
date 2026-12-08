@@ -13,3 +13,14 @@ only generic facts here, or "answered, kept outside git".
 | Q6 | Do you re-measure the bill yourselves, or price the quantities as given? | Whether we need our own NRM 2 take-off | no | |
 | Q7 | Can you share about 10 past jobs: tender pack plus your final estimate? | Golden set to test every tool (kept outside git) | asked, waiting | |
 | Q8 | Do you keep your own rate library? In what (spreadsheet, software)? | Source of rates for build-ups | no | |
+| Q9 | What do you send back: a priced bill, a lump sum with a breakdown, a quote letter? In what file format? Can we see one blank template? | Output format (ADR 0009, P23) | no | |
+| Q10 | For drawings-only tenders, how do you measure: by your own systems? What openings do you deduct, and above what size? | Case A take-off rules (P19) | no | |
+| Q11 | How many hours does an estimator spend on a typical tender, by size? | Baseline for time saved (P17) | no | |
+| Q12 | For past jobs, do you keep the estimator's working file (take-off, build-ups), or only the price sent? | Line-level scoring needs the lines | no | |
+| Q13 | For past jobs, was the sent price changed later (post-tender talks)? Which were won? | Which price is the baseline (ADR 0004) | no | |
+| Q14 | In a typical month, how many requests come as drawings only, with a bill, or with the main contractor's own schedule? | Order of cases A, B, C (ADR 0006) | no | |
+| Q15 | Where may your past jobs be kept (your own drive, or a private store we run), who may read them, and on whose Claude plan may they be read? | Data handling for evals (P21, P22) | no | |
+| Q16 | Do you keep rates with a date (price lists, supplier quotes per job)? | Price past jobs at their own date (P25) | no | |
+| Q17 | Are prelims, overheads and profit separate lines in what you send, or spread in the rates? | Line matching and totals | no | |
+| Q18 | Who checks an estimate before it goes out, and what do they look at? | Where the draft fits (process step 5) | no | |
+| Q19 | If two of your estimators priced the same job, how far apart would they usually be? | What counts as "close" (ADR 0004) | no | |

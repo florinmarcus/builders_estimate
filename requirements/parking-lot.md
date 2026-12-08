@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P14
+Next free: P27
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -15,6 +15,17 @@ Next free: P14
 | P8 | Our take-off measures to NRM 1 (cost plans). The firm prices main contractors' NRM 2 bills. No NRM 2 take-off or bill reading yet | ask the firm first (Q5, Q6 in [questions](questions-for-firm.md)); builders-takeoff repo not checked |
 | P9 | Shared AWS trial server (ERPNext, OpenConstructionERP, Bidwright) costs about £55-70 a month while it runs; Bidwright's local AI model is a trial-only exception to rule 6 | tear down with `trial/erpnext_aws.py teardown` when the trial ends (Florin's call) |
 | P10 | No shell on the ERPNext trial server: the AWS user cannot make an IAM role for Session Manager, and SSH is closed | needs an IAM role from an account admin, if a shell is ever needed |
-| P13 | Waste % and rounding to packs live in our model (`trial/estimate_model.py`), not in ERPNext: BOM lines carry gross qty only | decide where the rate build-up engine lives (ERPNext custom fields, BuildSuite Core, or our own code) |
+| P13 | Waste % and rounding to packs live in our model (`trial/estimate_model.py`), not in ERPNext: BOM lines carry gross qty only | decided in [ADR 0008](../decisions/0008-rate-build-up-engine-in-our-own-code.md) (our own code, proposed); remove this row when Florin accepts it |
 | P14 | Bidwright on the trial server: roles are mostly labels (a Viewer can change costs; any user can add users); open sign-up has no off switch, so Caddy refuses `/api/auth/signup` | trial only, mock data only; a real firm would need its own access rules or another tool |
 | P15 | ERPNext roles for the trial: commercial manager and QS have Accounts Manager just to read the job Budget (too broad for a real firm); buyer cannot see the job budget when ordering | a real firm needs a custom read-only Budget permission; decide with the firm |
+| P16 | All eval scores so far are on mock jobs; they test the harness, not the options | no real past job received yet (Q7) |
+| P17 | Estimator time saved rests on the firm's own estimate of usual hours and a few timed check sessions | needs Q11 and the estimators' time |
+| P18 | Few jobs: below 6 held-out jobs per case we compare job by job; no statistics | more past jobs from the firm |
+| P19 | Case A measurement rules are guesses (by the firm's systems; opening deductions unknown) | Q10 |
+| P20 | Line matching for cases A and C: Claude proposes, one person confirms; no second checker | a second checker once real jobs come |
+| P21 | Whose Claude plan reads real jobs during evals is not agreed (rule 6 says the firm's plan) | Q15 |
+| P22 | Private store for real jobs (outside git) not set up: place, access, deletion | Q15, Florin |
+| P23 | xlsx layout and quote wording are our guess until we see the firm's own estimate sheet and quote | Q9, first real job |
+| P24 | builders-takeoff's output format not checked; the repo is not in this session | case A work (after B and C) |
+| P25 | Past jobs priced with past rates; if the firm has no dated rates, price deltas mix in price drift | Q16 |
+| P26 | Changes an estimator makes in the draft xlsx are not captured, so we cannot learn from their fixes | after the first option is in use |

@@ -13,8 +13,17 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.5 | Research: static code study of open-source estimating tools Bidwright and OpenConstructionERP ([study](../research/oss-study-estimating.md)) | research worker | done |
 | W1.7 | ERPNext v16 trial server on AWS: one EC2, Docker, HTTPS, mock data; script to launch, check, rotate password, tear down ([trial](../architecture/design/trial.md)) | manager | done |
 | W1.8 | Learning agent: learn ERPNext v16 estimating modules on the AWS trial site, build a complete sample estimate, check MCP and add-on apps, store learnings in a structured form ([knowledge](../knowledge/erpnext/README.md)) | learning worker | done |
-| W1.9 | Shared trial server: add OpenConstructionERP and Bidwright to the ERPNext EC2; fix ERPNext MCP login links (P12); connect Claude to ERPNext ([trial](../architecture/design/trial.md)) | manager | in progress |
+| W1.9 | Shared trial server: add OpenConstructionERP and Bidwright to the ERPNext EC2; fix ERPNext MCP login links (P12); connect Claude to ERPNext ([trial](../architecture/design/trial.md)) | manager | servers and P12 fix done (5 Dec, git log); live Claude connection to ERPNext not recorded |
 | W1.10 | ERPNext role guide: click paths per commercial role, checked on the live trial site, so Claude can walk Florin through it ([guide](../knowledge/erpnext/guide.md)) | guide worker | done |
 | W1.11 | OpenConstructionERP: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/oce/guide.md)) | guide worker | done |
 | W1.12 | Bidwright: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/bidwright/guide.md)) | guide worker | done |
 | W1.13 | Construction glossary for a non-expert: estimating and fit-out terms in plain English, linked from the guides ([glossary](../knowledge/glossary.md)) | research worker | done |
+| W2.1 | Tooling port from planning-harvest: tools, gates, CI, `src/` and `evals/` layout | tooling worker | in progress |
+| W2.2 | Discovery: architecture in three views, design docs (process, inputs and outputs, data model, evals, options, constraints), ADRs 0003-0009 ([architecture](../architecture/ARCHITECTURE.md)) | discovery worker | done; ADRs wait for Florin's review |
+| W2.3 | Eval harness: `request.json` and `estimate.json` schemas with plain-code checks, scorer (price delta, missed and extra lines, rate and quantity delta), score sheet; mock data only ([evals](../architecture/design/evals.md), ADR 0003, 0004, 0007) | worker | proposed |
+| W2.4 | Mock eval jobs: at least one per case A, B, C, made up, with a made-up "sent" estimate; J-002 as the first case B; `evals/mock.v1.json` ([inputs and outputs](../architecture/design/inputs-outputs.md)) | worker | proposed |
+| W2.5 | Job intake: private store outside git, made-up IDs, sha256 manifest `evals/jobs.vN.json`, split by date per case (ADR 0005) | worker | proposed; waits for the first real job (Q7) and Q15 |
+| W2.6 | Build-up engine and xlsx writer: trial model into a tested package, Decimal, packs, trace; xlsx sheets and quote draft (ADR 0008, 0009) | worker | proposed |
+| W2.7 | Direction 3, case B: Claude maps bill lines to the firm's systems, engine prices, rates written into the bill copy; run through the harness on mock jobs | worker | proposed |
+| W2.8 | Direction 2: ERPNext agent prices the mock jobs, read back into `estimate.json`; scored ([options](../architecture/design/options.md)) | worker | proposed |
+| W2.9 | Direction 1: one trial window, Bluebeam (case A) plus one estimating tool, run by hand on held-out jobs, scored on the same sheet | worker + Florin | proposed; waits for held-out jobs |

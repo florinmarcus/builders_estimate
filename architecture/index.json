@@ -7,6 +7,34 @@
   "decisions/0002-first-build-interiors-rate-build-ups.md": {
    "status": "proposed (4 Dec 2026), waiting for Florin's yes",
    "title": "0002: First build: interiors rate build-ups from take-off quantities"
+  },
+  "decisions/0003-evaluation-first.md": {
+   "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
+   "title": "0003: Evaluation first: one harness scores all three directions"
+  },
+  "decisions/0004-sent-price-is-the-baseline.md": {
+   "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
+   "title": "0004: The price the firm sent is the baseline; four scores per job"
+  },
+  "decisions/0005-tuning-and-held-out-split.md": {
+   "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
+   "title": "0005: Tuning and held-out jobs: split by date at intake; real jobs outside git"
+  },
+  "decisions/0006-input-cases-and-priced-bill-first.md": {
+   "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
+   "title": "0006: Three input cases; the priced bill (case B) first"
+  },
+  "decisions/0007-one-internal-form-for-all-input-cases.md": {
+   "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
+   "title": "0007: One internal form for all input cases"
+  },
+  "decisions/0008-rate-build-up-engine-in-our-own-code.md": {
+   "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
+   "title": "0008: The rate build-up engine lives in our own code (P13)"
+  },
+  "decisions/0009-draft-estimate-as-xlsx-with-a-json-twin.md": {
+   "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
+   "title": "0009: The draft estimate is an Excel file with a JSON twin"
   }
  },
  "docs": {
@@ -76,22 +104,196 @@
     },
     {
      "level": 2,
-     "line": 5,
-     "text": "Context (planned)"
+     "line": 7,
+     "text": "1. Context"
     },
     {
      "level": 2,
-     "line": 19,
-     "text": "Layers"
+     "line": 26,
+     "text": "2. Containers (planned)"
     },
     {
      "level": 2,
-     "line": 28,
-     "text": "Flow documents"
+     "line": 53,
+     "text": "3. Layers (planned)"
+    },
+    {
+     "level": 2,
+     "line": 76,
+     "text": "Finding your way"
+    },
+    {
+     "level": 2,
+     "line": 90,
+     "text": "Flows"
     }
    ],
    "refs": [],
    "title": "Architecture"
+  },
+  "architecture/design/constraints.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Constraints"
+    },
+    {
+     "level": 2,
+     "line": 30,
+     "text": "Open points"
+    }
+   ],
+   "refs": [],
+   "title": "Constraints"
+  },
+  "architecture/design/data-model.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Data model"
+    },
+    {
+     "level": 2,
+     "line": 35,
+     "text": "Entities"
+    },
+    {
+     "level": 2,
+     "line": 51,
+     "text": "Rules"
+    },
+    {
+     "level": 2,
+     "line": 60,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 66,
+     "text": "Decisions"
+    }
+   ],
+   "refs": [
+    [
+     "trial/estimate_model.py",
+     "Resource"
+    ],
+    [
+     "trial/estimate_model.py",
+     "Component"
+    ],
+    [
+     "trial/estimate_model.py",
+     "MeasuredItem"
+    ],
+    [
+     "trial/estimate_model.py",
+     "build_up"
+    ],
+    [
+     "trial/estimate_model.py",
+     "material_orders"
+    ],
+    [
+     "trial/estimate_model.py",
+     "estimate"
+    ]
+   ],
+   "title": "Data model"
+  },
+  "architecture/design/evals.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Evals"
+    },
+    {
+     "level": 2,
+     "line": 27,
+     "text": "Datasets"
+    },
+    {
+     "level": 2,
+     "line": 48,
+     "text": "Two phases per option"
+    },
+    {
+     "level": 2,
+     "line": 55,
+     "text": "Scores per job"
+    },
+    {
+     "level": 2,
+     "line": 73,
+     "text": "Commercial tools, scored by hand"
+    },
+    {
+     "level": 2,
+     "line": 88,
+     "text": "Few jobs: comparison, not statistics"
+    },
+    {
+     "level": 2,
+     "line": 95,
+     "text": "Score sheet"
+    },
+    {
+     "level": 2,
+     "line": 105,
+     "text": "Open points"
+    },
+    {
+     "level": 2,
+     "line": 109,
+     "text": "Decisions"
+    }
+   ],
+   "refs": [],
+   "title": "Evals"
+  },
+  "architecture/design/inputs-outputs.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Inputs and outputs"
+    },
+    {
+     "level": 2,
+     "line": 20,
+     "text": "Input cases"
+    },
+    {
+     "level": 3,
+     "line": 30,
+     "text": "What each document is"
+    },
+    {
+     "level": 3,
+     "line": 43,
+     "text": "Measurement rules (case A)"
+    },
+    {
+     "level": 2,
+     "line": 50,
+     "text": "Internal form: `request.json`"
+    },
+    {
+     "level": 2,
+     "line": 63,
+     "text": "Output: `estimate.json`, then files"
+    },
+    {
+     "level": 2,
+     "line": 82,
+     "text": "Open points"
+    }
+   ],
+   "refs": [],
+   "title": "Inputs and outputs"
   },
   "architecture/design/loop.md": {
    "headings": [
@@ -151,6 +353,63 @@
     ]
    ],
    "title": "Loop: hooks and checks"
+  },
+  "architecture/design/options.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Options: the three directions"
+    },
+    {
+     "level": 2,
+     "line": 23,
+     "text": "Candidates"
+    },
+    {
+     "level": 2,
+     "line": 37,
+     "text": "Order of trials"
+    },
+    {
+     "level": 2,
+     "line": 47,
+     "text": "Fair play"
+    },
+    {
+     "level": 2,
+     "line": 55,
+     "text": "Open points"
+    }
+   ],
+   "refs": [],
+   "title": "Options: the three directions"
+  },
+  "architecture/design/process.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Business process: price request to job budget"
+    },
+    {
+     "level": 2,
+     "line": 22,
+     "text": "The steps"
+    },
+    {
+     "level": 2,
+     "line": 37,
+     "text": "Where each direction plugs in"
+    },
+    {
+     "level": 2,
+     "line": 64,
+     "text": "Decisions"
+    }
+   ],
+   "refs": [],
+   "title": "Business process: price request to job budget"
   },
   "architecture/design/trial.md": {
    "headings": [
@@ -509,6 +768,223 @@
    ],
    "refs": [],
    "title": "0002: First build: interiors rate build-ups from take-off quantities"
+  },
+  "decisions/0003-evaluation-first.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0003: Evaluation first: one harness scores all three directions"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 13,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 24,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 30,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0003: Evaluation first: one harness scores all three directions"
+  },
+  "decisions/0004-sent-price-is-the-baseline.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0004: The price the firm sent is the baseline; four scores per job"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 10,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 20,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 26,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0004: The price the firm sent is the baseline; four scores per job"
+  },
+  "decisions/0005-tuning-and-held-out-split.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0005: Tuning and held-out jobs: split by date at intake; real jobs outside git"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 12,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 31,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 38,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0005: Tuning and held-out jobs: split by date at intake; real jobs outside git"
+  },
+  "decisions/0006-input-cases-and-priced-bill-first.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0006: Three input cases; the priced bill (case B) first"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 25,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 33,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0006: Three input cases; the priced bill (case B) first"
+  },
+  "decisions/0007-one-internal-form-for-all-input-cases.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0007: One internal form for all input cases"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 10,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 21,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 26,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0007: One internal form for all input cases"
+  },
+  "decisions/0008-rate-build-up-engine-in-our-own-code.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0008: The rate build-up engine lives in our own code (P13)"
+    },
+    {
+     "level": 2,
+     "line": 8,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 26,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 32,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0008: The rate build-up engine lives in our own code (P13)"
+  },
+  "decisions/0009-draft-estimate-as-xlsx-with-a-json-twin.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0009: The draft estimate is an Excel file with a JSON twin"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 10,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 25,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0009: The draft estimate is an Excel file with a JSON twin"
   },
   "decisions/README.md": {
    "headings": [
@@ -1894,7 +2370,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "ccacb6e0aee3f29d",
+ "fingerprint": "d0af344b4a48acbe",
  "flows": [
   {
    "code": "tools/",

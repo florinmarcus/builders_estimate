@@ -1,6 +1,17 @@
 # Decisions
 
-| ADR | Title | Status |
-|---|---|---|
-| [0001](0001-public-repo-generic-content.md) | Public repo, generic content only | accepted |
-| [0002](0002-first-build-interiors-rate-build-ups.md) | First build: interiors rate build-ups from take-off quantities | proposed |
+`NNNN-short-title.md`: status, context, decision, options considered, consequences. An accepted ADR is never
+rewritten; a change is a new ADR, and "Changed by" points from the old one to it. Next number:
+`python3 tools/next_id.py adr`.
+
+| ADR | Title | Status | Changed by |
+|---|---|---|---|
+| [0001](0001-public-repo-generic-content.md) | Public repo, generic content only | accepted | |
+| [0002](0002-first-build-interiors-rate-build-ups.md) | First build: interiors rate build-ups from take-off quantities | proposed | [0006](0006-input-cases-and-priced-bill-first.md) (order: priced bill first), [0008](0008-rate-build-up-engine-in-our-own-code.md) (where the engine lives) |
+| [0003](0003-evaluation-first.md) | Evaluation first: one harness scores all three directions | proposed (W2.2), waiting for Florin's review | |
+| [0004](0004-sent-price-is-the-baseline.md) | The price the firm sent is the baseline; four scores per job | proposed (W2.2), waiting for Florin's review | |
+| [0005](0005-tuning-and-held-out-split.md) | Tuning and held-out jobs: split by date at intake; real jobs outside git | proposed (W2.2), waiting for Florin's review | |
+| [0006](0006-input-cases-and-priced-bill-first.md) | Three input cases; the priced bill (case B) first | proposed (W2.2), waiting for Florin's review | |
+| [0007](0007-one-internal-form-for-all-input-cases.md) | One internal form for all input cases | proposed (W2.2), waiting for Florin's review | |
+| [0008](0008-rate-build-up-engine-in-our-own-code.md) | The rate build-up engine lives in our own code (P13) | proposed (W2.2), waiting for Florin's review | |
+| [0009](0009-draft-estimate-as-xlsx-with-a-json-twin.md) | The draft estimate is an Excel file with a JSON twin | proposed (W2.2), waiting for Florin's review | |

@@ -1,34 +1,104 @@
 # Architecture
 
-Early days: research and a trial of two open-source ERPs. Little code yet. This page grows with the product.
+Who talks to whom, and the parts. One diagram per view, few words. Each flow has its own small document in
+[design/](#flows). Status: research and trials; most of this is planned (the eval harness comes first,
+[ADR 0003](../decisions/0003-evaluation-first.md)).
 
-## Context (planned)
+## 1. Context
 
 ```mermaid
 flowchart LR
-    est["estimator<br/>(firm)"] --> claude["Claude app<br/>(firm's own plan)"]
-    claude -->|drawings, spec, BoQ| tko["draft take-off<br/>(builders-takeoff)"]
-    tko -->|quantities m, m2, nr| price["pricing: rate build-ups,<br/>supplier quotes, prelims, OH&P<br/>(this repo, planned)"]
-    price --> quote["draft estimate + quote<br/>(for the estimator to check)"]
-    quote -->|won bid| erp[("firm's ERP / accounts:<br/>job budget, variations,<br/>applications, CIS, VAT")]
+    mc(["Main contractor"]) -- "price request:<br/>drawings, spec, bill or scope" --> est(["Estimator<br/>(the firm)"])
+    est --> claude["Claude app<br/>firm's own plan"]
+    claude -- "reads the pack" --> be["builders_estimate"]
+    be -- "draft estimate .xlsx,<br/>draft quote" --> est
+    est -- "quote (sent by the firm,<br/>never by us)" --> mc
+    be -. "won bid: budget (later)" .-> erp[("firm's ERP<br/>or accounts")]
+    tko["builders-takeoff<br/>(sibling repo)"] -. "quantities (case A, later)" .-> be
+    tools["commercial tools<br/>Bluebeam, Quofix, Nexley,<br/>Chalkstring"] -. "scored, not wired" .-> be
+    classDef ours fill:#ffe600,stroke:#111,color:#111
+    class be ours
 ```
 
-- Which ERP sits on the right is open: the trial (W1.1) runs ERPNext and Odoo Community.
-- No model on our server (rule 6). Claude does the reading on the firm's plan.
+- No model on our server (rule 6): Claude reads, on the firm's plan; our code adds up and checks.
+- Drafts only (rule 5). Business process and the bottleneck: [process](design/process.md).
 
-## Layers
+## 2. Containers (planned)
+
+```mermaid
+flowchart TB
+    subgraph priv["private store, outside git"]
+        jobs[("real jobs:<br/>packs, sent prices")]
+        runs[("runs: estimate.json in £")]
+    end
+    subgraph repo["this repo (plain code)"]
+        intake["intake + split<br/>hashes, made-up IDs"]
+        eng["build-up engine<br/>library x rates"]
+        harness["eval harness<br/>scores vs sent price"]
+        out["xlsx and quote writer"]
+        lib[("mock systems,<br/>mock rates")]
+        ev[("evals/*.vN.json<br/>manifests, mock jobs")]
+    end
+    claude["Claude (firm's plan)<br/>reads pack -> request.json"]
+    jobs --> intake --> ev
+    jobs --> claude --> eng
+    lib --> eng --> out
+    eng --> runs --> harness
+    ev --> harness
+    trial["trial server (AWS, mock only):<br/>ERPNext, OCE, Bidwright"] -. "direction 2 runs" .-> harness
+```
+
+- Where the private store lives: P22. The trial server is described in [trial](design/trial.md).
+
+## 3. Layers (planned)
+
+```mermaid
+flowchart TB
+    in["Input: tender pack (case A, B, C)"] --> read["Read: Claude, on the firm's plan"]
+    read --> form["Internal form: request.json<br/>(checked by plain code)"]
+    form --> price["Pricing: one of 3 directions"]
+    price --> est["estimate.json"]
+    est --> outx["Output: xlsx, draft quote"]
+    est --> score["Evals: harness, score sheet"]
+```
+
+- Every direction ends in the same `estimate.json` ([ADR 0007](../decisions/0007-one-internal-form-for-all-input-cases.md)),
+  so one harness scores all.
 
 | Layer | Where | State |
 |---|---|---|
-| Research | `research/` | started |
-| ERP trial scripts | `trial/` | W1.1, in progress |
-| Repo tools and hooks | `tools/`, `.claude/settings.json` | done |
-| Pricing engine | not built | planned |
+| Research | `research/`, `knowledge/` | done for now |
+| ERP and estimating trials | `trial/` | done (W1.1-W1.12); server still up (P9) |
+| Repo tools and hooks | `tools/`, `.claude/settings.json` | done; port from planning-harvest in progress (W2.1) |
+| Eval harness, mock jobs | not built | proposed (W2.3, W2.4) |
+| Build-up engine, xlsx | not built | proposed (W2.6) |
 
-## Flow documents
+## Finding your way
 
-The [flow map](flows.md) lists which doc covers which code. `tools/index.py --check` fails when a code file has no
-doc, or a doc names a `path:function` that does not exist.
+```mermaid
+flowchart LR
+    code["trial/, tools/, tests/"] --> ix["tools/index.py<br/>(ast, no model)"]
+    docs["design docs, ADRs"] --> ix
+    ix --> j[("architecture/index.json<br/>--check")]
+    j --> w["tools/where.py topic<br/>doc, code lines, tests, ADRs"]
+    n["tools/next_id.py<br/>adr · p · w"]
+```
 
-- [loop](design/loop.md): hooks and checks
-- [trial](design/trial.md): the ERP trial (written by W1.1)
+- `python3 tools/where.py evals` before reading code. Rebuild the index after a change: `python3 tools/index.py`.
+- The [flow map](flows.md) says which doc covers which code.
+
+## Flows
+
+| Flow | Document |
+|---|---|
+| Business process: price request to job budget | [process.md](design/process.md) |
+| Inputs (cases A, B, C) and outputs | [inputs-outputs.md](design/inputs-outputs.md) |
+| Data model | [data-model.md](design/data-model.md) |
+| Evals: datasets, phases, scores, sheet | [evals.md](design/evals.md) |
+| Options: the three directions and candidates | [options.md](design/options.md) |
+| Constraints: rules that shape the design | [constraints.md](design/constraints.md) |
+| ERP and estimating tool trials, trial server | [trial.md](design/trial.md) |
+| Hooks and checks | [loop.md](design/loop.md) |
+
+Decisions: [decisions/](../decisions/README.md). Work: [status](../requirements/status.md),
+[work plan](../requirements/workplan.md), [parking lot](../requirements/parking-lot.md).
