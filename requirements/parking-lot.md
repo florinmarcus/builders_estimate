@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P46
+Next free: P47
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -41,8 +41,8 @@ Next free: P46
 | P38 | The xlsx writer is minimal (standard library): plain styles, live formulas only for line and labour totals, no column widths or print set-up; trace formulas show unrounded £ values | the firm's own estimate sheet (P23); openpyxl if more is needed (ADR 0011) |
 | P39 | No unit conversion: an item whose unit differs from its system's (e.g. m of partition vs m2) is not priced, only questioned | when a real bill shows it |
 | P40 | Case B priced bill is a new workbook in bill order made from the request's items; rates are not written into the main contractor's own bill file (its sheets, cells, formulas, layout) | a real bill file (P35, Q9) |
-| P41 | The J-002 mapping (`evals/mappings/J-002.mock.v1.json`) is not a blind test: the mock request already held a hand-written mapping, visible to the Claude that mapped; only one case B mock job, read from item text only | a blind run: a mock bill with no mapping in it, by a fresh session, on several jobs |
 | P42 | The estimator's check of each mapping (accept, change) is not recorded, so mapping accuracy cannot be measured beyond the price score | first real case B job; ties to P26 |
 | P43 | Direction 2 reader brings lines and totals only: no materials, labour or per-line build-up from the ERPNext BOMs into `estimate.json`, so the xlsx Materials and Labour sheets are empty for it | read the BOMs too, if direction 2 goes on past the mock jobs |
-| P44 | Direction 2 run is Claude's REST calls written as a re-runnable script (`trial/erpnext_direction2.py`), not a free run through ERPNext's MCP server; it used the request's own mapping, so not blind (as P41) | a blind mock job, a fresh session, ERPNext MCP |
+| P44 | Direction 2 run is Claude's REST calls written as a re-runnable script (`trial/erpnext_direction2.py`), not a free run through ERPNext's MCP server; it used the request's own mapping, so not blind (direction 3 had a blind run in W2.10) | a blind mock job, a fresh session, ERPNext MCP |
 | P45 | Direction 2 BOMs are drafts, not default, one per system for all jobs (no per-job snapshot, G05); VAT is text in the quotation terms, no tax template; the quotations were not opened in the desk UI | if direction 2 is chosen for a real build |
+| P46 | The W2.10 blind case B test is small and one-model: 23 items on a 9-system library, clean text bills, setter and reader both Claude (same model); 23 of 23 mapped as the key, so it may be too easy; the bills are now in git, so not blind for a later run in this repo | new bills (mock.v3) by someone else, a real bill file, a bigger library; the estimator's checks on a real job (P42) |

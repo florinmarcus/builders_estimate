@@ -189,3 +189,72 @@ def test_bill_has_no_way_to_send():
     names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
     assert not names & banned, names & banned
     assert not re.search(r"def\s+send", text)
+
+
+# ---- W2.10: blind case B test on mock.v2 (J-005, J-006, J-007) ----------------------------------------------------
+
+MOCK2 = EVALS / "mock.v2.json"
+PRELIMS2 = EVALS / "prelims.mock.v2.json"
+KEY = EVALS / "answers" / "case-b-key.v1.json"
+# recorded in architecture/design/priced-bill.md#blind-test: net, price delta (1 dp), matched, missed, key counts
+BLIND = {"J-005": ("29437.75", "-12.6", 5, 2, (5, 0, 3, 0)),
+         "J-006": ("26374.84", "-30.9", 5, 3, (5, 0, 3, 0)),
+         "J-007": ("22591.68", "-0.4", 6, 0, (6, 0, 1, 0))}
+
+
+@pytest.fixture(scope="module")
+def mock2():
+    return {j["id"]: j for j in ev.load_mock(MOCK2)["jobs"]}
+
+
+def test_mock_v2_checks_clean_and_ids_are_new(mock2):
+    assert ev.check_mock(ev.load_mock(MOCK2)) == []
+    assert set(mock2) == set(BLIND)
+    assert not set(mock2) & {j["id"] for j in ev.load_mock()["jobs"]}
+
+
+def test_blind_bills_carry_no_answer(mock2):
+    for job in mock2.values():
+        req = job["request"]
+        assert req["mapping"] == [] and req["unpriced"] == []
+        assert check_request(req, mapped=False) == []
+        assert any("neither mapped" in p for p in check_request(req))
+
+
+def test_answer_key_covers_every_bill_item(mock2):
+    key, lib = load_json(KEY), load_json(RATES)
+    systems = {s["code"] for s in lib["systems"]}
+    for jid, job in mock2.items():
+        assert [k["item"] for k in key["jobs"][jid]] == [it["ref"] for it in job["request"]["items"]]
+        for k in key["jobs"][jid]:
+            assert {k["expect"], *k["also_ok"]} <= systems | {"unmapped"}
+
+
+@pytest.mark.parametrize("jid", sorted(BLIND))
+def test_blind_mapping_passes_checks_and_scores_reproduce(mock2, jid):
+    from builders_estimate.score import score
+    job, lib = mock2[jid], load_json(RATES)
+    mapping = load_json(EVALS / "mappings" / f"{jid}.blind.v1.json")
+    assert "blind reader" in mapping["made_by"] and mapping["prompt"] == "map_bill.v1"
+    assert bl.check_mapping(mapping, job["request"], lib) == []
+    est = bl.price_with_mapping(job["request"], mapping, lib, load_json(PRELIMS2))
+    net, delta, matched, missed, counts = BLIND[jid]
+    assert est["totals"]["net_total"] == D(net)
+    s = score(est, job["sent"])
+    assert (round(s.price_delta_pct, 1), s.matched, s.missed, s.extra) == (D(delta), matched, missed, 0)
+    got = ev.compare_to_key(mapping, load_json(KEY)["jobs"][jid])
+    assert (got["right"], got["wrong"], got["unmapped_right"], got["unmapped_wrong"]) == counts
+    assert got["misses"] == [] and all(got["traps"].values())
+
+
+def test_compare_to_key_counts_wrong_and_wrongly_unmapped(mock2):
+    mapping = load_json(EVALS / "mappings" / "J-006.blind.v1.json")
+    key = load_json(KEY)["jobs"]["J-006"]
+    bad = copy.deepcopy(mapping)
+    bad["items"][1] = {"item": "B4.2", "status": "mapped", "unit": "m", "system": "EST-BLKHD", "confidence": "guess",
+                       "why": "test"}
+    bad["items"][0] = {"item": "B4.1", "status": "unmapped", "unit": "m2", "reason": "t", "question": "t",
+                       "to": "estimator"}
+    got = ev.compare_to_key(bad, key)
+    assert (got["right"], got["wrong"], got["unmapped_right"], got["unmapped_wrong"]) == (4, 1, 2, 1)
+    assert got["traps"]["B4.2"] is False

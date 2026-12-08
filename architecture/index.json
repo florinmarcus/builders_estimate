@@ -647,17 +647,17 @@
     },
     {
      "level": 2,
-     "line": 166,
+     "line": 174,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 181,
+     "line": 190,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 185,
+     "line": 194,
      "text": "Decisions"
     }
    ],
@@ -673,6 +673,10 @@
     "trial/estimate_model.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/evals.py",
+     "compare_to_key"
+    ],
     [
      "src/builders_estimate/schema.py",
      "load_json"
@@ -744,6 +748,10 @@
     [
      "src/builders_estimate/evals.py",
      "check_mock"
+    ],
+    [
+     "src/builders_estimate/evals.py",
+     "compare_to_key"
     ],
     [
      "src/builders_estimate/evals.py",
@@ -1043,21 +1051,27 @@
     {
      "level": 2,
      "line": 119,
+     "text": "Blind test"
+    },
+    {
+     "level": 2,
+     "line": 175,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 131,
+     "line": 187,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 144,
+     "line": 204,
      "text": "Open points"
     }
    ],
    "modules": [
     "src/builders_estimate/bill.py",
+    "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/xlsx.py",
     "tests/test_bill.py"
@@ -1100,8 +1114,24 @@
      "check_file"
     ],
     [
+     "src/builders_estimate/evals.py",
+     "compare_to_key"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_request"
+    ],
+    [
      "tests/test_bill.py",
      "test_j002_end_to_end_reproduces_the_sent_net"
+    ],
+    [
+     "tests/test_bill.py",
+     "test_blind_mapping_passes_checks_and_scores_reproduce"
+    ],
+    [
+     "tests/test_bill.py",
+     "test_compare_to_key_counts_wrong_and_wrongly_unmapped"
     ],
     [
      "tests/test_bill.py",
@@ -1943,16 +1973,22 @@
     },
     {
      "level": 2,
-     "line": 17,
+     "line": 18,
      "text": "Rules"
     }
    ],
    "modules": [
+    "src/builders_estimate/evals.py",
     "tests/test_evals_manifest.py",
     "tools/doccheck.py",
     "trial/estimate_model.py"
    ],
-   "refs": [],
+   "refs": [
+    [
+     "src/builders_estimate/evals.py",
+     "compare_to_key"
+    ]
+   ],
    "title": "Evals"
   },
   "knowledge/bidwright/README.md": {
@@ -3443,7 +3479,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "be79389929f059f7",
+ "fingerprint": "3e9dd5295d566a09",
  "flows": [
   {
    "code": "tools/",
@@ -3743,28 +3779,35 @@
     },
     {
      "doc": "One mock job: request and sent pass their checks; id and case agree; the matching table resolves.",
-     "end": 57,
+     "end": 60,
      "kind": "def",
      "line": 27,
      "name": "check_job"
     },
     {
      "doc": "The whole file: schema field, a note, unique job ids, every job checked.",
-     "end": 72,
+     "end": 75,
      "kind": "def",
-     "line": 60,
+     "line": 63,
      "name": "check_mock"
     },
     {
-     "doc": "",
-     "end": 85,
+     "doc": "A mapping.v1 against the setter's answer key for one job (W2.10). Each key entry: item, expect (a sy",
+     "end": 96,
      "kind": "def",
-     "line": 75,
+     "line": 78,
+     "name": "compare_to_key"
+    },
+    {
+     "doc": "",
+     "end": 109,
+     "kind": "def",
+     "line": 99,
      "name": "main"
     }
    ],
    "doc": "Load and check the mock eval jobs, evals/mock.vN.json (W2.4). Plain code, standard library only, no ",
-   "lines": 89
+   "lines": 113
   },
   "src/builders_estimate/schema.py": {
    "defs": [
@@ -3812,49 +3855,49 @@
     },
     {
      "doc": "All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpric",
-     "end": 135,
+     "end": 137,
      "kind": "def",
      "line": 109,
      "name": "check_request"
     },
     {
      "doc": "",
-     "end": 139,
+     "end": 141,
      "kind": "def",
-     "line": 138,
+     "line": 140,
      "name": "_near"
     },
     {
      "doc": "All checks for one estimate.json: shape, then line refs unique, each sum within a penny.",
-     "end": 166,
+     "end": 168,
      "kind": "def",
-     "line": 142,
+     "line": 144,
      "name": "check_estimate"
     },
     {
      "doc": "Cross check: same job and case; every line prices a request item; every mapped item has a line.",
-     "end": 180,
+     "end": 182,
      "kind": "def",
-     "line": 169,
+     "line": 171,
      "name": "check_estimate_against_request"
     },
     {
      "doc": "Check one file by its own `schema` field. request.v1 and estimate.v1 in full; mapping.v1 by shape on",
-     "end": 197,
+     "end": 199,
      "kind": "def",
-     "line": 183,
+     "line": 185,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 212,
+     "end": 214,
      "kind": "def",
-     "line": 200,
+     "line": 202,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 216
+   "lines": 218
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -6189,6 +6232,41 @@
      "kind": "def",
      "line": 183,
      "name": "test_bill_has_no_way_to_send"
+    },
+    {
+     "doc": "",
+     "end": 213,
+     "kind": "def",
+     "line": 210,
+     "name": "test_mock_v2_checks_clean_and_ids_are_new"
+    },
+    {
+     "doc": "",
+     "end": 221,
+     "kind": "def",
+     "line": 216,
+     "name": "test_blind_bills_carry_no_answer"
+    },
+    {
+     "doc": "",
+     "end": 230,
+     "kind": "def",
+     "line": 224,
+     "name": "test_answer_key_covers_every_bill_item"
+    },
+    {
+     "doc": "",
+     "end": 247,
+     "kind": "def",
+     "line": 234,
+     "name": "test_blind_mapping_passes_checks_and_scores_reproduce"
+    },
+    {
+     "doc": "",
+     "end": 260,
+     "kind": "def",
+     "line": 250,
+     "name": "test_compare_to_key_counts_wrong_and_wrongly_unmapped"
     }
    ],
    "uses": [

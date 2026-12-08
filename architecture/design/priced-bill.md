@@ -101,7 +101,7 @@ own bill file, in its own cells and layout, is not built (P40).
 J-002 (case B), the only mock case B job. Mapping by Claude following `map_bill.v1`, recorded in
 `evals/mappings/J-002.mock.v1.json`. Read: the bill items in `evals/mock.v1.json` and the system names and units in
 `evals/rates.mock.v1.json`. Not read: any document (none exist, P35). Not blind: the mock request already holds a
-hand-written mapping from W2.4, which Claude could see (P41).
+hand-written mapping from W2.4, which Claude could see. The blind test is [below](#blind-test) (W2.10).
 
 | Item | Mapped to | Confidence | Request's own mapping (W2.4) |
 |---|---|---|---|
@@ -115,6 +115,62 @@ hand-written mapping from W2.4, which Claude could see (P41).
 Score against the made-up sent estimate (`score.py`): net £36,437.54 vs £36,437.54, price delta 0.0%; matched 5,
 missed 0, extra 0; rate delta (median) 0.0%; qty delta n/a (case B). Made-up data on both sides, and the same
 library the sent estimate was built from: this tests the plumbing, not the option (P16).
+
+## Blind test
+
+W2.10 (8 Dec 2026). Three new made-up case B bills, mapped by a reader who never saw an answer. Two roles kept apart:
+
+```mermaid
+flowchart LR
+    subgraph setter["setter (Claude worker)"]
+        b[("mock.v2.json<br/>J-005..J-007 bills<br/>+ made-up sent")]
+        k[("answers/case-b-key.v1.json<br/>item -> system or unmapped,<br/>traps")]
+    end
+    subgraph reader["blind reader (fresh headless session)"]
+        r["prompt map_bill.v1<br/>+ library + bill copies"]
+    end
+    b -- "bill only:<br/>no mapping, no sent" --> r
+    r --> m[("mappings/J-00x.blind.v1.json")]
+    m --> chk{"bill.py --check"}
+    chk --> pr["price + score.py<br/>vs sent"]
+    m --> cmp["compare_to_key<br/>vs answer key"]
+    k --> cmp
+```
+
+- **Setter** wrote 3 bills (23 items) in main contractors' own wording, with traps: 2 unit mismatches (bulkhead in
+  m2, partition in m), 3 items with no library system (skirting, acoustic rafts, dayworks with a qty), 2 close but
+  different (partition 4.2 m high, moisture resistant board), 2 provisional sums. The answer key and the made-up
+  "sent" estimates were written before the run. The sent estimator priced the no-system and mismatch items by hand.
+- **Reader**: a fresh headless Claude Code session (`claude -p`, model claude-opus-5-5), started in a scratch
+  folder outside the repo. Its prompt named only `map_bill.v1.md`, `rates.mock.v1.json` and a copy of each bill
+  (request with empty mapping and unpriced; no sent, no key). Tools allowed: Read of those files, Write in the
+  scratch folder, and the `bill.py --check` command; Glob, Grep, web and subagents off. Its log shows it read only
+  those 5 files. All three mappings passed the check first time. The setter copied them into git unchanged.
+
+| Job | Items | Right (mapped) | Wrong | Unmapped right | Unmapped wrong | Traps caught | Net (ours) | Price delta | Matched / missed / extra | Missed value |
+|---|---|---|---|---|---|---|---|---|---|---|
+| J-005 retail unit | 8 | 5 | 0 | 3 | 0 | 3 of 3 | £29,437.75 | -12.6% | 5 / 2 / 0 | 14.1% |
+| J-006 office L4 | 8 | 5 | 0 | 3 | 0 | 3 of 3 | £26,374.84 | -30.9% | 5 / 3 / 0 | 36.1% |
+| J-007 clinic | 7 | 6 | 0 | 1 | 0 | 1 of 1 | £22,591.68 | -0.4% | 6 / 0 / 0 | 0.0% |
+
+Rate delta (median) 0.0% on each job. Made-up data on both sides (P16).
+
+- **Mapping: 23 of 23 as the key.** Every trap caught: both unit mismatches unmapped with a question (no
+  conversion); skirting, rafts and dayworks unmapped; the 4.2 m partition and the moisture resistant board mapped
+  to EST-PAR70 as "guess"; both provisional sums unmapped.
+- **Confidence differs on 3 items** (not scored as wrong): F/07 decoration "likely" (key: sure; the reader read
+  the mist coat as not in the system); B4.6 make good "likely" (key: sure; extent not stated); 7.5 FD30S door
+  "guess" (key: likely; smoke seals). All on the cautious side.
+- **The price gap is the unmapped items, not wrong maps.** J-005 misses the m2 bulkhead and the skirting, J-006 the
+  partition in m, the rafts and the dayworks: right to leave unpriced, but 14-36% of the sent lines' value waits
+  for the estimator. The two "guess" items price at the EST-PAR70 rate, under the sent hand rate (J-005 F/03,
+  J-007 7.3): the estimator must check them, as the prompt says.
+- **What this does not show** (P46): one setter and one reader of the same model; 23 items on a 9-system library;
+  bills as clean text, not a contractor's spreadsheet. Now in git, these bills are no longer blind for a later run.
+
+**Prompt: no change needed for v1.** Nothing was mapped wrongly. Two possible v2 points, not made: say whether a
+mist coat counts as part of "two coats emulsion" (a library naming point), and ask for the height or area to be
+named in the question for a unit mismatch (the reader did this unprompted).
 
 ## Commands
 
@@ -136,12 +192,16 @@ to the private store, not git.
   `src/builders_estimate/xlsx.py:write_workbook`.
 - Run: `src/builders_estimate/bill.py:run`, `src/builders_estimate/bill.py:main`.
 - Schema: `src/builders_estimate/schema.py:check_file` (shape of `mapping.v1`).
+- Blind test: `src/builders_estimate/evals.py:compare_to_key` (a mapping against the answer key),
+  `src/builders_estimate/schema.py:check_request` with `mapped=False` (a bill not yet mapped).
 - Tests: `tests/test_bill.py:test_j002_end_to_end_reproduces_the_sent_net`,
+  `tests/test_bill.py:test_blind_mapping_passes_checks_and_scores_reproduce`,
+  `tests/test_bill.py:test_compare_to_key_counts_wrong_and_wrongly_unmapped`,
   `tests/test_bill.py:test_each_mapping_problem_is_found`,
   `tests/test_bill.py:test_priced_bill_keeps_rows_in_order_and_fills_rates`,
   `tests/test_bill.py:test_unmapped_item_is_flagged_not_priced`, `tests/test_bill.py:test_bill_has_no_way_to_send`.
 
 ## Open points
 
-P35 (no mock documents), P39 (unit conversion), P40 (writing into the main contractor's own bill file), P41 (the
-J-002 mapping is not blind), P42 (no record of the estimator's mapping checks), P20 (no second checker).
+P35 (no mock documents), P39 (unit conversion), P40 (writing into the main contractor's own bill file), P42 (no
+record of the estimator's mapping checks), P46 (the blind test is small and one-model), P20 (no second checker).

@@ -199,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as e:
         print(f"cannot read: {e}", file=sys.stderr)
         return 1
-    problems = [f"request: {p}" for p in check_request(req)] or check_mapping(mapping, req, library)
+    problems = [f"request: {p}" for p in check_request(req, mapped=False)] or check_mapping(mapping, req, library)
     if problems:
         for p in problems:
             print(f"- {p}", file=sys.stderr)

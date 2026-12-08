@@ -27,3 +27,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.7 | Direction 3, case B: Claude maps bill lines to the firm's systems, engine prices, rates written into the bill copy; run through the harness on mock jobs | worker | done ([priced bill](../architecture/design/priced-bill.md); ADR 0012 waits for Florin's review) |
 | W2.8 | Direction 2: ERPNext agent prices the mock jobs, read back into `estimate.json`; scored ([options](../architecture/design/options.md)) | worker | done ([direction 2](../architecture/design/direction2.md); ADR 0013 waits for Florin's review) |
 | W2.9 | Direction 1: one trial window, Bluebeam (case A) plus one estimating tool, run by hand on held-out jobs, scored on the same sheet | worker + Florin | proposed; waits for held-out jobs |
+| W2.10 | Blind case B mapping test: new mock bills without answers, mapped by a fresh reader following prompt v1, scored (closes P41) | worker | done |

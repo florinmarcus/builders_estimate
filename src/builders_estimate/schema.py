@@ -106,8 +106,10 @@ def _date_ok(text: str, where: str) -> list[str]:
         return [f"{where}: {text!r} is not a real date"]
 
 
-def check_request(doc: dict) -> list[str]:
-    """All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpriced."""
+def check_request(doc: dict, mapped: bool = True) -> list[str]:
+    """All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpriced.
+    mapped=False: a case B bill not yet mapped (its mapping comes from a mapping.json, bill.py), so an item may be
+    neither mapped nor unpriced yet."""
     out = check_shape(doc, load_schema("request.v1"))
     if out:
         return out
@@ -119,16 +121,16 @@ def check_request(doc: dict) -> list[str]:
     for it in doc["items"]:
         if "document" in it and it["document"] not in docs:
             out.append(f"items {it['ref']}: document {it['document']!r} is not in documents")
-    mapped = [m["item"] for m in doc["mapping"]]
+    maps = [m["item"] for m in doc["mapping"]]
     unpriced = [u["item"] for u in doc["unpriced"]]
-    out += [f"mapping: item {r!r} is mapped more than once" for r in _duplicates(mapped)]
+    out += [f"mapping: item {r!r} is mapped more than once" for r in _duplicates(maps)]
     out += [f"unpriced: item {r!r} is listed more than once" for r in _duplicates(unpriced)]
-    for part, listed in (("mapping", mapped), ("unpriced", unpriced)):
+    for part, listed in (("mapping", maps), ("unpriced", unpriced)):
         out += [f"{part}: item {r!r} is not in items" for r in listed if r not in refs]
-    for r in set(mapped) & set(unpriced):
+    for r in set(maps) & set(unpriced):
         out.append(f"item {r!r} is both mapped and unpriced")
-    for it in doc["items"]:
-        if it["ref"] not in mapped and it["ref"] not in unpriced:
+    for it in doc["items"] if mapped else []:
+        if it["ref"] not in maps and it["ref"] not in unpriced:
             out.append(f"items {it['ref']}: neither mapped to a system nor listed as unpriced")
         if it["qty"] is None and it["ref"] not in unpriced:
             out.append(f"items {it['ref']}: has no qty, so it must be listed as unpriced")

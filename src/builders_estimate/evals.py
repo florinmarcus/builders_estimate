@@ -26,11 +26,14 @@ def load_mock(path: str | Path = MOCK) -> dict:
 
 def check_job(job: dict) -> list[str]:
     """One mock job: request and sent pass their checks; id and case agree; the matching table resolves.
-    Case B: the sent lines use the bill item refs, so they must match the request directly (no table)."""
+    Case B: the sent lines use the bill item refs, so they must match the request directly (no table). A blind
+    case B job (mock.v2, W2.10) has an empty mapping and unpriced list: the bill as the main contractor sent it."""
     at = job.get("id", "?")
     if not isinstance(job, dict) or set(job) != JOB_KEYS:
         return [f"{at}: a job needs exactly the fields {', '.join(sorted(JOB_KEYS))}"]
-    out = [f"{at} request: {p}" for p in check_request(job["request"])]
+    req = job["request"]
+    blind = job["case"] == "B" and isinstance(req, dict) and req.get("mapping") == [] and req.get("unpriced") == []
+    out = [f"{at} request: {p}" for p in check_request(req, mapped=not blind)]
     out += [f"{at} sent: {p}" for p in check_estimate(job["sent"])]
     if out:
         return out
@@ -69,6 +72,27 @@ def check_mock(data: dict) -> list[str]:
     out += [f"jobs: id {i} is used more than once" for i in sorted({i for i in ids if ids.count(i) > 1})]
     for job in jobs:
         out += check_job(job) if isinstance(job, dict) else ["jobs: each job should be an object"]
+    return out
+
+
+def compare_to_key(mapping: dict, key: list[dict]) -> dict:
+    """A mapping.v1 against the setter's answer key for one job (W2.10). Each key entry: item, expect (a system code
+    or "unmapped"), also_ok (other answers taken as right), trap (why the item is hard, or null). Counts:
+    right (mapped to an expected system), wrong (mapped, but not as expected), unmapped_right, unmapped_wrong (left
+    unmapped where a system was expected), and per trap item whether it was caught."""
+    got = {e["item"]: (e.get("system") if e["status"] == "mapped" else "unmapped") for e in mapping["items"]}
+    out = {"right": 0, "wrong": 0, "unmapped_right": 0, "unmapped_wrong": 0, "misses": [], "traps": {}}
+    for k in key:
+        ans, ok = got.get(k["item"], "missing"), {k["expect"], *k.get("also_ok", [])}
+        if ans == "unmapped":
+            kind = "unmapped_right" if ans in ok else "unmapped_wrong"
+        else:
+            kind = "right" if ans in ok else "wrong"
+        out[kind] += 1
+        if ans not in ok:
+            out["misses"].append({"item": k["item"], "expect": k["expect"], "got": ans})
+        if k.get("trap"):
+            out["traps"][k["item"]] = ans in ok
     return out
 
 

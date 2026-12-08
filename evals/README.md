@@ -1,7 +1,8 @@
 # Evals
 
 Labelled cases that score the estimating code: before and after any rule change, keep a change only if it is no
-worse. Mock jobs only so far: `mock.v1.json` (W2.4), one per case A, B, C, all made up. The harness that checks and scores them is built (W2.3):
+worse. Mock jobs only so far: `mock.v1.json` (W2.4), one per case A, B, C, all made up; `mock.v2.json` (W2.10),
+three more case B bills for a blind mapping test. The harness that checks and scores them is built (W2.3):
 `python3 -m builders_estimate.schema FILE.json` and `python3 -m builders_estimate.score OURS.json SENT.json`
 ([evals design](../architecture/design/evals.md#harness)).
 
@@ -30,5 +31,9 @@ flowchart LR
 |---|---|---|
 | `rates.mock.v1.json` | made-up rate library: resources and systems (build-ups) for the mock jobs, incl. EST-PAR92D, EST-BLKHD, EST-CEIGR, EST-MKGD; input to `python3 -m builders_estimate.engine` ([engine](../architecture/design/engine.md)) | made up (W2.6); the first five systems copy `trial/estimate_model.py` |
 | `mappings/J-002.mock.v1.json` | `mapping.v1` for mock J-002 (case B): each bill item to a system of `rates.mock.v1.json`, or unmapped with a question; input to `python3 -m builders_estimate.bill` ([priced bill](../architecture/design/priced-bill.md)) | written by Claude following `src/builders_estimate/prompts/map_bill.v1.md` (W2.7), on mock data; not blind (P41) |
+| `mappings/J-005.blind.v1.json`, `J-006.blind.v1.json`, `J-007.blind.v1.json` | `mapping.v1` for the mock.v2 bills, made blind | written by a fresh headless Claude Code session following `map_bill.v1`, that read only the prompt, the library and the bills with no answer in them (W2.10, [blind test](../architecture/design/priced-bill.md#blind-test)) |
+| `answers/case-b-key.v1.json` | the setter's answer key for mock.v2: each bill item's intended system or "unmapped", other answers taken as right, why it is a trap; scored by `src/builders_estimate/evals.py:compare_to_key` | made up by the setter before the blind run (W2.10); never shown to the reader |
 | `prelims.mock.v1.json` | made-up prelims lump sums per mock job | made up (W2.6); J-002 copies the trial model |
+| `prelims.mock.v2.json` | `prelims.mock.v1.json` jobs unchanged, plus J-005 to J-007 | made up (W2.10) |
+| `mock.v2.json` | 3 new made-up case B jobs only, J-005 to J-007: each request is the bill as sent (empty mapping and unpriced), plus a made-up "sent" estimate. Only new jobs, because v1 stays the record of J-002 to J-004, and a v2 bill must hold no answer | made up (W2.10); some sent lines priced by hand (no system), as an estimator would |
 | `mock.v1.json` | 3 made-up jobs in full: J-002 (case B), J-003 (A), J-004 (C); request, made-up "sent" estimate, matching table; check with `python3 -m builders_estimate.evals` | made up (W2.4); rates, systems and totals are invented, not any firm's prices |

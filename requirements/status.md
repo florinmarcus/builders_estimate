@@ -1,6 +1,6 @@
 # Status
 
-8 Dec 2026. Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
+8 Dec 2026. Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
 read back into `estimate.json` and scored (W2.8). Direction 3, case B built on mock J-002: Claude's mapping by a versioned prompt, checked by plain code,
 priced by the engine, rates in a priced bill copy (W2.7). Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
 discovery written (W2.2). No real job yet.
@@ -17,8 +17,9 @@ discovery written (W2.2). No real job yet.
 | W2.3 Eval harness: request/estimate schemas v1, checks, scorer, score sheet | done on test fixtures; ADR 0010 waits for Florin's review |
 | W2.4 Mock eval jobs: J-002 (B), J-003 (A), J-004 (C) in `evals/mock.v1.json` | done; all pass the harness checks |
 | W2.6 Build-up engine, draft xlsx and quote (`engine.py`, `xlsx.py`, mock library `evals/rates.mock.v1.json`) | done on mock data: J-002 net £36,437.54 equals the trial model; price delta vs mock sent: J-002 0.0%, J-003 -0.75%, J-004 -5.15%; ADR 0011 waits for Florin's review |
-| W2.7 Direction 3, case B: mapping by prompt `map_bill.v1`, `bill.py` checks, prices, priced bill copy | done on mock J-002: 5 mapped (3 sure, 2 likely), 1 unmapped (provisional sum, question); net £36,437.54, price delta 0.0%, 5/0/0 matched/missed/extra, rate delta 0.0%; not blind (P41); ADR 0012 waits for Florin's review |
+| W2.7 Direction 3, case B: mapping by prompt `map_bill.v1`, `bill.py` checks, prices, priced bill copy | done on mock J-002: 5 mapped (3 sure, 2 likely), 1 unmapped (provisional sum, question); net £36,437.54, price delta 0.0%, 5/0/0 matched/missed/extra, rate delta 0.0%; not blind (blind run: W2.10); ADR 0012 waits for Florin's review |
 | W2.8 Direction 2: ERPNext agent prices the mock jobs, quotation read back (`erpnext_read.py`), scored | done live on the trial site: draft quotations SAL-QTN-2026-00002/3/4; price delta J-002 +0.05%, J-003 -0.75%, J-004 -5.15%; 5/0/0 matched/missed/extra each; rate delta 0.03%; ADR 0013 waits for Florin's review |
+| W2.10 Blind case B mapping test: `evals/mock.v2.json` (J-005..J-007, 23 items), answer key, fresh headless reader following `map_bill.v1` | done: 23 of 23 mapped as the key, 0 wrong, all 7 traps caught; price delta J-005 -12.6%, J-006 -30.9%, J-007 -0.4% (the gap is items rightly left unmapped); small and one-model (P46) |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -87,7 +88,7 @@ library system with a confidence and reason, or unmapped with a question. `bill.
 systems exist, units agree, no qty means unmapped), applies it to the request, prices with the engine and writes a
 priced copy of the bill (bill order, every row kept, unpriced rows flagged; inputs never written). J-002 mapped by
 Claude following the prompt (`evals/mappings/J-002.mock.v1.json`): same systems as the W2.4 hand mapping; net
-£36,437.54, price delta 0.0%, no missed or extra lines, rate delta 0.0%. Not a blind test (P41). Proposed ADR 0012.
+£36,437.54, price delta 0.0%, no missed or extra lines, rate delta 0.0%. Not a blind test (see W2.10). Proposed ADR 0012.
 Shortcuts P40-P42. [Priced bill](../architecture/design/priced-bill.md).
 
 W2.8 (8 Dec 2026): direction 2 on the live ERPNext v16 trial site. Claude, logged in by REST as the mock estimator,
@@ -99,4 +100,13 @@ rounding: ERPNext rounds each BOM row to the penny, which moves 4 of 9 rates by 
 prelims; not held: packs, labour hours per grade, confidence, questions. Proposed ADR 0013. Shortcuts P43-P45.
 [Direction 2](../architecture/design/direction2.md).
 
-Next: Florin reviews ADRs 0002-0013; the firm's first past job (Q7); a blind mock run for directions 2 and 3 (P41, P44).
+W2.10 (8 Dec 2026): blind case B mapping test. A setter wrote three new made-up bills (`evals/mock.v2.json`, J-005
+to J-007, 23 items in main contractors' own wording, with traps: unit mismatches, no-system items, close-but-different
+build-ups, provisional sums) and an answer key (`evals/answers/case-b-key.v1.json`). A fresh headless Claude Code
+session, given only prompt `map_bill.v1`, the library and copies of the bills with no answer, wrote the mappings
+(`evals/mappings/J-00x.blind.v1.json`); all passed `bill.py --check` first time. 23 of 23 as the key, 0 wrong, every
+trap caught; 3 confidences differ, all more cautious. Price delta vs the made-up sent: J-005 -12.6%, J-006 -30.9%,
+J-007 -0.4%; the gap is items rightly left unpriced (14-36% of sent line value), which the estimator prices. No prompt
+change needed. Small, one-model test (P46). [Blind test](../architecture/design/priced-bill.md#blind-test).
+
+Next: Florin reviews ADRs 0002-0013; the firm's first past job (Q7); a blind mock run for direction 2 (P44).

@@ -161,7 +161,15 @@ totals and document hashes are invented (the hashes are of the text `mock file: 
 - The firm's measure differs from our take-off on purpose (J-003 partitions and ceiling, J-004 lining), so a draft
   priced from the request shows a known price and quantity delta. Tests score each sent estimate against itself
   (all zero) and against perturbed copies with known numbers.
-- Versioned, never edited: a change is `mock.v2.json` (sha256 in `evals/MANIFEST.json`).
+- Versioned, never edited: a change is a new version file (sha256 in `evals/MANIFEST.json`).
+
+`evals/mock.v2.json` (W2.10): three more case B jobs only (J-005 retail unit, J-006 office Level 4, J-007 clinic;
+23 bill items), for the [blind mapping test](priced-bill.md#blind-test). Each request is the bill as the main
+contractor sent it: `mapping` and `unpriced` are empty, so `check_job` checks it with
+`check_request(..., mapped=False)`. The made-up sent estimates price some items by hand, with no system. The answer
+key is a separate file, `evals/answers/case-b-key.v1.json`, scored by
+`src/builders_estimate/evals.py:compare_to_key`.
+`python3 -m builders_estimate.evals evals/mock.v2.json` checks it.
 
 ## Where in the code
 
@@ -174,7 +182,8 @@ totals and document hashes are invented (the hashes are of the text `mock file: 
 - Sheet: `src/builders_estimate/sheet.py:table`, `src/builders_estimate/sheet.py:summary_cells`,
   `src/builders_estimate/sheet.py:markdown`, `src/builders_estimate/sheet.py:csv_text`.
 - Mock jobs: `src/builders_estimate/evals.py:load_mock`, `src/builders_estimate/evals.py:check_job`,
-  `src/builders_estimate/evals.py:check_mock`, `src/builders_estimate/evals.py:main`; data in `evals/mock.v1.json`.
+  `src/builders_estimate/evals.py:check_mock`, `src/builders_estimate/evals.py:compare_to_key`,
+  `src/builders_estimate/evals.py:main`; data in `evals/mock.v1.json`, `evals/mock.v2.json`.
 - Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`, `tests/test_eval_mock.py`; made-up fixtures in
   `tests/eval_fixtures.py`.
 
