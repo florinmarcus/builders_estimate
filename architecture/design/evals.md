@@ -3,7 +3,8 @@
 How we pick the best of the three directions: each one prices the firm's past jobs, and we compare its draft with
 what the firm's own estimators sent. Same jobs, same scores, for all
 ([ADR 0003](../../decisions/0003-evaluation-first.md)). The harness (file checks, scorer, score sheet) is built
-(W2.3, [below](#harness)); mock jobs come in W2.4; real jobs wait for the first pack (Q7).
+(W2.3, [below](#harness)); three mock jobs are in `evals/mock.v1.json` ([below](#mock-jobs), W2.4); real jobs wait
+for the first pack (Q7).
 
 ```mermaid
 flowchart LR
@@ -140,7 +141,27 @@ flowchart LR
   mapped item has a line.
 - **Run**: `python3 -m builders_estimate.schema FILE.json ...` checks files;
   `python3 -m builders_estimate.score OURS.json SENT.json [--matches M.json] [--split S] [--csv]` prints a sheet
-  row. Both exit 1 on a problem. Mock jobs to run it on: W2.4.
+  row. Both exit 1 on a problem. `python3 -m builders_estimate.evals` checks the mock jobs file.
+
+## Mock jobs
+
+`evals/mock.v1.json` (W2.4): made-up jobs, one per case, each in full: the request, the estimate the firm "sent"
+(made up) and, for cases A and C, the matching table `{"request item ref": "sent line ref"}`. Systems, rates,
+totals and document hashes are invented (the hashes are of the text `mock file: <name>`; no file exists).
+
+| Job | Case | What (made up) | Items | Sent lines | Sent net |
+|---|---|---|---|---|---|
+| J-002 | B | office fit-out, Level 2: the ERP trial job as a bill (`trial/estimate_model.py` rates) | 6 bill items, 1 provisional sum unpriced | 5, by bill item no. | £36,437.54 (mock) |
+| J-003 | A | clinic fit-out: drawings and spec; our take-off `T-001`.. | 6, 1 unpriced (no qty) | 5, firm's own refs `E-01`.., all via the table | £20,979.32 (mock) |
+| J-004 | C | retail unit: main contractor's schedule of works | 6 schedule lines, 2 unpriced; 1 take-off line for a line with no qty | 5, schedule refs; `T-001` via the table | £9,589.53 (mock) |
+
+- `check_mock` runs every request and sent estimate through the [harness](#harness) checks, then: job id and case
+  agree; case B has no table and its sent lines price request items; a table's keys are request items and its
+  values sent lines, one to one.
+- The firm's measure differs from our take-off on purpose (J-003 partitions and ceiling, J-004 lining), so a draft
+  priced from the request shows a known price and quantity delta. Tests score each sent estimate against itself
+  (all zero) and against perturbed copies with known numbers.
+- Versioned, never edited: a change is `mock.v2.json` (sha256 in `evals/MANIFEST.json`).
 
 ## Where in the code
 
@@ -152,11 +173,14 @@ flowchart LR
   `src/builders_estimate/score.py:main`.
 - Sheet: `src/builders_estimate/sheet.py:table`, `src/builders_estimate/sheet.py:summary_cells`,
   `src/builders_estimate/sheet.py:markdown`, `src/builders_estimate/sheet.py:csv_text`.
-- Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`; made-up fixtures in `tests/eval_fixtures.py`.
+- Mock jobs: `src/builders_estimate/evals.py:load_mock`, `src/builders_estimate/evals.py:check_job`,
+  `src/builders_estimate/evals.py:check_mock`, `src/builders_estimate/evals.py:main`; data in `evals/mock.v1.json`.
+- Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`, `tests/test_eval_mock.py`; made-up fixtures in
+  `tests/eval_fixtures.py`.
 
 ## Open points
 
-P16, P17, P18, P20, P21, P22, P25, P33. Questions Q11, Q12, Q13, Q15, Q19.
+P16, P17, P18, P20, P21, P22, P25, P33, P34, P35. Questions Q11, Q12, Q13, Q15, Q19.
 
 ## Decisions
 

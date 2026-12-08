@@ -1,7 +1,7 @@
 # Evals
 
 Labelled cases that score the estimating code: before and after any rule change, keep a change only if it is no
-worse. No eval data yet: mock jobs come in W2.4. The harness that checks and scores them is built (W2.3):
+worse. Mock jobs only so far: `mock.v1.json` (W2.4), one per case A, B, C, all made up. The harness that checks and scores them is built (W2.3):
 `python3 -m builders_estimate.schema FILE.json` and `python3 -m builders_estimate.score OURS.json SENT.json`
 ([evals design](../architecture/design/evals.md#harness)).
 
@@ -28,4 +28,4 @@ flowchart LR
 
 | File | What | Source |
 |---|---|---|
-| (none yet) | | |
+| `mock.v1.json` | 3 made-up jobs in full: J-002 (case B), J-003 (A), J-004 (C); request, made-up "sent" estimate, matching table; check with `python3 -m builders_estimate.evals` | made up (W2.4); rates, systems and totals are invented, not any firm's prices |

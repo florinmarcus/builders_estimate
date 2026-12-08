@@ -1,6 +1,7 @@
 # Status
 
-8 Dec 2026. Eval harness built (W2.3) on made-up test fixtures; discovery written (W2.2). No real job yet.
+8 Dec 2026. Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
+discovery written (W2.2). No real job yet.
 
 | Item | State |
 |---|---|
@@ -12,6 +13,7 @@
 | W2.1 Tooling port from planning-harvest | done |
 | W2.2 Discovery: architecture and specs | done, waiting for Florin's review of ADRs 0003-0009 |
 | W2.3 Eval harness: request/estimate schemas v1, checks, scorer, score sheet | done on test fixtures; ADR 0010 waits for Florin's review |
+| W2.4 Mock eval jobs: J-002 (B), J-003 (A), J-004 (C) in `evals/mock.v1.json` | done; all pass the harness checks |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -58,6 +60,12 @@ W2.3 (8 Dec 2026): eval harness in `src/builders_estimate/`. `request.json` and 
 checked by our own plain code (shape, units, numbers >= 0, unique refs, every item mapped or unpriced, sums within a
 penny). The scorer gives price delta, missed and extra lines (count, % of sent lines' value), rate and qty delta
 (medians); the score sheet holds % and counts only, never £. Proposed ADR 0010 fixes the definitions. Scores so far
-are on test fixtures only (P16, P32).
+are on test fixtures only (P16).
 
-Next: Florin reviews ADRs 0002-0010; W2.4 mock jobs through the harness; the firm's first past job (Q7).
+W2.4 (8 Dec 2026): `evals/mock.v1.json` holds three made-up jobs in full, one per case: J-002 (B, the ERP trial job
+as a bill, net £36,437.54 mock), J-003 (A, our take-off), J-004 (C, a main contractor's schedule). Each has a
+request, a made-up "sent" estimate and, for A and C, a matching table; all pass the harness checks
+(`python3 -m builders_estimate.evals`). Tests score each sent estimate against itself and perturbed copies.
+Shortcuts P34, P35.
+
+Next: Florin reviews ADRs 0002-0010; the firm's first past job (Q7); W2.6 engine.

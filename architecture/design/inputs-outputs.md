@@ -51,7 +51,8 @@ flowchart LR
 
 One file per price request, the same for A, B and C ([ADR 0007](../../decisions/0007-one-internal-form-for-all-input-cases.md)).
 Claude fills it; plain code checks it (units, totals, every item mapped or flagged). Schema v1:
-`src/builders_estimate/schemas/request.v1.json`; checks: [evals](evals.md#harness) (W2.3).
+`src/builders_estimate/schemas/request.v1.json`; checks: [evals](evals.md#harness) (W2.3). One made-up example per
+case is in `evals/mock.v1.json` ([mock jobs](evals.md#mock-jobs), W2.4).
 
 | Part | Holds |
 |---|---|

@@ -117,7 +117,7 @@
     },
     {
      "level": 2,
-     "line": 42,
+     "line": 44,
      "text": "`trial/`"
     }
    ],
@@ -303,62 +303,70 @@
     },
     {
      "level": 2,
-     "line": 28,
+     "line": 29,
      "text": "Datasets"
     },
     {
      "level": 2,
-     "line": 49,
+     "line": 50,
      "text": "Two phases per option"
     },
     {
      "level": 2,
-     "line": 56,
+     "line": 57,
      "text": "Scores per job"
     },
     {
      "level": 2,
-     "line": 80,
+     "line": 81,
      "text": "Commercial tools, scored by hand"
     },
     {
      "level": 2,
-     "line": 95,
+     "line": 96,
      "text": "Few jobs: comparison, not statistics"
     },
     {
      "level": 2,
-     "line": 102,
+     "line": 103,
      "text": "Score sheet"
     },
     {
      "level": 2,
-     "line": 116,
+     "line": 117,
      "text": "Harness"
     },
     {
      "level": 2,
-     "line": 145,
+     "line": 146,
+     "text": "Mock jobs"
+    },
+    {
+     "level": 2,
+     "line": 166,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 157,
+     "line": 181,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 161,
+     "line": 185,
      "text": "Decisions"
     }
    ],
    "modules": [
+    "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
     "tests/eval_fixtures.py",
+    "tests/test_eval_mock.py",
     "tests/test_eval_schema.py",
-    "tests/test_eval_score.py"
+    "tests/test_eval_score.py",
+    "trial/estimate_model.py"
    ],
    "refs": [
     [
@@ -420,6 +428,22 @@
     [
      "src/builders_estimate/sheet.py",
      "csv_text"
+    ],
+    [
+     "src/builders_estimate/evals.py",
+     "load_mock"
+    ],
+    [
+     "src/builders_estimate/evals.py",
+     "check_job"
+    ],
+    [
+     "src/builders_estimate/evals.py",
+     "check_mock"
+    ],
+    [
+     "src/builders_estimate/evals.py",
+     "main"
     ]
    ],
    "title": "Evals"
@@ -458,12 +482,12 @@
     },
     {
      "level": 2,
-     "line": 64,
+     "line": 65,
      "text": "Output: `estimate.json`, then files"
     },
     {
      "level": 2,
-     "line": 86,
+     "line": 87,
      "text": "Open points"
     }
    ],
@@ -1013,6 +1037,7 @@
     }
    ],
    "modules": [
+    "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
@@ -2835,7 +2860,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "4696d6c974ceadf8",
+ "fingerprint": "b04da234983e0e04",
  "flows": [
   {
    "code": "tools/",
@@ -2862,6 +2887,10 @@
    "doc": "architecture/design/evals.md"
   },
   {
+   "code": "src/builders_estimate/evals.py",
+   "doc": "architecture/design/evals.md"
+  },
+  {
    "code": "src/",
    "doc": "architecture/design/loop.md"
   }
@@ -2871,6 +2900,40 @@
    "defs": [],
    "doc": "builders_estimate: pricing for UK building firms, from a draft take-off to a draft estimate and quot",
    "lines": 5
+  },
+  "src/builders_estimate/evals.py": {
+   "defs": [
+    {
+     "doc": "Read a mock.vN.json file (numbers as Decimal). Check it with check_mock before use.",
+     "end": 24,
+     "kind": "def",
+     "line": 22,
+     "name": "load_mock"
+    },
+    {
+     "doc": "One mock job: request and sent pass their checks; id and case agree; the matching table resolves.",
+     "end": 57,
+     "kind": "def",
+     "line": 27,
+     "name": "check_job"
+    },
+    {
+     "doc": "The whole file: schema field, a note, unique job ids, every job checked.",
+     "end": 72,
+     "kind": "def",
+     "line": 60,
+     "name": "check_mock"
+    },
+    {
+     "doc": "",
+     "end": 85,
+     "kind": "def",
+     "line": 75,
+     "name": "main"
+    }
+   ],
+   "doc": "Load and check the mock eval jobs, evals/mock.vN.json (W2.4). Plain code, standard library only, no ",
+   "lines": 89
   },
   "src/builders_estimate/schema.py": {
    "defs": [
@@ -5216,6 +5279,72 @@
    ],
    "uses": [
     "trial/erpnext_estimate.py",
+    "trial/estimate_model.py"
+   ]
+  },
+  "tests/test_eval_mock.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 58,
+     "kind": "def",
+     "line": 50,
+     "name": "test_file_checks_and_one_job_per_case"
+    },
+    {
+     "doc": "",
+     "end": 64,
+     "kind": "def",
+     "line": 61,
+     "name": "test_ids_do_not_clash_with_fixtures_or_trials"
+    },
+    {
+     "doc": "",
+     "end": 74,
+     "kind": "def",
+     "line": 67,
+     "name": "test_j002_is_the_erp_trial_job"
+    },
+    {
+     "doc": "",
+     "end": 84,
+     "kind": "def",
+     "line": 78,
+     "name": "test_sent_against_itself_is_perfect"
+    },
+    {
+     "doc": "",
+     "end": 108,
+     "kind": "def",
+     "line": 87,
+     "name": "test_j002_perturbed_known_numbers"
+    },
+    {
+     "doc": "",
+     "end": 123,
+     "kind": "def",
+     "line": 111,
+     "name": "test_j003_case_a_needs_the_matching_table"
+    },
+    {
+     "doc": "",
+     "end": 134,
+     "kind": "def",
+     "line": 126,
+     "name": "test_j004_case_c_table_and_same_ref"
+    },
+    {
+     "doc": "",
+     "end": 148,
+     "kind": "def",
+     "line": 137,
+     "name": "test_check_mock_finds_problems"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
     "trial/estimate_model.py"
    ]
   },

@@ -3,7 +3,7 @@
 The core things an estimate is made of. They are the fields of `request.json` and `estimate.json`
 ([inputs and outputs](inputs-outputs.md)), fixed for the first time in the v1 schemas (W2.3, below), and later of
 the system library (planned). Mock examples only; the mock
-job J-002 is in `trial/estimate_model.py`.
+job J-002 is in `trial/estimate_model.py`, and as a case B request in `evals/mock.v1.json`.
 
 ```mermaid
 erDiagram

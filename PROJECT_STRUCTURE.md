@@ -18,10 +18,12 @@ research/              tools, ERPs, estimating practice; every price and claim w
 knowledge/             how-to notes per trialled tool (erpnext/, oce/, bidwright/) and a glossary
 trial/                 ERP and estimating-tool trial scripts (mock data only); out/ is local and git-ignored
 src/builders_estimate/ the product code: eval harness (schema.py checks request.json and estimate.json against
-                       schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet);
+                       schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet;
+                       evals.py checks the mock jobs file);
                        pricing engine planned
 tests/                 pytest: the repo tools, the trial scripts, later the product
-evals/                 labelled cases (mock or public only), versioned name.vN.json, MANIFEST.json with hashes;
+evals/                 labelled cases (mock or public only), versioned name.vN.json (mock.v1.json: 3 made-up jobs), MANIFEST.json
+                       with hashes;
                        results/doccheck.jsonl is local and git-ignored
 process/               one JSON line per push attempt, a file per session (tools/gates.py); .spool/ is local
 sessions/              schema.v1.json for each session's open threads (sessions/<role>.json, tools/threads.py)
