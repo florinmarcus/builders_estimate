@@ -1,0 +1,50 @@
+# Project structure
+
+One line per folder and main module. How they fit together: [architecture](architecture/ARCHITECTURE.md).
+Where a topic lives: `python3 tools/where.py <topic>`.
+
+```
+AGENTS.md              purpose, rules, links (CLAUDE.md imports it)
+PROJECT_STRUCTURE.md   this file
+README.md              one-paragraph summary for visitors
+architecture/          ARCHITECTURE.md (context, layers), flows.md (flow map: which doc covers which code),
+                       workspace.dsl (C4 model), design/ (one doc per flow), index.json (doc <-> code map, built),
+                       img/ (phone PNGs of each doc's first Mermaid block, hashes in img/diagrams.sha256;
+                       img/trial/ holds trial screenshots)
+decisions/             ADRs, numbered, never rewritten once accepted
+requirements/          status, work plan (item IDs), parking lot (shortcuts with IDs), questions for the firm,
+                       trial results
+research/              tools, ERPs, estimating practice; every price and claim with a source and the date seen
+knowledge/             how-to notes per trialled tool (erpnext/, oce/, bidwright/) and a glossary
+trial/                 ERP and estimating-tool trial scripts (mock data only); out/ is local and git-ignored
+src/builders_estimate/ the product code: package skeleton only, no logic yet (pricing engine, planned)
+tests/                 pytest: the repo tools, the trial scripts, later the product
+evals/                 labelled cases (mock or public only), versioned name.vN.json, MANIFEST.json with hashes;
+                       results/doccheck.jsonl is local and git-ignored
+process/               one JSON line per push attempt, a file per session (tools/gates.py); .spool/ is local
+sessions/              schema.v1.json for each session's open threads (sessions/<role>.json, tools/threads.py)
+.github/workflows/     ci.yml: on each push, pytest, the diagram and index checks, the doc drift warning, shellcheck
+.claude/settings.json  repo hooks for every Claude Code session: tools/gates.py on git commit and git push;
+                       tools/threads.py around compaction
+pyproject.toml         the one list of Python dependencies; uv.lock pins versions and hashes; .python-version
+tools/                 gates.py: the hard gates (commit message, push checks, CI doc drift warning),
+                       one process line per push attempt in process/<session>.jsonl;
+                       index.py builds architecture/index.json and checks it; where.py asks it; next_id.py;
+                       render_diagrams.py: phone PNGs from each doc's first Mermaid block (mermaid/config.json);
+                       threads.py: a session's open threads, shown by the compaction hooks;
+                       doccheck.py: the advisory model check on push, prompt doccheck_prompt.v1.md;
+                       process_stats.py: the push-attempt summary across sessions;
+                       nav_stats.py: counts from local Claude Code transcripts, no text
+```
+
+## `trial/`
+
+| Module | One line |
+|---|---|
+| `erpnext_aws.py` | Shared AWS trial server: ERPNext, OpenConstructionERP, Bidwright (launch, teardown) |
+| `erpnext_users.py`, `erpnext_estimate.py`, `erpnext_scenario.py` | ERPNext mock company, users, the sample estimate and the won-bid path |
+| `estimate_model.py` | The sample fit-out estimate as plain data and plain sums (made-up rates) |
+| `odoo_rpc.py`, `odoo_company.py`, `odoo_scenario.py`, `odoo_setup.sh` | Odoo Community trial: RPC helper, mock company, scenario, set-up |
+| `oce_users.py` | OpenConstructionERP mock users and mock job |
+| `bidwright_users.py`, `bidwright_bid.py` | Bidwright mock users, rate library and bid |
+| `screenshots.py` | Screenshots of the mock trial records into `architecture/img/trial/` |

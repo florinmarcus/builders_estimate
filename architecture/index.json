@@ -39,6 +39,7 @@
  },
  "docs": {
   "AGENTS.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -52,39 +53,80 @@
     },
     {
      "level": 2,
-     "line": 22,
+     "line": 23,
      "text": "Rules"
     },
     {
      "level": 2,
-     "line": 39,
+     "line": 40,
      "text": "How to do a work item"
     },
     {
      "level": 2,
-     "line": 47,
+     "line": 48,
      "text": "Definition of done"
     },
     {
      "level": 2,
-     "line": 55,
+     "line": 56,
      "text": "Branches"
     },
     {
      "level": 2,
-     "line": 59,
+     "line": 60,
      "text": "Commands"
+    },
+    {
+     "level": 1,
+     "line": 78,
+     "text": "Compact instructions"
     }
+   ],
+   "modules": [
+    "tools/doccheck.py",
+    "tools/gates.py",
+    "tools/index.py",
+    "tools/nav_stats.py",
+    "tools/next_id.py",
+    "tools/process_stats.py",
+    "tools/render_diagrams.py",
+    "tools/threads.py",
+    "tools/where.py"
    ],
    "refs": [],
    "title": "builders_estimate"
   },
   "CLAUDE.md": {
+   "adrs": [],
    "headings": [],
+   "modules": [],
    "refs": [],
    "title": "CLAUDE"
   },
+  "PROJECT_STRUCTURE.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Project structure"
+    },
+    {
+     "level": 2,
+     "line": 40,
+     "text": "`trial/`"
+    }
+   ],
+   "modules": [
+    "tools/gates.py",
+    "tools/threads.py",
+    "tools/where.py"
+   ],
+   "refs": [],
+   "title": "Project structure"
+  },
   "README.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -92,10 +134,15 @@
      "text": "builders_estimate"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "builders_estimate"
   },
   "architecture/ARCHITECTURE.md": {
+   "adrs": [
+    "0003",
+    "0007"
+   ],
    "headings": [
     {
      "level": 1,
@@ -128,10 +175,21 @@
      "text": "Flows"
     }
    ],
+   "modules": [
+    "tools/index.py",
+    "tools/next_id.py",
+    "tools/where.py"
+   ],
    "refs": [],
    "title": "Architecture"
   },
   "architecture/design/constraints.md": {
+   "adrs": [
+    "0001",
+    "0002",
+    "0005",
+    "0009"
+   ],
    "headings": [
     {
      "level": 1,
@@ -144,10 +202,15 @@
      "text": "Open points"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Constraints"
   },
   "architecture/design/data-model.md": {
+   "adrs": [
+    "0007",
+    "0008"
+   ],
    "headings": [
     {
      "level": 1,
@@ -174,6 +237,9 @@
      "line": 66,
      "text": "Decisions"
     }
+   ],
+   "modules": [
+    "trial/estimate_model.py"
    ],
    "refs": [
     [
@@ -204,6 +270,11 @@
    "title": "Data model"
   },
   "architecture/design/evals.md": {
+   "adrs": [
+    "0003",
+    "0004",
+    "0005"
+   ],
    "headings": [
     {
      "level": 1,
@@ -251,10 +322,16 @@
      "text": "Decisions"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Evals"
   },
   "architecture/design/inputs-outputs.md": {
+   "adrs": [
+    "0006",
+    "0007",
+    "0009"
+   ],
    "headings": [
     {
      "level": 1,
@@ -292,31 +369,61 @@
      "text": "Open points"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Inputs and outputs"
   },
   "architecture/design/loop.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
      "line": 1,
-     "text": "Loop: hooks and checks"
+     "text": "Loop: hooks, gates and repo tools"
     },
     {
      "level": 2,
-     "line": 16,
-     "text": "Checks"
+     "line": 25,
+     "text": "The gates"
     },
     {
      "level": 2,
-     "line": 23,
-     "text": "Where the hooks run"
+     "line": 64,
+     "text": "Advisory doc check"
     },
     {
      "level": 2,
-     "line": 30,
+     "line": 74,
+     "text": "Session threads and compaction"
+    },
+    {
+     "level": 2,
+     "line": 82,
+     "text": "Finding your way"
+    },
+    {
+     "level": 2,
+     "line": 93,
      "text": "Where in the code"
     }
+   ],
+   "modules": [
+    "tests/test_doccheck.py",
+    "tests/test_evals_manifest.py",
+    "tests/test_gates.py",
+    "tests/test_nav_stats.py",
+    "tests/test_render_diagrams.py",
+    "tests/test_threads.py",
+    "tests/test_tools.py",
+    "tools/doccheck.py",
+    "tools/gates.py",
+    "tools/index.py",
+    "tools/nav_stats.py",
+    "tools/next_id.py",
+    "tools/process_stats.py",
+    "tools/render_diagrams.py",
+    "tools/threads.py",
+    "tools/where.py"
    ],
    "refs": [
     [
@@ -325,11 +432,31 @@
     ],
     [
      "tools/gates.py",
-     "commit_ok"
+     "message_ok"
     ],
     [
      "tools/gates.py",
-     "push_checks"
+     "commit_message"
+    ],
+    [
+     "tools/gates.py",
+     "run_checks"
+    ],
+    [
+     "tools/gates.py",
+     "dirty"
+    ],
+    [
+     "tools/gates.py",
+     "threads_check"
+    ],
+    [
+     "tools/gates.py",
+     "flush_spool"
+    ],
+    [
+     "tools/gates.py",
+     "drift"
     ],
     [
      "tools/gates.py",
@@ -348,13 +475,69 @@
      "find"
     ],
     [
+     "tools/where.py",
+     "file_map"
+    ],
+    [
      "tools/next_id.py",
      "next_p"
+    ],
+    [
+     "tools/next_id.py",
+     "next_w"
+    ],
+    [
+     "tools/render_diagrams.py",
+     "sources"
+    ],
+    [
+     "tools/render_diagrams.py",
+     "drifted"
+    ],
+    [
+     "tools/render_diagrams.py",
+     "render"
+    ],
+    [
+     "tools/doccheck.py",
+     "check"
+    ],
+    [
+     "tools/doccheck.py",
+     "flows_for"
+    ],
+    [
+     "tools/doccheck.py",
+     "ask"
+    ],
+    [
+     "tools/doccheck.py",
+     "parse"
+    ],
+    [
+     "tools/threads.py",
+     "check_file"
+    ],
+    [
+     "tools/threads.py",
+     "show"
+    ],
+    [
+     "tools/process_stats.py",
+     "summary"
+    ],
+    [
+     "tools/nav_stats.py",
+     "rows_for"
     ]
    ],
-   "title": "Loop: hooks and checks"
+   "title": "Loop: hooks, gates and repo tools"
   },
   "architecture/design/options.md": {
+   "adrs": [
+    "0003",
+    "0008"
+   ],
    "headings": [
     {
      "level": 1,
@@ -382,10 +565,18 @@
      "text": "Open points"
     }
    ],
+   "modules": [
+    "trial/estimate_model.py"
+   ],
    "refs": [],
    "title": "Options: the three directions"
   },
   "architecture/design/process.md": {
+   "adrs": [
+    "0003",
+    "0006",
+    "0008"
+   ],
    "headings": [
     {
      "level": 1,
@@ -408,10 +599,12 @@
      "text": "Decisions"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Business process: price request to job budget"
   },
   "architecture/design/trial.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -463,6 +656,22 @@
      "line": 171,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
+   ],
+   "modules": [
+    "tests/test_erpnext_estimate.py",
+    "trial/bidwright_bid.py",
+    "trial/bidwright_users.py",
+    "trial/erpnext_aws.py",
+    "trial/erpnext_estimate.py",
+    "trial/erpnext_scenario.py",
+    "trial/erpnext_users.py",
+    "trial/estimate_model.py",
+    "trial/oce_users.py",
+    "trial/odoo_company.py",
+    "trial/odoo_rpc.py",
+    "trial/odoo_scenario.py",
+    "trial/odoo_setup.sh",
+    "trial/screenshots.py"
    ],
    "refs": [
     [
@@ -697,6 +906,7 @@
    "title": "ERP trial: ERPNext and Odoo Community (W1.1)"
   },
   "architecture/flows.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -704,10 +914,14 @@
      "text": "Flow map"
     }
    ],
+   "modules": [
+    "tools/index.py"
+   ],
    "refs": [],
    "title": "Flow map"
   },
   "decisions/0001-public-repo-generic-content.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -735,10 +949,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0001: Public repo, generic content only"
   },
   "decisions/0002-first-build-interiors-rate-build-ups.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -766,10 +982,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0002: First build: interiors rate build-ups from take-off quantities"
   },
   "decisions/0003-evaluation-first.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -797,10 +1015,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0003: Evaluation first: one harness scores all three directions"
   },
   "decisions/0004-sent-price-is-the-baseline.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -828,10 +1048,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0004: The price the firm sent is the baseline; four scores per job"
   },
   "decisions/0005-tuning-and-held-out-split.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -859,10 +1081,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0005: Tuning and held-out jobs: split by date at intake; real jobs outside git"
   },
   "decisions/0006-input-cases-and-priced-bill-first.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -890,10 +1114,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0006: Three input cases; the priced bill (case B) first"
   },
   "decisions/0007-one-internal-form-for-all-input-cases.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -921,10 +1147,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0007: One internal form for all input cases"
   },
   "decisions/0008-rate-build-up-engine-in-our-own-code.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -952,10 +1180,14 @@
      "text": "Consequences"
     }
    ],
+   "modules": [
+    "trial/estimate_model.py"
+   ],
    "refs": [],
    "title": "0008: The rate build-up engine lives in our own code (P13)"
   },
   "decisions/0009-draft-estimate-as-xlsx-with-a-json-twin.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -983,10 +1215,12 @@
      "text": "Consequences"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "0009: The draft estimate is an Excel file with a JSON twin"
   },
   "decisions/README.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -994,10 +1228,35 @@
      "text": "Decisions"
     }
    ],
+   "modules": [
+    "tools/next_id.py"
+   ],
    "refs": [],
    "title": "Decisions"
   },
+  "evals/README.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Evals"
+    },
+    {
+     "level": 2,
+     "line": 15,
+     "text": "Rules"
+    }
+   ],
+   "modules": [
+    "tests/test_evals_manifest.py",
+    "tools/doccheck.py"
+   ],
+   "refs": [],
+   "title": "Evals"
+  },
   "knowledge/bidwright/README.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1005,10 +1264,15 @@
      "text": "Bidwright trial site"
     }
    ],
+   "modules": [
+    "trial/bidwright_bid.py",
+    "trial/bidwright_users.py"
+   ],
    "refs": [],
    "title": "Bidwright trial site"
   },
   "knowledge/bidwright/guide.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1061,6 +1325,10 @@
      "text": "The mock bid (J-002)"
     }
    ],
+   "modules": [
+    "trial/bidwright_bid.py",
+    "trial/bidwright_users.py"
+   ],
    "refs": [
     [
      "trial/bidwright_users.py",
@@ -1078,6 +1346,7 @@
    "title": "Bidwright trial: role guide and click paths (W1.12)"
   },
   "knowledge/erpnext/README.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1110,10 +1379,15 @@
      "text": "Top gaps"
     }
    ],
+   "modules": [
+    "tests/test_erpnext_estimate.py",
+    "trial/erpnext_estimate.py"
+   ],
    "refs": [],
    "title": "ERPNext v16 for fit-out estimating: what we learnt (W1.8)"
   },
   "knowledge/erpnext/guide.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1166,10 +1440,14 @@
      "text": "Role changes made for this guide (5 Dec 2026)"
     }
    ],
+   "modules": [
+    "trial/erpnext_users.py"
+   ],
    "refs": [],
    "title": "ERPNext v16 role guide: click paths for the J-002 sample job (W1.10)"
   },
   "knowledge/glossary.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1622,6 +1900,9 @@
      "text": "Where each word lives in ERPNext (quick map)"
     }
    ],
+   "modules": [
+    "trial/estimate_model.py"
+   ],
    "refs": [
     [
      "trial/estimate_model.py",
@@ -1631,6 +1912,7 @@
    "title": "Construction glossary for a non-expert (W1.13)"
   },
   "knowledge/oce/README.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1638,10 +1920,15 @@
      "text": "OpenConstructionERP (OCE) trial"
     }
    ],
+   "modules": [
+    "trial/erpnext_aws.py",
+    "trial/oce_users.py"
+   ],
    "refs": [],
    "title": "OpenConstructionERP (OCE) trial"
   },
   "knowledge/oce/guide.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1749,10 +2036,16 @@
      "text": "Notes for us"
     }
    ],
+   "modules": [
+    "trial/oce_users.py"
+   ],
    "refs": [],
    "title": "OpenConstructionERP (OCE): role guide with click paths"
   },
   "requirements/parking-lot.md": {
+   "adrs": [
+    "0008"
+   ],
    "headings": [
     {
      "level": 1,
@@ -1760,10 +2053,18 @@
      "text": "Parking lot"
     }
    ],
+   "modules": [
+    "tools/doccheck.py",
+    "tools/index.py",
+    "tools/next_id.py",
+    "trial/erpnext_aws.py",
+    "trial/estimate_model.py"
+   ],
    "refs": [],
    "title": "Parking lot"
   },
   "requirements/questions-for-firm.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1771,10 +2072,12 @@
      "text": "Questions for the firm"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Questions for the firm"
   },
   "requirements/status.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1782,10 +2085,12 @@
      "text": "Status"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Status"
   },
   "requirements/trial-results.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1818,10 +2123,12 @@
      "text": "Sources"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "ERP trial results (W1.1)"
   },
   "requirements/workplan.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1829,10 +2136,12 @@
      "text": "Work plan"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Work plan"
   },
   "research/README.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1840,10 +2149,12 @@
      "text": "Research"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Research"
   },
   "research/erp-comparison.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1906,10 +2217,12 @@
      "text": "Sources"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "ERPNext vs Odoo for a UK fit-out specialist subcontractor"
   },
   "research/estimating-tools.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -1982,10 +2295,12 @@
      "text": "Sources (all seen 4 Dec 2026)"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Estimating and bidding after the take-off: research"
   },
   "research/interiors-tools-landscape.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -2068,10 +2383,12 @@
      "text": "Sources (all seen 4 Dec 2026)"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Interiors tools landscape: quantities to materials, AI estimating, open ERPs with AI"
   },
   "research/oss-study-erpnext.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -2174,10 +2491,14 @@
      "text": "Sources"
     }
    ],
+   "modules": [
+    "tools/__init__.py"
+   ],
    "refs": [],
    "title": "Open-source ERPNext pieces: how they work (W1.6)"
   },
   "research/oss-study-estimating.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -2295,10 +2616,12 @@
      "text": "Sources"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "How two open-source estimating projects work: Bidwright and OpenConstructionERP"
   },
   "research/trials-and-anthropic-lists.md": {
+   "adrs": [],
    "headings": [
     {
      "level": 1,
@@ -2366,11 +2689,19 @@
      "text": "Sources (all seen 4 Dec 2026)"
     }
    ],
+   "modules": [],
    "refs": [],
    "title": "Trials for every product we know, and Anthropic's own lists"
+  },
+  "tools/doccheck_prompt.v1.md": {
+   "adrs": [],
+   "headings": [],
+   "modules": [],
+   "refs": [],
+   "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "d0af344b4a48acbe",
+ "fingerprint": "44bf5fbdf318a294",
  "flows": [
   {
    "code": "tools/",
@@ -2383,196 +2714,743 @@
   {
    "code": "trial/",
    "doc": "architecture/design/trial.md"
+  },
+  {
+   "code": "src/",
+   "doc": "architecture/design/loop.md"
   }
  ],
  "modules": {
-  "tools/gates.py": {
-   "defs": [
-    {
-     "doc": "A commit message starts with an item ID: `W1.2: `, `P7: ` or `ADR 0003: ` (merges pass).",
-     "end": 26,
-     "kind": "def",
-     "line": 23,
-     "name": "commit_ok"
-    },
-    {
-     "doc": "Problems that block a push: failing tests, a broken doc <-> code index.",
-     "end": 39,
-     "kind": "def",
-     "line": 29,
-     "name": "push_checks"
-    },
-    {
-     "doc": "The -m message of a `git commit` command, or None when there is no -m.",
-     "end": 53,
-     "kind": "def",
-     "line": 42,
-     "name": "_message"
-    },
-    {
-     "doc": "Decide a Bash tool call. Returns (exit code, reason).",
-     "end": 68,
-     "kind": "def",
-     "line": 56,
-     "name": "hook"
-    },
-    {
-     "doc": "Write git hooks that call these checks (for clones outside Claude Code).",
-     "end": 79,
-     "kind": "def",
-     "line": 71,
-     "name": "install"
-    },
-    {
-     "doc": "",
-     "end": 107,
-     "kind": "def",
-     "line": 82,
-     "name": "main"
-    }
-   ],
-   "doc": "Gates: the item-ID rule on commits, and tests + index check on pushes."
+  "src/builders_estimate/__init__.py": {
+   "defs": [],
+   "doc": "builders_estimate: pricing for UK building firms, from a draft take-off to a draft estimate and quot",
+   "lines": 5
   },
-  "tools/index.py": {
+  "tools/doccheck.py": {
    "defs": [
     {
-     "doc": "Files the map is built from: Python and Markdown that git tracks or has staged (so another session's",
-     "end": 36,
+     "doc": "",
+     "end": 40,
      "kind": "def",
-     "line": 26,
-     "name": "selected"
+     "line": 38,
+     "name": "git"
     },
     {
      "doc": "",
-     "end": 44,
+     "end": 45,
      "kind": "def",
-     "line": 39,
-     "name": "fingerprint"
+     "line": 43,
+     "name": "push_range"
+    },
+    {
+     "doc": "The item ID of the range's last commit.",
+     "end": 52,
+     "kind": "def",
+     "line": 48,
+     "name": "item_id"
+    },
+    {
+     "doc": "Architecture docs naming the changed code files, most named first (a `path.py:function` ref counts d",
+     "end": 69,
+     "kind": "def",
+     "line": 55,
+     "name": "flows_for"
     },
     {
      "doc": "",
-     "end": 59,
+     "end": 74,
      "kind": "def",
-     "line": 47,
-     "name": "_module"
+     "line": 72,
+     "name": "first_mermaid"
     },
     {
      "doc": "",
-     "end": 66,
+     "end": 87,
      "kind": "def",
-     "line": 62,
-     "name": "_doc"
+     "line": 77,
+     "name": "parse"
     },
     {
-     "doc": "Rows of the flow map table: code path -> doc.",
-     "end": 75,
+     "doc": "(status, output): ok, timeout, skipped (no claude) or error.",
+     "end": 102,
      "kind": "def",
-     "line": 69,
-     "name": "flows"
+     "line": 90,
+     "name": "ask"
     },
     {
-     "doc": "",
-     "end": 96,
+     "doc": "BE_DOCCHECK_LOG if set (tests point it at a temp file), else the local log. Under pytest the local l",
+     "end": 113,
      "kind": "def",
-     "line": 78,
-     "name": "build"
-    },
-    {
-     "doc": "",
-     "end": 103,
-     "kind": "def",
-     "line": 99,
-     "name": "write"
+     "line": 105,
+     "name": "log_path"
     },
     {
      "doc": "",
-     "end": 107,
+     "end": 120,
      "kind": "def",
-     "line": 106,
-     "name": "covered"
+     "line": 116,
+     "name": "record"
     },
     {
-     "doc": "Problems, empty when all is well.",
-     "end": 135,
+     "doc": "Ask the model about each flow the range touches; log and return one entry per flow.",
+     "end": 144,
      "kind": "def",
-     "line": 110,
+     "line": 123,
      "name": "check"
     },
     {
      "doc": "",
-     "end": 147,
+     "end": 159,
      "kind": "def",
-     "line": 138,
+     "line": 147,
+     "name": "summary"
+    }
+   ],
+   "doc": "Advisory model check on push: does the changed code still match its flow diagram? Ported from planni",
+   "lines": 163
+  },
+  "tools/gates.py": {
+   "defs": [
+    {
+     "doc": "(ok, why not): the first line starts with an item ID, or is a merge, a revert or a work-plan edit.",
+     "end": 62,
+     "kind": "def",
+     "line": 56,
+     "name": "message_ok"
+    },
+    {
+     "doc": "The -m/--message text of a `git commit` command, or None when there is none to read (-F, an editor).",
+     "end": 91,
+     "kind": "def",
+     "line": 65,
+     "name": "commit_message"
+    },
+    {
+     "doc": "",
+     "end": 95,
+     "kind": "def",
+     "line": 94,
+     "name": "skipped"
+    },
+    {
+     "doc": "This Claude Code session (CLAUDE_CODE_SESSION_ID), else the machine's name; safe as a file name.",
+     "end": 101,
+     "kind": "def",
+     "line": 98,
+     "name": "session_id"
+    },
+    {
+     "doc": "BE_PROCESS_DIR if set (tests), else process/ in the repo.",
+     "end": 106,
+     "kind": "def",
+     "line": 104,
+     "name": "process_dir"
+    },
+    {
+     "doc": "Where a push attempt's line goes first: BE_PROCESS_LOG if set (tests), a temp file under pytest, els",
+     "end": 116,
+     "kind": "def",
+     "line": 109,
+     "name": "process_log"
+    },
+    {
+     "doc": "Before a commit: move the spooled lines into the tracked process/<session>.jsonl and stage it, so th",
+     "end": 136,
+     "kind": "def",
+     "line": 119,
+     "name": "flush_spool"
+    },
+    {
+     "doc": "",
+     "end": 143,
+     "kind": "def",
+     "line": 139,
+     "name": "append_process"
+    },
+    {
+     "doc": "",
+     "end": 151,
+     "kind": "def",
+     "line": 146,
+     "name": "git_out"
+    },
+    {
+     "doc": "Item IDs at the start of the commits this push sends (upstream..HEAD), merges left out.",
+     "end": 163,
+     "kind": "def",
+     "line": 154,
+     "name": "pushed_items"
+    },
+    {
+     "doc": "(triggered, why blocked or \"\"). The pushed commits' changed sessions/*.json (still present) must pas",
+     "end": 184,
+     "kind": "def",
+     "line": 166,
+     "name": "threads_check"
+    },
+    {
+     "doc": "Why the working tree is not the commit being pushed, or \"\". The checks run on the tree, so it must b",
+     "end": 200,
+     "kind": "def",
+     "line": 187,
+     "name": "dirty"
+    },
+    {
+     "doc": "The checks run in the uv environment (uv run --frozen python: exactly uv.lock) when this clone has o",
+     "end": 210,
+     "kind": "def",
+     "line": 203,
+     "name": "python_cmd"
+    },
+    {
+     "doc": "A clean tree, valid threads files, then pytest, the diagram check and the index check, within `budge",
+     "end": 260,
+     "kind": "def",
+     "line": 213,
+     "name": "run_checks"
+    },
+    {
+     "doc": "Claude Code PreToolUse. Returns (exit code, stdout, stderr).",
+     "end": 304,
+     "kind": "def",
+     "line": 263,
+     "name": "hook"
+    },
+    {
+     "doc": "",
+     "end": 311,
+     "kind": "def",
+     "line": 307,
+     "name": "_log"
+    },
+    {
+     "doc": "The hook itself failed: block a git commit or push (fail closed), let every other command through.",
+     "end": 322,
+     "kind": "def",
+     "line": 314,
+     "name": "guarded_failure"
+    },
+    {
+     "doc": "(the note for Claude, the doc check's results); the results feed the process log.",
+     "end": 335,
+     "kind": "def",
+     "line": 325,
+     "name": "_advisory"
+    },
+    {
+     "doc": "",
+     "end": 342,
+     "kind": "def",
+     "line": 340,
+     "name": "changed_files"
+    },
+    {
+     "doc": "Code file path -> docs whose text names it (index docs: `modules` paths and `refs` path:function).",
+     "end": 353,
+     "kind": "def",
+     "line": 345,
+     "name": "docs_naming"
+    },
+    {
+     "doc": "Changed code files whose docs (every architecture doc naming them) did not change. Files no doc name",
+     "end": 368,
+     "kind": "def",
+     "line": 356,
+     "name": "drift"
+    },
+    {
+     "doc": "Write git commit-msg and pre-push hooks that call these checks (clones outside Claude Code).",
+     "end": 381,
+     "kind": "def",
+     "line": 371,
+     "name": "install"
+    },
+    {
+     "doc": "",
+     "end": 424,
+     "kind": "def",
+     "line": 384,
      "name": "main"
     }
    ],
-   "doc": "Doc <-> code map (architecture/index.json) and its check. Plain code, no model."
+   "doc": "Hard gates for every work item: plain code, deterministic, fast to read. Ported from the sibling rep",
+   "lines": 428
+  },
+  "tools/index.py": {
+   "defs": [
+    {
+     "doc": "Files the map is built from: code and Markdown that git tracks or has staged (so another session's",
+     "end": 42,
+     "kind": "def",
+     "line": 32,
+     "name": "selected"
+    },
+    {
+     "doc": "",
+     "end": 50,
+     "kind": "def",
+     "line": 45,
+     "name": "fingerprint"
+    },
+    {
+     "doc": "",
+     "end": 69,
+     "kind": "def",
+     "line": 53,
+     "name": "_module"
+    },
+    {
+     "doc": "Top names a test imports (import x, from x import y, from x.y import z -> x).",
+     "end": 85,
+     "kind": "def",
+     "line": 72,
+     "name": "_imports"
+    },
+    {
+     "doc": "",
+     "end": 93,
+     "kind": "def",
+     "line": 88,
+     "name": "_doc"
+    },
+    {
+     "doc": "Rows of the flow map table: code path -> doc.",
+     "end": 102,
+     "kind": "def",
+     "line": 96,
+     "name": "flows"
+    },
+    {
+     "doc": "",
+     "end": 128,
+     "kind": "def",
+     "line": 105,
+     "name": "build"
+    },
+    {
+     "doc": "",
+     "end": 132,
+     "kind": "def",
+     "line": 131,
+     "name": "dump"
+    },
+    {
+     "doc": "",
+     "end": 139,
+     "kind": "def",
+     "line": 135,
+     "name": "write"
+    },
+    {
+     "doc": "",
+     "end": 143,
+     "kind": "def",
+     "line": 142,
+     "name": "covered"
+    },
+    {
+     "doc": "Problems, empty when all is well.",
+     "end": 170,
+     "kind": "def",
+     "line": 146,
+     "name": "check"
+    },
+    {
+     "doc": "",
+     "end": 182,
+     "kind": "def",
+     "line": 173,
+     "name": "main"
+    }
+   ],
+   "doc": "Doc <-> code map (architecture/index.json) and its check. Plain code (ast and regular expressions), ",
+   "lines": 186
+  },
+  "tools/nav_stats.py": {
+   "defs": [
+    {
+     "doc": "This repo's transcript folders under ~/.claude/projects.",
+     "end": 44,
+     "kind": "def",
+     "line": 42,
+     "name": "default_folders"
+    },
+    {
+     "doc": "",
+     "end": 55,
+     "kind": "def",
+     "line": 47,
+     "name": "transcript_files"
+    },
+    {
+     "doc": "doc, code or other, from the extension only (the name itself is never kept).",
+     "end": 62,
+     "kind": "def",
+     "line": 58,
+     "name": "file_kind"
+    },
+    {
+     "doc": "",
+     "end": 71,
+     "kind": "def",
+     "line": 65,
+     "name": "_time"
+    },
+    {
+     "doc": "A request typed by a person (not a tool result, not a system or meta line).",
+     "end": 84,
+     "kind": "def",
+     "line": 74,
+     "name": "_typed_request"
+    },
+    {
+     "doc": "",
+     "end": 91,
+     "kind": "def",
+     "line": 87,
+     "name": "_new"
+    },
+    {
+     "doc": "",
+     "end": 160,
+     "kind": "def",
+     "line": 94,
+     "name": "rows_for"
+    },
+    {
+     "doc": "",
+     "end": 164,
+     "kind": "def",
+     "line": 163,
+     "name": "session_name"
+    },
+    {
+     "doc": "",
+     "end": 172,
+     "kind": "def",
+     "line": 167,
+     "name": "collect"
+    },
+    {
+     "doc": "",
+     "end": 190,
+     "kind": "def",
+     "line": 175,
+     "name": "summary"
+    },
+    {
+     "doc": "",
+     "end": 181,
+     "kind": "def",
+     "line": 179,
+     "name": "med"
+    },
+    {
+     "doc": "",
+     "end": 196,
+     "kind": "def",
+     "line": 193,
+     "name": "write_csv"
+    },
+    {
+     "doc": "",
+     "end": 211,
+     "kind": "def",
+     "line": 199,
+     "name": "main"
+    }
+   ],
+   "doc": "How sessions find their way: counts from Claude Code transcripts, for Florin's own PC sessions. Port",
+   "lines": 215
   },
   "tools/next_id.py": {
    "defs": [
     {
-     "doc": "",
-     "end": 22,
+     "doc": "Matches of pattern in every added or removed line of path's git history (removed rows count too).",
+     "end": 23,
      "kind": "def",
      "line": 16,
      "name": "_history"
     },
     {
      "doc": "",
-     "end": 27,
+     "end": 28,
      "kind": "def",
-     "line": 25,
+     "line": 26,
      "name": "next_adr"
     },
     {
      "doc": "",
-     "end": 35,
+     "end": 37,
      "kind": "def",
-     "line": 30,
+     "line": 31,
      "name": "next_p"
     },
     {
      "doc": "",
-     "end": 46,
+     "end": 51,
      "kind": "def",
-     "line": 38,
+     "line": 40,
      "name": "next_w"
+    },
+    {
+     "doc": "",
+     "end": 65,
+     "kind": "def",
+     "line": 54,
+     "name": "main"
     }
    ],
-   "doc": "The next free number, so no one counts by hand. IDs are never reused."
+   "doc": "The next free number, so no one counts by hand. IDs are never reused.",
+   "lines": 69
   },
-  "tools/where.py": {
+  "tools/process_stats.py": {
    "defs": [
     {
      "doc": "",
-     "end": 21,
+     "end": 29,
      "kind": "def",
-     "line": 19,
-     "name": "hit"
+     "line": 25,
+     "name": "category"
     },
     {
-     "doc": "Matches by section: flow docs, doc sections, code, tests, ADRs.",
-     "end": 56,
+     "doc": "Session file stem -> its push attempts since `since` (ISO time prefix), oldest first.",
+     "end": 46,
      "kind": "def",
-     "line": 24,
-     "name": "find"
+     "line": 32,
+     "name": "load"
     },
     {
      "doc": "",
+     "end": 53,
+     "kind": "def",
+     "line": 49,
+     "name": "contains"
+    },
+    {
+     "doc": "",
+     "end": 82,
+     "kind": "def",
+     "line": 56,
+     "name": "summary"
+    },
+    {
+     "doc": "",
+     "end": 91,
+     "kind": "def",
+     "line": 85,
+     "name": "text"
+    },
+    {
+     "doc": "",
+     "end": 102,
+     "kind": "def",
+     "line": 94,
+     "name": "main"
+    }
+   ],
+   "doc": "Process summary across sessions: push attempts, blocks by reason, median gate time, retries after th",
+   "lines": 106
+  },
+  "tools/render_diagrams.py": {
+   "defs": [
+    {
+     "doc": "The Mermaid CLI (or Node) is not installed here.",
+     "end": 39,
+     "kind": "class",
+     "line": 38,
+     "name": "RendererMissing"
+    },
+    {
+     "doc": "",
+     "end": 43,
+     "kind": "def",
+     "line": 42,
+     "name": "img"
+    },
+    {
+     "doc": "",
+     "end": 47,
+     "kind": "def",
+     "line": 46,
+     "name": "manifest"
+    },
+    {
+     "doc": "",
+     "end": 51,
+     "kind": "def",
+     "line": 50,
+     "name": "blocks"
+    },
+    {
+     "doc": "PNG name -> Mermaid source.",
      "end": 67,
      "kind": "def",
-     "line": 59,
+     "line": 54,
+     "name": "sources"
+    },
+    {
+     "doc": "",
+     "end": 71,
+     "kind": "def",
+     "line": 70,
+     "name": "digest"
+    },
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "def",
+     "line": 74,
+     "name": "stored"
+    },
+    {
+     "doc": "PNG names whose source block changed since it was drawn, or whose PNG is missing.",
+     "end": 85,
+     "kind": "def",
+     "line": 81,
+     "name": "drifted"
+    },
+    {
+     "doc": "",
+     "end": 89,
+     "kind": "def",
+     "line": 88,
+     "name": "_width"
+    },
+    {
+     "doc": "The Chromium mmdc should use: PUPPETEER_EXECUTABLE_PATH, else a known local one, else None (mmdc's o",
+     "end": 96,
+     "kind": "def",
+     "line": 92,
+     "name": "chrome"
+    },
+    {
+     "doc": "Draw one block to architecture/img/<name>, about 1000-1200 px wide. Raises RendererMissing without m",
+     "end": 132,
+     "kind": "def",
+     "line": 99,
      "name": "render"
+    },
+    {
+     "doc": "",
+     "end": 121,
+     "kind": "def",
+     "line": 116,
+     "name": "run"
+    },
+    {
+     "doc": "",
+     "end": 137,
+     "kind": "def",
+     "line": 135,
+     "name": "write_manifest"
+    },
+    {
+     "doc": "",
+     "end": 162,
+     "kind": "def",
+     "line": 140,
+     "name": "main"
+    }
+   ],
+   "doc": "Phone PNGs of the docs' Mermaid diagrams, and a check that none has drifted. Ported from planning-ha",
+   "lines": 166
+  },
+  "tools/threads.py": {
+   "defs": [
+    {
+     "doc": "The ways value breaks schema (type, required, additionalProperties, enum, pattern, lengths, maxItems",
+     "end": 50,
+     "kind": "def",
+     "line": 24,
+     "name": "errors"
+    },
+    {
+     "doc": "Problems with one threads file, each prefixed with its name; empty when it passes.",
+     "end": 64,
+     "kind": "def",
+     "line": 53,
+     "name": "check_file"
+    },
+    {
+     "doc": "",
+     "end": 68,
+     "kind": "def",
+     "line": 67,
+     "name": "thread_files"
     },
     {
      "doc": "",
      "end": 75,
      "kind": "def",
-     "line": 70,
+     "line": 71,
+     "name": "role"
+    },
+    {
+     "doc": "This session's open threads as short lines, or \"\" when there is no role or no file.",
+     "end": 92,
+     "kind": "def",
+     "line": 78,
+     "name": "show"
+    },
+    {
+     "doc": "",
+     "end": 107,
+     "kind": "def",
+     "line": 95,
      "name": "main"
     }
    ],
-   "doc": "Where is <topic>? Run it before reading code."
+   "doc": "Open threads of a session: sessions/<role>.json, overwritten at an item's end, after a message that ",
+   "lines": 111
+  },
+  "tools/where.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 22,
+     "kind": "def",
+     "line": 20,
+     "name": "hit"
+    },
+    {
+     "doc": "Matches by section: flow docs, doc sections, code, tests (by name or by the code they import), ADRs ",
+     "end": 60,
+     "kind": "def",
+     "line": 25,
+     "name": "find"
+    },
+    {
+     "doc": "Doc lines with the whole phrase (first hit per file), architecture docs first, newest ADRs next.",
+     "end": 78,
+     "kind": "def",
+     "line": 63,
+     "name": "phrase"
+    },
+    {
+     "doc": "One file's functions and classes with line ranges, wrapped at about 110 characters.",
+     "end": 99,
+     "kind": "def",
+     "line": 81,
+     "name": "file_map"
+    },
+    {
+     "doc": "",
+     "end": 110,
+     "kind": "def",
+     "line": 102,
+     "name": "render"
+    },
+    {
+     "doc": "",
+     "end": 121,
+     "kind": "def",
+     "line": 113,
+     "name": "main"
+    }
+   ],
+   "doc": "Where is <topic>? Run it before reading code.",
+   "lines": 125
   },
   "trial/bidwright_bid.py": {
    "defs": [
@@ -2675,7 +3553,8 @@
      "name": "main"
     }
    ],
-   "doc": "Mock rate library and one mock bid on the Bidwright trial site (W1.12). Mock data only; made-up rate"
+   "doc": "Mock rate library and one mock bid on the Bidwright trial site (W1.12). Mock data only; made-up rate",
+   "lines": 222
   },
   "trial/bidwright_users.py": {
    "defs": [
@@ -2764,7 +3643,8 @@
      "name": "main"
     }
    ],
-   "doc": "First admin, organisation and mock users on the Bidwright trial site (W1.12). Mock data only; no rea"
+   "doc": "First admin, organisation and mock users on the Bidwright trial site (W1.12). Mock data only; no rea",
+   "lines": 128
   },
   "trial/erpnext_aws.py": {
    "defs": [
@@ -2888,7 +3768,8 @@
      "name": "teardown"
     }
    ],
-   "doc": "Shared trial server on AWS: ERPNext v16, OpenConstructionERP, Bidwright (W1.7, W1.9). Mock data only"
+   "doc": "Shared trial server on AWS: ERPNext v16, OpenConstructionERP, Bidwright (W1.7, W1.9). Mock data only",
+   "lines": 335
   },
   "trial/erpnext_estimate.py": {
    "defs": [
@@ -3117,7 +3998,8 @@
      "name": "main"
     }
    ],
-   "doc": "Build the sample fit-out estimate on the ERPNext v16 AWS trial site, then the won-bid path (W1.8)."
+   "doc": "Build the sample fit-out estimate on the ERPNext v16 AWS trial site, then the won-bid path (W1.8).",
+   "lines": 424
   },
   "trial/erpnext_scenario.py": {
    "defs": [
@@ -3290,7 +4172,8 @@
      "name": "actual_vs_budget"
     }
    ],
-   "doc": "Mock fit-out scenario on a local ERPNext v15 trial, through the Frappe REST API."
+   "doc": "Mock fit-out scenario on a local ERPNext v15 trial, through the Frappe REST API.",
+   "lines": 309
   },
   "trial/erpnext_users.py": {
    "defs": [
@@ -3372,7 +4255,8 @@
      "name": "main"
     }
    ],
-   "doc": "Company set-up and mock users on the ERPNext AWS trial site (W1.7). Mock data only; no real names."
+   "doc": "Company set-up and mock users on the ERPNext AWS trial site (W1.7). Mock data only; no real names.",
+   "lines": 148
   },
   "trial/estimate_model.py": {
    "defs": [
@@ -3433,7 +4317,8 @@
      "name": "estimate"
     }
    ],
-   "doc": "Sample fit-out estimate as plain data and plain sums (W1.8). No network, no model."
+   "doc": "Sample fit-out estimate as plain data and plain sums (W1.8). No network, no model.",
+   "lines": 181
   },
   "trial/oce_users.py": {
    "defs": [
@@ -3536,11 +4421,13 @@
      "name": "main"
     }
    ],
-   "doc": "Mock users and a mock fit-out job on the OpenConstructionERP (OCE) trial site (W1.11). Mock data onl"
+   "doc": "Mock users and a mock fit-out job on the OpenConstructionERP (OCE) trial site (W1.11). Mock data onl",
+   "lines": 212
   },
   "trial/odoo_company.py": {
    "defs": [],
-   "doc": "Create the mock UK company (gets the l10n_uk chart) and move the admin user to it. Needs Odoo runnin"
+   "doc": "Create the mock UK company (gets the l10n_uk chart) and move the admin user to it. Needs Odoo runnin",
+   "lines": 21
   },
   "trial/odoo_rpc.py": {
    "defs": [
@@ -3573,7 +4460,8 @@
      "name": "ref"
     }
    ],
-   "doc": "Small JSON-RPC helper for the local Odoo 19 Community trial (mock data only)."
+   "doc": "Small JSON-RPC helper for the local Odoo 19 Community trial (mock data only).",
+   "lines": 44
   },
   "trial/odoo_scenario.py": {
    "defs": [
@@ -3704,7 +4592,13 @@
      "name": "actual_vs_budget"
     }
    ],
-   "doc": "Mock fit-out scenario on a local Odoo 19 Community trial, through XML-RPC."
+   "doc": "Mock fit-out scenario on a local Odoo 19 Community trial, through XML-RPC.",
+   "lines": 259
+  },
+  "trial/odoo_setup.sh": {
+   "defs": [],
+   "doc": "",
+   "lines": 13
   },
   "trial/screenshots.py": {
    "defs": [
@@ -3730,9 +4624,11 @@
      "name": "main"
     }
    ],
-   "doc": "Screenshots of the mock trial records (Playwright, device scale factor 1)."
+   "doc": "Screenshots of the mock trial records (Playwright, device scale factor 1).",
+   "lines": 82
   }
  },
+ "note": "Built by tools/index.py; do not edit. Ask it with tools/where.py.",
  "tests": {
   "tests/test_bidwright.py": {
    "tests": [
@@ -3764,7 +4660,58 @@
      "line": 44,
      "name": "test_mock_bid_sums_match_the_live_quote"
     }
+   ],
+   "uses": [
+    "trial/bidwright_bid.py",
+    "trial/bidwright_users.py"
    ]
+  },
+  "tests/test_doccheck.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 25,
+     "kind": "def",
+     "line": 21,
+     "name": "test_flows_for_changed_code_strongest_first"
+    },
+    {
+     "doc": "",
+     "end": 32,
+     "kind": "def",
+     "line": 28,
+     "name": "test_parse_keeps_three_short_issues"
+    },
+    {
+     "doc": "",
+     "end": 50,
+     "kind": "def",
+     "line": 35,
+     "name": "test_ask_runs_claude_without_hooks_or_tools"
+    },
+    {
+     "doc": "",
+     "end": 74,
+     "kind": "def",
+     "line": 53,
+     "name": "test_check_logs_each_flow_and_summary_never_blocks"
+    },
+    {
+     "doc": "",
+     "end": 81,
+     "kind": "def",
+     "line": 77,
+     "name": "test_prompt_is_a_versioned_file_with_the_three_slots"
+    },
+    {
+     "doc": "Only real pushes append to evals/results/doccheck.jsonl.",
+     "end": 90,
+     "kind": "def",
+     "line": 84,
+     "name": "test_tests_never_write_the_local_log"
+    }
+   ],
+   "uses": []
   },
   "tests/test_erpnext_aws.py": {
    "tests": [
@@ -3824,6 +4771,10 @@
      "line": 67,
      "name": "test_boot_patch_resyncs_oce_db_password_from_env_on_the_server"
     }
+   ],
+   "uses": [
+    "trial/erpnext_aws.py",
+    "trial/erpnext_users.py"
    ]
   },
   "tests/test_erpnext_estimate.py": {
@@ -3898,7 +4849,208 @@
      "line": 138,
      "name": "test_module_files_name_real_code"
     }
+   ],
+   "uses": [
+    "trial/erpnext_estimate.py",
+    "trial/estimate_model.py"
    ]
+  },
+  "tests/test_evals_manifest.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 14,
+     "kind": "def",
+     "line": 10,
+     "name": "test_every_listed_file_exists_unchanged"
+    },
+    {
+     "doc": "",
+     "end": 20,
+     "kind": "def",
+     "line": 17,
+     "name": "test_every_versioned_file_is_listed"
+    }
+   ],
+   "uses": []
+  },
+  "tests/test_gates.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 35,
+     "kind": "def",
+     "line": 30,
+     "name": "test_commit_messages"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 38,
+     "name": "test_commit_message_is_read_from_the_command"
+    },
+    {
+     "doc": "",
+     "end": 53,
+     "kind": "def",
+     "line": 45,
+     "name": "test_hook_blocks_a_bad_commit_and_allows_others"
+    },
+    {
+     "doc": "The command Claude Code runs: exit 2 and a reason on stderr for a bad message, 0 for a good one.",
+     "end": 64,
+     "kind": "def",
+     "line": 56,
+     "name": "test_hook_mode_end_to_end_with_json_on_stdin"
+    },
+    {
+     "doc": "",
+     "end": 72,
+     "kind": "def",
+     "line": 67,
+     "name": "test_commit_msg_hook_reads_the_file"
+    },
+    {
+     "doc": "",
+     "end": 98,
+     "kind": "def",
+     "line": 91,
+     "name": "test_push_runs_the_checks_and_blocks_on_failure"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 101,
+     "name": "test_child_runs_never_recurse"
+    },
+    {
+     "doc": "",
+     "end": 128,
+     "kind": "def",
+     "line": 106,
+     "name": "test_fails_closed_on_timeout_and_errors"
+    },
+    {
+     "doc": "",
+     "end": 136,
+     "kind": "def",
+     "line": 131,
+     "name": "test_no_tests_collected_is_not_a_failure"
+    },
+    {
+     "doc": "",
+     "end": 149,
+     "kind": "def",
+     "line": 139,
+     "name": "test_dirty_tree_blocks_the_push"
+    },
+    {
+     "doc": "",
+     "end": 155,
+     "kind": "def",
+     "line": 152,
+     "name": "test_the_gate_logs_never_make_the_tree_dirty"
+    },
+    {
+     "doc": "",
+     "end": 161,
+     "kind": "def",
+     "line": 158,
+     "name": "test_gate_logs_are_not_tracked"
+    },
+    {
+     "doc": "",
+     "end": 178,
+     "kind": "def",
+     "line": 164,
+     "name": "test_process_log_line_per_push_attempt"
+    },
+    {
+     "doc": "",
+     "end": 200,
+     "kind": "def",
+     "line": 181,
+     "name": "test_spool_keeps_the_tree_clean_and_the_next_commit_carries_it"
+    },
+    {
+     "doc": "",
+     "end": 205,
+     "kind": "def",
+     "line": 203,
+     "name": "test_no_spool_move_when_the_same_call_merges"
+    },
+    {
+     "doc": "",
+     "end": 234,
+     "kind": "def",
+     "line": 220,
+     "name": "test_threads_files_must_pass_the_schema"
+    },
+    {
+     "doc": "",
+     "end": 244,
+     "kind": "def",
+     "line": 237,
+     "name": "test_checks_run_in_the_uv_environment_when_the_clone_has_one"
+    },
+    {
+     "doc": "",
+     "end": 255,
+     "kind": "def",
+     "line": 247,
+     "name": "test_drift_names_code_changed_without_its_doc"
+    },
+    {
+     "doc": "",
+     "end": 261,
+     "kind": "def",
+     "line": 258,
+     "name": "test_install_writes_both_git_hooks"
+    },
+    {
+     "doc": "",
+     "end": 268,
+     "kind": "def",
+     "line": 264,
+     "name": "test_settings_wire_the_hook"
+    },
+    {
+     "doc": "",
+     "end": 295,
+     "kind": "def",
+     "line": 271,
+     "name": "test_process_stats_sums_sessions"
+    }
+   ],
+   "uses": []
+  },
+  "tests/test_nav_stats.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 48,
+     "kind": "def",
+     "line": 42,
+     "name": "test_counts_per_session_and_task"
+    },
+    {
+     "doc": "",
+     "end": 61,
+     "kind": "def",
+     "line": 51,
+     "name": "test_nothing_but_counts_leaves"
+    },
+    {
+     "doc": "",
+     "end": 69,
+     "kind": "def",
+     "line": 64,
+     "name": "test_windows_paths_and_defaults"
+    }
+   ],
+   "uses": []
   },
   "tests/test_oce_users.py": {
    "tests": [
@@ -3930,47 +5082,156 @@
      "line": 36,
      "name": "test_rate_build_up_adds_up"
     }
+   ],
+   "uses": [
+    "trial/oce_users.py"
    ]
   },
-  "tests/test_tools.py": {
+  "tests/test_render_diagrams.py": {
    "tests": [
     {
      "doc": "",
-     "end": 17,
+     "end": 40,
      "kind": "def",
-     "line": 11,
-     "name": "test_commit_needs_an_item_id"
+     "line": 37,
+     "name": "test_sources_take_each_docs_first_block_and_the_architecture_views"
     },
     {
      "doc": "",
-     "end": 24,
+     "end": 52,
      "kind": "def",
-     "line": 20,
-     "name": "test_hook_blocks_a_commit_without_an_id_and_passes_other_commands"
+     "line": 43,
+     "name": "test_check_finds_drift_until_drawn"
+    },
+    {
+     "doc": "",
+     "end": 59,
+     "kind": "def",
+     "line": 55,
+     "name": "test_no_mermaid_cli_stops_with_a_plain_message"
+    },
+    {
+     "doc": "",
+     "end": 64,
+     "kind": "def",
+     "line": 62,
+     "name": "test_the_repo_has_a_hash_line_for_every_png_it_lists"
+    }
+   ],
+   "uses": []
+  },
+  "tests/test_threads.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 23,
+     "kind": "def",
+     "line": 21,
+     "name": "test_every_committed_threads_file_passes_the_schema"
     },
     {
      "doc": "",
      "end": 39,
      "kind": "def",
-     "line": 37,
+     "line": 26,
+     "name": "test_the_schema_catches_kinds_fields_size_and_repeats"
+    },
+    {
+     "doc": "",
+     "end": 52,
+     "kind": "def",
+     "line": 42,
+     "name": "test_show_prints_this_sessions_threads_or_nothing"
+    },
+    {
+     "doc": "",
+     "end": 62,
+     "kind": "def",
+     "line": 55,
+     "name": "test_settings_wire_the_window_and_the_compaction_hooks"
+    }
+   ],
+   "uses": []
+  },
+  "tests/test_tools.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 29,
+     "kind": "def",
+     "line": 27,
      "name": "test_index_check_passes_when_docs_name_real_functions"
     },
     {
      "doc": "",
-     "end": 49,
+     "end": 41,
      "kind": "def",
-     "line": 42,
+     "line": 32,
      "name": "test_index_check_finds_a_missing_function_and_an_uncovered_file"
     },
     {
      "doc": "",
-     "end": 56,
+     "end": 50,
      "kind": "def",
-     "line": 52,
+     "line": 44,
+     "name": "test_index_check_finds_a_stale_map_and_a_missing_doc"
+    },
+    {
+     "doc": "",
+     "end": 61,
+     "kind": "def",
+     "line": 53,
+     "name": "test_index_records_mentions_adrs_and_what_tests_use"
+    },
+    {
+     "doc": "",
+     "end": 68,
+     "kind": "def",
+     "line": 64,
      "name": "test_where_finds_the_flow_doc_for_code"
+    },
+    {
+     "doc": "",
+     "end": 77,
+     "kind": "def",
+     "line": 71,
+     "name": "test_where_file_map_and_phrase"
+    },
+    {
+     "doc": "",
+     "end": 82,
+     "kind": "def",
+     "line": 80,
+     "name": "test_where_answers_for_this_repo"
+    },
+    {
+     "doc": "",
+     "end": 91,
+     "kind": "def",
+     "line": 85,
+     "name": "test_next_ids"
+    },
+    {
+     "doc": "",
+     "end": 105,
+     "kind": "def",
+     "line": 94,
+     "name": "test_next_id_counts_removed_rows_from_history"
+    },
+    {
+     "doc": "",
+     "end": 114,
+     "kind": "def",
+     "line": 108,
+     "name": "test_pyproject_src_layout_and_dev_extras_match"
     }
+   ],
+   "uses": [
+    "tools/index.py",
+    "tools/next_id.py",
+    "tools/where.py"
    ]
   }
  },
- "version": 1
+ "version": 2
 }

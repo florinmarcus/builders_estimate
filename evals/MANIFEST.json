@@ -1,0 +1,4 @@
+{
+ "note": "sha256 of every eval file (name.vN.json). Eval files are never edited: a change is a new version file plus a new line here. Holdout files are never tuned on. tests/test_evals_manifest.py checks this.",
+ "files": {}
+}

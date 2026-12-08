@@ -6,7 +6,8 @@ draft take-off work in the sibling repo builders-takeoff. Status: research and t
 
 ## Read first
 
-[Architecture](architecture/ARCHITECTURE.md) (layers, flow map), then [status](requirements/status.md) and the
+[Architecture](architecture/ARCHITECTURE.md) (layers, flow map) and [project structure](PROJECT_STRUCTURE.md)
+(one line per folder and tool), then [status](requirements/status.md) and the
 [work plan](requirements/workplan.md) item you were given. **Before reading code, run
 `python3 tools/where.py <topic>`**: it names the flow doc, doc sections, code, tests and ADRs for a topic.
 Next free number: `python3 tools/next_id.py adr|p|w [N]`.
@@ -39,7 +40,7 @@ Next free number: `python3 tools/next_id.py adr|p|w [N]`.
 ## How to do a work item
 
 1. Diagram and doc first: if behaviour changes, change the flow's diagram.  2. Code.  3. Tests.
-4. Checks: `python3 -m pytest -q` and `python3 tools/index.py --check`.
+4. Checks: `python3 -m pytest -q`, `python3 tools/render_diagrams.py --check` and `python3 tools/index.py --check`.
 5. Commit message starts with the item ID (`W1.2: ...`, or `P7:`, `ADR 0003:`).
 
 Hooks enforce 4 and 5 ([loop](architecture/design/loop.md)).
@@ -59,9 +60,23 @@ Work on a branch. Fetch and merge the remote branch before every push. Only Flor
 ## Commands
 
 ```
-python3 -m pytest -q                  # tests
-python3 tools/index.py [--check]      # rebuild / check architecture/index.json (doc <-> code links)
-python3 tools/where.py <topic>        # where a topic lives
-python3 tools/next_id.py adr|p|w [N]  # next free number
-python3 tools/gates.py install        # git commit-msg and pre-push hooks for clones outside Claude Code
+uv sync                                    # exactly uv.lock, with dev tools (pytest, pillow, pyyaml)
+python3 -m pytest -q                       # tests (or: uv run pytest -q)
+uv add X / uv lock                         # a new dependency: pyproject.toml and uv.lock together
+python3 tools/index.py [--check]           # rebuild / check architecture/index.json (doc <-> code links)
+python3 tools/render_diagrams.py [--check] # redraw phone PNGs of changed Mermaid (needs Node); --check: Python only
+python3 tools/where.py <topic>             # where a topic lives; --file X.py: one file's function map
+python3 tools/next_id.py adr|p|w [N]       # next free number
+python3 tools/gates.py pre-push            # the push checks by hand; drift [A..B]: the CI doc drift warning
+python3 tools/gates.py install             # git commit-msg and pre-push hooks for clones outside Claude Code
+python3 tools/threads.py show|check        # a session's open threads (sessions/<role>.json), schema check
+python3 tools/doccheck.py [A..B]           # advisory model check: does changed code match its diagram?
+python3 tools/process_stats.py [--since D] # push attempts, blocks, gate time (process/*.jsonl)
+python3 tools/nav_stats.py [FOLDER]        # counts from local Claude Code transcripts (no text)
 ```
+
+# Compact instructions
+
+Before compacting, and after it: read your `sessions/<role>.json` (role in `sessions/.role` or `BE_SESSION_ROLE`).
+Keep every open item in it: promises, waits, decisions for Florin, reviews, child sessions, each with whom and the
+next step. Overwrite it, at most 40 items, schema `sessions/schema.v1.json`.

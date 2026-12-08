@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P27
+Next free: P33
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -29,3 +29,9 @@ Next free: P27
 | P24 | builders-takeoff's output format not checked; the repo is not in this session | case A work (after B and C) |
 | P25 | Past jobs priced with past rates; if the firm has no dated rates, price deltas mix in price drift | Q16 |
 | P26 | Changes an estimator makes in the draft xlsx are not captured, so we cannot learn from their fixes | after the first option is in use |
+| P27 | Drawing diagrams needs Node and npx and fetches @mermaid-js/mermaid-cli 11.4.2 on first use; not in a lockfile. CI only checks hashes, never draws | fine while one machine draws; add a package.json lock if drawing moves to CI |
+| P28 | `architecture/workspace.dsl` is not validated or drawn (no Structurizr CLI) | add a check or render when the containers are real |
+| P29 | The index check sees only tracked or staged files: stage new files before `tools/index.py` | on purpose, so another session's unstaged work does not change the map; revisit if it confuses workers |
+| P30 | Advisory doc check (`tools/doccheck.py`) runs a model on the developer's own plan at each push; not judged yet | judge from its local log after a week of pushes; drop it if noise |
+| P31 | CI has not run on GitHub yet; actions pinned by tag, not by SHA | check the first run after the push; pin SHAs if wanted |
+| P32 | evals/ is a skeleton: no eval files, harness or scores yet | W2.3, W2.4 |

@@ -18,7 +18,7 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.11 | OpenConstructionERP: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/oce/guide.md)) | guide worker | done |
 | W1.12 | Bidwright: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/bidwright/guide.md)) | guide worker | done |
 | W1.13 | Construction glossary for a non-expert: estimating and fit-out terms in plain English, linked from the guides ([glossary](../knowledge/glossary.md)) | research worker | done |
-| W2.1 | Tooling port from planning-harvest: tools, gates, CI, `src/` and `evals/` layout | tooling worker | in progress |
+| W2.1 | Tooling port from planning-harvest: tools, gates, CI, `src/` and `evals/` layout | tooling worker | done |
 | W2.2 | Discovery: architecture in three views, design docs (process, inputs and outputs, data model, evals, options, constraints), ADRs 0003-0009 ([architecture](../architecture/ARCHITECTURE.md)) | discovery worker | done; ADRs wait for Florin's review |
 | W2.3 | Eval harness: `request.json` and `estimate.json` schemas with plain-code checks, scorer (price delta, missed and extra lines, rate and quantity delta), score sheet; mock data only ([evals](../architecture/design/evals.md), ADR 0003, 0004, 0007) | worker | proposed |
 | W2.4 | Mock eval jobs: at least one per case A, B, C, made up, with a made-up "sent" estimate; J-002 as the first case B; `evals/mock.v1.json` ([inputs and outputs](../architecture/design/inputs-outputs.md)) | worker | proposed |

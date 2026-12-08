@@ -9,7 +9,7 @@
 | W1.2-W1.8 Research, code studies, ERPNext on AWS, learning agent | done |
 | W1.9 Shared trial server (ERPNext, OCE, Bidwright), P12 fix | servers and P12 done (5 Dec); a live Claude connection to ERPNext not recorded in git |
 | W1.10-W1.13 Role guides (ERPNext, OCE, Bidwright), glossary | done |
-| W2.1 Tooling port from planning-harvest | in progress (another worker) |
+| W2.1 Tooling port from planning-harvest | done |
 | W2.2 Discovery: architecture and specs | done, waiting for Florin's review of ADRs 0003-0009 |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
@@ -43,7 +43,7 @@ the live trial site, with mock users per commercial role ([ERPNext](../knowledge
 [OCE](../knowledge/oce/guide.md), [Bidwright](../knowledge/bidwright/guide.md)); a 79-term glossary
 ([glossary](../knowledge/glossary.md)).
 
-W2.1 (8 Dec 2026, in progress, another worker): port tools, gates and CI from planning-harvest.
+W2.1 (8 Dec 2026, done): tools, gates, hooks and CI ported from planning-harvest; 76 tests; shortcuts P27-P32.
 
 W2.2 (8 Dec 2026): discovery. [Architecture](../architecture/ARCHITECTURE.md) in three views; design docs for the
 [process](../architecture/design/process.md), [inputs and outputs](../architecture/design/inputs-outputs.md) (cases

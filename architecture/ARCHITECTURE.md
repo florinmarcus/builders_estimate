@@ -69,7 +69,7 @@ flowchart TB
 |---|---|---|
 | Research | `research/`, `knowledge/` | done for now |
 | ERP and estimating trials | `trial/` | done (W1.1-W1.12); server still up (P9) |
-| Repo tools and hooks | `tools/`, `.claude/settings.json` | done; port from planning-harvest in progress (W2.1) |
+| Repo tools and hooks | `tools/` (gates, index, where, next_id, threads, render_diagrams, doccheck, process_stats, nav_stats), `.claude/settings.json`, `.github/workflows/ci.yml` | done (W2.1, ported from planning-harvest) |
 | Eval harness, mock jobs | not built | proposed (W2.3, W2.4) |
 | Build-up engine, xlsx | not built | proposed (W2.6) |
 
