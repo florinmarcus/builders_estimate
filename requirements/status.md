@@ -1,9 +1,92 @@
 # Status
 
-8 Dec 2026. Case B bill workbook in and out, on made-up workbooks: Claude writes a small layout file for a main contractor's bill `.xlsx` (prompt `read_bill_layout.v1`); plain code reads the items from it and writes our rates and totals into a copy of their own workbook, only the rate, total and note cells changed (W2.17). Draft pack: one command takes a job folder of any case and writes the estimator's drafts (estimate xlsx and JSON, priced bill for case B, question list, DRAFT quote text), with a plain how-to for the estimator (W2.15). Take-off bridge built on made-up take-offs: plain code reads a builders-takeoff draft (review.v0 JSON or its review.xlsx), Claude maps its NRM 1 lines to the firm's systems by prompt `map_takeoff.v1`, the engine prices case A, and a case C scope's "to measure" items are filled from it, never over a stated qty (W2.14). Direction 3, case C built and tested blind: Claude reads a main contractor's schedule of works into a scope file; plain code checks each qty against the clause's own words and prices what has a qty; a fresh reader read two new mock schedules as the answer key, 20 of 20 (W2.13). One command scores every option on every mock job into one % sheet (W2.12). Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
-read back into `estimate.json` and scored (W2.8). Direction 3, case B built on mock J-002: Claude's mapping by a versioned prompt, checked by plain code,
-priced by the engine, rates in a priced bill copy (W2.7). Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
-discovery written (W2.2). No real job yet.
+8 Dec 2026. Direction 3 (our own: Claude reads, plain code prices) runs end to end on made-up data for all three
+cases: one command turns a job folder into the estimator's draft pack. Direction 2 (ERPNext) ran on three mock jobs.
+**No real job yet** (Q7): every score below is mock only and tests the harness, not the options (P16). All ADRs from
+0003 wait for Florin's review ([list](../decisions/README.md#for-florins-review)). 407 tests pass.
+
+```mermaid
+flowchart LR
+    done["built, mock-tested:<br/>harness, runner, engine,<br/>case A, B, C, draft pack, intake"] --> wait{"blocked on"}
+    wait --> q7["real past jobs (Q7)"]
+    wait --> st["store place (Q15, P22)"]
+    wait --> adr["Florin's ADR review"]
+    wait --> w29["W2.9 trial window"]
+    classDef hot fill:#ffd6d6,stroke:#b00,color:#111
+    class q7,st,adr hot
+```
+
+## What exists
+
+Code in `src/builders_estimate/` unless a folder is named. Layers and diagrams: [architecture](../architecture/ARCHITECTURE.md).
+
+| Item | What it does | Tests, evidence |
+|---|---|---|
+| Eval harness (W2.3) | Checks `request.json` and `estimate.json` against the v1 schemas; scores ours vs sent (price delta, missed and extra lines, rate and qty delta); writes a % sheet, never £ | `test_eval_schema.py`, `test_eval_score.py`; [evals](../architecture/design/evals.md#harness) |
+| Mock eval jobs (W2.4, W2.10, W2.13) | 8 made-up jobs: J-002 (B), J-003 (A), J-004 (C) in full; J-005 to J-007 bills and J-008, J-009 schedules for blind tests, with answer keys | `test_eval_mock.py`, `test_evals_manifest.py`; [evals/README](../evals/README.md) |
+| Eval runner (W2.12) | One command: every option over every mock job, one % sheet; runs (with £) in git-ignored `runs/` | `test_run.py`; scoreboard below |
+| Build-up engine, xlsx, quote (W2.6, W2.16) | Prices a request with a rate library (Decimal, waste, packs, prelims, OH&P, trace); writes the draft xlsx and quote text; a mapped item it cannot price is "not priced", exit 3 | `test_engine.py`, `test_xlsx.py`; J-002 net £36,437.54 (mock), same as the trial model; [engine](../architecture/design/engine.md) |
+| Case B mapping and priced bill (W2.7, W2.10) | Claude maps bill items to systems by prompt `map_bill.v1`; `bill.py` checks, prices, writes a priced bill | `test_bill.py`; blind test 23 of 23 as the key, all 7 traps caught (P46: small, one model); [priced bill](../architecture/design/priced-bill.md) |
+| Case B bill workbook (W2.17) | Claude writes `layout.json` by `read_bill_layout.v1`; `bill_xlsx.py` reads the items from their `.xlsx` and writes our rates into a copy of it, only rate, total and note cells changed | `test_bill_xlsx.py`; made-up workbooks only, no real bill seen (P35, Q9); [bill workbook](../architecture/design/bill-workbook.md) |
+| Case C schedule (W2.13, W2.16) | Claude reads a schedule of works into `scope.json` by `read_schedule.v1`; `schedule.py` checks each qty against the clause's own words, prices what has a qty, lists the rest as questions | `test_schedule.py`; blind test 20 of 20 as the key, 16 of 16 traps (P55: small, one model); [schedule](../architecture/design/schedule.md) |
+| Take-off bridge (W2.14) | Reads a builders-takeoff draft (`review.vN.json` or `review.xlsx`); Claude maps its lines by `map_takeoff.v1`; case A request, or case C "to measure" items filled | `test_takeoff.py`; made-up take-offs only, not blind (P56); [take-off bridge](../architecture/design/takeoff-bridge.md) |
+| Draft pack (W2.15, W2.17) | One command: a job folder of any case in; `estimate.xlsx`, `estimate.json`, `priced-bill.xlsx` (B), `questions.txt`, `quote.txt` out, all DRAFT; estimator how-to | `test_pack.py`; mock jobs; no estimator has used it (P61); [draft pack](../architecture/design/draft-pack.md) |
+| Job intake (W2.11) | A real pack from the private store into `evals/jobs.vN.json`: made-up ID, hashes, case, split by date; no names, no money | `test_intake.py`; made-up packs only; [intake](../architecture/design/intake.md) |
+| Direction 2 read-back (W2.8) | The ERPNext agent priced J-002 to J-004 as draft quotations; plain code reads them back into `estimate.json` | `test_erpnext_read.py`; live trial site, mock data, not blind (P44); [direction 2](../architecture/design/direction2.md) |
+| ERP and tool trials (W1.1-W1.13) | ERPNext, Odoo, OpenConstructionERP, Bidwright on mock data; role guides; glossary | `trial/`, `knowledge/`; [trial results](trial-results.md); AWS server still up (P9) |
+| Repo tools, hooks, CI (W2.1, W2.16) | Commit and push gates, index and flow-map check, diagram check, `where.py` | `test_gates.py`, `test_tools.py` and others; [loop](../architecture/design/loop.md) |
+
+## Scoreboard
+
+**Mock jobs only: tests the harness, not the options (P16).** Made-up data on both sides; d3 and d2 use the same
+mapping, library and prelims. Output of `python3 -m builders_estimate.run` (8 Dec 2026): 11 scored, 5 not run.
+Price deltas to 0.01% are in `run.json` (d2 J-002 +0.05%, d2 rate delta 0.03%; P50).
+
+| Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| d2 erpnext v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d2 erpnext v1 | J-005 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-008 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-009 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-007 | B | mock | -0.4% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-004 | C | mock | -5.2% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-008 | C | mock | -45.1% | 4, 51.9% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
+
+- The big negative deltas (J-005, J-006, J-008, J-009) are items rightly left unpriced (unmapped, to measure,
+  provisional sums, dayworks), which the estimator prices. Not wrong reads.
+- d2 has no run on J-005 to J-009 (P44). The take-off bridge is not in the runner (P58). Direction 1 not run (W2.9).
+
+## Blocked on
+
+| What | Blocks | Ask |
+|---|---|---|
+| Real past jobs, about 10, pack plus sent estimate (Q7) | every real score; W2.5 intake; held-out jobs; P16, P51 | asked, waiting |
+| Where real jobs live, who reads them, on whose Claude plan (Q15) | the private store (P22, P49), real runs, intake | Florin, the firm |
+| Florin's review of ADRs 0003-0019 (and 0002, still proposed) | turning "proposed" into "accepted"; P13 | [review list](../decisions/README.md#for-florins-review) |
+| W2.9 direction 1 trial window | the commercial-tool scores; trials last 7-30 days, so it waits for held-out real jobs | held-out jobs first |
+
+## Next
+
+In order. A suggestion for Florin, not a decision.
+
+1. Florin reviews the ADRs ([list](../decisions/README.md#for-florins-review)), with the two W2.16 choices.
+2. Ask the firm Q7 and Q15 again; also Q9 (a blank estimate and quote template) and Q14 (mix of cases A, B, C).
+3. Set up the private store (P22) once Q15 is answered; then the first real job through intake (W2.5).
+4. Blind mock run for direction 2 on J-005 to J-009 (P44).
+5. A builders-takeoff run on a fit-out drawing, mapped blind by `map_takeoff.v1` (P56).
+6. A blind layout test for the bill workbook (P70).
+7. Florin's call on the AWS trial server: keep or tear down (P9, about £55-70 a month).
+
+## Item log
 
 | Item | State |
 |---|---|
@@ -19,14 +102,18 @@ discovery written (W2.2). No real job yet.
 | W2.6 Build-up engine, draft xlsx and quote (`engine.py`, `xlsx.py`, mock library `evals/rates.mock.v1.json`) | done on mock data: J-002 net £36,437.54 equals the trial model; price delta vs mock sent: J-002 0.0%, J-003 -0.75%, J-004 -5.15%; ADR 0011 waits for Florin's review |
 | W2.7 Direction 3, case B: mapping by prompt `map_bill.v1`, `bill.py` checks, prices, priced bill copy | done on mock J-002: 5 mapped (3 sure, 2 likely), 1 unmapped (provisional sum, question); net £36,437.54, price delta 0.0%, 5/0/0 matched/missed/extra, rate delta 0.0%; not blind (blind run: W2.10); ADR 0012 waits for Florin's review |
 | W2.8 Direction 2: ERPNext agent prices the mock jobs, quotation read back (`erpnext_read.py`), scored | done live on the trial site: draft quotations SAL-QTN-2026-00002/3/4; price delta J-002 +0.05%, J-003 -0.75%, J-004 -5.15%; 5/0/0 matched/missed/extra each; rate delta 0.03%; ADR 0013 waits for Florin's review |
-| W2.11 Intake tool (code part of W2.5): `intake.py`, `schemas/jobs.v1.json` | done on made-up packs only; W2.5 waits for the first real job (Q7) and the store (Q15, P22); ADR 0014 waits for Florin's review |
 | W2.10 Blind case B mapping test: `evals/mock.v2.json` (J-005..J-007, 23 items), answer key, fresh headless reader following `map_bill.v1` | done: 23 of 23 mapped as the key, 0 wrong, all 7 traps caught; price delta J-005 -12.6%, J-006 -30.9%, J-007 -0.4% (the gap is items rightly left unmapped); small and one-model (P46) |
+| W2.11 Intake tool (code part of W2.5): `intake.py`, `schemas/jobs.v1.json` | done on made-up packs only; W2.5 waits for the first real job (Q7) and the store (Q15, P22); ADR 0014 waits for Florin's review |
 | W2.12 Eval runner `run.py`: every option over every mock job, one % sheet; runs in git-ignored `runs/` | done: 9 scored, 3 not run (d2 has no recording for J-005..J-007); every score equals the one recorded by hand; ADR 0015 waits for Florin's review |
+| W2.13 Direction 3, case C: prompt `read_schedule.v1`, `scope.v1`, `schedule.py` checks and prices; blind test on `evals/mock.v3.json` (J-008, J-009) | done: 20 of 20 items as the key (status, system, qty), 16 of 16 traps caught; price delta J-008 -45.1%, J-009 -25.3% (the gap is items to measure, a provisional sum and dayworks: 32-52% of sent line value); reader's first check failed on field rules, fixed by it; ADR 0016 waits for Florin's review |
+| W2.14 Take-off bridge: `takeoff.py` reads `review.vN.json` or `review.xlsx`, prompt `map_takeoff.v1` (a `mapping.v1` file), case A request and price, case C fill | done on made-up take-offs only: case A 8 lines (6 priced, 2 unmapped with questions), JSON and xlsx price the same; case C mock J-008: 3 "to measure" items filled, stated 96 m2 kept with a question, price delta -45.1% to -5.3%, matched 4 to 7 (not blind, P56); ADR 0017 waits for Florin's review |
 | W2.15 Draft pack: `pack.py` finds the case from the job folder's files, prices through the case code, writes estimate.xlsx, estimate.json, priced-bill.xlsx (B), questions.txt, quote.txt; estimator how-to in [draft pack](../architecture/design/draft-pack.md) | done on mock jobs: J-002 (B) £36,437.54, J-008 (C) £18,344.62 (3 to measure), J-008 with a made-up take-off £31,616.28, made-up case A £19,519.37; each equals its own command; ADR 0018 waits for Florin's review |
 | W2.16 Fixes from a read-only code review (10 findings) | done: case C qty must be whole words of its clause with the clause's unit; a mapped item the engine cannot price is a "not priced" entry in the quote, engine exits 3; xlsx and priced-bill formulas ROUND to the penny; flow map has a row per code file; the push and commit hook finds git anywhere in a command and reads heredoc messages; output-over-input guards; NaN refused; no email in ERPNext read-back; duplicate mock job ids refused; blind scope files still pass; shortcuts P62-P65 |
 | W2.17 Case B bill workbook: `bill_xlsx.py` reads `bill.xlsx` by `layout.json` (`bill_layout.v1`, prompt `read_bill_layout.v1`), writes rates into a copy of it; the pack takes `bill.xlsx` + `layout.json` + `mapping.json` | done on made-up workbooks only: the J-002-like bill gives net £36,437.54, as the typed request; the copy changes only target cells (every other zip entry byte for byte), formulas and styles kept, calcChain dropped, fullCalcOnLoad set; no real bill seen (P35, Q9); ADR 0019 waits for Florin's review |
-| W2.14 Take-off bridge: `takeoff.py` reads `review.vN.json` or `review.xlsx`, prompt `map_takeoff.v1` (a `mapping.v1` file), case A request and price, case C fill | done on made-up take-offs only: case A 8 lines (6 priced, 2 unmapped with questions), JSON and xlsx price the same; case C mock J-008: 3 "to measure" items filled, stated 96 m2 kept with a question, price delta -45.1% to -5.3%, matched 4 to 7 (not blind, P56); ADR 0017 waits for Florin's review |
-| W2.13 Direction 3, case C: prompt `read_schedule.v1`, `scope.v1`, `schedule.py` checks and prices; blind test on `evals/mock.v3.json` (J-008, J-009) | done: 20 of 20 items as the key (status, system, qty), 16 of 16 traps caught; price delta J-008 -45.1%, J-009 -25.3% (the gap is items to measure, a provisional sum and dayworks: 32-52% of sent line value); reader's first check failed on field rules, fixed by it; ADR 0016 waits for Florin's review |
+
+## Per item
+
+What each item did, oldest first. Facts and shortcuts as recorded when it was done.
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -134,41 +221,6 @@ sent estimate; writes one sheet. A job it cannot run is a "not run" row with the
 git-ignored `runs/`; same inputs, same bytes. Proposed ADR 0015. Shortcuts P50-P52.
 [Runner](../architecture/design/evals.md#runner).
 
-W2.17 (8 Dec 2026): case B bill workbook in and out. Claude runs `python3 -m builders_estimate.bill_xlsx dump
-bill.xlsx`, writes `layout.json` (`bill_layout.v1`: our job details, the bill's sha256, per block the sheet, header
-row, first and last row, ref prefix, rows to skip, columns for ref, description, qty, unit, rate, total and an
-optional note) by prompt `read_bill_layout.v1`, and runs `check` until ok. Plain code reads the items (shared and
-inline strings, numbers, text qty, units to our list, headings joined on request, repeated headers skipped, any
-unskipped page total is a problem) into `request.json`; the case B mapping and engine run as before; then only the
-rate and total cells of priced items (their formulas kept, cached value set) and an optional note cell are written
-into a copy. Every other zip entry is copied byte for byte; `calcChain.xml` is dropped and `fullCalcOnLoad` set, so
-Excel recalculates their sums on open. The pack takes `bill.xlsx` + `layout.json` + `mapping.json` instead of
-`request.json`; the old path is kept. LibreOffice does not recalculate on open (P66); our prelims, overheads and
-profit are not in their bill's totals (P67). Proposed ADR 0019. Shortcuts P66-P70.
-[Bill workbook](../architecture/design/bill-workbook.md).
-
-W2.16 (8 Dec 2026): fixes from a read-only code review. Case C: `qty_text` must be whole words of its clause, its
-number not part of a bigger one, the clause's unit after it must be the item's, and a bare number after "Level",
-"Room" and the like is refused (J-008 and J-009 blind scope files still pass). Engine: a mapped item with no system
-in the library or another unit gets a "not priced" entry (in the quote's exclusions) and a question; the command
-exits 3. xlsx and priced bill: line and labour formulas are `ROUND(...,2)`, so Excel agrees with the JSON to the
-penny. Flow map: one row per code file (folder rows only for `tests/` and `trial/`). Gates: git push and commit found
-anywhere in a command (wrappers, `bash -c`, `$( )`, backticks, git options), heredoc commit messages read, a new
-branch's pushed range falls back to origin's default branch, untracked docs and eval files block a push, pytest
-"no tests" fails. Engine, xlsx and ERPNext reader refuse an output over an input; `bill.py` writes all outputs or
-none. NaN and Infinity refused when JSON is read. No email in the ERPNext read-back's `made_by`. A job id in two
-mock files is refused by the runner. Shortcuts P62-P65.
-
-W2.15 (8 Dec 2026): draft pack. `python3 -m builders_estimate.pack JOB_DIR --rates R.json [--prelims P.json] -o OUT`
-finds the case from fixed file names in the job folder (B `request.json` + `mapping.json`; C `schedule.json` +
-`scope.json`, with a take-off and its `mapping.json` to fill "to measure" items; A a take-off + `mapping.json` +
-`job.json`), checks and prices through `bill.py`, `schedule.py` and `takeoff.py`, and writes `estimate.xlsx`,
-`estimate.json`, `priced-bill.xlsx` (B), `questions.txt` and `quote.txt`, all marked DRAFT. It prints the net and how
-many items are priced, not priced and still to measure. It refuses the job folder, this repo's `evals/` and `src/`,
-an output over an input and an earlier pack (unless `--replace`); exit 1 for an input problem, 2 for a wrong folder
-or command, nothing written either way. Estimator how-to: which Claude prompt per case, then the one command.
-Proposed ADR 0018. Shortcuts P59-P61. [Draft pack](../architecture/design/draft-pack.md).
-
 W2.13 (8 Dec 2026): direction 3, case C. A schedule of works comes in as `schedule.v1` (the main contractor's
 numbered clauses, prose as sent). Claude follows `src/builders_estimate/prompts/read_schedule.v1.md` to write
 `scope.json` (`scope.v1`): one item per thing to price, ref = clause ref, status priced (with `qty_text`, the
@@ -183,28 +235,46 @@ made-up sent: J-008 -45.1%, J-009 -25.3%, all from items not priced (to measure,
 covers both (d3 scored, d2 not run). Proposed ADR 0016. Shortcuts P53-P55.
 [Schedule](../architecture/design/schedule.md).
 
-Scoreboard. **Mock jobs: tests the harness, not the options (P16).** Price deltas to 0.01% are in `run.json`
-(d2 J-002 +0.05%, d2 rate delta 0.03%; P50).
+W2.14 (8 Dec 2026): take-off bridge. Plain code (`src/builders_estimate/takeoff.py`) reads a builders-takeoff draft
+(`review.v0` JSON or its `review.xlsx`); Claude maps its NRM 1 lines to the firm's systems as a `mapping.v1` file by
+prompt `map_takeoff.v1`, checked by `bill.py`'s checks; the engine prices case A, and a case C scope's "to measure"
+items are filled from it, never over a stated qty. Made-up take-offs only: case A 8 lines (6 priced, 2 unmapped with
+questions; net £19,519.37 mock), JSON and xlsx price the same; case C mock J-008: 3 "to measure" items filled, the
+stated 96 m2 kept with a question, price delta -45.1% to -5.3%, matched 4 to 7. Not blind: the J-008 take-off was
+written after seeing its sent estimate (P56). Proposed ADR 0017. Shortcuts P56-P58.
+[Take-off bridge](../architecture/design/takeoff-bridge.md).
 
-| Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
-|---|---|---|---|---|---|---|---|---|---|
-| d2 erpnext v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
-| d2 erpnext v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
-| d2 erpnext v1 | J-005 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
-| d2 erpnext v1 | J-008 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-009 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
-| d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
-| d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
-| d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
-| d3 v1 | J-007 | B | mock | -0.4% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
-| d3 v1 | J-004 | C | mock | -5.2% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
-| d3 v1 | J-008 | C | mock | -45.1% | 4, 51.9% | 0, 0.0% | 0.0% | 0.0% |  |
-| d3 v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
+W2.15 (8 Dec 2026): draft pack. `python3 -m builders_estimate.pack JOB_DIR --rates R.json [--prelims P.json] -o OUT`
+finds the case from fixed file names in the job folder (B `request.json` + `mapping.json`; C `schedule.json` +
+`scope.json`, with a take-off and its `mapping.json` to fill "to measure" items; A a take-off + `mapping.json` +
+`job.json`), checks and prices through `bill.py`, `schedule.py` and `takeoff.py`, and writes `estimate.xlsx`,
+`estimate.json`, `priced-bill.xlsx` (B), `questions.txt` and `quote.txt`, all marked DRAFT. It prints the net and how
+many items are priced, not priced and still to measure. It refuses the job folder, this repo's `evals/` and `src/`,
+an output over an input and an earlier pack (unless `--replace`); exit 1 for an input problem, 2 for a wrong folder
+or command, nothing written either way. Estimator how-to: which Claude prompt per case, then the one command.
+Proposed ADR 0018. Shortcuts P59-P61. [Draft pack](../architecture/design/draft-pack.md).
 
+W2.16 (8 Dec 2026): fixes from a read-only code review. Case C: `qty_text` must be whole words of its clause, its
+number not part of a bigger one, the clause's unit after it must be the item's, and a bare number after "Level",
+"Room" and the like is refused (J-008 and J-009 blind scope files still pass). Engine: a mapped item with no system
+in the library or another unit gets a "not priced" entry (in the quote's exclusions) and a question; the command
+exits 3. xlsx and priced bill: line and labour formulas are `ROUND(...,2)`, so Excel agrees with the JSON to the
+penny. Flow map: one row per code file (folder rows only for `tests/` and `trial/`). Gates: git push and commit found
+anywhere in a command (wrappers, `bash -c`, `$( )`, backticks, git options), heredoc commit messages read, a new
+branch's pushed range falls back to origin's default branch, untracked docs and eval files block a push, pytest
+"no tests" fails. Engine, xlsx and ERPNext reader refuse an output over an input; `bill.py` writes all outputs or
+none. NaN and Infinity refused when JSON is read. No email in the ERPNext read-back's `made_by`. A job id in two
+mock files is refused by the runner. Shortcuts P62-P65.
 
-Next: Florin reviews ADRs 0002-0017; the firm's first past job (Q7); a blind mock run for direction 2 (P44); a
-builders-takeoff run on a fit-out drawing, mapped blind by `map_takeoff.v1` (P56).
+W2.17 (8 Dec 2026): case B bill workbook in and out. Claude runs `python3 -m builders_estimate.bill_xlsx dump
+bill.xlsx`, writes `layout.json` (`bill_layout.v1`: our job details, the bill's sha256, per block the sheet, header
+row, first and last row, ref prefix, rows to skip, columns for ref, description, qty, unit, rate, total and an
+optional note) by prompt `read_bill_layout.v1`, and runs `check` until ok. Plain code reads the items (shared and
+inline strings, numbers, text qty, units to our list, headings joined on request, repeated headers skipped, any
+unskipped page total is a problem) into `request.json`; the case B mapping and engine run as before; then only the
+rate and total cells of priced items (their formulas kept, cached value set) and an optional note cell are written
+into a copy. Every other zip entry is copied byte for byte; `calcChain.xml` is dropped and `fullCalcOnLoad` set, so
+Excel recalculates their sums on open. The pack takes `bill.xlsx` + `layout.json` + `mapping.json` instead of
+`request.json`; the old path is kept. LibreOffice does not recalculate on open (P66); our prelims, overheads and
+profit are not in their bill's totals (P67). Proposed ADR 0019. Shortcuts P66-P70.
+[Bill workbook](../architecture/design/bill-workbook.md).

@@ -1,7 +1,8 @@
 # Business process: price request to job budget
 
 How an interior fit-out subcontractor prices work today, where the estimators get stuck, and where each of the three
-directions we test plugs in. Words: [glossary](../../knowledge/glossary.md). Planned, no code yet.
+directions we test plugs in. Words: [glossary](../../knowledge/glossary.md).
+Steps 3 and 4 are built as drafts on mock data (direction 3: [draft pack](draft-pack.md)); steps 7-8 are not started.
 
 ```mermaid
 flowchart LR

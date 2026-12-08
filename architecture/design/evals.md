@@ -3,9 +3,9 @@
 How we pick the best of the three directions: each one prices the firm's past jobs, and we compare its draft with
 what the firm's own estimators sent. Same jobs, same scores, for all
 ([ADR 0003](../../decisions/0003-evaluation-first.md)). The harness (file checks, scorer, score sheet) is built
-(W2.3, [below](#harness)); six mock jobs are in `evals/mock.v1.json` and `mock.v2.json` ([below](#mock-jobs), W2.4,
-W2.10); one command runs every option over them into one sheet ([runner](#runner), W2.12); real jobs wait for the
-first pack (Q7).
+(W2.3, [below](#harness)); eight mock jobs are in `evals/mock.v1.json`, `mock.v2.json` and `mock.v3.json`
+([below](#mock-jobs), W2.4, W2.10, W2.13); one command runs every option over them into one sheet ([runner](#runner),
+W2.12); real jobs wait for the first pack (Q7).
 
 ```mermaid
 flowchart LR

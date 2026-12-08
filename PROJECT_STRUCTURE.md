@@ -7,7 +7,8 @@ Where a topic lives: `python3 tools/where.py <topic>`.
 AGENTS.md              purpose, rules, links (CLAUDE.md imports it)
 PROJECT_STRUCTURE.md   this file
 README.md              one-paragraph summary for visitors
-architecture/          ARCHITECTURE.md (context, layers), flows.md (flow map: which doc covers which code),
+architecture/          ARCHITECTURE.md (context, containers, layers, flow per case, options and evals, status by
+                       layer, design-doc index), flows.md (flow map: which doc covers which code),
                        workspace.dsl (C4 model), design/ (one doc per flow), index.json (doc <-> code map, built),
                        img/ (phone PNGs of each doc's first Mermaid block, hashes in img/diagrams.sha256;
                        img/trial/ holds trial screenshots)
@@ -21,6 +22,7 @@ src/builders_estimate/ the product code: eval harness (schema.py checks request.
                        schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet;
                        evals.py checks the mock jobs file); engine.py prices request.json with a rate library
                        into estimate.json (build-ups, waste, packs, trace); xlsx.py writes the draft xlsx and quote;
+                       bill.py checks Claude's case B mapping.json, prices it and writes a priced bill;
                        bill_xlsx.py reads a main contractor's bill .xlsx by Claude's layout.json into request items
                        and writes our rates into a copy of their workbook (only the rate and total cells change);
                        schedule.py checks Claude's scope.json for a case C schedule of works and prices it;
@@ -30,10 +32,13 @@ src/builders_estimate/ the product code: eval harness (schema.py checks request.
                        prompts/ the versioned prompts Claude follows (map_bill, read_bill_layout, read_schedule,
                        map_takeoff);
                        intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes);
+                       erpnext_read.py reads a draft ERPNext quotation back into estimate.json (direction 2);
                        run.py runs each option over every mock job and writes one % score sheet
-tests/                 pytest: the repo tools, the trial scripts, later the product
-evals/                 labelled cases (mock or public only), versioned name.vN.json (mock.v1.json: 3 made-up jobs; rates.mock.v1.json,
-                       prelims.mock.v1.json: made-up library and prelims; mappings/, scopes/: Claude's
+tests/                 pytest: the product (src/), the repo tools, the trial scripts; fixtures/ holds a trimmed
+                       ERPNext read-back
+evals/                 labelled cases (mock or public only), versioned name.vN.json (mock.v1.json: 3 made-up jobs;
+                       mock.v2.json, mock.v3.json: blind case B bills, case C schedules; rates.mock.v1.json,
+                       prelims.mock.vN.json: made-up library and prelims; mappings/, scopes/: Claude's
                        case B and C outputs; answers/: blind-test keys), MANIFEST.json
                        with hashes; recorded/: recorded option outputs (ERPNext read-backs, mock);
                        results/doccheck.jsonl is local and git-ignored
@@ -60,6 +65,7 @@ tools/                 gates.py: the hard gates (commit message, push checks, CI
 |---|---|
 | `erpnext_aws.py` | Shared AWS trial server: ERPNext, OpenConstructionERP, Bidwright (launch, teardown) |
 | `erpnext_users.py`, `erpnext_estimate.py`, `erpnext_scenario.py` | ERPNext mock company, users, the sample estimate and the won-bid path |
+| `erpnext_direction2.py` | Direction 2: the ERPNext agent's REST calls on the mock jobs, re-runnable (W2.8) |
 | `estimate_model.py` | The sample fit-out estimate as plain data and plain sums (made-up rates) |
 | `odoo_rpc.py`, `odoo_company.py`, `odoo_scenario.py`, `odoo_setup.sh` | Odoo Community trial: RPC helper, mock company, scenario, set-up |
 | `oce_users.py` | OpenConstructionERP mock users and mock job |

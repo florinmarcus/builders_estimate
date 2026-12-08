@@ -153,7 +153,7 @@
     },
     {
      "level": 2,
-     "line": 57,
+     "line": 62,
      "text": "`trial/`"
     }
    ],
@@ -181,6 +181,7 @@
   "architecture/ARCHITECTURE.md": {
    "adrs": [
     "0003",
+    "0005",
     "0007"
    ],
    "headings": [
@@ -191,38 +192,46 @@
     },
     {
      "level": 2,
-     "line": 7,
+     "line": 8,
      "text": "1. Context"
     },
     {
      "level": 2,
-     "line": 26,
-     "text": "2. Containers (planned)"
+     "line": 27,
+     "text": "2. Containers"
     },
     {
      "level": 2,
-     "line": 53,
-     "text": "3. Layers (planned)"
+     "line": 54,
+     "text": "3. Layers"
     },
     {
      "level": 2,
-     "line": 84,
+     "line": 69,
+     "text": "4. End to end, per case (direction 3)"
+    },
+    {
+     "level": 2,
+     "line": 100,
+     "text": "5. Options and the eval loop"
+    },
+    {
+     "level": 2,
+     "line": 120,
+     "text": "Status by layer"
+    },
+    {
+     "level": 2,
+     "line": 145,
+     "text": "Design docs"
+    },
+    {
+     "level": 2,
+     "line": 168,
      "text": "Finding your way"
-    },
-    {
-     "level": 2,
-     "line": 98,
-     "text": "Flows"
     }
    ],
    "modules": [
-    "src/builders_estimate/bill.py",
-    "src/builders_estimate/bill_xlsx.py",
-    "src/builders_estimate/erpnext_read.py",
-    "src/builders_estimate/intake.py",
-    "src/builders_estimate/pack.py",
-    "src/builders_estimate/schedule.py",
-    "src/builders_estimate/takeoff.py",
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py",
@@ -1733,17 +1742,17 @@
     },
     {
      "level": 2,
-     "line": 22,
+     "line": 23,
      "text": "The steps"
     },
     {
      "level": 2,
-     "line": 37,
+     "line": 38,
      "text": "Where each direction plugs in"
     },
     {
      "level": 2,
-     "line": 64,
+     "line": 65,
      "text": "Decisions"
     }
    ],
@@ -2980,9 +2989,15 @@
      "level": 1,
      "line": 1,
      "text": "Decisions"
+    },
+    {
+     "level": 2,
+     "line": 29,
+     "text": "For Florin's review"
     }
    ],
    "modules": [
+    "tools/index.py",
     "tools/next_id.py"
    ],
    "refs": [],
@@ -3860,11 +3875,42 @@
      "level": 1,
      "line": 1,
      "text": "Status"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "What exists"
+    },
+    {
+     "level": 2,
+     "line": 39,
+     "text": "Scoreboard"
+    },
+    {
+     "level": 2,
+     "line": 68,
+     "text": "Blocked on"
+    },
+    {
+     "level": 2,
+     "line": 77,
+     "text": "Next"
+    },
+    {
+     "level": 2,
+     "line": 89,
+     "text": "Item log"
+    },
+    {
+     "level": 2,
+     "line": 114,
+     "text": "Per item"
     }
    ],
    "modules": [
     "src/builders_estimate/engine.py",
-    "src/builders_estimate/erpnext_read.py"
+    "src/builders_estimate/erpnext_read.py",
+    "src/builders_estimate/takeoff.py"
    ],
    "refs": [],
    "title": "Status"
@@ -4633,7 +4679,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "972c828eae81455d",
+ "fingerprint": "ce3abfb7826e0268",
  "flows": [
   {
    "code": "tools/doccheck.py",

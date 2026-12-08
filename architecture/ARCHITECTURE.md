@@ -1,8 +1,9 @@
 # Architecture
 
-Who talks to whom, and the parts. One diagram per view, few words. Each flow has its own small document in
-[design/](#flows). Status: research and trials; most of this is planned (the eval harness comes first,
-[ADR 0003](../decisions/0003-evaluation-first.md)).
+Who talks to whom, the parts, and how a tender becomes a draft. Diagrams first, few words. Each flow has its own
+small document: [design docs](#design-docs). State of each part: [status by layer](#status-by-layer); the full
+story: [status](../requirements/status.md). Status: research and trials. **Mock data only so far: no real job
+seen** (Q7). Every ADR from 0003 is proposed and waits for Florin's review ([list](../decisions/README.md#for-florins-review)).
 
 ## 1. Context
 
@@ -20,37 +21,37 @@ flowchart LR
     class be ours
 ```
 
-- No model on our server (rule 6): Claude reads, on the firm's plan; our code adds up and checks.
+- No model on our server (rule 6): Claude reads, on the firm's plan; our code checks, adds up and writes.
 - Drafts only (rule 5). Business process and the bottleneck: [process](design/process.md).
 
-## 2. Containers (planned)
+## 2. Containers
 
 ```mermaid
 flowchart TB
-    subgraph priv["private store, outside git"]
-        jobs[("real jobs:<br/>packs, sent prices")]
-        runs[("runs: estimate.json in £")]
+    subgraph firm["firm's side"]
+        store[("private store, outside git:<br/>real packs, sent prices<br/>(not set up: P22)")]
+        jf[("job folder:<br/>tender files +<br/>Claude's small JSON files")]
+        claude["Claude, firm's plan:<br/>reads by versioned prompts"]
     end
-    subgraph repo["this repo (plain code)"]
-        intake["intake + split<br/>hashes, made-up IDs"]
-        eng["build-up engine<br/>library x rates"]
-        harness["eval harness<br/>scores vs sent price"]
-        out["xlsx and quote writer"]
-        lib[("mock systems,<br/>mock rates")]
-        ev[("evals/*.vN.json<br/>manifests, mock jobs")]
+    subgraph repo["this repo: plain code, no model"]
+        pr[("prompts/*.v1.md,<br/>schemas/*.v1.json")]
+        rd["readers and checks:<br/>bill_xlsx, bill, schedule, takeoff"]
+        eng["engine + xlsx writer"]
+        pack["pack: one command"]
+        ev[("evals/: mock jobs, mock rates,<br/>mappings, scopes, recordings")]
+        har["harness + runner:<br/>schema, score, sheet, run"]
+        intake["intake: IDs, hashes, split"]
     end
-    claude["Claude (firm's plan)<br/>reads pack -> request.json"]
-    jobs --> intake --> ev
-    jobs --> claude --> eng
-    lib --> eng --> out
-    eng --> runs --> harness
-    ev --> harness
-    trial["trial server (AWS, mock only):<br/>ERPNext, OCE, Bidwright"] -. "direction 2 runs" .-> harness
+    trial["trial server, AWS, mock only:<br/>ERPNext, OCE, Bidwright"]
+    pr --> claude --> jf --> pack --> rd --> eng
+    store --> intake --> ev --> har
+    eng --> har
+    trial -. "d2: recorded read-back" .-> ev
 ```
 
-- Intake: [intake](design/intake.md). Where the private store lives: P22. The trial server is described in [trial](design/trial.md).
+- Job intake: [intake](design/intake.md). Trial server: [trial](design/trial.md). Runner: [evals](design/evals.md#runner).
 
-## 3. Layers (planned)
+## 3. Layers
 
 ```mermaid
 flowchart TB
@@ -65,27 +66,110 @@ flowchart TB
 - Every direction ends in the same `estimate.json` ([ADR 0007](../decisions/0007-one-internal-form-for-all-input-cases.md)),
   so one harness scores all.
 
-| Layer | Where | State |
+## 4. End to end, per case (direction 3)
+
+```mermaid
+flowchart LR
+    a["A: drawings only"] --> tko["builders-takeoff<br/>draft take-off"]
+    b["B: bill .xlsx<br/>(PDF: typed)"]
+    c["C: schedule of works<br/>(typed as clauses)"]
+    subgraph cl["Claude, firm's plan: versioned prompts"]
+        pa["map_takeoff.v1<br/>-> mapping.json"]
+        pb["read_bill_layout.v1 -> layout.json<br/>map_bill.v1 -> mapping.json"]
+        pc["read_schedule.v1<br/>-> scope.json"]
+    end
+    subgraph code["plain code: pack.py, no model"]
+        ra["takeoff.py"]
+        rb["bill_xlsx.py + bill.py"]
+        rc["schedule.py"]
+        eng["engine.py: build-ups<br/>-> estimate.json"]
+    end
+    tko --> pa --> ra
+    b --> pb --> rb
+    c --> pc --> rc
+    pa -. "fills to measure" .-> rc
+    ra & rb & rc --> eng --> out[("draft pack: estimate.xlsx + .json,<br/>priced-bill.xlsx (B), questions.txt,<br/>quote.txt, all DRAFT")]
+    out --> est(["estimator checks,<br/>changes, sends himself"])
+    classDef human fill:#d6f5d6,stroke:#060,color:#111
+    class est human
+```
+
+- Claude reads and writes small files; plain code checks each one (a problem: nothing is priced), prices and
+  writes. Items it cannot price are questions, never guesses. How-to for the estimator: [draft pack](design/draft-pack.md).
+
+## 5. Options and the eval loop
+
+```mermaid
+flowchart LR
+    jobs[("jobs: mock.vN now;<br/>real jobs.vN later,<br/>tuning | held-out")]
+    subgraph opt["three directions"]
+        d1["d1 commercial tool,<br/>by hand (W2.9, not run)"]
+        d2["d2 ERPNext + Claude agent,<br/>read back by plain code"]
+        d3["d3 our own:<br/>Claude + engine"]
+    end
+    jobs --> d1 & d2 & d3 --> ej[("estimate.json")]
+    ej --> chk["schema checks"] --> sc["score vs<br/>sent price"] --> sh[("score sheet, % only")]
+    sh --> pick(["pick by score:<br/>Florin + firm"])
+    sh -. "change a prompt or rule:<br/>keep it if no worse" .-> d3
+```
+
+- Set up on tuning jobs, freeze, run once on held-out jobs ([ADR 0003](../decisions/0003-evaluation-first.md),
+  [0005](../decisions/0005-tuning-and-held-out-split.md)). Candidates: [options](design/options.md). Scores:
+  [evals](design/evals.md). Today's scoreboard is mock only (P16): [status](../requirements/status.md#scoreboard).
+
+## Status by layer
+
+Built = code and tests in git. Mock-tested = run on made-up data only. Real = waits for the first real job (Q7).
+
+| Layer | Code | State |
 |---|---|---|
-| Research | `research/`, `knowledge/` | done for now |
-| ERP and estimating trials | `trial/` | done (W1.1-W1.12); server still up (P9) |
-| Repo tools and hooks | `tools/` (gates, index, where, next_id, threads, render_diagrams, doccheck, process_stats, nav_stats), `.claude/settings.json`, `.github/workflows/ci.yml` | done (W2.1, ported from planning-harvest) |
-| Eval harness | `src/builders_estimate/` (schema, score, sheet; schemas/*.v1.json) | built on test fixtures (W2.3) |
-| Mock eval jobs | `evals/mock.vN.json` | proposed (W2.4) |
-| Build-up engine, xlsx and quote writer | `src/builders_estimate/` (engine, xlsx), `evals/rates.mock.v1.json`, `evals/prelims.mock.v1.json` | built on mock data (W2.6): [engine](design/engine.md) |
-| Direction 3, case B: mapping checks, priced bill copy | `src/builders_estimate/bill.py`, `prompts/map_bill.v1.md`, `evals/mappings/` | built on mock J-002 (W2.7): [priced bill](design/priced-bill.md) |
-| Case B bill workbook: read the main contractor's xlsx by a layout file, write our rates into a copy of it | `src/builders_estimate/bill_xlsx.py`, `prompts/read_bill_layout.v1.md` | built on made-up workbooks (W2.17): [bill workbook](design/bill-workbook.md) |
-| Direction 3, case C: scope file checks, request, draft with questions and exclusions | `src/builders_estimate/schedule.py`, `prompts/read_schedule.v1.md`, `schemas/schedule.v1.json`, `schemas/scope.v1.json`, `evals/scopes/` | built on mock J-008, J-009, blind (W2.13): [schedule](design/schedule.md) |
-| Take-off bridge: read a builders-takeoff draft, case A request, case C "to measure" fill | `src/builders_estimate/takeoff.py`, `prompts/map_takeoff.v1.md` | built on made-up take-offs (W2.14): [take-off bridge](design/takeoff-bridge.md) |
-| Draft pack: one command over a job folder, any case, writes the estimator's drafts | `src/builders_estimate/pack.py` | built on mock jobs (W2.15): [draft pack](design/draft-pack.md) |
-| Job intake: made-up IDs, hashes, split, manifest `evals/jobs.vN.json` | `src/builders_estimate/intake.py`, `schemas/jobs.v1.json` | built on made-up packs (W2.11): [intake](design/intake.md); waits for the first real job and the store (W2.5) |
-| Direction 2: ERPNext agent, quotation read back | `trial/erpnext_direction2.py`, `src/builders_estimate/erpnext_read.py` | run live on mock J-002, J-003, J-004 (W2.8): [direction 2](design/direction2.md) |
+| Research, how-to notes | `research/`, `knowledge/` | done for now |
+| ERP and estimating trials | `trial/` | done (W1.1-W1.13); server still up (P9) |
+| Repo tools, hooks, CI | `tools/`, `.claude/settings.json`, `.github/workflows/ci.yml` | built (W2.1, W2.16) |
+| Eval harness: checks, scorer, % sheet | `schema.py`, `score.py`, `sheet.py`, `evals.py`, `schemas/` | built, mock-tested (W2.3); real: waits |
+| Mock eval jobs J-002 to J-009 | `evals/mock.v1.json`, `mock.v2.json`, `mock.v3.json` | 8 made-up jobs: 3 case B blind, 2 case C blind (W2.4, W2.10, W2.13) |
+| Eval runner | `run.py` | built, mock-tested: 11 scored, 5 not run (W2.12) |
+| Build-up engine, xlsx, quote | `engine.py`, `xlsx.py` | built, mock-tested (W2.6, W2.16) |
+| Case B: mapping, priced bill | `bill.py`, `prompts/map_bill.v1.md` | built, blind mock test 23 of 23 (W2.7, W2.10) |
+| Case B: bill workbook in and out | `bill_xlsx.py`, `prompts/read_bill_layout.v1.md` | built on made-up workbooks; no real bill seen (W2.17) |
+| Case C: schedule to scope | `schedule.py`, `prompts/read_schedule.v1.md` | built, blind mock test 20 of 20 (W2.13) |
+| Take-off bridge (case A, case C to measure) | `takeoff.py`, `prompts/map_takeoff.v1.md` | built on made-up take-offs, not blind (W2.14, P56) |
+| Draft pack: one command | `pack.py` | built, mock-tested; no estimator has used it (W2.15, P61) |
+| Job intake | `intake.py`, `schemas/jobs.v1.json` | built on made-up packs; waits for a real job and the store (W2.11; W2.5, Q7, Q15, P22) |
+| Direction 2: ERPNext read-back | `erpnext_read.py`, `trial/erpnext_direction2.py` | run live on 3 mock jobs, not blind (W2.8, P44) |
+| Direction 1: commercial tools | none (by hand) | not started: one trial window on held-out jobs (W2.9) |
+| Won bid to job budget | none | later |
+
+Code paths without a folder are in `src/builders_estimate/`.
+
+## Design docs
+
+| Doc | One line |
+|---|---|
+| [process](design/process.md) | Business process: price request to job budget; where each direction plugs in |
+| [inputs-outputs](design/inputs-outputs.md) | Cases A, B, C in; `request.json`; `estimate.json` and files out |
+| [data-model](design/data-model.md) | Entities and the fields of the v1 files |
+| [constraints](design/constraints.md) | Rules that shape the design |
+| [options](design/options.md) | The three directions and their candidates |
+| [evals](design/evals.md) | Datasets, phases, scores, harness, mock jobs, runner, scoreboard |
+| [intake](design/intake.md) | Real jobs into the evals: private store, made-up IDs, hashes, split |
+| [engine](design/engine.md) | Build-up engine, draft xlsx and quote |
+| [priced-bill](design/priced-bill.md) | Case B: Claude maps the bill, plain code checks and prices; blind test |
+| [bill-workbook](design/bill-workbook.md) | Case B: a layout file in, their own workbook with our rates out |
+| [schedule](design/schedule.md) | Case C: schedule of works to a scope file, checks, pricing; blind test |
+| [takeoff-bridge](design/takeoff-bridge.md) | A builders-takeoff draft into case A items or case C "to measure" items |
+| [draft-pack](design/draft-pack.md) | A job folder in, the estimator's draft pack out; estimator how-to |
+| [direction2](design/direction2.md) | ERPNext agent prices; plain code reads the quotation back |
+| [trial](design/trial.md) | ERP and estimating tool trials, trial server |
+| [loop](design/loop.md) | Hooks, gates and repo tools |
+
+Which doc covers which code file: the [flow map](flows.md).
 
 ## Finding your way
 
 ```mermaid
 flowchart LR
-    code["trial/, tools/, tests/"] --> ix["tools/index.py<br/>(ast, no model)"]
+    code["src/, trial/, tools/, tests/"] --> ix["tools/index.py<br/>(ast, no model)"]
     docs["design docs, ADRs"] --> ix
     ix --> j[("architecture/index.json<br/>--check")]
     j --> w["tools/where.py topic<br/>doc, code lines, tests, ADRs"]
@@ -93,28 +177,7 @@ flowchart LR
 ```
 
 - `python3 tools/where.py evals` before reading code. Rebuild the index after a change: `python3 tools/index.py`.
-- The [flow map](flows.md) says which doc covers which code.
-
-## Flows
-
-| Flow | Document |
-|---|---|
-| Business process: price request to job budget | [process.md](design/process.md) |
-| Inputs (cases A, B, C) and outputs | [inputs-outputs.md](design/inputs-outputs.md) |
-| Data model | [data-model.md](design/data-model.md) |
-| Evals: datasets, phases, scores, sheet | [evals.md](design/evals.md) |
-| Job intake: private store, made-up IDs, hashes, split, `evals/jobs.vN.json` | [intake.md](design/intake.md) |
-| Build-up engine, draft xlsx and quote | [engine.md](design/engine.md) |
-| Direction 3, case B: Claude maps the bill, plain code checks, prices, writes a priced copy | [priced-bill.md](design/priced-bill.md) |
-| Case B bill workbook: a layout file in, their own workbook with our rates out | [bill-workbook.md](design/bill-workbook.md) |
-| Direction 3, case C: Claude reads a schedule of works into a scope file, plain code checks, prices what has a qty | [schedule.md](design/schedule.md) |
-| Take-off bridge: a builders-takeoff draft into case A items or case C "to measure" items | [takeoff-bridge.md](design/takeoff-bridge.md) |
-| Draft pack: a job folder in, the estimator's draft pack out (estimate, priced bill, questions, quote); estimator how-to | [draft-pack.md](design/draft-pack.md) |
-| Direction 2: ERPNext agent prices, plain code reads the quotation back | [direction2.md](design/direction2.md) |
-| Options: the three directions and candidates | [options.md](design/options.md) |
-| Constraints: rules that shape the design | [constraints.md](design/constraints.md) |
-| ERP and estimating tool trials, trial server | [trial.md](design/trial.md) |
-| Hooks and checks | [loop.md](design/loop.md) |
 
 Decisions: [decisions/](../decisions/README.md). Work: [status](../requirements/status.md),
-[work plan](../requirements/workplan.md), [parking lot](../requirements/parking-lot.md).
+[work plan](../requirements/workplan.md), [parking lot](../requirements/parking-lot.md),
+[questions for the firm](../requirements/questions-for-firm.md).

@@ -1,8 +1,8 @@
 # Inputs and outputs
 
-What comes in (three cases), the one internal form we turn it into, and what goes back to the estimator. Planned, no
-code yet. No real pack has been seen: **every line marked (A) is an assumption**, to confirm with the first real job
-(Q7, Q9-Q14). Entities: [data model](data-model.md).
+What comes in (three cases), the one internal form we turn it into, and what goes back to the estimator. Built for
+all three cases on mock data ([draft pack](draft-pack.md)). No real pack has been seen: **every line marked (A) is an
+assumption**, to confirm with the first real job (Q7, Q9-Q14). Entities: [data model](data-model.md).
 
 ```mermaid
 flowchart LR
