@@ -215,14 +215,15 @@ def to_request(schedule: dict, scope: dict) -> dict:
 
 
 def price_with_scope(schedule: dict, scope: dict, library: dict, prelims: dict | None = None,
-                     option: str = OPTION) -> dict:
+                     option: str = OPTION, request: dict | None = None) -> dict:
     """Check the scope file, make the request, price with the engine, then put each item's own question (to whom
-    the scope says), the exclusions and the assumptions into the estimate. Raises EngineError listing every
-    problem."""
+    the scope says), the exclusions and the assumptions into the estimate. request: one made from this scope and
+    filled further (takeoff.py fills "to measure" items from a take-off); else to_request's. Raises EngineError
+    listing every problem."""
     problems = check_scope(scope, schedule, library)
     if problems:
         raise EngineError("scope: " + "; ".join(problems))
-    est = price(to_request(schedule, scope), library, prelims, option)
+    est = price(request if request is not None else to_request(schedule, scope), library, prelims, option)
     asks = {e["ref"]: e for e in scope["items"] if e["status"] in NOT_PRICED}
     for q in est["questions"]:
         e = asks.get(q.get("item"))
@@ -230,8 +231,8 @@ def price_with_scope(schedule: dict, scope: dict, library: dict, prelims: dict |
             q["to"] = e["to"]
             q["text"] = f"{e['status']}: {e['reason'].rstrip('.')}. {e['question']}"
             if e["status"] == "to measure":
-                q["text"] += (f" Measure it by take-off from the drawings (case A tooling, P24), then price it as "
-                              f"{e['system']} per {e['unit']}.")
+                q["text"] += (f" Measure it by take-off from the drawings (a builders-takeoff draft can fill it: "
+                              f"takeoff.py fill), then price it as {e['system']} per {e['unit']}.")
     for e in scope["items"]:
         if e["status"] == "excluded":
             est["assumptions"].append({"item": e["ref"], "kind": "exclusion", "text": f"{e['text']}: {e['reason']}"})

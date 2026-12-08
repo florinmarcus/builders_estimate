@@ -22,7 +22,9 @@ src/builders_estimate/ the product code: eval harness (schema.py checks request.
                        evals.py checks the mock jobs file); engine.py prices request.json with a rate library
                        into estimate.json (build-ups, waste, packs, trace); xlsx.py writes the draft xlsx and quote;
                        schedule.py checks Claude's scope.json for a case C schedule of works and prices it;
-                       prompts/ the versioned prompts Claude follows (map_bill, read_schedule);
+                       takeoff.py reads a builders-takeoff draft (review.vN.json, review.xlsx) into case A items
+                       or case C "to measure" fills;
+                       prompts/ the versioned prompts Claude follows (map_bill, read_schedule, map_takeoff);
                        intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes);
                        run.py runs each option over every mock job and writes one % score sheet
 tests/                 pytest: the repo tools, the trial scripts, later the product

@@ -63,6 +63,10 @@
   "decisions/0016-case-c-scope-file-by-a-versioned-prompt.md": {
    "status": "Proposed (decided by Claude in W2.13, 8 Dec 2026); waiting for Florin's review",
    "title": "0016: Case C: Claude reads the schedule into a scope file by a versioned prompt; plain code checks each qty against the clause's own words"
+  },
+  "decisions/0017-take-off-bridge-reads-the-review-file.md": {
+   "status": "Proposed (decided by Claude in W2.14, 8 Dec 2026); waiting for Florin's review",
+   "title": "0017: Take-off bridge: plain code reads builders-takeoff's review file; Claude maps its lines as a mapping.v1 file; case C fills only an unshared \"to measure\" item"
   }
  },
  "docs": {
@@ -141,7 +145,7 @@
     },
     {
      "level": 2,
-     "line": 51,
+     "line": 53,
      "text": "`trial/`"
     }
    ],
@@ -194,12 +198,12 @@
     },
     {
      "level": 2,
-     "line": 81,
+     "line": 82,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 95,
+     "line": 96,
      "text": "Flows"
     }
    ],
@@ -208,6 +212,7 @@
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/intake.py",
     "src/builders_estimate/schedule.py",
+    "src/builders_estimate/takeoff.py",
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py",
@@ -884,17 +889,17 @@
     },
     {
      "level": 2,
-     "line": 50,
+     "line": 52,
      "text": "Internal form: `request.json`"
     },
     {
      "level": 2,
-     "line": 65,
+     "line": 67,
      "text": "Output: `estimate.json`, then files"
     },
     {
      "level": 2,
-     "line": 95,
+     "line": 98,
      "text": "Open points"
     }
    ],
@@ -1408,32 +1413,32 @@
     },
     {
      "level": 2,
-     "line": 53,
+     "line": 54,
      "text": "scope.json (`scope.v1`)"
     },
     {
      "level": 2,
-     "line": 77,
+     "line": 78,
      "text": "Checks (`check_scope`)"
     },
     {
      "level": 2,
-     "line": 87,
+     "line": 88,
      "text": "Blind test"
     },
     {
      "level": 2,
-     "line": 156,
+     "line": 157,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 168,
+     "line": 169,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 180,
+     "line": 181,
      "text": "Open points"
     }
    ],
@@ -1496,6 +1501,118 @@
     ]
    ],
    "title": "Direction 3, case C: the schedule of works"
+  },
+  "architecture/design/takeoff-bridge.md": {
+   "adrs": [
+    "0017"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Take-off bridge: a builders-takeoff draft into our request"
+    },
+    {
+     "level": 2,
+     "line": 43,
+     "text": "The take-off file we read"
+    },
+    {
+     "level": 2,
+     "line": 81,
+     "text": "NRM 1 and NRM 2: the gap (P8)"
+    },
+    {
+     "level": 2,
+     "line": 97,
+     "text": "Steps"
+    },
+    {
+     "level": 2,
+     "line": 118,
+     "text": "Tests (made up)"
+    },
+    {
+     "level": 2,
+     "line": 127,
+     "text": "Commands"
+    },
+    {
+     "level": 2,
+     "line": 141,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 153,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/takeoff.py",
+    "tests/test_takeoff.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/bill.py",
+     "check_mapping"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "read_takeoff"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "read_review"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "read_xlsx"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "read_workbook"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "to_request"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "price_case_a"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "check_mapping"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "apply_mapping"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "fill_scope"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "price_case_c"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "price_with_scope"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "_carry"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "main"
+    ]
+   ],
+   "title": "Take-off bridge: a builders-takeoff draft into our request"
   },
   "architecture/design/trial.md": {
    "adrs": [],
@@ -1819,6 +1936,7 @@
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
+    "src/builders_estimate/takeoff.py",
     "src/builders_estimate/xlsx.py",
     "tools/index.py",
     "trial/erpnext_direction2.py"
@@ -2378,6 +2496,41 @@
     ]
    ],
    "title": "0016: Case C: Claude reads the schedule into a scope file by a versioned prompt; plain code checks each qty against the clause's own words"
+  },
+  "decisions/0017-take-off-bridge-reads-the-review-file.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0017: Take-off bridge: plain code reads builders-takeoff's review file; Claude maps its lines as a mapping.v1 file; case C fills only an unshared \"to measure\" item"
+    },
+    {
+     "level": 2,
+     "line": 10,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 21,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 41,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 53,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/takeoff.py"
+   ],
+   "refs": [],
+   "title": "0017: Take-off bridge: plain code reads builders-takeoff's review file; Claude maps its lines as a mapping.v1 file; case C fills only an unshared \"to measure\" item"
   },
   "decisions/README.md": {
    "adrs": [],
@@ -3907,6 +4060,44 @@
    "refs": [],
    "title": "Prompt map_bill.v1: map bill items to the firm's systems"
   },
+  "src/builders_estimate/prompts/map_takeoff.v1.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Prompt map_takeoff.v1: map take-off lines to the firm's systems"
+    },
+    {
+     "level": 2,
+     "line": 12,
+     "text": "Your job"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Inputs"
+    },
+    {
+     "level": 2,
+     "line": 29,
+     "text": "Rules"
+    },
+    {
+     "level": 2,
+     "line": 55,
+     "text": "Output: `mapping.json`"
+    },
+    {
+     "level": 2,
+     "line": 75,
+     "text": "Before you finish"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Prompt map_takeoff.v1: map take-off lines to the firm's systems"
+  },
   "src/builders_estimate/prompts/read_schedule.v1.md": {
    "adrs": [],
    "headings": [
@@ -3953,7 +4144,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "d9f46397b5b0913c",
+ "fingerprint": "196fd1361eb87ca8",
  "flows": [
   {
    "code": "tools/",
@@ -3998,6 +4189,10 @@
   {
    "code": "src/builders_estimate/schedule.py",
    "doc": "architecture/design/schedule.md"
+  },
+  {
+   "code": "src/builders_estimate/takeoff.py",
+   "doc": "architecture/design/takeoff-bridge.md"
   },
   {
    "code": "src/builders_estimate/erpnext_read.py",
@@ -4682,49 +4877,49 @@
     },
     {
      "doc": "Check the scope file, make the request, price with the engine, then put each item's own question (to",
-     "end": 246,
+     "end": 247,
      "kind": "def",
      "line": 217,
      "name": "price_with_scope"
     },
     {
      "doc": "Scope refs by status, in schedule order: what is priced, what waits to be measured, what is excluded",
-     "end": 254,
+     "end": 255,
      "kind": "def",
-     "line": 249,
+     "line": 250,
      "name": "summary"
     },
     {
      "doc": "A scope.v1 against the setter's answer key for one job (W2.13). Each key entry: item (ref), expect (",
-     "end": 288,
+     "end": 289,
      "kind": "def",
-     "line": 257,
+     "line": 258,
      "name": "compare_to_key"
     },
     {
      "doc": "",
-     "end": 271,
+     "end": 272,
      "kind": "def",
-     "line": 266,
+     "line": 267,
      "name": "fits"
     },
     {
      "doc": "(schedule, mock job or None) from a schedule.v1 file, or a mock.vN.json file with --job.",
-     "end": 301,
+     "end": 302,
      "kind": "def",
-     "line": 293,
+     "line": 294,
      "name": "load_schedule"
     },
     {
      "doc": "",
-     "end": 367,
+     "end": 368,
      "kind": "def",
-     "line": 304,
+     "line": 305,
      "name": "main"
     }
    ],
    "doc": "Direction 3, case C: check Claude's scope.json against the schedule of works, turn it into a request",
-   "lines": 371
+   "lines": 372
   },
   "src/builders_estimate/schema.py": {
    "defs": [
@@ -4967,6 +5162,145 @@
    ],
    "doc": "Score sheet: one row per option and job, one summary row per option and case, held-out jobs only (W2",
    "lines": 101
+  },
+  "src/builders_estimate/takeoff.py": {
+   "defs": [
+    {
+     "doc": "A take-off file cannot be read.",
+     "end": 56,
+     "kind": "class",
+     "line": 55,
+     "name": "TakeoffError"
+    },
+    {
+     "doc": "",
+     "end": 60,
+     "kind": "def",
+     "line": 59,
+     "name": "D"
+    },
+    {
+     "doc": "The line after the builder's changes (step 2), with 'removed' set: the same rule as builders-takeoff",
+     "end": 75,
+     "kind": "def",
+     "line": 65,
+     "name": "_effective"
+    },
+    {
+     "doc": "Drawing number (rev) and page for the main drawing and any others, '; ' between; the basis word if n",
+     "end": 87,
+     "kind": "def",
+     "line": 78,
+     "name": "_source_text"
+    },
+    {
+     "doc": "A review.v0 dict (builders-takeoff's review file) as a take-off: job, version, documents (drawings a",
+     "end": 126,
+     "kind": "def",
+     "line": 90,
+     "name": "read_review"
+    },
+    {
+     "doc": "Every sheet of an .xlsx as rows of values, in tab order: text as str, numbers as Decimal, empty as N",
+     "end": 152,
+     "kind": "def",
+     "line": 131,
+     "name": "read_workbook"
+    },
+    {
+     "doc": "",
+     "end": 159,
+     "kind": "def",
+     "line": 155,
+     "name": "_col_index"
+    },
+    {
+     "doc": "",
+     "end": 187,
+     "kind": "def",
+     "line": 162,
+     "name": "_sheet_rows"
+    },
+    {
+     "doc": "",
+     "end": 191,
+     "kind": "def",
+     "line": 190,
+     "name": "_text"
+    },
+    {
+     "doc": "A builders-takeoff review.xlsx as a take-off. Section tabs are the tabs whose first row holds Ref, Q",
+     "end": 248,
+     "kind": "def",
+     "line": 194,
+     "name": "read_xlsx"
+    },
+    {
+     "doc": "A take-off from a review.vN.json, a review.xlsx, or a folder (its highest review.vN.json). Refs must",
+     "end": 272,
+     "kind": "def",
+     "line": 251,
+     "name": "read_takeoff"
+    },
+    {
+     "doc": "A request.v1 (case A) from take-off lines, not mapped yet: one item per line, ref = the take-off's o",
+     "end": 302,
+     "kind": "def",
+     "line": 277,
+     "name": "to_request"
+    },
+    {
+     "doc": "Put the take-off's own working, open questions and guesses into the estimate: a trace line per used ",
+     "end": 327,
+     "kind": "def",
+     "line": 305,
+     "name": "_carry"
+    },
+    {
+     "doc": "Case A: request from the take-off, check the mapping (bill.py's checks), price with the engine; each",
+     "end": 350,
+     "kind": "def",
+     "line": 330,
+     "name": "price_case_a"
+    },
+    {
+     "doc": "",
+     "end": 356,
+     "kind": "def",
+     "line": 355,
+     "name": "_lower"
+    },
+    {
+     "doc": "Case C: the request from the scope file (schedule.py), with each \"to measure\" item filled from the t",
+     "end": 415,
+     "kind": "def",
+     "line": 359,
+     "name": "fill_scope"
+    },
+    {
+     "doc": "Case C with a take-off: fill the \"to measure\" items (fill_scope), price through schedule.py (its",
+     "end": 439,
+     "kind": "def",
+     "line": 418,
+     "name": "price_case_c"
+    },
+    {
+     "doc": "",
+     "end": 456,
+     "kind": "def",
+     "line": 444,
+     "name": "_write"
+    },
+    {
+     "doc": "",
+     "end": 530,
+     "kind": "def",
+     "line": 459,
+     "name": "main"
+    }
+   ],
+   "doc": "Take-off bridge: read a builders-takeoff draft into take-off lines, make a case A request from them,",
+   "lines": 534
   },
   "src/builders_estimate/xlsx.py": {
    "defs": [
@@ -8421,6 +8755,131 @@
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py"
+   ]
+  },
+  "tests/test_takeoff.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 225,
+     "kind": "def",
+     "line": 213,
+     "name": "test_read_review_lines_after_builder_changes"
+    },
+    {
+     "doc": "",
+     "end": 238,
+     "kind": "def",
+     "line": 228,
+     "name": "test_read_xlsx_gives_the_same_lines_as_the_json"
+    },
+    {
+     "doc": "",
+     "end": 247,
+     "kind": "def",
+     "line": 241,
+     "name": "test_read_folder_takes_the_highest_version"
+    },
+    {
+     "doc": "",
+     "end": 261,
+     "kind": "def",
+     "line": 255,
+     "name": "test_read_refuses"
+    },
+    {
+     "doc": "",
+     "end": 272,
+     "kind": "def",
+     "line": 264,
+     "name": "test_read_xlsx_refuses_a_workbook_that_is_not_a_takeoff"
+    },
+    {
+     "doc": "Shared and inline strings, numbers and formulas' cached values (xlsx.py writes inline strings).",
+     "end": 282,
+     "kind": "def",
+     "line": 275,
+     "name": "test_read_workbook_reads_our_own_writer"
+    },
+    {
+     "doc": "",
+     "end": 294,
+     "kind": "def",
+     "line": 287,
+     "name": "test_case_a_request_passes_the_schema_checks"
+    },
+    {
+     "doc": "",
+     "end": 313,
+     "kind": "def",
+     "line": 297,
+     "name": "test_case_a_prices_with_the_engine"
+    },
+    {
+     "doc": "",
+     "end": 321,
+     "kind": "def",
+     "line": 316,
+     "name": "test_case_a_from_the_xlsx_prices_the_same"
+    },
+    {
+     "doc": "",
+     "end": 335,
+     "kind": "def",
+     "line": 331,
+     "name": "test_case_a_mapping_problems_stop_the_price"
+    },
+    {
+     "doc": "",
+     "end": 402,
+     "kind": "def",
+     "line": 388,
+     "name": "test_fill_fills_to_measure_and_never_a_stated_qty"
+    },
+    {
+     "doc": "",
+     "end": 422,
+     "kind": "def",
+     "line": 405,
+     "name": "test_fill_prices_and_closes_most_of_the_gap"
+    },
+    {
+     "doc": "",
+     "end": 441,
+     "kind": "def",
+     "line": 425,
+     "name": "test_fill_leaves_a_shared_system_and_a_missing_line_as_questions"
+    },
+    {
+     "doc": "",
+     "end": 448,
+     "kind": "def",
+     "line": 444,
+     "name": "test_fill_refuses_a_bad_mapping"
+    },
+    {
+     "doc": "",
+     "end": 475,
+     "kind": "def",
+     "line": 453,
+     "name": "test_command_line_lines_check_price_fill"
+    },
+    {
+     "doc": "",
+     "end": 481,
+     "kind": "def",
+     "line": 478,
+     "name": "test_prompt_names_its_output_and_check"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
+    "src/builders_estimate/takeoff.py",
+    "src/builders_estimate/xlsx.py"
    ]
   },
   "tests/test_threads.py": {

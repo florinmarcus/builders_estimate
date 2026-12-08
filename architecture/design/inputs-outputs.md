@@ -45,7 +45,9 @@ flowchart LR
 - (A) The firm measures by its own systems, not NRM 1 or NRM 2: m2 of partition type X, m2 of ceiling type Y,
   m of bulkhead, nr of doors. Openings deducted above a size the firm sets. Defaults are guesses until Q10 is
   answered (P19).
-- builders-takeoff measures to NRM 1 for cost plans (P8). Not used for case A until it can measure by system.
+- builders-takeoff measures to NRM 1 for cost plans (P8). Its draft (review.vN.json or review.xlsx) is read by
+  plain code and its lines mapped to the firm's systems by Claude: [take-off bridge](takeoff-bridge.md) (W2.14).
+  A line whose unit or rule does not fit a system is a question, not a conversion.
 
 ## Internal form: `request.json`
 
@@ -85,8 +87,9 @@ assumptions, questions and trace are optional, so the firm's sent estimate (line
   Claude as its own `mapping.json`.
 - **Case C** (W2.13): Claude reads the main contractor's schedule into a `scope.json` (items with the qty the
   schedule states, or "to measure", excluded, provisional, unmapped; exclusions and assumptions for the quote);
-  plain code checks it and makes the request: [schedule](schedule.md). The "measure the rest" step waits for
-  take-off (P24, P54).
+  plain code checks it and makes the request: [schedule](schedule.md). The "measure the rest" step: a
+  builders-takeoff draft fills each "to measure" item whose system no other item uses, never a stated qty
+  ([take-off bridge](takeoff-bridge.md), W2.14).
 - **Draft quote**: cover text, price, inclusions, exclusions, qualifications, validity. Never sent by us (rule 5).
 - `estimate.json` is what the [eval harness](evals.md) scores; the xlsx is made from it, never read back.
 - Built for direction 3 (W2.6): the [engine](engine.md) writes `estimate.json`, the draft xlsx (the sheets above
@@ -94,4 +97,4 @@ assumptions, questions and trace are optional, so the firm's sent estimate (line
 
 ## Open points
 
-P8, P19, P23, P24. Questions Q5, Q6, Q9, Q10, Q12, Q14.
+P8, P19, P23, P56, P57. Questions Q5, Q6, Q9, Q10, Q12, Q14.

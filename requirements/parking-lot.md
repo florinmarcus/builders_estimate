@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P56
+Next free: P59
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -12,7 +12,7 @@ Next free: P56
 | P5 | Odoo DRC sales tax is scoped to goods in the UK template; screen behaviour on service lines not checked | outside the W1.1 time box |
 | P6 | Trial scenario is not idempotent; it needs a fresh database per run | one-off trial |
 | P7 | Odoo Enterprise (CIS return, MTD, budgets) not tested | Enterprise needs a licence |
-| P8 | Our take-off measures to NRM 1 (cost plans). The firm prices main contractors' NRM 2 bills. No NRM 2 take-off or bill reading yet | ask the firm first (Q5, Q6 in [questions](questions-for-firm.md)); builders-takeoff repo not checked |
+| P8 | builders-takeoff measures to NRM 1 (cost plans). The firm prices main contractors' NRM 2 bills and its own systems. The bridge (W2.14) maps NRM 1 lines to systems by Claude's judgement, no NRM 2 take-off or rule conversion | ask the firm first (Q5, Q6 in [questions](questions-for-firm.md)); a real take-off next to the firm's own measure |
 | P9 | Shared AWS trial server (ERPNext, OpenConstructionERP, Bidwright) costs about £55-70 a month while it runs; Bidwright's local AI model is a trial-only exception to rule 6 | tear down with `trial/erpnext_aws.py teardown` when the trial ends (Florin's call) |
 | P10 | No shell on the ERPNext trial server: the AWS user cannot make an IAM role for Session Manager, and SSH is closed | needs an IAM role from an account admin, if a shell is ever needed |
 | P13 | Waste % and rounding to packs live in our model (`trial/estimate_model.py`), not in ERPNext: BOM lines carry gross qty only | decided in [ADR 0008](../decisions/0008-rate-build-up-engine-in-our-own-code.md) (our own code, proposed); remove this row when Florin accepts it |
@@ -26,7 +26,6 @@ Next free: P56
 | P21 | Whose Claude plan reads real jobs during evals is not agreed (rule 6 says the firm's plan) | Q15 |
 | P22 | Private store for real jobs (outside git) not set up: place, access, deletion | Q15, Florin |
 | P23 | xlsx layout and quote wording are our guess until we see the firm's own estimate sheet and quote | Q9, first real job |
-| P24 | builders-takeoff's output format not checked; the repo is not in this session | case A work (after B and C) |
 | P25 | Past jobs priced with past rates; if the firm has no dated rates, price deltas mix in price drift | Q16 |
 | P26 | Changes an estimator makes in the draft xlsx are not captured, so we cannot learn from their fixes | after the first option is in use |
 | P27 | Drawing diagrams needs Node and npx and fetches @mermaid-js/mermaid-cli 11.4.2 on first use; not in a lockfile. CI only checks hashes, never draws | fine while one machine draws; add a package.json lock if drawing moves to CI |
@@ -53,5 +52,7 @@ Next free: P56
 | P51 | The eval runner reads mock jobs only; real jobs (`evals/jobs.vN.json`, packs in the private store) are not wired in | the private store (P22) and the first real job (Q7) |
 | P52 | The runner uses the highest version of rates, prelims and recorded files for every job (no per-job pin, no rate as at the return date, P25); d2 scores come from the W2.8 recording, not a fresh ERPNext run, and J-005 to J-007 have none | a d2 run on the mock.v2 jobs (P44); dated rates (Q16) |
 | P53 | Case C schedules come in as `schedule.v1` (clauses typed as text); no reader for the PDF, Word or email itself, so a person or Claude copies the clauses as they are | the first real case C pack (Q14) |
-| P54 | Case C "to measure" items are not priced in the draft: they wait for a take-off (case A tooling, P24); on the blind mock jobs this is 32-52% of the sent lines' value | case A take-off (after C, ADR 0006) |
 | P55 | The W2.13 blind case C test is small and one-model: 20 items in 2 schedules on a 9-system library, setter and reader both Claude (same model); 20 of 20 as the key, so it may be too easy; the reader's first check failed on field rules (fixed by it); the schedules are now in git, so not blind for a later run | new schedules (mock.v4) by someone else; a real schedule (Q14); the estimator's checks (P42) |
+| P56 | Take-off bridge tested only on made-up take-offs written in this repo: the case C one (mock J-008) was written after seeing J-008's sent estimate, so not blind; no mapping by a fresh reader following `map_takeoff.v1`; no real builders-takeoff run on a fit-out drawing | a builders-takeoff run on a public or mock fit-out drawing, mapped blind; then a real job (Q7) |
+| P57 | Case C fill: a system used by two scope items (or a priced and a to-measure item) is not split between them; the to-measure item stays a question. The take-off does not say which scope item a line belongs to | a mapping that names the scope item (mapping v2), if real jobs need it |
+| P58 | Take-off bridge is not in the eval runner (no mock take-off eval file); it reads `review.v0` only and pins no builders-takeoff version (checked at sibling commit c4d57f7); the sibling's review.xlsx layout is read by column name, so a new column is fine but a renamed one fails | a mock take-off eval file (mock.v4) and runner wiring; the sibling's public API (`takeoff.api`) if the format moves |

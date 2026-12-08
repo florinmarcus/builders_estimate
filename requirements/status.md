@@ -1,6 +1,6 @@
 # Status
 
-8 Dec 2026. Direction 3, case C built and tested blind: Claude reads a main contractor's schedule of works into a scope file; plain code checks each qty against the clause's own words and prices what has a qty; a fresh reader read two new mock schedules as the answer key, 20 of 20 (W2.13). One command scores every option on every mock job into one % sheet (W2.12). Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
+8 Dec 2026. Take-off bridge built on made-up take-offs: plain code reads a builders-takeoff draft (review.v0 JSON or its review.xlsx), Claude maps its NRM 1 lines to the firm's systems by prompt `map_takeoff.v1`, the engine prices case A, and a case C scope's "to measure" items are filled from it, never over a stated qty (W2.14). Direction 3, case C built and tested blind: Claude reads a main contractor's schedule of works into a scope file; plain code checks each qty against the clause's own words and prices what has a qty; a fresh reader read two new mock schedules as the answer key, 20 of 20 (W2.13). One command scores every option on every mock job into one % sheet (W2.12). Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
 read back into `estimate.json` and scored (W2.8). Direction 3, case B built on mock J-002: Claude's mapping by a versioned prompt, checked by plain code,
 priced by the engine, rates in a priced bill copy (W2.7). Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
 discovery written (W2.2). No real job yet.
@@ -22,6 +22,7 @@ discovery written (W2.2). No real job yet.
 | W2.11 Intake tool (code part of W2.5): `intake.py`, `schemas/jobs.v1.json` | done on made-up packs only; W2.5 waits for the first real job (Q7) and the store (Q15, P22); ADR 0014 waits for Florin's review |
 | W2.10 Blind case B mapping test: `evals/mock.v2.json` (J-005..J-007, 23 items), answer key, fresh headless reader following `map_bill.v1` | done: 23 of 23 mapped as the key, 0 wrong, all 7 traps caught; price delta J-005 -12.6%, J-006 -30.9%, J-007 -0.4% (the gap is items rightly left unmapped); small and one-model (P46) |
 | W2.12 Eval runner `run.py`: every option over every mock job, one % sheet; runs in git-ignored `runs/` | done: 9 scored, 3 not run (d2 has no recording for J-005..J-007); every score equals the one recorded by hand; ADR 0015 waits for Florin's review |
+| W2.14 Take-off bridge: `takeoff.py` reads `review.vN.json` or `review.xlsx`, prompt `map_takeoff.v1` (a `mapping.v1` file), case A request and price, case C fill | done on made-up take-offs only: case A 8 lines (6 priced, 2 unmapped with questions), JSON and xlsx price the same; case C mock J-008: 3 "to measure" items filled, stated 96 m2 kept with a question, price delta -45.1% to -5.3%, matched 4 to 7 (not blind, P56); ADR 0017 waits for Florin's review |
 | W2.13 Direction 3, case C: prompt `read_schedule.v1`, `scope.v1`, `schedule.py` checks and prices; blind test on `evals/mock.v3.json` (J-008, J-009) | done: 20 of 20 items as the key (status, system, qty), 16 of 16 traps caught; price delta J-008 -45.1%, J-009 -25.3% (the gap is items to measure, a provisional sum and dayworks: 32-52% of sent line value); reader's first check failed on field rules, fixed by it; ADR 0016 waits for Florin's review |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
@@ -167,5 +168,5 @@ Scoreboard. **Mock jobs: tests the harness, not the options (P16).** Price delta
 | d3 v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
 
 
-Next: Florin reviews ADRs 0002-0016; the firm's first past job (Q7); a blind mock run for direction 2 (P44); case A
-take-off, which case C's "to measure" items also wait for (P24, P54).
+Next: Florin reviews ADRs 0002-0017; the firm's first past job (Q7); a blind mock run for direction 2 (P44); a
+builders-takeoff run on a fit-out drawing, mapped blind by `map_takeoff.v1` (P56).

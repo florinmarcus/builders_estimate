@@ -24,7 +24,7 @@ flowchart LR
     scope --> chk
     chk -- "problems" --> rd
     chk -- "ok" --> req --> eng --> est[("draft estimate.json<br/>+ questions, exclusions,<br/>assumptions")]
-    scope -- "to measure" --> tko["take-off later<br/>(case A tooling, P24)"]
+    scope -- "to measure" --> tko["take-off bridge<br/>fills from a builders-takeoff<br/>draft (takeoff.py)"]
     est --> sc
     est --> e(["estimator checks<br/>items, qtys, exclusions,<br/>questions; measures"])
     tko --> e
@@ -47,7 +47,8 @@ flowchart LR
 4. Plain code makes a `request.v1` (case C) from the scope file: excluded items left out, priced items mapped, the
    rest unpriced. The engine prices it. Each item's own question, the exclusions and the assumptions go into the
    estimate, so the draft xlsx (Questions, Assumptions) and the draft quote (exclusions, qualifications) carry them.
-5. The estimator checks every item, measures the "to measure" items (take-off, P24), decides on provisional sums
+5. The estimator checks every item, measures the "to measure" items (or fills them from a builders-takeoff draft:
+   [take-off bridge](takeoff-bridge.md)), decides on provisional sums
    and dayworks, and sends the quote themselves.
 
 ## scope.json (`scope.v1`)
@@ -144,7 +145,7 @@ Rate and qty delta (median) 0.0% on each job: every priced qty is the schedule's
 - **The price gap is the items not priced, not wrong reads.** J-008 waits on three take-offs (lining, bulkhead,
   decoration: the decoration alone is 34% of the sent lines) and the £1,500 provisional sum; J-009 on the meeting
   room partitions (to measure) and the dayworks. 32-52% of the sent lines' value waits for the estimator: the
-  measure step (take-off, P24, P54) is what case C still lacks.
+  measure step is what case C lacked in W2.13; W2.14 adds it ([take-off bridge](takeoff-bridge.md)).
 - **What this does not show** (P55): one setter and one reader of the same model; 20 items on a 9-system library;
   clauses already split and typed as text (P53); the check failed first time on field rules, so the prompt's
   per-status field list could be clearer. Now in git, these schedules are no longer blind for a later run.
@@ -179,5 +180,6 @@ and the exclusions. Outputs for real jobs go to the private store, not git.
 
 ## Open points
 
-P53 (no file reader: clauses are copied by hand), P54 (to measure items wait for take-off, P24), P55 (blind test
+P53 (no file reader: clauses are copied by hand), P56 and P57 (to measure items filled from a take-off:
+[take-off bridge](takeoff-bridge.md)), P55 (blind test
 small and one-model), P39 (unit conversion), P20 (no second checker), P42 (estimator's checks not recorded).
