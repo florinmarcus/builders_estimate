@@ -1,7 +1,8 @@
 # Data model
 
-The core things an estimate is made of. Planned, no code yet: these become the fields of `request.json` and
-`estimate.json` ([inputs and outputs](inputs-outputs.md)) and of the system library. Mock examples only; the mock
+The core things an estimate is made of. They are the fields of `request.json` and `estimate.json`
+([inputs and outputs](inputs-outputs.md)), fixed for the first time in the v1 schemas (W2.3, below), and later of
+the system library (planned). Mock examples only; the mock
 job J-002 is in `trial/estimate_model.py`.
 
 ```mermaid
@@ -57,9 +58,28 @@ erDiagram
 - Every estimate line has a confidence and links to its source item and document page.
 - A firm's real library and prices stay outside git. In git: made-up systems only, marked as such.
 
+## Fields in the v1 files
+
+`src/builders_estimate/schemas/request.v1.json` and `estimate.v1.json` (checked by plain code,
+[evals](evals.md#harness)). Where they differ from the diagram above:
+
+| Diagram | v1 file |
+|---|---|
+| PRICE_REQUEST `case_ABC`, `return_by`, `vat_treatment` | `request.case` (A, B, C), `request.return_by` (date), `request.vat_treatment` (standard, domestic reverse charge, zero rated, not confirmed) |
+| MEASURED_ITEM `source` | `items[].source`: bill, take-off, schedule; `qty` may be null only for an item listed in `unpriced` |
+| MEASURED_ITEM to SYSTEM | `mapping[]`: item, system, confidence (sure, likely, guess), why |
+| ESTIMATE `overheads_pct`, `profit_pct` | `totals.overheads`, `totals.profit` as amounts; the % behind them goes in `trace` |
+| ESTIMATE `made_by`, `version` | `estimate.made_by`, `estimate.version`, plus `estimate.option` ("sent" for the firm's own) and `estimate.case` |
+| ESTIMATE_LINE `mat_per_unit`, `lab_hours_per_unit` | `lines[].materials_per_unit`, `labour_hours_per_unit`, `labour_per_unit`; `ref` = the item it prices |
+| ASSUMPTION `status` | not in v1 (assumptions: item, kind, text; questions: item, to, text) |
+| RATE_LIBRARY `priced_on` | `estimate.rates_as_at` |
+
+Units in v1: m, m2, m3, nr, item, hour, week, kg, t.
+
 ## Where in the code
 
-Planned, no code yet. The trial model has the same shapes:
+The v1 files are checked by `src/builders_estimate/schema.py:check_request` and
+`src/builders_estimate/schema.py:check_estimate`. The engine is planned (W2.6). The trial model has the same shapes:
 `trial/estimate_model.py:Resource`, `trial/estimate_model.py:Component`, `trial/estimate_model.py:MeasuredItem`,
 `trial/estimate_model.py:build_up`, `trial/estimate_model.py:material_orders`, `trial/estimate_model.py:estimate`.
 

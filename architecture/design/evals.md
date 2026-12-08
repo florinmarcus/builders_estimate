@@ -1,8 +1,9 @@
 # Evals
 
 How we pick the best of the three directions: each one prices the firm's past jobs, and we compare its draft with
-what the firm's own estimators sent. Same jobs, same scores, for all. Planned, no code yet
-([ADR 0003](../../decisions/0003-evaluation-first.md)).
+what the firm's own estimators sent. Same jobs, same scores, for all
+([ADR 0003](../../decisions/0003-evaluation-first.md)). The harness (file checks, scorer, score sheet) is built
+(W2.3, [below](#harness)); mock jobs come in W2.4; real jobs wait for the first pack (Q7).
 
 ```mermaid
 flowchart LR
@@ -65,7 +66,13 @@ flowchart LR
 | Run cost | Claude use and licence per job | |
 
 - **Line matching**: case B by bill item number (plain code). Cases A and C: Claude proposes matches by system and
-  location; a person confirms; the matching table is saved with the run (P20).
+  location; a person confirms; the matching table is saved with the run (P20). The scorer reads that table, then
+  matches what is left by identical ref; no guessing by description.
+- **Exact definitions** (as coded, [ADR 0010](../../decisions/0010-eval-harness-file-checks-and-score-definitions.md)):
+  price delta on net totals before VAT, signed. Missed and extra value as % of the **sent lines' total** (measured
+  work, without prelims, overheads and profit). Rate and quantity delta: median of the absolute % differences over
+  matched lines; a matched pair whose units differ is left out of both and named in the notes; a sent rate or qty of
+  0 is left out (no base). Quantity delta is "n/a" for case B.
 - **The sent price is the reference, not the truth** ([ADR 0004](../../decisions/0004-sent-price-is-the-baseline.md)):
   it is what the firm's estimator decided. Won or lost is recorded, not scored. Two of the firm's estimators would
   also differ; Q19 asks how much, to know what "close" means.
@@ -94,19 +101,66 @@ flowchart LR
 
 ## Score sheet
 
-One row per option and job; one summary row per option, held-out jobs only.
+One row per option and job; one summary row per option **and case**, held-out jobs only (medians; counts summed;
+cases never pooled). Made by `src/builders_estimate/sheet.py` as Markdown or CSV.
 
-| Option vN | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Set-up h | Check h | Time saved h | Run cost |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| (mock) d3 v1 | J-002 | B | mock | +2.1% | 0, 0% | 1, 0.4% | 3.0% | n/a | 0 | 0.5 | n/a | £0.40 |
+| Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| d3 v1 | J-901 | B | mock | +5.0% | 1, 20.0% | 1, 5.0% | 7.5% | n/a | |
+| d3 v1 | all (2 jobs) | B | held-out | median abs 2.5% | 2, n/a | 2, n/a | 7.5% | n/a | summary: medians, counts summed |
 
-The row above is made up, to show the shape. The sheet holds % only; £ amounts stay with the runs, outside git.
+The rows above are made up (the test fixture J-901), to show the shape. The sheet holds % and counts only, never £:
+it refuses a cell with a £ sign, and its numbers are built only from percentages. £ amounts stay with the runs,
+outside git. Set-up hours, check hours, time saved and run cost are not on the coded sheet yet: logged by hand (P33).
+
+## Harness
+
+```mermaid
+flowchart LR
+    req[("request.json<br/>schemas/request.v1.json")] --> chk["schema.py<br/>check_request"]
+    cand[("our estimate.json")] --> che["schema.py<br/>check_estimate"]
+    sent[("sent estimate.json")] --> che
+    chk & che -- "problems? stop,<br/>list them" --> x["fix the file"]
+    che -- "both clean" --> m["score.py match_lines<br/>table, then same ref"]
+    tab[("matching table<br/>cases A, C")] -.-> m
+    m --> s["score.py score<br/>JobScore: % and counts"]
+    s --> sh["sheet.py<br/>Markdown or CSV, no £"]
+```
+
+- **Files**: `src/builders_estimate/schemas/request.v1.json` and `estimate.v1.json`, written in JSON Schema words.
+  Our own plain code reads them (no schema library, no new dependency); it knows ten keywords, and a test fails if a
+  schema uses another. A change is a new version file, never an edit in place (ADR 0007).
+- **Checks** return plain-English problems; none means the file passed. Shape: required fields, types, known units
+  (m, m2, m3, nr, item, hour, week, kg, t), every number >= 0, enums, made-up job ID `J-nnn`, sha256 form. Then
+  plain code: refs unique; real dates; every item mapped or listed as unpriced, no item both; an item with no qty is
+  unpriced; links resolve (mapping, unpriced, document); line total = qty x rate, totals.lines = sum of lines,
+  net total = lines + prelims + overheads + profit, labour total = hours x rate, all within a penny; order qty not
+  below net qty. Money is read as Decimal.
+- **Cross check** (`check_estimate_against_request`): same job and case, every line prices a request item, every
+  mapped item has a line.
+- **Run**: `python3 -m builders_estimate.schema FILE.json ...` checks files;
+  `python3 -m builders_estimate.score OURS.json SENT.json [--matches M.json] [--split S] [--csv]` prints a sheet
+  row. Both exit 1 on a problem. Mock jobs to run it on: W2.4.
+
+## Where in the code
+
+- Files and checks: `src/builders_estimate/schema.py:load_json`, `src/builders_estimate/schema.py:check_shape`,
+  `src/builders_estimate/schema.py:check_request`, `src/builders_estimate/schema.py:check_estimate`,
+  `src/builders_estimate/schema.py:check_estimate_against_request`, `src/builders_estimate/schema.py:check_file`.
+- Scorer: `src/builders_estimate/score.py:match_lines`, `src/builders_estimate/score.py:score`,
+  `src/builders_estimate/score.py:JobScore`, `src/builders_estimate/score.py:score_files`,
+  `src/builders_estimate/score.py:main`.
+- Sheet: `src/builders_estimate/sheet.py:table`, `src/builders_estimate/sheet.py:summary_cells`,
+  `src/builders_estimate/sheet.py:markdown`, `src/builders_estimate/sheet.py:csv_text`.
+- Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`; made-up fixtures in `tests/eval_fixtures.py`.
 
 ## Open points
 
-P16, P17, P18, P20, P21, P22, P25. Questions Q11, Q12, Q13, Q15, Q19.
+P16, P17, P18, P20, P21, P22, P25, P33. Questions Q11, Q12, Q13, Q15, Q19.
 
 ## Decisions
 
 [0003](../../decisions/0003-evaluation-first.md), [0004](../../decisions/0004-sent-price-is-the-baseline.md),
-[0005](../../decisions/0005-tuning-and-held-out-split.md).
+[0005](../../decisions/0005-tuning-and-held-out-split.md),
+[0007](../../decisions/0007-one-internal-form-for-all-input-cases.md),
+[0010](../../decisions/0010-eval-harness-file-checks-and-score-definitions.md).

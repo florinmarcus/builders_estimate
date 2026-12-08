@@ -1,0 +1,213 @@
+"""Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.
+
+The contract is in schemas/request.v1.json and schemas/estimate.v1.json (JSON Schema words). This file reads them
+with its own small checker, not a JSON Schema library: it knows only the keywords in KEYWORDS, and a test fails if a
+schema uses another. Then plain-code checks the schema cannot say: unique refs, cross references, totals that add
+up within a penny. Every check returns a list of plain-English problems; an empty list means the file passed.
+
+  python3 -m builders_estimate.schema FILE.json [FILE.json ...]   # exit 1 if any file has a problem
+
+Numbers are read as Decimal (money in Decimal, data-model.md). Design: architecture/design/evals.md.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+SCHEMAS = Path(__file__).resolve().parent / "schemas"
+NAMES = ("request.v1", "estimate.v1")
+PENNY = Decimal("0.01")
+# The JSON Schema keywords this checker understands. Annotation-only words are accepted and do nothing.
+KEYWORDS = {"type", "required", "properties", "additionalProperties", "items", "enum", "minimum", "pattern",
+            "minLength", "minItems"}
+ANNOTATIONS = {"$schema", "$id", "title", "description"}
+
+
+def load_json(path: str | Path) -> dict:
+    """Read a JSON file with every non-integer number as Decimal (never float)."""
+    return json.loads(Path(path).read_text(), parse_float=Decimal)
+
+
+def load_schema(name: str) -> dict:
+    """One of NAMES, from schemas/<name>.json."""
+    if name not in NAMES:
+        raise ValueError(f"unknown schema {name!r}; known: {', '.join(NAMES)}")
+    return json.loads((SCHEMAS / f"{name}.json").read_text())
+
+
+def _is_type(value, kind: str) -> bool:
+    if kind == "number":
+        return isinstance(value, (int, Decimal, float)) and not isinstance(value, bool)
+    if kind == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if kind == "null":
+        return value is None
+    return type(value) is {"object": dict, "array": list, "string": str, "boolean": bool}[kind]
+
+
+def check_shape(value, schema: dict, where: str = "") -> list[str]:
+    """Check one value against a schema (the KEYWORDS subset). Problems name the field path, e.g. lines[2].qty."""
+    at = where or "(top)"
+    unknown = set(schema) - KEYWORDS - ANNOTATIONS
+    if unknown:
+        raise ValueError(f"{at}: schema uses keywords this checker does not know: {sorted(unknown)}")
+    if "enum" in schema and value not in schema["enum"]:
+        return [f"{at}: {value!r} is not one of {', '.join(map(str, schema['enum']))}"]
+    kinds = schema.get("type")
+    if kinds is not None:
+        kinds = [kinds] if isinstance(kinds, str) else kinds
+        if not any(_is_type(value, k) for k in kinds):
+            return [f"{at}: should be {' or '.join(kinds)}, not {type(value).__name__}"]
+    out: list[str] = []
+    if isinstance(value, dict):
+        for key in schema.get("required", []):
+            if key not in value:
+                out.append(f"{at}: missing required field {key!r}")
+        props = schema.get("properties", {})
+        for key, sub in value.items():
+            if key in props:
+                out += check_shape(sub, props[key], f"{where}.{key}" if where else key)
+            elif schema.get("additionalProperties", True) is False:
+                out.append(f"{at}: unknown field {key!r}")
+    elif isinstance(value, list):
+        if len(value) < schema.get("minItems", 0):
+            out.append(f"{at}: needs at least {schema['minItems']} entries")
+        if "items" in schema:
+            for i, sub in enumerate(value):
+                out += check_shape(sub, schema["items"], f"{where}[{i}]")
+    elif isinstance(value, str):
+        if len(value) < schema.get("minLength", 0):
+            out.append(f"{at}: is empty")
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            out.append(f"{at}: {value!r} does not match {schema['pattern']}")
+    elif value is not None and not isinstance(value, bool) and "minimum" in schema and value < schema["minimum"]:
+        out.append(f"{at}: {value} is below {schema['minimum']}")
+    return out
+
+
+def _duplicates(refs: list[str]) -> list[str]:
+    seen, dup = set(), []
+    for r in refs:
+        if r in seen and r not in dup:
+            dup.append(r)
+        seen.add(r)
+    return dup
+
+
+def _date_ok(text: str, where: str) -> list[str]:
+    try:
+        dt.date.fromisoformat(text)
+        return []
+    except ValueError:
+        return [f"{where}: {text!r} is not a real date"]
+
+
+def check_request(doc: dict) -> list[str]:
+    """All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpriced."""
+    out = check_shape(doc, load_schema("request.v1"))
+    if out:
+        return out
+    out += _date_ok(doc["request"]["return_by"], "request.return_by")
+    refs = [it["ref"] for it in doc["items"]]
+    out += [f"items: ref {r!r} is used more than once" for r in _duplicates(refs)]
+    docs = {d["name"] for d in doc["documents"]}
+    out += [f"documents: name {n!r} is used more than once" for n in _duplicates([d["name"] for d in doc["documents"]])]
+    for it in doc["items"]:
+        if "document" in it and it["document"] not in docs:
+            out.append(f"items {it['ref']}: document {it['document']!r} is not in documents")
+    mapped = [m["item"] for m in doc["mapping"]]
+    unpriced = [u["item"] for u in doc["unpriced"]]
+    out += [f"mapping: item {r!r} is mapped more than once" for r in _duplicates(mapped)]
+    out += [f"unpriced: item {r!r} is listed more than once" for r in _duplicates(unpriced)]
+    for part, listed in (("mapping", mapped), ("unpriced", unpriced)):
+        out += [f"{part}: item {r!r} is not in items" for r in listed if r not in refs]
+    for r in set(mapped) & set(unpriced):
+        out.append(f"item {r!r} is both mapped and unpriced")
+    for it in doc["items"]:
+        if it["ref"] not in mapped and it["ref"] not in unpriced:
+            out.append(f"items {it['ref']}: neither mapped to a system nor listed as unpriced")
+        if it["qty"] is None and it["ref"] not in unpriced:
+            out.append(f"items {it['ref']}: has no qty, so it must be listed as unpriced")
+    return out
+
+
+def _near(a, b) -> bool:
+    return abs(Decimal(a) - Decimal(b)) <= PENNY
+
+
+def check_estimate(doc: dict) -> list[str]:
+    """All checks for one estimate.json: shape, then line refs unique, each sum within a penny."""
+    out = check_shape(doc, load_schema("estimate.v1"))
+    if out:
+        return out
+    if "rates_as_at" in doc["estimate"]:
+        out += _date_ok(doc["estimate"]["rates_as_at"], "estimate.rates_as_at")
+    out += [f"lines: ref {r!r} is used more than once" for r in _duplicates([ln["ref"] for ln in doc["lines"]])]
+    for ln in doc["lines"]:
+        if not _near(Decimal(ln["qty"]) * Decimal(ln["unit_rate"]), ln["total"]):
+            out.append(f"lines {ln['ref']}: total {ln['total']} is not qty {ln['qty']} x rate {ln['unit_rate']}")
+    for lab in doc.get("labour", []):
+        if not _near(Decimal(lab["hours"]) * Decimal(lab["rate"]), lab["total"]):
+            out.append(f"labour {lab['grade']}: total {lab['total']} is not hours x rate")
+    for mat in doc.get("materials", []):
+        if mat["order_qty"] < mat["net_qty"]:
+            out.append(f"materials {mat['resource']}: order qty {mat['order_qty']} is below net qty {mat['net_qty']}")
+    t = doc["totals"]
+    line_sum = sum((Decimal(ln["total"]) for ln in doc["lines"]), Decimal(0))
+    if not _near(line_sum, t["lines"]):
+        out.append(f"totals.lines {t['lines']} is not the sum of line totals {line_sum}")
+    net = sum((Decimal(t.get(k, 0)) for k in ("lines", "prelims", "overheads", "profit")), Decimal(0))
+    if not _near(net, t["net_total"]):
+        out.append(f"totals.net_total {t['net_total']} is not lines + prelims + overheads + profit {net}")
+    return out
+
+
+def check_estimate_against_request(estimate: dict, request: dict) -> list[str]:
+    """Cross check: same job and case; every line prices a request item; every mapped item has a line."""
+    out = []
+    if estimate["estimate"]["request"] != request["request"]["id"]:
+        out.append(f"estimate is for {estimate['estimate']['request']}, request is {request['request']['id']}")
+    if estimate["estimate"]["case"] != request["request"]["case"]:
+        out.append(f"estimate says case {estimate['estimate']['case']}, request says {request['request']['case']}")
+    items = {it["ref"] for it in request["items"]}
+    lines = {ln["ref"] for ln in estimate["lines"]}
+    out += [f"lines {r}: not an item in the request" for r in sorted(lines - items)]
+    out += [f"items {m['item']}: mapped but has no estimate line" for m in request["mapping"] if m["item"] not in lines]
+    return out
+
+
+def check_file(path: str | Path) -> list[str]:
+    """Check one file by its own `schema` field (request.v1 or estimate.v1)."""
+    try:
+        doc = load_json(path)
+    except (OSError, ValueError) as e:
+        return [f"cannot read: {e}"]
+    kind = doc.get("schema") if isinstance(doc, dict) else None
+    if kind == "request.v1":
+        return check_request(doc)
+    if kind == "estimate.v1":
+        return check_estimate(doc)
+    return [f"schema field is {kind!r}; expected one of {', '.join(NAMES)}"]
+
+
+def main(argv: list[str] | None = None) -> int:
+    paths = sys.argv[1:] if argv is None else argv
+    if not paths:
+        print(__doc__)
+        return 2
+    bad = 0
+    for p in paths:
+        problems = check_file(p)
+        bad += bool(problems)
+        print(f"{p}: {'ok' if not problems else f'{len(problems)} problem(s)'}")
+        for line in problems:
+            print(f"  - {line}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

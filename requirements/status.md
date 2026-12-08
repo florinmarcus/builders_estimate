@@ -1,6 +1,6 @@
 # Status
 
-8 Dec 2026. Discovery written (W2.2): architecture, specs, eval design, seven proposed ADRs. No real job yet.
+8 Dec 2026. Eval harness built (W2.3) on made-up test fixtures; discovery written (W2.2). No real job yet.
 
 | Item | State |
 |---|---|
@@ -11,6 +11,7 @@
 | W1.10-W1.13 Role guides (ERPNext, OCE, Bidwright), glossary | done |
 | W2.1 Tooling port from planning-harvest | done |
 | W2.2 Discovery: architecture and specs | done, waiting for Florin's review of ADRs 0003-0009 |
+| W2.3 Eval harness: request/estimate schemas v1, checks, scorer, score sheet | done on test fixtures; ADR 0010 waits for Florin's review |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -53,4 +54,10 @@ proposed ADRs: evaluation first (0003), sent price as baseline (0004), split by 
 priced bill first (0006), one internal form (0007), engine in our code (0008), xlsx with a JSON twin (0009).
 New questions Q9-Q19; parking lot P16-P26.
 
-Next: Florin reviews ADRs 0002-0009; W2.3 eval harness and W2.4 mock jobs; the firm's first past job (Q7).
+W2.3 (8 Dec 2026): eval harness in `src/builders_estimate/`. `request.json` and `estimate.json` have v1 schemas,
+checked by our own plain code (shape, units, numbers >= 0, unique refs, every item mapped or unpriced, sums within a
+penny). The scorer gives price delta, missed and extra lines (count, % of sent lines' value), rate and qty delta
+(medians); the score sheet holds % and counts only, never £. Proposed ADR 0010 fixes the definitions. Scores so far
+are on test fixtures only (P16, P32).
+
+Next: Florin reviews ADRs 0002-0010; W2.4 mock jobs through the harness; the firm's first past job (Q7).

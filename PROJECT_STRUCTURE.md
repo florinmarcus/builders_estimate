@@ -17,7 +17,9 @@ requirements/          status, work plan (item IDs), parking lot (shortcuts with
 research/              tools, ERPs, estimating practice; every price and claim with a source and the date seen
 knowledge/             how-to notes per trialled tool (erpnext/, oce/, bidwright/) and a glossary
 trial/                 ERP and estimating-tool trial scripts (mock data only); out/ is local and git-ignored
-src/builders_estimate/ the product code: package skeleton only, no logic yet (pricing engine, planned)
+src/builders_estimate/ the product code: eval harness (schema.py checks request.json and estimate.json against
+                       schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet);
+                       pricing engine planned
 tests/                 pytest: the repo tools, the trial scripts, later the product
 evals/                 labelled cases (mock or public only), versioned name.vN.json, MANIFEST.json with hashes;
                        results/doccheck.jsonl is local and git-ignored

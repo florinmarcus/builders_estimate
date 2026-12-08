@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P33
+Next free: P34
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -34,4 +34,5 @@ Next free: P33
 | P29 | The index check sees only tracked or staged files: stage new files before `tools/index.py` | on purpose, so another session's unstaged work does not change the map; revisit if it confuses workers |
 | P30 | Advisory doc check (`tools/doccheck.py`) runs a model on the developer's own plan at each push; not judged yet | judge from its local log after a week of pushes; drop it if noise |
 | P31 | CI has not run on GitHub yet; actions pinned by tag, not by SHA | check the first run after the push; pin SHAs if wanted |
-| P32 | evals/ is a skeleton: no eval files, harness or scores yet | W2.3, W2.4 |
+| P32 | evals/ has no eval files or scores yet (the harness is built, W2.3) | W2.4 |
+| P33 | The coded score sheet has no set-up hours, check hours, time saved or run cost columns; they are logged by hand | add when the first timed run exists (Q11) |

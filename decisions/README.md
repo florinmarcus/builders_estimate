@@ -15,3 +15,4 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0007](0007-one-internal-form-for-all-input-cases.md) | One internal form for all input cases | proposed (W2.2), waiting for Florin's review | |
 | [0008](0008-rate-build-up-engine-in-our-own-code.md) | The rate build-up engine lives in our own code (P13) | proposed (W2.2), waiting for Florin's review | |
 | [0009](0009-draft-estimate-as-xlsx-with-a-json-twin.md) | The draft estimate is an Excel file with a JSON twin | proposed (W2.2), waiting for Florin's review | |
+| [0010](0010-eval-harness-file-checks-and-score-definitions.md) | Eval harness: own checker for the v1 schemas; exact score definitions | proposed (W2.3), waiting for Florin's review | |

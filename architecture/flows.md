@@ -8,4 +8,7 @@ fails when a Python file is not covered by a row, or a row's doc is missing.
 | tools/ | architecture/design/loop.md |
 | tests/ | architecture/design/loop.md |
 | trial/ | architecture/design/trial.md |
+| src/builders_estimate/schema.py | architecture/design/evals.md |
+| src/builders_estimate/score.py | architecture/design/evals.md |
+| src/builders_estimate/sheet.py | architecture/design/evals.md |
 | src/ | architecture/design/loop.md |

@@ -50,7 +50,8 @@ flowchart LR
 ## Internal form: `request.json`
 
 One file per price request, the same for A, B and C ([ADR 0007](../../decisions/0007-one-internal-form-for-all-input-cases.md)).
-Claude fills it; plain code checks it (units, totals, every item mapped or flagged).
+Claude fills it; plain code checks it (units, totals, every item mapped or flagged). Schema v1:
+`src/builders_estimate/schemas/request.v1.json`; checks: [evals](evals.md#harness) (W2.3).
 
 | Part | Holds |
 |---|---|
@@ -61,6 +62,9 @@ Claude fills it; plain code checks it (units, totals, every item mapped or flagg
 | unpriced | items we cannot map or measure, with the reason; they become questions |
 
 ## Output: `estimate.json`, then files
+
+Schema v1: `src/builders_estimate/schemas/estimate.v1.json`. Required: lines and totals; materials, labour,
+assumptions, questions and trace are optional, so the firm's sent estimate (lines and totals only) fits too.
 
 | Part | Holds |
 |---|---|

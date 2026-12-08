@@ -1,0 +1,123 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "estimate.v1",
+ "title": "estimate.json v1: one priced estimate, ours or the one the firm sent (ADR 0007, 0009)",
+ "description": "Checked by plain code (src/builders_estimate/schema.py), not a JSON Schema library: only the keywords that file supports are used. Money in pounds as JSON numbers, read as Decimal. Versioned: a field is added in a new version, never renamed in place.",
+ "type": "object",
+ "required": ["schema", "estimate", "lines", "totals"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {"enum": ["estimate.v1"]},
+  "estimate": {
+   "type": "object",
+   "required": ["request", "case", "option", "version"],
+   "additionalProperties": false,
+   "properties": {
+    "request": {"type": "string", "pattern": "^J-\\d{3,}$", "description": "the request.json id"},
+    "case": {"enum": ["A", "B", "C"]},
+    "option": {"type": "string", "minLength": 1, "description": "who priced it: 'sent' for the firm's own, else the option, e.g. 'd3 v1'"},
+    "version": {"type": "integer", "minimum": 1},
+    "made_by": {"type": "string"},
+    "rates_as_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+   }
+  },
+  "lines": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": ["ref", "description", "qty", "unit", "unit_rate", "total"],
+    "additionalProperties": false,
+    "properties": {
+     "ref": {"type": "string", "minLength": 1, "description": "the request item ref it prices"},
+     "system": {"type": "string"},
+     "description": {"type": "string", "minLength": 1},
+     "qty": {"type": "number", "minimum": 0},
+     "unit": {"enum": ["m", "m2", "m3", "nr", "item", "hour", "week", "kg", "t"]},
+     "materials_per_unit": {"type": "number", "minimum": 0},
+     "labour_hours_per_unit": {"type": "number", "minimum": 0},
+     "labour_per_unit": {"type": "number", "minimum": 0},
+     "unit_rate": {"type": "number", "minimum": 0},
+     "total": {"type": "number", "minimum": 0, "description": "qty x unit_rate, within a penny"},
+     "confidence": {"enum": ["sure", "likely", "guess"]}
+    }
+   }
+  },
+  "materials": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["resource", "unit", "net_qty", "order_qty", "total"],
+    "additionalProperties": false,
+    "properties": {
+     "resource": {"type": "string", "minLength": 1},
+     "unit": {"enum": ["m", "m2", "m3", "nr", "item", "hour", "week", "kg", "t"]},
+     "net_qty": {"type": "number", "minimum": 0},
+     "waste_pct": {"type": "number", "minimum": 0},
+     "pack_name": {"type": "string"},
+     "order_qty": {"type": "number", "minimum": 0, "description": "rounded up to packs; never below net_qty"},
+     "total": {"type": "number", "minimum": 0}
+    }
+   }
+  },
+  "labour": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["grade", "hours", "rate", "total"],
+    "additionalProperties": false,
+    "properties": {
+     "grade": {"type": "string", "minLength": 1},
+     "hours": {"type": "number", "minimum": 0},
+     "rate": {"type": "number", "minimum": 0},
+     "total": {"type": "number", "minimum": 0, "description": "hours x rate, within a penny"}
+    }
+   }
+  },
+  "totals": {
+   "type": "object",
+   "required": ["lines", "net_total"],
+   "additionalProperties": false,
+   "properties": {
+    "lines": {"type": "number", "minimum": 0, "description": "sum of line totals, within a penny"},
+    "prelims": {"type": "number", "minimum": 0},
+    "overheads": {"type": "number", "minimum": 0},
+    "profit": {"type": "number", "minimum": 0},
+    "net_total": {"type": "number", "minimum": 0, "description": "lines + prelims + overheads + profit, before VAT, within a penny"},
+    "vat_note": {"type": "string"}
+   }
+  },
+  "assumptions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["text"],
+    "additionalProperties": false,
+    "properties": {"item": {"type": "string"}, "kind": {"type": "string"}, "text": {"type": "string", "minLength": 1}}
+   }
+  },
+  "questions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["text"],
+    "additionalProperties": false,
+    "properties": {"item": {"type": "string"}, "to": {"enum": ["estimator", "main contractor"]}, "text": {"type": "string", "minLength": 1}}
+   }
+  },
+  "trace": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["ref", "field", "formula"],
+    "additionalProperties": false,
+    "properties": {
+     "ref": {"type": "string"},
+     "field": {"type": "string"},
+     "formula": {"type": "string"},
+     "source": {"type": "string", "description": "library and version, rate date, document page"}
+    }
+   }
+  }
+ }
+}

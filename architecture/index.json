@@ -35,6 +35,10 @@
   "decisions/0009-draft-estimate-as-xlsx-with-a-json-twin.md": {
    "status": "Proposed (decided by Claude in discovery W2.2, 8 Dec 2026); waiting for Florin's review",
    "title": "0009: The draft estimate is an Excel file with a JSON twin"
+  },
+  "decisions/0010-eval-harness-file-checks-and-score-definitions.md": {
+   "status": "Proposed (decided by Claude in W2.3, 8 Dec 2026); waiting for Florin's review",
+   "title": "0010: Eval harness: own checker for the v1 schemas; exact score definitions"
   }
  },
  "docs": {
@@ -113,7 +117,7 @@
     },
     {
      "level": 2,
-     "line": 40,
+     "line": 42,
      "text": "`trial/`"
     }
    ],
@@ -166,12 +170,12 @@
     },
     {
      "level": 2,
-     "line": 76,
+     "line": 77,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 90,
+     "line": 91,
      "text": "Flows"
     }
    ],
@@ -219,29 +223,43 @@
     },
     {
      "level": 2,
-     "line": 35,
+     "line": 36,
      "text": "Entities"
     },
     {
      "level": 2,
-     "line": 51,
+     "line": 52,
      "text": "Rules"
     },
     {
      "level": 2,
-     "line": 60,
+     "line": 61,
+     "text": "Fields in the v1 files"
+    },
+    {
+     "level": 2,
+     "line": 79,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 66,
+     "line": 86,
      "text": "Decisions"
     }
    ],
    "modules": [
+    "src/builders_estimate/schema.py",
     "trial/estimate_model.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/schema.py",
+     "check_request"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_estimate"
+    ],
     [
      "trial/estimate_model.py",
      "Resource"
@@ -273,7 +291,9 @@
    "adrs": [
     "0003",
     "0004",
-    "0005"
+    "0005",
+    "0007",
+    "0010"
    ],
    "headings": [
     {
@@ -283,47 +303,125 @@
     },
     {
      "level": 2,
-     "line": 27,
+     "line": 28,
      "text": "Datasets"
     },
     {
      "level": 2,
-     "line": 48,
+     "line": 49,
      "text": "Two phases per option"
     },
     {
      "level": 2,
-     "line": 55,
+     "line": 56,
      "text": "Scores per job"
     },
     {
      "level": 2,
-     "line": 73,
+     "line": 80,
      "text": "Commercial tools, scored by hand"
     },
     {
      "level": 2,
-     "line": 88,
+     "line": 95,
      "text": "Few jobs: comparison, not statistics"
     },
     {
      "level": 2,
-     "line": 95,
+     "line": 102,
      "text": "Score sheet"
     },
     {
      "level": 2,
-     "line": 105,
+     "line": 116,
+     "text": "Harness"
+    },
+    {
+     "level": 2,
+     "line": 145,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 157,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 109,
+     "line": 161,
      "text": "Decisions"
     }
    ],
-   "modules": [],
-   "refs": [],
+   "modules": [
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
+    "src/builders_estimate/sheet.py",
+    "tests/eval_fixtures.py",
+    "tests/test_eval_schema.py",
+    "tests/test_eval_score.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/schema.py",
+     "load_json"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_shape"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_request"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_estimate"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_estimate_against_request"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_file"
+    ],
+    [
+     "src/builders_estimate/score.py",
+     "match_lines"
+    ],
+    [
+     "src/builders_estimate/score.py",
+     "score"
+    ],
+    [
+     "src/builders_estimate/score.py",
+     "JobScore"
+    ],
+    [
+     "src/builders_estimate/score.py",
+     "score_files"
+    ],
+    [
+     "src/builders_estimate/score.py",
+     "main"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "table"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "summary_cells"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "markdown"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "csv_text"
+    ]
+   ],
    "title": "Evals"
   },
   "architecture/design/inputs-outputs.md": {
@@ -360,12 +458,12 @@
     },
     {
      "level": 2,
-     "line": 63,
+     "line": 64,
      "text": "Output: `estimate.json`, then files"
     },
     {
      "level": 2,
-     "line": 82,
+     "line": 86,
      "text": "Open points"
     }
    ],
@@ -915,6 +1013,9 @@
     }
    ],
    "modules": [
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
+    "src/builders_estimate/sheet.py",
     "tools/index.py"
    ],
    "refs": [],
@@ -1219,6 +1320,39 @@
    "refs": [],
    "title": "0009: The draft estimate is an Excel file with a JSON twin"
   },
+  "decisions/0010-eval-harness-file-checks-and-score-definitions.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0010: Eval harness: own checker for the v1 schemas; exact score definitions"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 11,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 29,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 37,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0010: Eval harness: own checker for the v1 schemas; exact score definitions"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -1244,7 +1378,7 @@
     },
     {
      "level": 2,
-     "line": 15,
+     "line": 17,
      "text": "Rules"
     }
    ],
@@ -2701,7 +2835,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "44bf5fbdf318a294",
+ "fingerprint": "4696d6c974ceadf8",
  "flows": [
   {
    "code": "tools/",
@@ -2716,6 +2850,18 @@
    "doc": "architecture/design/trial.md"
   },
   {
+   "code": "src/builders_estimate/schema.py",
+   "doc": "architecture/design/evals.md"
+  },
+  {
+   "code": "src/builders_estimate/score.py",
+   "doc": "architecture/design/evals.md"
+  },
+  {
+   "code": "src/builders_estimate/sheet.py",
+   "doc": "architecture/design/evals.md"
+  },
+  {
    "code": "src/",
    "doc": "architecture/design/loop.md"
   }
@@ -2725,6 +2871,220 @@
    "defs": [],
    "doc": "builders_estimate: pricing for UK building firms, from a draft take-off to a draft estimate and quot",
    "lines": 5
+  },
+  "src/builders_estimate/schema.py": {
+   "defs": [
+    {
+     "doc": "Read a JSON file with every non-integer number as Decimal (never float).",
+     "end": 32,
+     "kind": "def",
+     "line": 30,
+     "name": "load_json"
+    },
+    {
+     "doc": "One of NAMES, from schemas/<name>.json.",
+     "end": 39,
+     "kind": "def",
+     "line": 35,
+     "name": "load_schema"
+    },
+    {
+     "doc": "",
+     "end": 49,
+     "kind": "def",
+     "line": 42,
+     "name": "_is_type"
+    },
+    {
+     "doc": "Check one value against a schema (the KEYWORDS subset). Problems name the field path, e.g. lines[2].",
+     "end": 89,
+     "kind": "def",
+     "line": 52,
+     "name": "check_shape"
+    },
+    {
+     "doc": "",
+     "end": 98,
+     "kind": "def",
+     "line": 92,
+     "name": "_duplicates"
+    },
+    {
+     "doc": "",
+     "end": 106,
+     "kind": "def",
+     "line": 101,
+     "name": "_date_ok"
+    },
+    {
+     "doc": "All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpric",
+     "end": 135,
+     "kind": "def",
+     "line": 109,
+     "name": "check_request"
+    },
+    {
+     "doc": "",
+     "end": 139,
+     "kind": "def",
+     "line": 138,
+     "name": "_near"
+    },
+    {
+     "doc": "All checks for one estimate.json: shape, then line refs unique, each sum within a penny.",
+     "end": 166,
+     "kind": "def",
+     "line": 142,
+     "name": "check_estimate"
+    },
+    {
+     "doc": "Cross check: same job and case; every line prices a request item; every mapped item has a line.",
+     "end": 180,
+     "kind": "def",
+     "line": 169,
+     "name": "check_estimate_against_request"
+    },
+    {
+     "doc": "Check one file by its own `schema` field (request.v1 or estimate.v1).",
+     "end": 194,
+     "kind": "def",
+     "line": 183,
+     "name": "check_file"
+    },
+    {
+     "doc": "",
+     "end": 209,
+     "kind": "def",
+     "line": 197,
+     "name": "main"
+    }
+   ],
+   "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
+   "lines": 213
+  },
+  "src/builders_estimate/score.py": {
+   "defs": [
+    {
+     "doc": "One candidate against the sent estimate for one job. Percentages as Decimal, unrounded; None = not s",
+     "end": 40,
+     "kind": "class",
+     "line": 23,
+     "name": "JobScore"
+    },
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "def",
+     "line": 39,
+     "name": "price_delta_abs_pct"
+    },
+    {
+     "doc": "Plain median; None for no values.",
+     "end": 49,
+     "kind": "def",
+     "line": 43,
+     "name": "median"
+    },
+    {
+     "doc": "(ours - sent) / sent x 100; None when sent is 0 (no base to compare with).",
+     "end": 54,
+     "kind": "def",
+     "line": 52,
+     "name": "pct_change"
+    },
+    {
+     "doc": "Pairs (candidate ref, sent ref): first from the matching table, then by identical ref. One-to-one.",
+     "end": 72,
+     "kind": "def",
+     "line": 57,
+     "name": "match_lines"
+    },
+    {
+     "doc": "Score two checked estimates for the same job. Raises ValueError if they are for different jobs or ca",
+     "end": 117,
+     "kind": "def",
+     "line": 75,
+     "name": "score"
+    },
+    {
+     "doc": "",
+     "end": 108,
+     "kind": "def",
+     "line": 107,
+     "name": "share"
+    },
+    {
+     "doc": "Load, check and score. Returns (score, []) or (None, problems).",
+     "end": 132,
+     "kind": "def",
+     "line": 120,
+     "name": "score_files"
+    },
+    {
+     "doc": "",
+     "end": 152,
+     "kind": "def",
+     "line": 135,
+     "name": "main"
+    }
+   ],
+   "doc": "Score one candidate estimate.json against the one the firm sent (W2.3, ADR 0004). Plain code, no mod",
+   "lines": 156
+  },
+  "src/builders_estimate/sheet.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 24,
+     "kind": "class",
+     "line": 22,
+     "name": "Row"
+    },
+    {
+     "doc": "One decimal place and a % sign; 'n/a' for None.",
+     "end": 34,
+     "kind": "def",
+     "line": 27,
+     "name": "pct"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 37,
+     "name": "job_cells"
+    },
+    {
+     "doc": "Per option and case, held-out rows only: medians of |price delta|, rate and qty delta; summed counts",
+     "end": 60,
+     "kind": "def",
+     "line": 45,
+     "name": "summary_cells"
+    },
+    {
+     "doc": "Header, job rows (by option, job), then summary rows. Raises ValueError if any cell holds a £ sign.",
+     "end": 69,
+     "kind": "def",
+     "line": 63,
+     "name": "table"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 72,
+     "name": "markdown"
+    },
+    {
+     "doc": "",
+     "end": 82,
+     "kind": "def",
+     "line": 79,
+     "name": "csv_text"
+    }
+   ],
+   "doc": "Score sheet: one row per option and job, one summary row per option and case, held-out jobs only (W2",
+   "lines": 82
   },
   "tools/doccheck.py": {
    "defs": [
@@ -4630,6 +4990,10 @@
  },
  "note": "Built by tools/index.py; do not edit. Ask it with tools/where.py.",
  "tests": {
+  "tests/eval_fixtures.py": {
+   "tests": [],
+   "uses": []
+  },
   "tests/test_bidwright.py": {
    "tests": [
     {
@@ -4853,6 +5217,154 @@
    "uses": [
     "trial/erpnext_estimate.py",
     "trial/estimate_model.py"
+   ]
+  },
+  "tests/test_eval_schema.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 19,
+     "kind": "def",
+     "line": 16,
+     "name": "test_valid_files_pass"
+    },
+    {
+     "doc": "",
+     "end": 25,
+     "kind": "def",
+     "line": 22,
+     "name": "test_load_json_reads_money_as_decimal"
+    },
+    {
+     "doc": "",
+     "end": 44,
+     "kind": "def",
+     "line": 28,
+     "name": "test_schemas_use_only_known_keywords"
+    },
+    {
+     "doc": "",
+     "end": 64,
+     "kind": "def",
+     "line": 60,
+     "name": "test_estimate_shape_checks_fail"
+    },
+    {
+     "doc": "",
+     "end": 92,
+     "kind": "def",
+     "line": 67,
+     "name": "test_estimate_sums_and_refs"
+    },
+    {
+     "doc": "",
+     "end": 99,
+     "kind": "def",
+     "line": 95,
+     "name": "test_within_a_penny_passes"
+    },
+    {
+     "doc": "",
+     "end": 129,
+     "kind": "def",
+     "line": 102,
+     "name": "test_request_checks_fail"
+    },
+    {
+     "doc": "",
+     "end": 138,
+     "kind": "def",
+     "line": 132,
+     "name": "test_estimate_against_request"
+    },
+    {
+     "doc": "",
+     "end": 150,
+     "kind": "def",
+     "line": 141,
+     "name": "test_check_file_and_cli"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/schema.py"
+   ]
+  },
+  "tests/test_eval_score.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 23,
+     "kind": "def",
+     "line": 13,
+     "name": "test_case_b_scores_exact"
+    },
+    {
+     "doc": "",
+     "end": 35,
+     "kind": "def",
+     "line": 26,
+     "name": "test_price_delta_negative_and_qty_delta_case_a"
+    },
+    {
+     "doc": "",
+     "end": 46,
+     "kind": "def",
+     "line": 38,
+     "name": "test_matching_table_then_same_ref"
+    },
+    {
+     "doc": "",
+     "end": 57,
+     "kind": "def",
+     "line": 49,
+     "name": "test_odd_count_median_and_zero_sent_rate"
+    },
+    {
+     "doc": "",
+     "end": 70,
+     "kind": "def",
+     "line": 60,
+     "name": "test_refuses_different_jobs_and_zero_totals"
+    },
+    {
+     "doc": "",
+     "end": 91,
+     "kind": "def",
+     "line": 78,
+     "name": "test_cli"
+    },
+    {
+     "doc": "",
+     "end": 115,
+     "kind": "def",
+     "line": 108,
+     "name": "test_sheet_has_no_pounds_and_no_money"
+    },
+    {
+     "doc": "",
+     "end": 126,
+     "kind": "def",
+     "line": 118,
+     "name": "test_sheet_summary_held_out_only_and_cases_apart"
+    },
+    {
+     "doc": "",
+     "end": 133,
+     "kind": "def",
+     "line": 129,
+     "name": "test_sheet_refuses_pounds"
+    },
+    {
+     "doc": "",
+     "end": 140,
+     "kind": "def",
+     "line": 136,
+     "name": "test_pct_format"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/score.py",
+    "src/builders_estimate/sheet.py"
    ]
   },
   "tests/test_evals_manifest.py": {

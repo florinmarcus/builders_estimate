@@ -1,7 +1,9 @@
 # Evals
 
 Labelled cases that score the estimating code: before and after any rule change, keep a change only if it is no
-worse. No eval data yet: the files arrive with the first pricing code.
+worse. No eval data yet: mock jobs come in W2.4. The harness that checks and scores them is built (W2.3):
+`python3 -m builders_estimate.schema FILE.json` and `python3 -m builders_estimate.score OURS.json SENT.json`
+([evals design](../architecture/design/evals.md#harness)).
 
 ```mermaid
 flowchart LR
