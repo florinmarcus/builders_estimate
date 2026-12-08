@@ -1,6 +1,7 @@
 # Status
 
-8 Dec 2026. Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
+8 Dec 2026. Direction 3, case B built on mock J-002: Claude's mapping by a versioned prompt, checked by plain code,
+priced by the engine, rates in a priced bill copy (W2.7). Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
 discovery written (W2.2). No real job yet.
 
 | Item | State |
@@ -15,6 +16,7 @@ discovery written (W2.2). No real job yet.
 | W2.3 Eval harness: request/estimate schemas v1, checks, scorer, score sheet | done on test fixtures; ADR 0010 waits for Florin's review |
 | W2.4 Mock eval jobs: J-002 (B), J-003 (A), J-004 (C) in `evals/mock.v1.json` | done; all pass the harness checks |
 | W2.6 Build-up engine, draft xlsx and quote (`engine.py`, `xlsx.py`, mock library `evals/rates.mock.v1.json`) | done on mock data: J-002 net £36,437.54 equals the trial model; price delta vs mock sent: J-002 0.0%, J-003 -0.75%, J-004 -5.15%; ADR 0011 waits for Florin's review |
+| W2.7 Direction 3, case B: mapping by prompt `map_bill.v1`, `bill.py` checks, prices, priced bill copy | done on mock J-002: 5 mapped (3 sure, 2 likely), 1 unmapped (provisional sum, question); net £36,437.54, price delta 0.0%, 5/0/0 matched/missed/extra, rate delta 0.0%; not blind (P41); ADR 0012 waits for Florin's review |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -77,4 +79,13 @@ Made-up library `evals/rates.mock.v1.json` builds up every mock system (P34 clos
 price delta J-002 0.0%, J-003 -0.75%, J-004 -5.15%; no missed or extra lines. Proposed ADR 0011 (standard-library
 xlsx, mock library as eval files, markups in rates). Shortcuts P36-P39. [Engine](../architecture/design/engine.md).
 
-Next: Florin reviews ADRs 0002-0011; the firm's first past job (Q7); W2.7 direction 3 on the mock jobs.
+W2.7 (8 Dec 2026): direction 3, case B. Claude follows a versioned prompt
+(`src/builders_estimate/prompts/map_bill.v1.md`) to write `mapping.json` (`mapping.v1`): each bill item mapped to a
+library system with a confidence and reason, or unmapped with a question. `bill.py` checks it (every item once,
+systems exist, units agree, no qty means unmapped), applies it to the request, prices with the engine and writes a
+priced copy of the bill (bill order, every row kept, unpriced rows flagged; inputs never written). J-002 mapped by
+Claude following the prompt (`evals/mappings/J-002.mock.v1.json`): same systems as the W2.4 hand mapping; net
+£36,437.54, price delta 0.0%, no missed or extra lines, rate delta 0.0%. Not a blind test (P41). Proposed ADR 0012.
+Shortcuts P40-P42. [Priced bill](../architecture/design/priced-bill.md).
+
+Next: Florin reviews ADRs 0002-0012; the firm's first past job (Q7); a blind case B mock run (P41); W2.8 direction 2.

@@ -29,5 +29,6 @@ flowchart LR
 | File | What | Source |
 |---|---|---|
 | `rates.mock.v1.json` | made-up rate library: resources and systems (build-ups) for the mock jobs, incl. EST-PAR92D, EST-BLKHD, EST-CEIGR, EST-MKGD; input to `python3 -m builders_estimate.engine` ([engine](../architecture/design/engine.md)) | made up (W2.6); the first five systems copy `trial/estimate_model.py` |
+| `mappings/J-002.mock.v1.json` | `mapping.v1` for mock J-002 (case B): each bill item to a system of `rates.mock.v1.json`, or unmapped with a question; input to `python3 -m builders_estimate.bill` ([priced bill](../architecture/design/priced-bill.md)) | written by Claude following `src/builders_estimate/prompts/map_bill.v1.md` (W2.7), on mock data; not blind (P41) |
 | `prelims.mock.v1.json` | made-up prelims lump sums per mock job | made up (W2.6); J-002 copies the trial model |
 | `mock.v1.json` | 3 made-up jobs in full: J-002 (case B), J-003 (A), J-004 (C); request, made-up "sent" estimate, matching table; check with `python3 -m builders_estimate.evals` | made up (W2.4); rates, systems and totals are invented, not any firm's prices |

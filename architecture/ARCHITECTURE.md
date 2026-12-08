@@ -73,6 +73,7 @@ flowchart TB
 | Eval harness | `src/builders_estimate/` (schema, score, sheet; schemas/*.v1.json) | built on test fixtures (W2.3) |
 | Mock eval jobs | `evals/mock.vN.json` | proposed (W2.4) |
 | Build-up engine, xlsx and quote writer | `src/builders_estimate/` (engine, xlsx), `evals/rates.mock.v1.json`, `evals/prelims.mock.v1.json` | built on mock data (W2.6): [engine](design/engine.md) |
+| Direction 3, case B: mapping checks, priced bill copy | `src/builders_estimate/bill.py`, `prompts/map_bill.v1.md`, `evals/mappings/` | built on mock J-002 (W2.7): [priced bill](design/priced-bill.md) |
 
 ## Finding your way
 
@@ -97,6 +98,7 @@ flowchart LR
 | Data model | [data-model.md](design/data-model.md) |
 | Evals: datasets, phases, scores, sheet | [evals.md](design/evals.md) |
 | Build-up engine, draft xlsx and quote | [engine.md](design/engine.md) |
+| Direction 3, case B: Claude maps the bill, plain code checks, prices, writes a priced copy | [priced-bill.md](design/priced-bill.md) |
 | Options: the three directions and candidates | [options.md](design/options.md) |
 | Constraints: rules that shape the design | [constraints.md](design/constraints.md) |
 | ERP and estimating tool trials, trial server | [trial.md](design/trial.md) |

@@ -80,7 +80,9 @@ assumptions, questions and trace are optional, so the firm's sent estimate (line
 - **Draft estimate: an .xlsx** for the estimator: sheets Summary, Lines, Materials, Labour, Assumptions, Questions
   ([ADR 0009](../../decisions/0009-draft-estimate-as-xlsx-with-a-json-twin.md)). Layout follows the firm's own
   sheet once seen (P23).
-- **Case B also writes the prices back into the bill's own layout**, so the estimator can return it.
+- **Case B also writes the prices back into a copy of the bill**, in the bill's order, so the estimator can return
+  it: [priced bill](priced-bill.md) (W2.7; the main contractor's own file and layout: P40). The mapping comes from
+  Claude as its own `mapping.json`.
 - **Draft quote**: cover text, price, inclusions, exclusions, qualifications, validity. Never sent by us (rule 5).
 - `estimate.json` is what the [eval harness](evals.md) scores; the xlsx is made from it, never read back.
 - Built for direction 3 (W2.6): the [engine](engine.md) writes `estimate.json`, the draft xlsx (the sheets above

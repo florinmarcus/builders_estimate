@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P40
+Next free: P43
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -40,3 +40,6 @@ Next free: P40
 | P37 | Prelims are lump sums per job from a prelims file, else a made-up default 20% of measured cost plus a question; no prelims build-up (weeks x rate, supervision hours) | the firm's own prelims sheet, once seen (Q9) |
 | P38 | The xlsx writer is minimal (standard library): plain styles, live formulas only for line and labour totals, no column widths or print set-up; trace formulas show unrounded £ values | the firm's own estimate sheet (P23); openpyxl if more is needed (ADR 0011) |
 | P39 | No unit conversion: an item whose unit differs from its system's (e.g. m of partition vs m2) is not priced, only questioned | when a real bill shows it |
+| P40 | Case B priced bill is a new workbook in bill order made from the request's items; rates are not written into the main contractor's own bill file (its sheets, cells, formulas, layout) | a real bill file (P35, Q9) |
+| P41 | The J-002 mapping (`evals/mappings/J-002.mock.v1.json`) is not a blind test: the mock request already held a hand-written mapping, visible to the Claude that mapped; only one case B mock job, read from item text only | a blind run: a mock bill with no mapping in it, by a fresh session, on several jobs |
+| P42 | The estimator's check of each mapping (accept, change) is not recorded, so mapping accuracy cannot be measured beyond the price score | first real case B job; ties to P26 |

@@ -141,7 +141,11 @@ def sheets(est: dict) -> dict[str, list[list]]:
 
 def write_xlsx(est: dict, path: str | Path) -> Path:
     """Write the draft estimate workbook. Same estimate, same bytes."""
-    data = sheets(est)
+    return write_workbook(sheets(est), path)
+
+
+def write_workbook(data: dict[str, list[list]], path: str | Path) -> Path:
+    """Write a workbook from rows of cells per sheet name (in order). Plain zip and XML; same rows, same bytes."""
     names = list(data)
     ct = "".join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-'
                  f'officedocument.spreadsheetml.worksheet+xml"/>' for i in range(1, len(names) + 1))

@@ -123,7 +123,8 @@ Engine v1 with `rates.mock.v1.json` and `prelims.mock.v1.json`, scored against t
   `src/builders_estimate/engine.py:load_request`, `src/builders_estimate/engine.py:dumps`,
   `src/builders_estimate/engine.py:main`.
 - Writer: `src/builders_estimate/xlsx.py:sheets`, `src/builders_estimate/xlsx.py:sheet_xml`,
-  `src/builders_estimate/xlsx.py:write_xlsx`, `src/builders_estimate/xlsx.py:quote_text`,
+  `src/builders_estimate/xlsx.py:write_xlsx`, `src/builders_estimate/xlsx.py:write_workbook`,
+  `src/builders_estimate/xlsx.py:quote_text`,
   `src/builders_estimate/xlsx.py:main`.
 - Tests: `tests/test_engine.py:test_j002_reproduces_the_trial_model_net`,
   `tests/test_engine.py:test_every_number_has_a_trace_entry`, `tests/test_engine.py:test_scores_on_the_mock_jobs`,
@@ -133,4 +134,4 @@ Engine v1 with `rates.mock.v1.json` and `prelims.mock.v1.json`, scored against t
 ## Open points
 
 P23 (layout and quote wording are guesses), P36 (packs not priced), P37 (prelims), P38 (xlsx writer limits),
-P39 (unit conversion). Case B write-back into the main contractor's own bill: W2.7.
+P39 (unit conversion). Case B mapping and the priced bill copy: [priced bill](priced-bill.md) (W2.7).

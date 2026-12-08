@@ -1,8 +1,8 @@
 """Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.
 
-The contract is in schemas/request.v1.json and schemas/estimate.v1.json (JSON Schema words). This file reads them
-with its own small checker, not a JSON Schema library: it knows only the keywords in KEYWORDS, and a test fails if a
-schema uses another. Then plain-code checks the schema cannot say: unique refs, cross references, totals that add
+The contract is in schemas/request.v1.json, schemas/estimate.v1.json and schemas/mapping.v1.json (JSON Schema
+words). This file reads them with its own small checker, not a JSON Schema library: it knows only the keywords in
+KEYWORDS, and a test fails if a schema uses another. Then plain-code checks the schema cannot say: unique refs, cross references, totals that add
 up within a penny. Every check returns a list of plain-English problems; an empty list means the file passed.
 
   python3 -m builders_estimate.schema FILE.json [FILE.json ...]   # exit 1 if any file has a problem
@@ -19,7 +19,7 @@ from decimal import Decimal
 from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
-NAMES = ("request.v1", "estimate.v1")
+NAMES = ("request.v1", "estimate.v1", "mapping.v1")
 PENNY = Decimal("0.01")
 # The JSON Schema keywords this checker understands. Annotation-only words are accepted and do nothing.
 KEYWORDS = {"type", "required", "properties", "additionalProperties", "items", "enum", "minimum", "pattern",
@@ -181,7 +181,8 @@ def check_estimate_against_request(estimate: dict, request: dict) -> list[str]:
 
 
 def check_file(path: str | Path) -> list[str]:
-    """Check one file by its own `schema` field (request.v1 or estimate.v1)."""
+    """Check one file by its own `schema` field. request.v1 and estimate.v1 in full; mapping.v1 by shape only (its
+    checks against a request and a library are bill.py:check_mapping)."""
     try:
         doc = load_json(path)
     except (OSError, ValueError) as e:
@@ -191,6 +192,8 @@ def check_file(path: str | Path) -> list[str]:
         return check_request(doc)
     if kind == "estimate.v1":
         return check_estimate(doc)
+    if kind == "mapping.v1":
+        return check_shape(doc, load_schema("mapping.v1"))
     return [f"schema field is {kind!r}; expected one of {', '.join(NAMES)}"]
 
 

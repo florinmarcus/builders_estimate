@@ -67,7 +67,7 @@ erDiagram
 |---|---|
 | PRICE_REQUEST `case_ABC`, `return_by`, `vat_treatment` | `request.case` (A, B, C), `request.return_by` (date), `request.vat_treatment` (standard, domestic reverse charge, zero rated, not confirmed) |
 | MEASURED_ITEM `source` | `items[].source`: bill, take-off, schedule; `qty` may be null only for an item listed in `unpriced` |
-| MEASURED_ITEM to SYSTEM | `mapping[]`: item, system, confidence (sure, likely, guess), why |
+| MEASURED_ITEM to SYSTEM | `mapping[]`: item, system, confidence (sure, likely, guess), why; case B: from Claude's `mapping.v1` file ([priced bill](priced-bill.md)) |
 | ESTIMATE `overheads_pct`, `profit_pct` | `totals.overheads`, `totals.profit` as amounts; the % behind them goes in `trace` |
 | ESTIMATE `made_by`, `version` | `estimate.made_by`, `estimate.version`, plus `estimate.option` ("sent" for the firm's own) and `estimate.case` |
 | ESTIMATE_LINE `mat_per_unit`, `lab_hours_per_unit` | `lines[].materials_per_unit`, `labour_hours_per_unit`, `labour_per_unit`; `ref` = the item it prices |

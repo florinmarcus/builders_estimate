@@ -43,6 +43,10 @@
   "decisions/0011-engine-v1-stdlib-xlsx-mock-library-in-evals.md": {
    "status": "Proposed (decided by Claude in W2.6, 8 Dec 2026); waiting for Florin's review",
    "title": "0011: Engine v1: xlsx by the standard library; mock library and prelims as eval files; markups in rates"
+  },
+  "decisions/0012-case-b-mapping-file-by-a-versioned-prompt.md": {
+   "status": "Proposed (decided by Claude in W2.7, 8 Dec 2026); waiting for Florin's review",
+   "title": "0012: Case B: Claude writes a mapping file by a versioned prompt; plain code checks it and writes a priced copy"
   }
  },
  "docs": {
@@ -174,16 +178,17 @@
     },
     {
      "level": 2,
-     "line": 77,
+     "line": 78,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 91,
+     "line": 92,
      "text": "Flows"
     }
    ],
    "modules": [
+    "src/builders_estimate/bill.py",
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py"
@@ -358,7 +363,7 @@
     },
     {
      "level": 2,
-     "line": 133,
+     "line": 134,
      "text": "Open points"
     }
    ],
@@ -417,6 +422,10 @@
     [
      "src/builders_estimate/xlsx.py",
      "write_xlsx"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "write_workbook"
     ],
     [
      "src/builders_estimate/xlsx.py",
@@ -649,7 +658,7 @@
     },
     {
      "level": 2,
-     "line": 89,
+     "line": 91,
      "text": "Open points"
     }
    ],
@@ -820,7 +829,8 @@
   "architecture/design/options.md": {
    "adrs": [
     "0003",
-    "0008"
+    "0008",
+    "0012"
    ],
    "headings": [
     {
@@ -830,22 +840,22 @@
     },
     {
      "level": 2,
-     "line": 23,
+     "line": 24,
      "text": "Candidates"
     },
     {
      "level": 2,
-     "line": 37,
+     "line": 38,
      "text": "Order of trials"
     },
     {
      "level": 2,
-     "line": 47,
+     "line": 48,
      "text": "Fair play"
     },
     {
      "level": 2,
-     "line": 55,
+     "line": 56,
      "text": "Open points"
     }
    ],
@@ -854,6 +864,129 @@
    ],
    "refs": [],
    "title": "Options: the three directions"
+  },
+  "architecture/design/priced-bill.md": {
+   "adrs": [
+    "0006",
+    "0012"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Direction 3, case B: the priced bill"
+    },
+    {
+     "level": 2,
+     "line": 38,
+     "text": "Steps"
+    },
+    {
+     "level": 2,
+     "line": 51,
+     "text": "mapping.json (`mapping.v1`)"
+    },
+    {
+     "level": 2,
+     "line": 71,
+     "text": "Checks (`check_mapping`)"
+    },
+    {
+     "level": 2,
+     "line": 80,
+     "text": "Priced bill copy"
+    },
+    {
+     "level": 2,
+     "line": 90,
+     "text": "Human in the loop"
+    },
+    {
+     "level": 2,
+     "line": 99,
+     "text": "Results on the mock jobs (8 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 119,
+     "text": "Commands"
+    },
+    {
+     "level": 2,
+     "line": 131,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 144,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/xlsx.py",
+    "tests/test_bill.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/bill.py",
+     "check_mapping"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "apply_mapping"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "price_with_mapping"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "priced_bill_rows"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "write_priced_bill"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "write_workbook"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "run"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "main"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_file"
+    ],
+    [
+     "tests/test_bill.py",
+     "test_j002_end_to_end_reproduces_the_sent_net"
+    ],
+    [
+     "tests/test_bill.py",
+     "test_each_mapping_problem_is_found"
+    ],
+    [
+     "tests/test_bill.py",
+     "test_priced_bill_keeps_rows_in_order_and_fills_rates"
+    ],
+    [
+     "tests/test_bill.py",
+     "test_unmapped_item_is_flagged_not_priced"
+    ],
+    [
+     "tests/test_bill.py",
+     "test_bill_has_no_way_to_send"
+    ]
+   ],
+   "title": "Direction 3, case B: the priced bill"
   },
   "architecture/design/process.md": {
    "adrs": [
@@ -1199,6 +1332,7 @@
     }
    ],
    "modules": [
+    "src/builders_estimate/bill.py",
     "src/builders_estimate/engine.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
@@ -1574,6 +1708,46 @@
    "modules": [],
    "refs": [],
    "title": "0011: Engine v1: xlsx by the standard library; mock library and prelims as eval files; markups in rates"
+  },
+  "decisions/0012-case-b-mapping-file-by-a-versioned-prompt.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0012: Case B: Claude writes a mapping file by a versioned prompt; plain code checks it and writes a priced copy"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 35,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 44,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/bill.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/bill.py",
+     "check_mapping"
+    ]
+   ],
+   "title": "0012: Case B: Claude writes a mapping file by a versioned prompt; plain code checks it and writes a priced copy"
   },
   "decisions/README.md": {
    "adrs": [],
@@ -3052,6 +3226,44 @@
    "refs": [],
    "title": "Trials for every product we know, and Anthropic's own lists"
   },
+  "src/builders_estimate/prompts/map_bill.v1.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Prompt map_bill.v1: map bill items to the firm's systems"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Your job"
+    },
+    {
+     "level": 2,
+     "line": 13,
+     "text": "Inputs"
+    },
+    {
+     "level": 2,
+     "line": 20,
+     "text": "Rules"
+    },
+    {
+     "level": 2,
+     "line": 42,
+     "text": "Output: `mapping.json`"
+    },
+    {
+     "level": 2,
+     "line": 62,
+     "text": "Before you finish"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Prompt map_bill.v1: map bill items to the firm's systems"
+  },
   "tools/doccheck_prompt.v1.md": {
    "adrs": [],
    "headings": [],
@@ -3060,7 +3272,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "a5d22f21e010b627",
+ "fingerprint": "43cc82bde84f9509",
  "flows": [
   {
    "code": "tools/",
@@ -3099,6 +3311,10 @@
    "doc": "architecture/design/engine.md"
   },
   {
+   "code": "src/builders_estimate/bill.py",
+   "doc": "architecture/design/priced-bill.md"
+  },
+  {
    "code": "src/",
    "doc": "architecture/design/loop.md"
   }
@@ -3108,6 +3324,68 @@
    "defs": [],
    "doc": "builders_estimate: pricing for UK building firms, from a draft take-off to a draft estimate and quot",
    "lines": 6
+  },
+  "src/builders_estimate/bill.py": {
+   "defs": [
+    {
+     "doc": "All checks for one mapping.json against its request and library. Empty list = fine.",
+     "end": 72,
+     "kind": "def",
+     "line": 34,
+     "name": "check_mapping"
+    },
+    {
+     "doc": "A copy of the request whose mapping and unpriced lists come from the (checked) mapping file. The req",
+     "end": 83,
+     "kind": "def",
+     "line": 75,
+     "name": "apply_mapping"
+    },
+    {
+     "doc": "Check the mapping, apply it, price with the engine. Each unmapped item's question goes to whom the m",
+     "end": 103,
+     "kind": "def",
+     "line": 86,
+     "name": "price_with_mapping"
+    },
+    {
+     "doc": "The priced bill copy: every bill item in the bill's order, our rate and total filled in where priced",
+     "end": 147,
+     "kind": "def",
+     "line": 106,
+     "name": "priced_bill_rows"
+    },
+    {
+     "doc": "Write the priced bill copy as a new .xlsx. Same inputs, same bytes.",
+     "end": 152,
+     "kind": "def",
+     "line": 150,
+     "name": "write_priced_bill"
+    },
+    {
+     "doc": "Price and write estimate.json, the priced bill and (optional) the draft xlsx and quote. Returns the ",
+     "end": 172,
+     "kind": "def",
+     "line": 155,
+     "name": "run"
+    },
+    {
+     "doc": "",
+     "end": 179,
+     "kind": "def",
+     "line": 175,
+     "name": "_mock_job"
+    },
+    {
+     "doc": "",
+     "end": 232,
+     "kind": "def",
+     "line": 182,
+     "name": "main"
+    }
+   ],
+   "doc": "Direction 3, case B: check Claude's mapping.json, price the bill with the engine, write a priced cop",
+   "lines": 236
   },
   "src/builders_estimate/engine.py": {
    "defs": [
@@ -3341,22 +3619,22 @@
      "name": "check_estimate_against_request"
     },
     {
-     "doc": "Check one file by its own `schema` field (request.v1 or estimate.v1).",
-     "end": 194,
+     "doc": "Check one file by its own `schema` field. request.v1 and estimate.v1 in full; mapping.v1 by shape on",
+     "end": 197,
      "kind": "def",
      "line": 183,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 209,
+     "end": 212,
      "kind": "def",
-     "line": 197,
+     "line": 200,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 213
+   "lines": 216
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -3542,35 +3820,42 @@
     },
     {
      "doc": "Write the draft estimate workbook. Same estimate, same bytes.",
-     "end": 178,
+     "end": 144,
      "kind": "def",
      "line": 142,
      "name": "write_xlsx"
     },
     {
-     "doc": "",
+     "doc": "Write a workbook from rows of cells per sheet name (in order). Plain zip and XML; same rows, same by",
      "end": 182,
      "kind": "def",
-     "line": 181,
+     "line": 147,
+     "name": "write_workbook"
+    },
+    {
+     "doc": "",
+     "end": 186,
+     "kind": "def",
+     "line": 185,
      "name": "_gbp"
     },
     {
      "doc": "The draft quote: cover, price, inclusions, exclusions, qualifications, questions, validity. Plain te",
-     "end": 213,
+     "end": 217,
      "kind": "def",
-     "line": 185,
+     "line": 189,
      "name": "quote_text"
     },
     {
      "doc": "",
-     "end": 234,
+     "end": 238,
      "kind": "def",
-     "line": 216,
+     "line": 220,
      "name": "main"
     }
    ],
    "doc": "Draft estimate .xlsx and draft quote text from an estimate.json (W2.6, ADR 0009, 0011). Plain code, ",
-   "lines": 238
+   "lines": 242
   },
   "tools/doccheck.py": {
    "defs": [
@@ -5514,6 +5799,87 @@
    "uses": [
     "trial/bidwright_bid.py",
     "trial/bidwright_users.py"
+   ]
+  },
+  "tests/test_bill.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 55,
+     "kind": "def",
+     "line": 51,
+     "name": "test_recorded_mapping_passes_its_checks"
+    },
+    {
+     "doc": "",
+     "end": 85,
+     "kind": "def",
+     "line": 82,
+     "name": "test_each_mapping_problem_is_found"
+    },
+    {
+     "doc": "",
+     "end": 96,
+     "kind": "def",
+     "line": 88,
+     "name": "test_apply_mapping_replaces_the_requests_own_and_leaves_it_alone"
+    },
+    {
+     "doc": "",
+     "end": 102,
+     "kind": "def",
+     "line": 99,
+     "name": "test_bad_mapping_prices_nothing"
+    },
+    {
+     "doc": "",
+     "end": 132,
+     "kind": "def",
+     "line": 118,
+     "name": "test_priced_bill_keeps_rows_in_order_and_fills_rates"
+    },
+    {
+     "doc": "",
+     "end": 146,
+     "kind": "def",
+     "line": 135,
+     "name": "test_unmapped_item_is_flagged_not_priced"
+    },
+    {
+     "doc": "",
+     "end": 162,
+     "kind": "def",
+     "line": 149,
+     "name": "test_j002_end_to_end_reproduces_the_sent_net"
+    },
+    {
+     "doc": "",
+     "end": 174,
+     "kind": "def",
+     "line": 165,
+     "name": "test_cli_check_and_refuses_to_write_over_an_input"
+    },
+    {
+     "doc": "",
+     "end": 180,
+     "kind": "def",
+     "line": 177,
+     "name": "test_same_inputs_same_bill_bytes"
+    },
+    {
+     "doc": "Rules 5 and 6: no mail, network, HTTP or model client imported; no send function.",
+     "end": 191,
+     "kind": "def",
+     "line": 183,
+     "name": "test_bill_has_no_way_to_send"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py"
    ]
   },
   "tests/test_doccheck.py": {

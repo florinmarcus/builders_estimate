@@ -1,7 +1,8 @@
 # Options: the three directions
 
 Three ways to give the estimators a draft. We pick by score, not by opinion ([evals](evals.md),
-[ADR 0003](../../decisions/0003-evaluation-first.md)). Planned, no code yet for the harness or for direction 3.
+[ADR 0003](../../decisions/0003-evaluation-first.md)). Harness built (W2.3); direction 3 case B built on mock data
+(W2.7): [priced bill](priced-bill.md).
 
 ```mermaid
 flowchart TB
@@ -32,7 +33,7 @@ flowchart TB
 | 2 | ERPNext v16 + Claude agent | Items, BOMs (build-ups), price lists from the tuning jobs; custom fields for waste and bill refs | agent writes a Quotation; script reads it back by API | W1.8: a learning agent built a full mock job by API, same total as the plain-sums model ([knowledge](../../knowledge/erpnext/README.md)); 24 gaps, e.g. no bill structure (G01), no waste or pack rounding (G02, G03) ([gaps](../../knowledge/erpnext/gaps.yaml)) |
 | 2 | Bidwright | UK units, GBP, VAT; the firm's assemblies and labour units | its API, read back | W1.5, W1.12: good ideas (assemblies, labour units, line ledger, pack check); USD, no VAT or CIS; AGPL ([study](../../research/oss-study-estimating.md), [guide](../../knowledge/bidwright/guide.md)) |
 | 2 | OpenConstructionERP | the firm's own prices (its UK rates come from a foreign base, licence "pending") | its API, read back | W1.5, W1.11: Decimal engines, waste, cutting optimisers, UK pack; very large; AGPL ([study](../../research/oss-study-estimating.md), [guide](../../knowledge/oce/guide.md)) |
-| 3 | Our own | the firm's systems and rates as files; bill wording to systems | writes estimate.json itself | trial model `trial/estimate_model.py` (mock J-002); [ADR 0008](../../decisions/0008-rate-build-up-engine-in-our-own-code.md) |
+| 3 | Our own | the firm's systems and rates as files; bill wording to systems | writes estimate.json itself | trial model `trial/estimate_model.py` (mock J-002); [ADR 0008](../../decisions/0008-rate-build-up-engine-in-our-own-code.md); W2.7 case B on mock J-002: Claude's mapping by prompt v1, price delta 0.0% vs the made-up sent estimate ([priced bill](priced-bill.md), [ADR 0012](../../decisions/0012-case-b-mapping-file-by-a-versioned-prompt.md)) |
 
 ## Order of trials
 

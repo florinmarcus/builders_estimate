@@ -1,0 +1,147 @@
+# Direction 3, case B: the priced bill
+
+A main contractor sends a bill of quantities. Claude maps each bill item to one of the firm's systems and writes a
+`mapping.json`. Plain code checks the mapping, prices with the [engine](engine.md), and writes the rates into a
+copy of the bill. An estimator checks it all. Built in W2.7 on mock data
+([ADR 0012](../../decisions/0012-case-b-mapping-file-by-a-versioned-prompt.md); case B first:
+[ADR 0006](../../decisions/0006-input-cases-and-priced-bill-first.md)).
+
+```mermaid
+flowchart LR
+    subgraph c["Claude, on the firm's plan (rule 6)"]
+        p["prompt map_bill.v1"] --> rd["reads the bill<br/>and the system library"]
+    end
+    subgraph code["plain code, no model"]
+        chk{"check_mapping<br/>all items, systems exist,<br/>units agree, no duplicates"}
+        app["apply_mapping<br/>-> request.json"]
+        eng["engine.price"]
+        pb["priced bill copy<br/>.xlsx, bill order"]
+        sc["score vs sent"]
+    end
+    bill[("bill<br/>(input, never edited)")] --> rd
+    lib[("system library<br/>rates.v1")] --> rd
+    rd --> map[("mapping.json<br/>item -> system,<br/>or unmapped + question")]
+    map --> chk
+    chk -- "problems" --> rd
+    chk -- "ok" --> app --> eng --> est[("estimate.json")]
+    est --> pb
+    est --> sc
+    pb --> e(["estimator checks<br/>mapping, rates, questions"])
+    est --> e
+    classDef human fill:#d6f5d6,stroke:#060,color:#111
+    class e human
+```
+
+- Claude reads; plain code checks, prices and writes; the estimator decides. Nothing is sent (rule 5).
+- The bill file is read only. The priced bill is a new file. The run refuses an output path that is an input.
+
+## Steps
+
+1. In a Claude Code session on the firm's plan, Claude follows
+   [`src/builders_estimate/prompts/map_bill.v1.md`](../../src/builders_estimate/prompts/map_bill.v1.md): read each
+   bill item and the library's systems; write one entry per item, mapped (system, confidence, why) or unmapped
+   (reason, question, to whom).
+2. Claude runs the check (`--check`) and fixes what it reports. It never forces a map to pass a check: a unit that
+   differs, a missing qty or no fitting system means "unmapped" and a question.
+3. Plain code applies the mapping to the request (its own `mapping` and `unpriced` are replaced), prices it with the
+   engine, and writes `estimate.json`, the priced bill copy and, on request, the draft xlsx and quote.
+4. The estimator checks every "likely" and "guess" mapping, the unmapped items and the questions, then returns the
+   bill themselves.
+
+## mapping.json (`mapping.v1`)
+
+Schema: `src/builders_estimate/schemas/mapping.v1.json`, checked by `schema.py`'s own checker (same keywords).
+
+| Field | Holds |
+|---|---|
+| schema, request | `mapping.v1`; the job ID (`J-002`) |
+| library | name and version of the system library read |
+| prompt | the prompt file and version followed (`map_bill.v1`) |
+| made_by, made_on, note | who made it (Claude, which session kind), the date, what was read |
+| items[] | one per bill item, in bill order |
+| items[].item, status, unit | bill item ref; `mapped` or `unmapped`; the unit as read from the bill |
+| mapped: system, confidence, why | the firm's system code; sure, likely or guess; one short reason |
+| mapped: considered | optional: other system codes looked at and turned down |
+| unmapped: reason, question, to | why not priced; the question; `estimator` or `main contractor` |
+
+Confidence: **sure** = the bill names the same build-up as the system; **likely** = a detail is not stated but does
+not change the build-up much (paint make, ironmongery); **guess** = the closest system, but a detail that changes
+cost is not known. The prompt has the full rules.
+
+## Checks (`check_mapping`)
+
+- Shape (schema), then: right job; library name and version agree; every bill item has exactly one entry; no entry
+  for an item not in the bill.
+- Mapped: system, confidence and why given; system and every `considered` code exist in the library; the unit as
+  read equals the bill's unit and the system's unit (no unit conversion, P39); the item has a qty.
+- Unmapped: reason, question and to given; no system.
+- One problem per line, in plain English; any problem stops the run, nothing is written.
+
+## Priced bill copy
+
+One sheet, "Priced bill", in the bill's own order, every row kept: ref, description, qty, unit, then our rate and
+total (a live qty x rate formula), our system, a note. Unpriced rows keep their place, rate and total blank, note
+"NOT PRICED: <reason>". Below the bill rows: measured items total (SUM formula), prelims, overheads, profit and net
+total, marked as ours, not bill items. A "Questions" sheet lists the questions. Row 1 of each sheet: DRAFT.
+
+For mock jobs the bill is the request's items (no bill file exists, P35). Writing rates into the main contractor's
+own bill file, in its own cells and layout, is not built (P40).
+
+## Human in the loop
+
+| Point | Who | What |
+|---|---|---|
+| Mapping | Claude, then the check | each item mapped with a reason, or unmapped with a question |
+| Mapping check | estimator | every "likely", "guess" and unmapped item (they are in the estimate's assumptions and questions) |
+| Rates and totals | estimator | the priced bill and the draft xlsx (build-ups, trace) |
+| Return | estimator | fills the recipient and sends the bill and quote themselves (rule 5) |
+
+## Results on the mock jobs (8 Dec 2026)
+
+J-002 (case B), the only mock case B job. Mapping by Claude following `map_bill.v1`, recorded in
+`evals/mappings/J-002.mock.v1.json`. Read: the bill items in `evals/mock.v1.json` and the system names and units in
+`evals/rates.mock.v1.json`. Not read: any document (none exist, P35). Not blind: the mock request already holds a
+hand-written mapping from W2.4, which Claude could see (P41).
+
+| Item | Mapped to | Confidence | Request's own mapping (W2.4) |
+|---|---|---|---|
+| 2/B/1 ceiling | EST-CEIMF | sure | EST-CEIMF, sure |
+| 2/B/2 lining | EST-LINDD | sure | EST-LINDD, sure |
+| 2/B/3 skim and paint | EST-SKMDEC | likely | EST-SKMDEC, likely |
+| 2/B/4 partition P1 | EST-PAR70 | sure | EST-PAR70, sure |
+| 2/B/5 door set | EST-DOOR | likely | EST-DOOR, likely |
+| 2/B/6 provisional sum | unmapped: question to the estimator | | unpriced |
+
+Score against the made-up sent estimate (`score.py`): net £36,437.54 vs £36,437.54, price delta 0.0%; matched 5,
+missed 0, extra 0; rate delta (median) 0.0%; qty delta n/a (case B). Made-up data on both sides, and the same
+library the sent estimate was built from: this tests the plumbing, not the option (P16).
+
+## Commands
+
+```
+python3 -m builders_estimate.bill evals/mock.v1.json --job J-002 --mapping evals/mappings/J-002.mock.v1.json \
+    --rates evals/rates.mock.v1.json --prelims evals/prelims.mock.v1.json \
+    -o J-002.estimate.json --bill J-002.priced-bill.xlsx [--xlsx J-002.xlsx] [--quote J-002.txt]
+python3 -m builders_estimate.bill evals/mock.v1.json --job J-002 --mapping M.json --rates R.json --check
+```
+
+With a mock file the score against the job's sent estimate is printed (percentages only). Outputs for real jobs go
+to the private store, not git.
+
+## Where in the code
+
+- Checks and apply: `src/builders_estimate/bill.py:check_mapping`, `src/builders_estimate/bill.py:apply_mapping`.
+- Pricing and questions: `src/builders_estimate/bill.py:price_with_mapping`.
+- Priced bill: `src/builders_estimate/bill.py:priced_bill_rows`, `src/builders_estimate/bill.py:write_priced_bill`,
+  `src/builders_estimate/xlsx.py:write_workbook`.
+- Run: `src/builders_estimate/bill.py:run`, `src/builders_estimate/bill.py:main`.
+- Schema: `src/builders_estimate/schema.py:check_file` (shape of `mapping.v1`).
+- Tests: `tests/test_bill.py:test_j002_end_to_end_reproduces_the_sent_net`,
+  `tests/test_bill.py:test_each_mapping_problem_is_found`,
+  `tests/test_bill.py:test_priced_bill_keeps_rows_in_order_and_fills_rates`,
+  `tests/test_bill.py:test_unmapped_item_is_flagged_not_priced`, `tests/test_bill.py:test_bill_has_no_way_to_send`.
+
+## Open points
+
+P35 (no mock documents), P39 (unit conversion), P40 (writing into the main contractor's own bill file), P41 (the
+J-002 mapping is not blind), P42 (no record of the estimator's mapping checks), P20 (no second checker).
