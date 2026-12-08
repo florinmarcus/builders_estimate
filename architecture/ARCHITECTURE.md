@@ -138,7 +138,7 @@ Built = code and tests in git. Mock-tested = run on made-up data only. Real = wa
 | Take-off bridge (case A, case C to measure) | `takeoff.py`, `prompts/map_takeoff.v1.md` | built on made-up take-offs, not blind (W2.14, P56) |
 | Draft pack: one command | `pack.py` | built, mock-tested; no estimator has used it (W2.15, P61) |
 | Job intake | `intake.py`, `schemas/jobs.v1.json` | built on made-up packs; waits for a real job and the store (W2.11; W2.5, Q7, Q15, P22) |
-| Direction 2: ERPNext read-back | `erpnext_read.py`, `trial/erpnext_direction2.py` | run live on 3 mock jobs, not blind (W2.8, P44) |
+| Direction 2: ERPNext read-back | `erpnext_read.py`, `trial/erpnext_direction2.py`, `trial/erpnext_tool.py` | run live on 3 mock jobs (W2.8) and 5 blind mock jobs, 43 of 43 as the keys (W2.22, P76) |
 | Direction 1: commercial tools | none (by hand) | not started: one trial window on held-out jobs (W2.9) |
 | Won bid to job budget | none | later |
 

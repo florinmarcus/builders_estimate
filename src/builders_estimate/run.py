@@ -8,8 +8,10 @@ Options (architecture/design/options.md):
   highest N) if there is one, else with the request's own mapping. A case C job with a schedule (mock.v3) prices
   through schedule.py with its scope file (evals/scopes/<job>.<tag>.vN.json, highest N). Other case A and C jobs use
   the request's own mapping.
-- d2: ERPNext. Plain code reads the recorded quotations (evals/recorded/erpnext.mock.vN.json) back into
-  estimate.json. The runner never calls ERPNext: a job with no recorded read-back is "not run".
+- d2: ERPNext. Plain code reads the recorded quotations (evals/recorded/erpnext.mock.vN.json, highest N) back into
+  estimate.json; a case C job with a schedule is read against a request made from the schedule and the quotation
+  (erpnext_read.schedule_request, W2.22). The runner never calls ERPNext: a job with no recorded read-back is
+  "not run".
 
 Inputs are the eval files: every evals/mock.vN.json, and the highest version of rates.mock, prelims.mock and
 recorded/erpnext.mock. A job an option cannot run or score is a "not run" row with a short reason, never dropped.
@@ -33,7 +35,7 @@ from pathlib import Path
 
 from builders_estimate.bill import price_with_mapping
 from builders_estimate.engine import EngineError, dumps, price
-from builders_estimate.erpnext_read import quotation_to_estimate
+from builders_estimate.erpnext_read import quotation_to_estimate, schedule_request
 from builders_estimate.evals import check_job
 from builders_estimate.schedule import price_with_scope
 from builders_estimate.schema import check_estimate, load_json
@@ -208,17 +210,20 @@ def run_d2(job: dict, inp: Inputs) -> tuple[dict | None, str, list[str]]:
     q = (rec.get("jobs") or {}).get(job["id"])
     if q is None:
         return None, "no recorded ERPNext read-back for this job", []
-    if "request" not in job:
-        return None, "a schedule job has no request to read a quotation back against", []
     reader = rec.get("reader") or {}
-    est, problems = quotation_to_estimate(q, job["request"], rec.get("option", OPTIONS["d2"]),
-                                          prefix=reader.get("prefix", ""),
-                                          prelims_items=tuple(reader.get("prelims_items", ["PRELIMS"])))
+    prefix, prelims_items = reader.get("prefix", ""), tuple(reader.get("prelims_items", ["PRELIMS"]))
+    request = job.get("request")
+    if "schedule" in job:
+        request, problems = schedule_request(job["schedule"], q, prefix, prelims_items)
+        if request is None:
+            return None, "read-back problems; see run.json", problems
+    est, problems = quotation_to_estimate(q, request, rec.get("option", OPTIONS["d2"]), prefix=prefix,
+                                          prelims_items=prelims_items)
     if est is None:
         return None, "read-back problems; see run.json", problems
     est, problems = _checked(est)
-    return (est, f"recorded read-back {inp._rel(inp.recorded_path)}", []) if est else \
-        (None, "estimate fails the checks; see run.json", problems)
+    how = f"recorded read-back {inp._rel(inp.recorded_path)}" + (", blind" if job["id"] in rec.get("blind", []) else "")
+    return (est, how, []) if est else (None, "estimate fails the checks; see run.json", problems)
 
 
 RUNNERS = {"d2": run_d2, "d3": run_d3}

@@ -1,9 +1,9 @@
 # Status
 
 8 Dec 2026. Direction 3 (our own: Claude reads, plain code prices) runs end to end on made-up data for all three
-cases: one command turns a job folder into the estimator's draft pack. Direction 2 (ERPNext) ran on three mock jobs.
+cases: one command turns a job folder into the estimator's draft pack. Direction 2 (ERPNext) ran on all eight mock jobs, five of them blind (W2.22).
 **No real job yet** (Q7): every score below is mock only and tests the harness, not the options (P16). All ADRs from
-0003 wait for Florin's review ([list](../decisions/README.md#for-florins-review)). 470 tests pass.
+0003 wait for Florin's review ([list](../decisions/README.md#for-florins-review)). 479 tests pass.
 
 ```mermaid
 flowchart LR
@@ -32,26 +32,27 @@ Code in `src/builders_estimate/` unless a folder is named. Layers and diagrams: 
 | Take-off bridge (W2.14) | Reads a builders-takeoff draft (`review.vN.json` or `review.xlsx`); Claude maps its lines by `map_takeoff.v1`; case A request, or case C "to measure" items filled | `test_takeoff.py`; made-up take-offs only, not blind (P56); [take-off bridge](../architecture/design/takeoff-bridge.md) |
 | Draft pack (W2.15, W2.17) | One command: a job folder of any case in; `estimate.xlsx`, `estimate.json`, `priced-bill.xlsx` (B), `questions.txt`, `quote.txt` out, all DRAFT; estimator how-to; exit 3 when items are not priced (ADR 0020) | `test_pack.py`; mock jobs; no estimator has used it (P61); [draft pack](../architecture/design/draft-pack.md) |
 | Job intake (W2.11) | A real pack from the private store into `evals/jobs.vN.json`: made-up ID, hashes, case, split by date; no names, no money | `test_intake.py`; made-up packs only; [intake](../architecture/design/intake.md) |
-| Direction 2 read-back (W2.8) | The ERPNext agent priced J-002 to J-004 as draft quotations; plain code reads them back into `estimate.json` | `test_erpnext_read.py`; live trial site, mock data, not blind (P44); [direction 2](../architecture/design/direction2.md) |
+| Direction 2 read-back (W2.8, W2.22) | The ERPNext agent priced J-002 to J-004 as draft quotations; plain code reads them back into `estimate.json`. W2.22: a fresh blind reader chose the ERPNext items for J-005 to J-009 through a small tool | `test_erpnext_read.py`, `test_erpnext_tool.py`; live trial site, mock data; blind run 43 of 43 as the keys (P76, P77); [direction 2](../architecture/design/direction2.md#blind-run) |
 | ERP and tool trials (W1.1-W1.13) | ERPNext, Odoo, OpenConstructionERP, Bidwright on mock data; role guides; glossary | `trial/`, `knowledge/`; [trial results](trial-results.md); AWS server still up (P9) |
 | Repo tools, hooks, CI (W2.1, W2.16, W2.19) | Commit and push gates (fail closed: a commit message the gate cannot read is blocked), index and flow-map check, diagram check, `where.py` | `test_gates.py`, `test_tools.py` and others; [loop](../architecture/design/loop.md) |
 
 ## Scoreboard
 
-**Mock jobs only: tests the harness, not the options (P16).** Made-up data on both sides; d3 and d2 use the same
-mapping, library and prelims. Output of `python3 -m builders_estimate.run` (8 Dec 2026): 11 scored, 5 not run.
-Price deltas to 0.01% are in `run.json` (d2 J-002 +0.05%, d2 rate delta 0.03%; P50).
+**Mock jobs only: tests the harness, not the options (P16).** Made-up data on both sides. J-002 to J-004: d3 and d2
+use the request's own mapping; J-005 to J-009: each option's own blind reader. Output of
+`python3 -m builders_estimate.run` (8 Dec 2026): 16 scored, 0 not run. Price deltas to 0.01% are in `run.json`
+(d2 J-002 +0.05%, d2 rate delta up to 0.03%; P50).
 
 | Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | d2 erpnext v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d2 erpnext v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
-| d2 erpnext v1 | J-005 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-005 | B | mock | -16.4% | 3, 19.4% | 0, 0.0% | 0.0% | n/a |  |
+| d2 erpnext v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
+| d2 erpnext v1 | J-007 | B | mock | -3.7% | 1, 4.4% | 0, 0.0% | 0.0% | n/a |  |
 | d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
-| d2 erpnext v1 | J-008 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-009 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-008 | C | mock | -45.1% | 4, 51.9% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
 | d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
@@ -63,7 +64,8 @@ Price deltas to 0.01% are in `run.json` (d2 J-002 +0.05%, d2 rate delta 0.03%; P
 
 - The big negative deltas (J-005, J-006, J-008, J-009) are items rightly left unpriced (unmapped, to measure,
   provisional sums, dayworks), which the estimator prices. Not wrong reads.
-- d2 has no run on J-005 to J-009 (P44). The take-off bridge is not in the runner (P58). Direction 1 not run (W2.9).
+- d2 blind (W2.22) chose as the keys on all 43 items, as d3; it left J-005 F/03 and J-007 7.3 unmapped where d3
+  mapped them as "guess" (the key takes either), so it is 3.8 and 3.3 points lower there. The take-off bridge is not in the runner (P58). Direction 1 not run (W2.9).
 
 ## Blocked on
 
@@ -81,10 +83,9 @@ In order. A suggestion for Florin, not a decision.
 1. Florin reviews the ADRs ([list](../decisions/README.md#for-florins-review)), with the two W2.16 choices.
 2. Ask the firm Q7 and Q15 again; also Q9 (a blank estimate and quote template) and Q14 (mix of cases A, B, C).
 3. Set up the private store (P22) once Q15 is answered; then the first real job through intake (W2.5).
-4. Blind mock run for direction 2 on J-005 to J-009 (P44).
-5. A builders-takeoff run on a fit-out drawing, mapped blind by `map_takeoff.v1` (P56).
-6. A blind layout test for the bill workbook (P70).
-7. Florin's call on the AWS trial server: keep or tear down (P9, about £55-70 a month).
+4. A builders-takeoff run on a fit-out drawing, mapped blind by `map_takeoff.v1` (P56).
+5. A blind layout test for the bill workbook (P70).
+6. Florin's call on the AWS trial server: keep or tear down (P9, about £55-70 a month).
 
 ## Item log
 
@@ -113,6 +114,7 @@ In order. A suggestion for Florin, not a decision.
 | W2.19 Fixes from a second read-only review (13 findings) | done: gate holes closed (backslash-newline, here-document markers in quotes or comments, bodies fed to a shell, an empty -m, -F, -C, editor commits, a hook crash exits 2), a backstop for git and the word left unexplained; bill copy never writes over their total or a formula rate's row, qty commas only between groups of three, float drift rounded; case C qty: "12," and a second occurrence pass, clause numbers, products, drawing refs and "1 250" refused; pack exits 3 when items are not priced; proposed ADR 0020; shortcuts P71-P73 |
 | W2.20 Exit codes per ADR 0020 in the bill, schedule and take-off commands (P72); our prelims, overheads and profit into their bill where the layout names a place (P67) | done: `bill.py`, `schedule.py`, `takeoff.py price/fill`, `bill_xlsx write` and the engine exit 3 with a `NOT PRICED` line per item not priced (the engine also for items the request leaves unpriced); the eval runner keeps 0 when it ran (P74); `bill_layout.v2` (prompt `read_bill_layout.v2`) names an item or cell per part, written by the rate rules, made-up workbooks only; proposed ADR 0021; shortcuts P74, P75 |
 | W2.21 Options updated with evidence from W2.10-W2.19 | done: options.md has a diagram by evidence level, evidence per direction and case, what direction 3 cannot do yet, and a provisional lean (mock only, not a decision; Florin decides after held-out real-job scores) |
+| W2.22 Direction 2 blind: a fresh reader prices J-005 to J-009 in ERPNext | done: 43 of 43 as the keys; scored by the runner from `recorded/erpnext.mock.v2.json`; proposed ADR 0022 |
 
 ## Per item
 
@@ -306,3 +308,15 @@ fields, so a new version; v1 still read) adds `additions`: `prelims`, `overheads
 sum of qty 1 or no qty) or a `Sheet!cell`; two parts at one place are summed. Written by the rate rules (never over
 their value, text or a formula cell); not written is reported and the pack exits 3; not named, the summary gives the
 amount as before. New prompt `read_bill_layout.v2`. Proposed ADR 0021. Shortcuts P74, P75; P67, P72 closed.
+
+W2.22 (8 Dec 2026): direction 2 blind. A fresh headless Claude Code session (claude-opus-5-5), given a short task
+prompt and copies of the J-005 to J-007 bills and J-008, J-009 schedules (no keys, no sent), priced all five in
+ERPNext through a small tool (`trial/erpnext_tool.py`: `items`, `quote`, `read`). The reader chose each item and
+qty, or a status with a note; plain code checked the lines, typed the rates from W2.8's BOMs and wrote one draft
+quotation per job ("W2.22 <job>"), with items not quoted as `Not priced:` paragraphs in the terms. Three of five
+passed the tool's check first time; two "to measure" bill items were re-filed as unmapped. Read back into
+`evals/recorded/erpnext.mock.v2.json` (W2.8's three unchanged plus the five) and scored by the runner: 16 scored, 0
+not run. Choices 43 of 43 as the keys, every trap caught, as direction 3's blind readers. Price delta J-005 -16.4%
+(d3 -12.6%), J-006 -30.9%, J-007 -3.7% (d3 -0.4%), J-008 -45.1%, J-009 -25.3%: d2 left two "close" items unmapped
+where d3 mapped them as "guess"; the rest equal to the rounding. Proposed ADR 0022. P44 closed; P52 reworded;
+shortcuts P76, P77. [Blind run](../architecture/design/direction2.md#blind-run).

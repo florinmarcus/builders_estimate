@@ -10,8 +10,11 @@ How a quotation carries what estimate.json needs (ERPNext has no bill structure,
 - item code = the system code, after an optional record prefix (W28-EST-PAR70 -> EST-PAR70);
 - the prelims item's lines go to totals.prelims, not to lines;
 - UOM names map back to our units by UOM_TO_UNIT; an unknown UOM is a problem, not a guess.
+- the terms hold the VAT note, then one "Not priced: <ref> (<status>[, <item>][, to <who>]): <text>" per item the
+  agent did not quote (W2.22, terms_notes): they become assumptions and questions.
 Overheads and profit are inside the rates (the agent typed them in), so totals.overheads and totals.profit are 0.
-Design: architecture/design/direction2.md.
+A schedule job (case C, mock.v3) has no request: schedule_request makes one from the schedule and the quotation.
+choices() lists what the agent chose per ref, for the answer keys (W2.22). Design: architecture/design/direction2.md.
 """
 from __future__ import annotations
 
@@ -32,6 +35,8 @@ UOM_TO_UNIT = {"Meter": "m", "Metre": "m", "Square Meter": "m2", "Square Metre":
                "Nos": "nr", "Unit": "item", "Hour": "hour", "Week": "week", "Kg": "kg", "Tonne": "t"}
 REF_AT_START = re.compile(r"^\s*(\S+?):\s+(.+)$", re.S)
 TAG = re.compile(r"<[^>]+>")
+NOT_PRICED = re.compile(r"Not priced: (?P<ref>\S+) \((?P<head>[^()]*)\): (?P<text>.*?)(?=\s*Not priced: |\s*$)", re.S)
+STATUSES = ("unmapped", "to measure", "excluded", "provisional", "note")
 
 
 def D(x) -> Decimal:
@@ -55,6 +60,30 @@ def split_ref(description) -> tuple[str | None, str]:
     return (m.group(1), m.group(2).strip()) if m else (None, text)
 
 
+def terms_notes(terms, prefix: str = "") -> tuple[str, list[dict], list[str]]:
+    """The quotation terms -> (the text before the first "Not priced:", the not-priced entries, problems). Each
+    entry: ref, status, system (to measure: the item it will be priced as, prefix off) or None, to or None, text."""
+    text = plain_text(terms)
+    at = text.find("Not priced: ")
+    if at < 0:
+        return text, [], []
+    entries, problems = [], []
+    for m in NOT_PRICED.finditer(text, at):
+        parts = [p.strip() for p in m["head"].split(",")]
+        status, system, to = parts[0], None, None
+        for p in parts[1:]:
+            if p.startswith("to "):
+                to = p[3:]
+            else:
+                system = p[len(prefix):] if prefix and p.startswith(prefix) else p
+        if status not in STATUSES:
+            problems.append(f"terms: {m['ref']}: status {status!r} is not one of {', '.join(STATUSES)}")
+        if to not in (None, "estimator", "main contractor"):
+            problems.append(f"terms: {m['ref']}: to {to!r} is not 'estimator' or 'main contractor'")
+        entries.append({"ref": m["ref"], "status": status, "system": system, "to": to, "text": m["text"].strip()})
+    return text[:at].strip(), entries, problems
+
+
 def quotation_to_estimate(quotation: dict, request: dict, option: str = "d2 erpnext v1", version: int = 1,
                           prefix: str = "", prelims_items: tuple[str, ...] = ("PRELIMS",)) -> tuple[dict | None, list[str]]:
     """One ERPNext Quotation dict and the request it prices -> (estimate.v1 dict, []) or (None, problems).
@@ -73,6 +102,8 @@ def quotation_to_estimate(quotation: dict, request: dict, option: str = "d2 erpn
     if D(quotation.get("discount_amount")) != 0:
         out.append(f"{name}: has a discount of {quotation.get('discount_amount')}; estimate.v1 has no discount field")
     head = request["request"]
+    vat_text, notes, bad = terms_notes(quotation.get("terms"), prefix)
+    out += bad
     mapping = {m["item"]: m for m in request.get("mapping", [])}
     items = {it["ref"]: it for it in request.get("items", [])}
     prelims_codes = {prefix + p for p in prelims_items} | set(prelims_items)
@@ -120,6 +151,13 @@ def quotation_to_estimate(quotation: dict, request: dict, option: str = "d2 erpn
         assumptions.append({"item": u["item"], "kind": "not priced", "text": u["reason"]})
     for ref in sorted(set(mapping) - {ln["ref"] for ln in lines}):
         assumptions.append({"item": ref, "kind": "not priced", "text": "mapped in the request, no line in ERPNext"})
+    questions = []
+    for n in notes:
+        kind = {"excluded": "exclusion", "note": "note"}.get(n["status"], "not priced")
+        assumptions.append({"item": n["ref"], "kind": kind, "text": f"{n['status']}: {n['text']}"})
+        if kind == "not priced":
+            questions.append({"item": n["ref"], "text": f"{n['status']}: {n['text']}"} | ({"to": n["to"]} if n["to"]
+                                                                                          else {}))
     est = {"schema": "estimate.v1",
            "estimate": {"request": head["id"], "case": head["case"], "option": option, "version": version,
                         "made_by": f"ERPNext Quotation {name} by an ERPNext user"},  # never the owner: an email
@@ -127,16 +165,72 @@ def quotation_to_estimate(quotation: dict, request: dict, option: str = "d2 erpn
            "totals": {"lines": lines_total, "prelims": prelims, "overheads": Decimal(0), "profit": Decimal(0),
                       "net_total": net},
            "assumptions": assumptions, "trace": trace}
+    if questions:
+        est["questions"] = questions
     if quotation.get("transaction_date"):
         est["estimate"]["rates_as_at"] = str(quotation["transaction_date"])[:10]
-    terms = plain_text(quotation.get("terms"))
-    vat = terms or head.get("vat_treatment")
+    vat = vat_text or head.get("vat_treatment")
     if vat:
         est["totals"]["vat_note"] = vat
     trace.append({"ref": "totals", "field": "net_total", "formula": f"ERPNext net_total {quotation.get('net_total')}",
                   "source": f"ERPNext Quotation {name}"})
     out += check_estimate(est) + check_estimate_against_request(est, request)
     return (None, out) if out else (est, [])
+
+
+def _priced_rows(quotation: dict, prefix: str, prelims_items: tuple[str, ...]):
+    prelims_codes = {prefix + p for p in prelims_items} | set(prelims_items)
+    for row in sorted(quotation.get("items", []), key=lambda r: r.get("idx", 0)):
+        code = row.get("item_code", "")
+        if code not in prelims_codes:
+            ref, text = split_ref(row.get("description") or row.get("item_name"))
+            yield ref, text, code[len(prefix):] if prefix and code.startswith(prefix) else code, row
+
+
+def schedule_request(schedule: dict, quotation: dict, prefix: str = "",
+                     prelims_items: tuple[str, ...] = ("PRELIMS",)) -> tuple[dict | None, list[str]]:
+    """A request.v1 (case C) for a schedule job priced in ERPNext with no scope file (W2.22): one item per quotation
+    line (ref, text, qty, unit from the quotation), mapped to its item. Items not quoted stay in the terms
+    (quotation_to_estimate turns them into assumptions and questions), so the request has no unpriced list. Every
+    ref's clause (2.1/a -> 2.1), quoted or in the terms, must be in the schedule. Returns (request, []) or (None,
+    problems)."""
+    clauses = {c["ref"] for c in schedule["clauses"]}
+    out, items, mapping = [], [], []
+    for ref, text, system, row in _priced_rows(quotation, prefix, prelims_items):
+        if ref is None:
+            continue  # quotation_to_estimate reports it
+        items.append({"ref": ref, "source": "schedule", "description": text or system, "qty": D(row.get("qty")),
+                      "unit": UOM_TO_UNIT.get(row.get("uom", ""), "item")})
+        mapping.append({"item": ref, "system": system})
+    _, notes, _ = terms_notes(quotation.get("terms"), prefix)
+    for it in items + notes:
+        if it["ref"].split("/")[0] not in clauses:
+            out.append(f"{it['ref']}: clause {it['ref'].split('/')[0]} is not in the schedule {schedule['job']}")
+    if out:
+        return None, out
+    head = {"id": schedule["job"], "case": "C", "return_by": schedule["return_by"],
+            "vat_treatment": schedule["vat_treatment"], "note": "made from an ERPNext quotation by erpnext_read.py"}
+    return {"schema": "request.v1", "request": head, "documents": [dict(d) for d in schedule["documents"]],
+            "items": items, "mapping": mapping, "unpriced": []}, []
+
+
+def choices(quotation: dict, prefix: str = "", prelims_items: tuple[str, ...] = ("PRELIMS",)) -> list[dict]:
+    """What the agent chose per ref, in quotation order then terms order: {ref, status, system, qty}. A quoted line
+    is "priced" with its item and qty; a not-priced entry keeps its status (and its item, for "to measure"). Notes
+    (a clause with no item) are left out. For the answer keys: evals.compare_to_key (case B, via as_mapping) and
+    schedule.compare_to_key (case C, {"items": choices})."""
+    out = [{"ref": ref, "status": "priced", "system": system, "qty": D(row.get("qty"))}
+           for ref, _, system, row in _priced_rows(quotation, prefix, prelims_items)]
+    _, notes, _ = terms_notes(quotation.get("terms"), prefix)
+    out += [{"ref": n["ref"], "status": n["status"], "system": n["system"], "qty": None}
+            for n in notes if n["status"] != "note"]
+    return out
+
+
+def as_mapping(chosen: list[dict]) -> dict:
+    """choices() as a mapping.v1-like dict for evals.compare_to_key: priced is mapped, anything else unmapped."""
+    return {"items": [{"item": c["ref"], "status": "mapped" if c["status"] == "priced" else "unmapped",
+                       "system": c["system"] if c["status"] == "priced" else None} for c in chosen]}
 
 
 def main(argv: list[str] | None = None) -> int:

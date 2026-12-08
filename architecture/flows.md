@@ -32,4 +32,5 @@ fails when a code file (`.py`, `.sh`, `.js`) has no row, a row's doc is missing,
 | src/builders_estimate/intake.py | architecture/design/intake.md |
 | src/builders_estimate/run.py | architecture/design/evals.md |
 | trial/erpnext_direction2.py | architecture/design/direction2.md |
+| trial/erpnext_tool.py | architecture/design/direction2.md |
 | src/builders_estimate/__init__.py | architecture/ARCHITECTURE.md |

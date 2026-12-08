@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P76
+Next free: P78
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -41,7 +41,6 @@ Next free: P76
 | P39 | No unit conversion: an item whose unit differs from its system's (e.g. m of partition vs m2) is not priced, only questioned | when a real bill shows it |
 | P42 | The estimator's check of each mapping (accept, change) is not recorded, so mapping accuracy cannot be measured beyond the price score | first real case B job; ties to P26 |
 | P43 | Direction 2 reader brings lines and totals only: no materials, labour or per-line build-up from the ERPNext BOMs into `estimate.json`, so the xlsx Materials and Labour sheets are empty for it | read the BOMs too, if direction 2 goes on past the mock jobs |
-| P44 | Direction 2 run is Claude's REST calls written as a re-runnable script (`trial/erpnext_direction2.py`), not a free run through ERPNext's MCP server; it used the request's own mapping, so not blind (direction 3 had a blind run in W2.10) | a blind mock job, a fresh session, ERPNext MCP |
 | P45 | Direction 2 BOMs are drafts, not default, one per system for all jobs (no per-job snapshot, G05); VAT is text in the quotation terms, no tax template; the quotations were not opened in the desk UI | if direction 2 is chosen for a real build |
 | P46 | The W2.10 blind case B test is small and one-model: 23 items on a 9-system library, clean text bills, setter and reader both Claude (same model); 23 of 23 mapped as the key, so it may be too easy; the bills are now in git, so not blind for a later run in this repo | new bills (mock.v3) by someone else, a real bill file, a bigger library; the estimator's checks on a real job (P42) |
 | P47 | Intake guesses the case only from file kinds (a spreadsheet: B, else A; C never) and the kind only from the extension; a zip in a pack is hashed as one "other" file, not opened | a person gives the case anyway; revisit with the first real packs (W2.5) |
@@ -49,7 +48,7 @@ Next free: P76
 | P49 | Intake's private side file (`intake-private.json`) is the only ID-to-folder map: no backup, no lock for two people at once; file counts, kinds and sizes are in git | store place, access, backup and deletion (P22, Q15) |
 | P50 | The score sheet shows % to one place (ADR 0010), so small gaps vanish: d2's 1-3p BOM rounding (J-002 +0.05%, rate delta 0.03%) shows as 0.0%. `run.json` holds two places | Florin's call whether the sheet should show two places (an ADR 0010 change) |
 | P51 | The eval runner reads mock jobs only; real jobs (`evals/jobs.vN.json`, packs in the private store) are not wired in | the private store (P22) and the first real job (Q7) |
-| P52 | The runner uses the highest version of rates, prelims and recorded files for every job (no per-job pin, no rate as at the return date, P25); d2 scores come from the W2.8 recording, not a fresh ERPNext run, and J-005 to J-007 have none | a d2 run on the mock.v2 jobs (P44); dated rates (Q16) |
+| P52 | The runner uses the highest version of rates, prelims and recorded files for every job (no per-job pin, no rate as at the return date, P25); d2 scores come from recordings (W2.8, W2.22), not a fresh ERPNext run | dated rates (Q16); a per-job pin if real jobs need it |
 | P53 | Case C schedules come in as `schedule.v1` (clauses typed as text); no reader for the PDF, Word or email itself, so a person or Claude copies the clauses as they are | the first real case C pack (Q14) |
 | P55 | The W2.13 blind case C test is small and one-model: 20 items in 2 schedules on a 9-system library, setter and reader both Claude (same model); 20 of 20 as the key, so it may be too easy; the reader's first check failed on field rules (fixed by it); the schedules are now in git, so not blind for a later run | new schedules (mock.v4) by someone else; a real schedule (Q14); the estimator's checks (P42) |
 | P56 | Take-off bridge tested only on made-up take-offs written in this repo: the case C one (mock J-008) was written after seeing J-008's sent estimate, so not blind; no mapping by a fresh reader following `map_takeoff.v1`; no real builders-takeoff run on a fit-out drawing | a builders-takeoff run on a public or mock fit-out drawing, mapped blind; then a real job (Q7) |
@@ -70,3 +69,5 @@ Next free: P76
 | P73 | Case C qty check: readings still accepted as stated: a number after a word the `LABELS` list lacks ("Area 3 120 m2" reads 120 as a thousands group only with one space), a range ("10-12 doors" splits to 10 and 12), a qty after "approx." or in brackets | a blind test on a real schedule of works (Q14) |
 | P74 | Exit codes: the eval runner `run.py` keeps its own rule (0 run written, 1 no job read, 2 out inside evals), not ADR 0020's 3: a "not run" row or an item not priced is a score on the sheet, not a draft left incomplete. ADR 0020 named `run.py` among the commands to move (W2.20 chose not to; evals.md) | Florin's review of ADR 0020: confirm, or a new ADR if the runner should exit 3 too |
 | P75 | Bill workbook copy: our prelims, overheads and profit go only where a v2 layout names one item (qty 1 or none) or one cell per part (ADR 0021). Not placed: a bill that wants them spread into the rates, a percentage addition line ("add % for overheads and profit"), a preliminaries bill of many items (our prelims lump sums are not split across them). Our own estimate.json and quote.txt still list the item that holds our prelims as "not priced" (the pack summary and exit code do not) | the firm's own returned bills (Q9, P23) |
+| P76 | Direction 2 blind run (W2.22) is one reader of the same model as the setter and as direction 3's readers, through our small tool (`trial/erpnext_tool.py`), not a free run through ERPNext's own MCP server; the jobs are in git, so blind only to the keys; no confidence held | a free MCP run, another model, new mock or real jobs (P46, P55) |
+| P77 | The blind tool's line checks (every item once, units agree, a schedule qty in the clause's words) are ours, copied from `bill.py` and `schedule.py`, not ERPNext's; they turned two of the reader's "to measure" bill items into unmapped. ERPNext alone would accept any line | if direction 2 goes on: say which checks live where (ERPNext server script, or our code) |

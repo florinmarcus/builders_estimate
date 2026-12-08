@@ -1,9 +1,9 @@
 # Options: the three directions
 
 Three ways to give the estimators a draft. We pick by score, not by opinion ([evals](evals.md),
-[ADR 0003](../../decisions/0003-evaluation-first.md)). Evidence so far, up to W2.19 (8 Dec 2026): direction 3 runs
-all three cases on made-up data, with blind reading tests for cases B and C; direction 2 (ERPNext) priced three mock
-jobs live; direction 1 is not tried. **No real job yet (Q7): every score is mock only and tests the harness, not the
+[ADR 0003](../../decisions/0003-evaluation-first.md)). Evidence so far, up to W2.22 (8 Dec 2026): direction 3 runs
+all three cases on made-up data, with blind reading tests for cases B and C; direction 2 (ERPNext) priced all eight
+mock jobs live, five of them blind (W2.22); direction 1 is not tried. **No real job yet (Q7): every score is mock only and tests the harness, not the
 options (P16).**
 
 ```mermaid
@@ -13,7 +13,7 @@ flowchart TB
         est1["one of Quofix, Nexley,<br/>Chalkstring: not tried (W2.9)"]
     end
     subgraph d2["2 Open source, customised"]
-        erp["ERPNext v16 + Claude agent<br/>J-002, J-003, J-004 priced live<br/>(W2.8), not blind"]
+        erp["ERPNext v16 + Claude agent<br/>J-002..J-004 live (W2.8);<br/>blind J-005..J-009, 43 of 43 (W2.22)"]
         bw["Bidwright, OCE<br/>on the trial server (W1.9-W1.12)<br/>no mock job priced"]
     end
     subgraph d3["3 Our own: Claude reads, engine prices"]
@@ -61,16 +61,17 @@ The runner scores d3 on all 8 mock jobs (W2.12; [scoreboard](evals.md#scoreboard
 
 | Candidate | Case | What was done | Result | Link | Limits |
 |---|---|---|---|---|---|
-| ERPNext v16 + Claude agent | B | W2.8: the agent entered items, draft BOMs and a draft quotation for J-002 by REST; plain code read it back | price delta +0.05%; 5 / 0 / 0; rate delta 0.03% | [direction 2](direction2.md), [ADR 0013](../../decisions/0013-direction-2-erpnext-quotation-read-back.md) | used the request's own mapping: not blind; scripted REST calls, not a free run through ERPNext's MCP server (P44) |
+| ERPNext v16 + Claude agent | B | W2.8: the agent entered items, draft BOMs and a draft quotation for J-002 by REST; plain code read it back | price delta +0.05%; 5 / 0 / 0; rate delta 0.03% | [direction 2](direction2.md), [ADR 0013](../../decisions/0013-direction-2-erpnext-quotation-read-back.md) | used the request's own mapping: not blind (the blind run is below); scripted REST calls, not a free run through ERPNext's MCP server (P76) |
 | ERPNext | A | W2.8, J-003 | price delta -0.75%; 5 / 0 / 0 | as above | as above |
 | ERPNext | C | W2.8, J-004 | price delta -5.15%; 5 / 0 / 0 | as above | as above |
-| ERPNext | B, C blind jobs | none: J-005 to J-009 have no ERPNext run | "not run" rows in the runner | [scoreboard](evals.md#scoreboard-8-dec-2026) | P44, P52 |
+| ERPNext | B, C blind jobs | W2.22: a fresh reader chose the ERPNext items for J-005 to J-009 through a small tool; plain code typed the rates and read the drafts back | 43 of 43 as the keys, as d3; price delta J-005 -16.4%, J-006 -30.9%, J-007 -3.7%, J-008 -45.1%, J-009 -25.3% (d3: -12.6%, -30.9%, -0.4%, -45.1%, -25.3%) | [blind run](direction2.md#blind-run), [ADR 0022](../../decisions/0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md) | same model as the setter; our checks in the tool, not ERPNext's (P77); no free MCP run (P76); two "close" items left unmapped where d3 guessed |
 | Bidwright | none | W1.5, W1.12: code study; installed on the trial server, role guide | good ideas (assemblies, labour units, line ledger, pack check); USD, no VAT or CIS; AGPL | [study](../../research/oss-study-estimating.md), [guide](../../knowledge/bidwright/guide.md) | no mock job priced; tried only if ERPNext fails |
 | OpenConstructionERP | none | W1.5, W1.11: code study; installed on the trial server, role guide | Decimal engines, waste, cutting optimisers, UK pack; very large; AGPL; UK rates from a foreign base, licence "pending" | [study](../../research/oss-study-estimating.md), [guide](../../knowledge/oce/guide.md) | as Bidwright |
 
 ERPNext's scores equal direction 3's to the rounding. That is expected: same mapping, same library, same prelims.
-In W2.8 ERPNext held the pricing only; the reading (mapping) came from the request, so ERPNext's reading step is not
-tested. Set-up time: none on top of the W1.7 site and the W1.8 roles ([direction 2](direction2.md)).
+In W2.8 ERPNext held the pricing only; the reading (mapping) came from the request. W2.22 tested the reading step
+blind: the reader inside ERPNext chose as the keys on all 43 items, as d3's readers did; it was more cautious on two
+"close" items. The checks that kept it to the rules were ours, in the tool (P77). Set-up time: none on top of the W1.7 site and the W1.8 roles ([direction 2](direction2.md)).
 
 **What ERPNext could not hold** (W2.8, gap ids from [gaps.yaml](../../knowledge/erpnext/gaps.yaml), 24 gaps in all):
 
@@ -134,7 +135,7 @@ From the [parking lot](../../requirements/parking-lot.md).
 | 1 | Quofix | drylining systems, the firm's rates | CSV export, then a converter | not tried (W2.9) |
 | 1 | Nexley | 20-minute set-up call; the firm's outputs per m2 | xlsx BoQ export | not tried (W2.9) |
 | 1 | Chalkstring | a sample of the firm's rates before the trial | export not confirmed: may be typed | not tried (W2.9) |
-| 2 | ERPNext v16 + Claude agent | Items, BOMs (build-ups), price lists from the tuning jobs; custom fields for waste and bill refs | agent writes a draft Quotation; plain code reads it back | 3 mock jobs, live, not blind (W2.8) |
+| 2 | ERPNext v16 + Claude agent | Items, BOMs (build-ups), price lists from the tuning jobs; custom fields for waste and bill refs | agent writes a draft Quotation; plain code reads it back | 8 mock jobs, live; 5 blind (W2.8, W2.22) |
 | 2 | Bidwright | UK units, GBP, VAT; the firm's assemblies and labour units | its API, read back | on the trial server; no mock job |
 | 2 | OpenConstructionERP | the firm's own prices | its API, read back | on the trial server; no mock job |
 | 3 | Our own | the firm's systems and rates as files; prompts per case | writes estimate.json itself | 8 mock jobs, blind B and C reading ([ADR 0008](../../decisions/0008-rate-build-up-engine-in-our-own-code.md), [0012](../../decisions/0012-case-b-mapping-file-by-a-versioned-prompt.md), [0016](../../decisions/0016-case-c-scope-file-by-a-versioned-prompt.md)) |
@@ -142,8 +143,8 @@ From the [parking lot](../../requirements/parking-lot.md).
 ## Order of trials
 
 1. **Direction 3 and the harness first**, on mock jobs: done for all three cases (W2.3-W2.17).
-2. **Direction 2: ERPNext first**: three mock jobs done (W2.8). Next: a blind run on J-005 to J-009, a fresh session,
-   ERPNext's MCP server (P44). Bidwright and OCE only if ERPNext's set-up fails on the tuning jobs.
+2. **Direction 2: ERPNext first**: three mock jobs done (W2.8), five blind (W2.22). Not yet: a free run through
+   ERPNext's MCP server (P76). Bidwright and OCE only if ERPNext's set-up fails on the tuning jobs.
 3. **Direction 1 last, in one short trial window**, once there are held-out jobs to run: trials expire in 7 to 30
    days. Bluebeam for case A; one estimating tool, chosen by the firm's trade mix (drylining-heavy: Quofix or Nexley;
    broader: Chalkstring). Prices and trial terms re-checked on the day (they move).
@@ -169,7 +170,9 @@ What the mock evidence points to, today:
   questions). One command already writes the estimator's draft pack.
 - **Direction 2 (ERPNext) adds no price accuracy on mock data.** Given the same mapping, it priced the same to the
   rounding, with more steps by hand. Its place may be the job budget after a won bid, getting sell rates and budgets
-  from us, as proposed ADR 0008 says. A guess until W2.8 is rerun blind (P44) and a budget hand-off is scored.
+  from us, as proposed ADR 0008 says. W2.22 ran it blind: it read as well as direction 3 and priced
+  no closer (two cautious unmapped items left J-005 and J-007 3-4 points further off). A guess until a budget
+  hand-off is scored.
 - **Direction 1 is unknown.** No trial yet. Research found no UK tool that maps a main contractor's BoQ to systems
   (not confirmed in depth), so case B is where it is least likely to compete. A guess until W2.9.
 
@@ -184,4 +187,4 @@ less value, or saves more estimator time once set-up hours count, the lean moves
 
 ## Open points
 
-P9, P16, P21, P43-P46, P53, P55, P56, P58, P59, P61, P66-P71. Questions Q3, Q7, Q8, Q14, Q15.
+P9, P16, P21, P43, P45, P46, P53, P55, P56, P58, P59, P61, P66-P71, P76, P77. Questions Q3, Q7, Q8, Q14, Q15.

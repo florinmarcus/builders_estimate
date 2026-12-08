@@ -28,6 +28,12 @@ RECORDED = {
     ("d2", "J-002"): ("0.05", 5, 0, 0, "0.00", "0.03", None),
     ("d2", "J-003"): ("-0.75", 5, 0, 0, "0.00", "0.03", "0.00"),
     ("d2", "J-004"): ("-5.15", 5, 0, 0, "0.00", "0.03", "0.00"),
+    # W2.22 blind ERPNext run (direction2.md#blind-run)
+    ("d2", "J-005"): ("-16.41", 4, 3, 0, "19.42", "0.02", None),
+    ("d2", "J-006"): ("-30.95", 5, 3, 0, "36.14", "0.00", None),
+    ("d2", "J-007"): ("-3.71", 5, 1, 0, "4.40", "0.00", None),
+    ("d2", "J-008"): ("-45.07", 4, 4, 0, "51.92", "0.01", "0.00"),
+    ("d2", "J-009"): ("-25.29", 6, 2, 0, "32.10", "0.00", "0.00"),
 }
 
 
@@ -54,26 +60,36 @@ def test_runner_reproduces_the_recorded_scores(result):
     assert got[("d3", "J-002")]["how"] == "mapping file mappings/J-002.mock.v1.json"
     assert got[("d3", "J-003")]["how"] == "request's own mapping"
     assert got[("d3", "J-008")]["how"] == "scope file scopes/J-008.blind.v1.json"
+    assert got[("d2", "J-002")]["how"] == "recorded read-back recorded/erpnext.mock.v2.json"
+    assert got[("d2", "J-008")]["how"] == "recorded read-back recorded/erpnext.mock.v2.json, blind"
 
 
-def test_every_job_has_a_row_per_option_and_d2_without_a_recording_is_not_run(result):
+def test_every_job_has_a_row_per_option(result):
     rows, log, estimates, _ = result
     jobs = {"J-002", "J-003", "J-004", "J-005", "J-006", "J-007", "J-008", "J-009"}
     assert len(rows) == len(log) == 16
     got = scores(log)
     assert {j for (_, j) in got} == jobs
-    for j in ("J-005", "J-006", "J-007", "J-008", "J-009"):
-        assert got[("d2", j)]["status"] == "not run"
-        assert got[("d2", j)]["reason"] == "no recorded ERPNext read-back for this job"
-    assert sum(isinstance(r, NotRun) for r in rows) == 5 and sum(isinstance(r, Row) for r in rows) == 11
-    assert len(estimates) == 11
+    assert sum(isinstance(r, NotRun) for r in rows) == 0 and sum(isinstance(r, Row) for r in rows) == 16
+    assert len(estimates) == 16
     assert {got[("d3", j)]["from"] for j in ("J-008", "J-009")} == {"mock.v3.json"}
+
+
+def test_d2_without_a_recording_for_a_job_is_not_run(tmp_path):
+    ev = copy_evals(tmp_path)
+    rec = json.loads((ev / "recorded" / "erpnext.mock.v2.json").read_text())
+    del rec["jobs"]["J-009"]
+    (ev / "recorded" / "erpnext.mock.v3.json").write_text(json.dumps(rec))
+    got = scores(runner.run(ev, ("d2",))[1])
+    assert got[("d2", "J-009")]["status"] == "not run"
+    assert got[("d2", "J-009")]["reason"] == "no recorded ERPNext read-back for this job"
+    assert got[("d2", "J-008")]["status"] == "scored"
 
 
 def test_sheet_is_percent_only(tmp_path):
     assert runner.main(["--out", str(tmp_path)]) == 0
     sheet = (tmp_path / "sheet.md").read_text()
-    assert "£" not in sheet and "not run: no recorded ERPNext read-back" in sheet
+    assert "£" not in sheet and "not run" not in sheet
     assert "| d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |" in sheet
     run_json = (tmp_path / "run.json").read_text()
     assert "£" not in run_json
@@ -90,7 +106,7 @@ def test_output_is_deterministic(tmp_path):
     assert runner.main(["--out", str(b)]) == 0
     files = sorted(p.relative_to(a) for p in a.rglob("*") if p.is_file())
     assert files == sorted(p.relative_to(b) for p in b.rglob("*") if p.is_file())
-    assert len(files) == 13  # 11 estimates, run.json, sheet.md
+    assert len(files) == 18  # 16 estimates, run.json, sheet.md
     for f in files:
         assert (a / f).read_bytes() == (b / f).read_bytes(), f
 
@@ -104,7 +120,8 @@ def copy_evals(tmp_path):
 def test_missing_inputs_give_not_run_rows(tmp_path):
     ev = copy_evals(tmp_path)
     (ev / "mappings" / "J-006.blind.v1.json").unlink()  # blind bill, no mapping: d3 cannot price it
-    (ev / "recorded" / "erpnext.mock.v1.json").unlink()  # no recordings: every d2 job not run
+    for p in (ev / "recorded").glob("erpnext.mock.v*.json"):  # no recordings: every d2 job not run
+        p.unlink()
     _, log, _, _ = runner.run(ev)
     got = scores(log)
     assert got[("d3", "J-006")]["status"] == "not run"
@@ -159,9 +176,15 @@ def test_not_run_rows_stay_out_of_held_out_summaries(result):
             for r in result[0]]
     summary = [c for c in table(rows) if c[1].startswith("all (")]
     d2_b = [c for c in summary if c[0] == "d2 erpnext v1" and c[2] == "B"]
-    assert d2_b and d2_b[0][1] == "all (1 job)"  # J-002 only; J-005..J-007 not run
+    assert d2_b and d2_b[0][1] == "all (4 jobs)"  # J-002, J-005..J-007
     d2_c = [c for c in summary if c[0] == "d2 erpnext v1" and c[2] == "C"]
-    assert d2_c and d2_c[0][1] == "all (1 job)"  # J-004 only; J-008, J-009 not run
+    assert d2_c and d2_c[0][1] == "all (3 jobs)"  # J-004, J-008, J-009
+    rows = [r for r in result[0] if not (isinstance(r, Row) and r.score.job == "J-009")]
+    rows.append(NotRun("d2 erpnext v1", "J-009", "C", "held-out", "not run: test"))
+    rows = [Row(r.score, "held-out") if isinstance(r, Row) else NotRun(r.option, r.job, r.case, "held-out", r.reason)
+            for r in rows]
+    d2_c = [c for c in table(rows) if c[1].startswith("all (") and c[0] == "d2 erpnext v1" and c[2] == "C"]
+    assert d2_c and d2_c[0][1] == "all (2 jobs)"  # the not-run row stays out
 
 
 def test_versions_sort_by_number(tmp_path):
@@ -189,8 +212,8 @@ def test_command_line_runs_one_option(tmp_path):
                        capture_output=True, text=True, cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"),
                                                                        "PATH": "/usr/bin:/bin"})
     assert p.returncode == 0, p.stderr
-    assert "d3 v1" not in p.stdout and p.stdout.count("not run:") == 5
-    assert "3 scored, 5 not run" in p.stderr
+    assert "d3 v1" not in p.stdout and p.stdout.count("d2 erpnext v1") == 8
+    assert "8 scored, 0 not run" in p.stderr
 
 
 def test_a_job_id_in_two_mock_files_is_refused_not_overwritten(tmp_path):

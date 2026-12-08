@@ -39,3 +39,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.19 | Fixes from a second read-only review: gate parsing holes (line continuation, heredoc markers in quotes/comments, piped heredocs, empty -m, -F/-C/editor messages, crash path), bill workbook total overwrite and comma quantities, case C qty regressions; exit-code ADR | worker | done |
 | W2.20 | Exit codes per ADR 0020 in bill, schedule, takeoff and run commands (P72); prelims, overheads and profit written into the main contractor's bill when its layout names a line or cell for them (P67) | worker | done |
 | W2.21 | Options updated with evidence from W2.10-W2.19; provisional lean marked mock-only ([options](../architecture/design/options.md)) | worker | done |
+| W2.22 | Direction 2 blind: a fresh reader prices J-005 to J-009 in ERPNext choosing the items itself; quotations read back, recorded and scored by the runner (P44) | worker | done |

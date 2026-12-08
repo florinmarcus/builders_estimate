@@ -208,7 +208,8 @@ flowchart LR
   the request's own mapping; case B through `bill.py` with the job's mapping file `mappings/<job>.<tag>.vN.json`
   (highest N; two tags at the same N is a problem), else the request's own mapping; a case C job holding a schedule
   (mock.v3) through `schedule.py` with its scope file `scopes/<job>.<tag>.vN.json` (none: not run). `d2 erpnext v1` = ERPNext
-  (direction 2): plain code reads the job's recorded quotation back. The runner never calls ERPNext (no network in
+  (direction 2): plain code reads the job's recorded quotation back; a schedule job against a request made from the
+  schedule and the quotation (`erpnext_read.schedule_request`, W2.22). The runner never calls ERPNext (no network in
   `src/`): a job with no recording is "not run". Direction 1 is run by hand ([above](#commercial-tools-scored-by-hand)).
 - **Run**: one call of the command. It reads every `mock.vN.json` and the highest version of the rates, prelims and
   recorded files, and writes one folder. Same inputs, same bytes: no time stamps, sorted output. A job id in two
@@ -227,7 +228,8 @@ flowchart LR
 - **Recorded outputs** (`evals/recorded/`): an option that needs a live system is run once, by hand or by its trial
   script, and its raw output kept as a versioned eval file. `recorded/erpnext.mock.v1.json` holds the three W2.8
   quotations (J-002 to J-004), trimmed to the fields the reader uses, copied from the live run's `trial/out/w28/`:
-  mock company, mock customer, `example.com` user, mock rates only.
+  mock company, mock customer, `example.com` user, mock rates only. `recorded/erpnext.mock.v2.json` (W2.22) holds
+  those three unchanged plus the five blind ones (J-005 to J-009, listed under `"blind"`); the runner reads v2.
 - **Precision**: the sheet shows % to one place (ADR 0010), so d2's 1-3p BOM rounding shows as 0.0% (P50);
   `run.json` holds two places.
 
@@ -237,19 +239,20 @@ python3 -m builders_estimate.run [--option d3|d2|all] [--evals DIR] [--out DIR] 
 
 ### Scoreboard (8 Dec 2026)
 
-**Mock jobs: tests the harness, not the options (P16).** Made-up data on both sides; d3 and d2 use the same
-mapping, library and prelims. Output of `python3 -m builders_estimate.run`:
+**Mock jobs: tests the harness, not the options (P16).** Made-up data on both sides. J-002 to J-004: d3 and d2 use
+the request's own mapping. J-005 to J-009: each option's own blind reader (d3: W2.10, W2.13; d2: W2.22). Output of
+`python3 -m builders_estimate.run`, 16 scored, 0 not run:
 
 | Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | d2 erpnext v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d2 erpnext v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
-| d2 erpnext v1 | J-005 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-006 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-007 | B | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-005 | B | mock | -16.4% | 3, 19.4% | 0, 0.0% | 0.0% | n/a |  |
+| d2 erpnext v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
+| d2 erpnext v1 | J-007 | B | mock | -3.7% | 1, 4.4% | 0, 0.0% | 0.0% | n/a |  |
 | d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
-| d2 erpnext v1 | J-008 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
-| d2 erpnext v1 | J-009 | C | mock | not run | n/a | n/a | n/a | n/a | not run: no recorded ERPNext read-back for this job |
+| d2 erpnext v1 | J-008 | C | mock | -45.1% | 4, 51.9% | 0, 0.0% | 0.0% | 0.0% |  |
+| d2 erpnext v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
 | d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
@@ -261,11 +264,14 @@ mapping, library and prelims. Output of `python3 -m builders_estimate.run`:
 
 - Every score equals the one recorded by hand: [engine](engine.md#results-on-the-mock-jobs-8-dec-2026),
   [blind test](priced-bill.md#blind-test), [case C blind test](schedule.md#blind-test), [direction 2](direction2.md#results-on-the-mock-jobs-8-dec-2026-live-trial-site). To
-  0.01% (run.json): d2 J-002 +0.05%, d2 rate delta 0.03% on each job; J-004 -5.15% on both (shown -5.1% and -5.2%,
+  0.01% (run.json): d2 J-002 +0.05%, d2 rate delta 0.03% on J-002 to J-004; J-004 -5.15% on both (shown -5.1% and -5.2%,
   either side of the half).
 - No summary rows: those are for held-out jobs only, and every job here is mock.
-- d2 has not priced J-005 to J-009 (no ERPNext run yet; P44). J-008 and J-009 (W2.13) are the case C blind
-  schedules: the gap is the items left to measure and the provisional sum and dayworks, not wrong reads.
+- d2 on J-005 to J-009 is the W2.22 blind ERPNext run (`recorded/erpnext.mock.v2.json`; [blind
+  run](direction2.md#blind-run)): 43 of 43 choices as the keys, as d3's. It differs from d3 on J-005 and J-007 only:
+  it left the two "close" items (F/03, 7.3) unmapped where d3 mapped them as "guess"; the key takes either. J-008
+  and J-009 are the case C blind schedules: the gap is the items left to measure and the provisional sum and
+  dayworks, not wrong reads.
 
 ## Where in the code
 
@@ -303,4 +309,5 @@ P16, P17, P18, P20, P21, P22, P25, P33, P35, P50, P51, P52. Questions Q11, Q12, 
 [0005](../../decisions/0005-tuning-and-held-out-split.md),
 [0007](../../decisions/0007-one-internal-form-for-all-input-cases.md),
 [0010](../../decisions/0010-eval-harness-file-checks-and-score-definitions.md),
-[0015](../../decisions/0015-eval-runner-runs-out-of-git-recorded-outputs-in-evals.md).
+[0015](../../decisions/0015-eval-runner-runs-out-of-git-recorded-outputs-in-evals.md),
+[0022](../../decisions/0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md).

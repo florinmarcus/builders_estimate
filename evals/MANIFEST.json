@@ -16,6 +16,7 @@
   "prelims.mock.v3.json": "f54880dc9f7134675d4cded1b999fb7ffd617cbb99344e7be3a699c98e47fe40",
   "answers/case-c-key.v1.json": "c60d5e9d508b245f05ec250577d29eb486ab7470d59e6d246b9817a7065b04c9",
   "scopes/J-008.blind.v1.json": "60ad1da7450cbed946b2a6fe46495dd8cc99c7051682f57e754b9ccc4a88774c",
-  "scopes/J-009.blind.v1.json": "6a22b1561d88d8f837c6e470dd73cce61bcd48dcbebe2ba0848df9af02e237be"
+  "scopes/J-009.blind.v1.json": "6a22b1561d88d8f837c6e470dd73cce61bcd48dcbebe2ba0848df9af02e237be",
+  "recorded/erpnext.mock.v2.json": "9cd5fc0a455d194aff2dde30a39cec3a429f3e58608dc440b22481af113ff91c"
  }
 }

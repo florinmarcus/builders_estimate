@@ -83,6 +83,10 @@
   "decisions/0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md": {
    "status": "Proposed (decided by Claude in W2.20, 8 Dec 2026); waiting for Florin's review",
    "title": "0021: Bill layout v2: our prelims, overheads and profit go into their bill where the layout names a place"
+  },
+  "decisions/0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md": {
+   "status": "Proposed (decided by Claude in W2.22, 8 Dec 2026); waiting for Florin's review",
+   "title": "0022: Direction 2 blind: the reader chooses ERPNext items through a small tool; items not quoted ride in the quotation terms"
   }
  },
  "docs": {
@@ -243,7 +247,8 @@
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py",
-    "trial/erpnext_direction2.py"
+    "trial/erpnext_direction2.py",
+    "trial/erpnext_tool.py"
    ],
    "refs": [],
    "title": "Architecture"
@@ -559,50 +564,60 @@
   },
   "architecture/design/direction2.md": {
    "adrs": [
-    "0013"
+    "0013",
+    "0022"
    ],
    "headings": [
     {
      "level": 1,
      "line": 1,
-     "text": "Direction 2: ERPNext agent prices the mock jobs (W2.8)"
+     "text": "Direction 2: ERPNext agent prices the mock jobs (W2.8, W2.22)"
     },
     {
      "level": 2,
-     "line": 21,
+     "line": 22,
      "text": "Steps"
     },
     {
      "level": 2,
-     "line": 45,
+     "line": 46,
      "text": "Results on the mock jobs (8 Dec 2026, live trial site)"
     },
     {
      "level": 2,
-     "line": 61,
+     "line": 62,
+     "text": "Blind run"
+    },
+    {
+     "level": 2,
+     "line": 134,
      "text": "Fair test: what the agent did by hand, what ERPNext could not hold"
     },
     {
      "level": 2,
-     "line": 82,
+     "line": 155,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 93,
+     "line": 170,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 109,
+     "line": 197,
      "text": "Open points"
     }
    ],
    "modules": [
     "src/builders_estimate/erpnext_read.py",
+    "src/builders_estimate/run.py",
     "tests/test_erpnext_read.py",
+    "tests/test_erpnext_tool.py",
+    "tests/test_run.py",
     "trial/erpnext_direction2.py",
-    "trial/erpnext_estimate.py"
+    "trial/erpnext_estimate.py",
+    "trial/erpnext_tool.py"
    ],
    "refs": [
     [
@@ -620,6 +635,58 @@
     [
      "src/builders_estimate/erpnext_read.py",
      "main"
+    ],
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "terms_notes"
+    ],
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "schedule_request"
+    ],
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "choices"
+    ],
+    [
+     "src/builders_estimate/erpnext_read.py",
+     "as_mapping"
+    ],
+    [
+     "src/builders_estimate/run.py",
+     "run_d2"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "item_list"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "check_lines"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "quotation_doc"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "terms_text"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "live_items"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "offline_items"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "put_quotation"
+    ],
+    [
+     "trial/erpnext_tool.py",
+     "record"
     ],
     [
      "trial/erpnext_direction2.py",
@@ -680,9 +747,29 @@
     [
      "tests/test_erpnext_read.py",
      "test_quotation_is_a_draft_with_refs_first"
+    ],
+    [
+     "tests/test_erpnext_read.py",
+     "test_recording_v2_keeps_v1_jobs_and_holds_five_blind_drafts"
+    ],
+    [
+     "tests/test_erpnext_read.py",
+     "test_blind_choices_against_the_answer_keys"
+    ],
+    [
+     "tests/test_erpnext_tool.py",
+     "test_bill_lines_are_checked_against_the_bill_and_the_items"
+    ],
+    [
+     "tests/test_erpnext_tool.py",
+     "test_a_made_up_read_back_becomes_an_estimate_with_questions"
+    ],
+    [
+     "tests/test_run.py",
+     "test_runner_reproduces_the_recorded_scores"
     ]
    ],
-   "title": "Direction 2: ERPNext agent prices the mock jobs (W2.8)"
+   "title": "Direction 2: ERPNext agent prices the mock jobs (W2.8, W2.22)"
   },
   "architecture/design/draft-pack.md": {
    "adrs": [
@@ -1019,7 +1106,8 @@
     "0007",
     "0010",
     "0015",
-    "0020"
+    "0020",
+    "0022"
    ],
    "headings": [
     {
@@ -1074,22 +1162,22 @@
     },
     {
      "level": 3,
-     "line": 238,
+     "line": 240,
      "text": "Scoreboard (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 270,
+     "line": 276,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 296,
+     "line": 302,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 300,
+     "line": 306,
      "text": "Decisions"
     }
    ],
@@ -1639,7 +1727,8 @@
     "0008",
     "0012",
     "0013",
-    "0016"
+    "0016",
+    "0022"
    ],
    "headings": [
     {
@@ -1664,37 +1753,37 @@
     },
     {
      "level": 3,
-     "line": 90,
+     "line": 91,
      "text": "Direction 1: commercial tools"
     },
     {
      "level": 2,
-     "line": 108,
+     "line": 109,
      "text": "What direction 3 cannot do yet"
     },
     {
      "level": 2,
-     "line": 129,
+     "line": 130,
      "text": "Candidates"
     },
     {
      "level": 2,
-     "line": 142,
+     "line": 143,
      "text": "Order of trials"
     },
     {
      "level": 2,
-     "line": 151,
+     "line": 152,
      "text": "Fair play"
     },
     {
      "level": 2,
-     "line": 161,
+     "line": 162,
      "text": "Provisional lean (mock data only — not a decision)"
     },
     {
      "level": 2,
-     "line": 185,
+     "line": 188,
      "text": "Open points"
     }
    ],
@@ -2463,7 +2552,8 @@
     "tools/render_diagrams.py",
     "tools/threads.py",
     "tools/where.py",
-    "trial/erpnext_direction2.py"
+    "trial/erpnext_direction2.py",
+    "trial/erpnext_tool.py"
    ],
    "refs": [],
    "title": "Flow map"
@@ -3190,6 +3280,41 @@
    "refs": [],
    "title": "0021: Bill layout v2: our prelims, overheads and profit go into their bill where the layout names a place"
   },
+  "decisions/0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0022: Direction 2 blind: the reader chooses ERPNext items through a small tool; items not quoted ride in the quotation terms"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 35,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 43,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [
+    "trial/erpnext_tool.py"
+   ],
+   "refs": [],
+   "title": "0022: Direction 2 blind: the reader chooses ERPNext items through a small tool; items not quoted ride in the quotation terms"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -3200,7 +3325,7 @@
     },
     {
      "level": 2,
-     "line": 31,
+     "line": 32,
      "text": "For Florin's review"
     }
    ],
@@ -3230,6 +3355,7 @@
     "src/builders_estimate/schedule.py",
     "tests/test_evals_manifest.py",
     "tools/doccheck.py",
+    "trial/erpnext_tool.py",
     "trial/estimate_model.py"
    ],
    "refs": [
@@ -4048,7 +4174,7 @@
     "tools/index.py",
     "tools/next_id.py",
     "trial/erpnext_aws.py",
-    "trial/erpnext_direction2.py",
+    "trial/erpnext_tool.py",
     "trial/estimate_model.py"
    ],
    "refs": [
@@ -4096,22 +4222,22 @@
     },
     {
      "level": 2,
-     "line": 68,
+     "line": 70,
      "text": "Blocked on"
     },
     {
      "level": 2,
-     "line": 77,
+     "line": 79,
      "text": "Next"
     },
     {
      "level": 2,
-     "line": 89,
+     "line": 90,
      "text": "Item log"
     },
     {
      "level": 2,
-     "line": 117,
+     "line": 119,
      "text": "Per item"
     }
    ],
@@ -4119,7 +4245,8 @@
     "src/builders_estimate/engine.py",
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/takeoff.py",
-    "tools/gates.py"
+    "tools/gates.py",
+    "trial/erpnext_tool.py"
    ],
    "refs": [
     [
@@ -4931,7 +5058,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "4638d2b1231e2aac",
+ "fingerprint": "01d7c319c926bb5b",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -5035,6 +5162,10 @@
   },
   {
    "code": "trial/erpnext_direction2.py",
+   "doc": "architecture/design/direction2.md"
+  },
+  {
+   "code": "trial/erpnext_tool.py",
    "doc": "architecture/design/direction2.md"
   },
   {
@@ -5462,42 +5593,77 @@
    "defs": [
     {
      "doc": "A number as Decimal; floats from JSON through their text (ERPNext sends floats).",
-     "end": 43,
+     "end": 48,
      "kind": "def",
-     "line": 37,
+     "line": 42,
      "name": "D"
     },
     {
      "doc": "ERPNext text fields may hold HTML (<div>, <p>, &amp;): tags out, entities decoded, spaces squeezed.",
-     "end": 48,
+     "end": 53,
      "kind": "def",
-     "line": 46,
+     "line": 51,
      "name": "plain_text"
     },
     {
      "doc": "'2/B/1: MF ceiling' -> ('2/B/1', 'MF ceiling'). No 'ref: ' at the start -> (None, the text).",
-     "end": 55,
+     "end": 60,
      "kind": "def",
-     "line": 51,
+     "line": 56,
      "name": "split_ref"
     },
     {
-     "doc": "One ERPNext Quotation dict and the request it prices -> (estimate.v1 dict, []) or (None, problems).",
-     "end": 139,
+     "doc": "The quotation terms -> (the text before the first \"Not priced:\", the not-priced entries, problems). ",
+     "end": 84,
      "kind": "def",
-     "line": 58,
+     "line": 63,
+     "name": "terms_notes"
+    },
+    {
+     "doc": "One ERPNext Quotation dict and the request it prices -> (estimate.v1 dict, []) or (None, problems).",
+     "end": 178,
+     "kind": "def",
+     "line": 87,
      "name": "quotation_to_estimate"
     },
     {
      "doc": "",
-     "end": 167,
+     "end": 187,
      "kind": "def",
-     "line": 142,
+     "line": 181,
+     "name": "_priced_rows"
+    },
+    {
+     "doc": "A request.v1 (case C) for a schedule job priced in ERPNext with no scope file (W2.22): one item per ",
+     "end": 214,
+     "kind": "def",
+     "line": 190,
+     "name": "schedule_request"
+    },
+    {
+     "doc": "What the agent chose per ref, in quotation order then terms order: {ref, status, system, qty}. A quo",
+     "end": 227,
+     "kind": "def",
+     "line": 217,
+     "name": "choices"
+    },
+    {
+     "doc": "choices() as a mapping.v1-like dict for evals.compare_to_key: priced is mapped, anything else unmapp",
+     "end": 233,
+     "kind": "def",
+     "line": 230,
+     "name": "as_mapping"
+    },
+    {
+     "doc": "",
+     "end": 261,
+     "kind": "def",
+     "line": 236,
      "name": "main"
     }
    ],
    "doc": "Turn an ERPNext Quotation (its REST JSON) into an estimate.json (W2.8, direction 2). Plain code, sta",
-   "lines": 171
+   "lines": 265
   },
   "src/builders_estimate/evals.py": {
    "defs": [
@@ -5836,140 +6002,140 @@
    "defs": [
     {
      "doc": "Files <stem>.vN.json in folder, oldest first (by N, not by name: v10 after v9).",
-     "end": 58,
+     "end": 60,
      "kind": "def",
-     "line": 51,
+     "line": 53,
      "name": "versions"
     },
     {
      "doc": "",
-     "end": 63,
+     "end": 65,
      "kind": "def",
-     "line": 61,
+     "line": 63,
      "name": "latest"
     },
     {
      "doc": "The mapping file for a job: <job>.<tag>.vN.json with the highest N. Returns (path, \"\") or (None, rea",
-     "end": 79,
+     "end": 81,
      "kind": "def",
-     "line": 66,
+     "line": 68,
      "name": "mapping_file"
     },
     {
      "doc": "",
-     "end": 83,
+     "end": 85,
      "kind": "def",
-     "line": 82,
+     "line": 84,
      "name": "sha256"
     },
     {
      "doc": "The eval files one run reads, and their sha256 (relative to the evals folder).",
-     "end": 147,
+     "end": 149,
      "kind": "class",
-     "line": 86,
+     "line": 88,
      "name": "Inputs"
     },
     {
      "doc": "",
-     "end": 104,
+     "end": 106,
      "kind": "def",
-     "line": 89,
+     "line": 91,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 107,
+     "end": 109,
      "kind": "def",
-     "line": 106,
+     "line": 108,
      "name": "_rel"
     },
     {
      "doc": "",
-     "end": 117,
+     "end": 119,
      "kind": "def",
-     "line": 109,
+     "line": 111,
      "name": "_load"
     },
     {
      "doc": "",
-     "end": 139,
+     "end": 141,
      "kind": "def",
-     "line": 119,
+     "line": 121,
      "name": "_load_mock"
     },
     {
      "doc": "(mapping, its file, \"\") or (None, \"\", reason); (None, \"\", \"\") when the job has no mapping file. fold",
-     "end": 147,
+     "end": 149,
      "kind": "def",
-     "line": 141,
+     "line": 143,
      "name": "mapping"
     },
     {
      "doc": "Round-trip through JSON text (as written to disk) and check the estimate.",
-     "end": 154,
+     "end": 156,
      "kind": "def",
-     "line": 150,
+     "line": 152,
      "name": "_checked"
     },
     {
      "doc": "Price one job with the engine. Returns (estimate, how, []) or (None, short reason, problems).",
-     "end": 185,
+     "end": 187,
      "kind": "def",
-     "line": 157,
+     "line": 159,
      "name": "run_d3"
     },
     {
      "doc": "A case C job with a schedule: price through its scope file, or not run if it has none.",
-     "end": 200,
+     "end": 202,
      "kind": "def",
-     "line": 188,
+     "line": 190,
      "name": "_run_d3_schedule"
     },
     {
      "doc": "Read one job's recorded ERPNext quotation back into estimate.json.",
-     "end": 221,
+     "end": 226,
      "kind": "def",
-     "line": 203,
+     "line": 205,
      "name": "run_d2"
     },
     {
      "doc": "A JobScore as % to two places and counts (the sheet shows one place): for run.json and tests.",
-     "end": 235,
+     "end": 240,
      "kind": "def",
-     "line": 228,
+     "line": 233,
      "name": "score_record"
     },
     {
      "doc": "",
-     "end": 231,
+     "end": 236,
      "kind": "def",
-     "line": 230,
+     "line": 235,
      "name": "p"
     },
     {
      "doc": "Run the options over every mock job. Returns (sheet rows, per-job log, {(option, job): estimate}, in",
-     "end": 265,
+     "end": 270,
      "kind": "def",
-     "line": 238,
+     "line": 243,
      "name": "run"
     },
     {
      "doc": "Write the run folder: estimates (pounds), run.json, the sheet. Same inputs, same bytes.",
-     "end": 277,
+     "end": 282,
      "kind": "def",
-     "line": 268,
+     "line": 273,
      "name": "write"
     },
     {
      "doc": "",
-     "end": 302,
+     "end": 307,
      "kind": "def",
-     "line": 280,
+     "line": 285,
      "name": "main"
     }
    ],
    "doc": "Eval runner: run each option over every mock job, score each against the mock sent estimate, write o",
-   "lines": 306
+   "lines": 311
   },
   "src/builders_estimate/schedule.py": {
    "defs": [
@@ -8253,6 +8419,103 @@
    "doc": "Mock fit-out scenario on a local ERPNext v15 trial, through the Frappe REST API.",
    "lines": 309
   },
+  "trial/erpnext_tool.py": {
+   "defs": [
+    {
+     "doc": "The mock job (bill or schedule) from the eval files, the latest prelims and the library.",
+     "end": 68,
+     "kind": "def",
+     "line": 60,
+     "name": "job_input"
+    },
+    {
+     "doc": "The system items as W2.8 entered them, costed from the local library (each BOM row to the penny, as ",
+     "end": 82,
+     "kind": "def",
+     "line": 71,
+     "name": "offline_items"
+    },
+    {
+     "doc": "The W28-EST-* items and their active draft BOMs on the site (read only).",
+     "end": 98,
+     "kind": "def",
+     "line": 85,
+     "name": "live_items"
+    },
+    {
+     "doc": "What `items` prints: no cost price, only the sell rate a quote line gets.",
+     "end": 105,
+     "kind": "def",
+     "line": 101,
+     "name": "item_list"
+    },
+    {
+     "doc": "The reader's lines against the job's bill (case B) or schedule (case C) and the items. Empty = fine.",
+     "end": 182,
+     "kind": "def",
+     "line": 108,
+     "name": "check_lines"
+    },
+    {
+     "doc": "The VAT note and one 'Not priced: ...' paragraph per line not quoted (erpnext_read.terms_notes reads",
+     "end": 196,
+     "kind": "def",
+     "line": 185,
+     "name": "terms_text"
+    },
+    {
+     "doc": "The draft quotation for checked lines. Rates are typed in by this code from the BOM cost (G04).",
+     "end": 218,
+     "kind": "def",
+     "line": 199,
+     "name": "quotation_doc"
+    },
+    {
+     "doc": "A read-back trimmed to the fields the reader uses (as recorded/erpnext.mock.v1.json).",
+     "end": 223,
+     "kind": "def",
+     "line": 221,
+     "name": "trim"
+    },
+    {
+     "doc": "",
+     "end": 235,
+     "kind": "def",
+     "line": 228,
+     "name": "site"
+    },
+    {
+     "doc": "",
+     "end": 239,
+     "kind": "def",
+     "line": 238,
+     "name": "find_draft"
+    },
+    {
+     "doc": "Replace our own draft's lines and terms, or insert a new draft. Never submitted.",
+     "end": 248,
+     "kind": "def",
+     "line": 242,
+     "name": "put_quotation"
+    },
+    {
+     "doc": "The W2.8 recording's jobs unchanged plus the five W2.22 read-backs: a new recording file (never edit",
+     "end": 270,
+     "kind": "def",
+     "line": 251,
+     "name": "record"
+    },
+    {
+     "doc": "",
+     "end": 329,
+     "kind": "def",
+     "line": 273,
+     "name": "main"
+    }
+   ],
+   "doc": "Direction 2 blind (W2.22): the small tool a fresh reader (Claude, a headless `claude -p` run on the ",
+   "lines": 333
+  },
   "trial/erpnext_users.py": {
    "defs": [
     {
@@ -9511,14 +9774,79 @@
      "kind": "def",
      "line": 133,
      "name": "test_cli_refuses_to_write_over_an_input"
+    },
+    {
+     "doc": "",
+     "end": 162,
+     "kind": "def",
+     "line": 153,
+     "name": "test_recording_v2_keeps_v1_jobs_and_holds_five_blind_drafts"
+    },
+    {
+     "doc": "",
+     "end": 182,
+     "kind": "def",
+     "line": 165,
+     "name": "test_blind_choices_against_the_answer_keys"
     }
    ],
    "uses": [
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/evals.py",
+    "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "trial/erpnext_direction2.py"
+   ]
+  },
+  "tests/test_erpnext_tool.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 38,
+     "kind": "def",
+     "line": 33,
+     "name": "test_items_list_has_every_system_with_a_sell_rate_and_no_cost"
+    },
+    {
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 41,
+     "name": "test_bill_lines_are_checked_against_the_bill_and_the_items"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 59,
+     "name": "test_schedule_lines_need_the_clause_words_for_a_qty"
+    },
+    {
+     "doc": "",
+     "end": 93,
+     "kind": "def",
+     "line": 79,
+     "name": "test_quotation_doc_is_a_draft_with_refs_first_and_the_not_priced_in_the_terms"
+    },
+    {
+     "doc": "A quotation shaped as ERPNext returns it (amounts, net total) from a tool doc, read back offline.",
+     "end": 122,
+     "kind": "def",
+     "line": 96,
+     "name": "test_a_made_up_read_back_becomes_an_estimate_with_questions"
+    },
+    {
+     "doc": "",
+     "end": 138,
+     "kind": "def",
+     "line": 125,
+     "name": "test_command_line_plan_needs_no_network"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/erpnext_read.py",
+    "trial/erpnext_tool.py"
    ]
   },
   "tests/test_eval_mock.py": {
@@ -10311,100 +10639,107 @@
    "tests": [
     {
      "doc": "",
-     "end": 56,
+     "end": 64,
      "kind": "def",
-     "line": 44,
+     "line": 50,
      "name": "test_runner_reproduces_the_recorded_scores"
     },
     {
      "doc": "",
-     "end": 70,
+     "end": 75,
      "kind": "def",
-     "line": 59,
-     "name": "test_every_job_has_a_row_per_option_and_d2_without_a_recording_is_not_run"
+     "line": 67,
+     "name": "test_every_job_has_a_row_per_option"
     },
     {
      "doc": "",
-     "end": 84,
+     "end": 86,
      "kind": "def",
-     "line": 73,
+     "line": 78,
+     "name": "test_d2_without_a_recording_for_a_job_is_not_run"
+    },
+    {
+     "doc": "",
+     "end": 100,
+     "kind": "def",
+     "line": 89,
      "name": "test_sheet_is_percent_only"
     },
     {
      "doc": "",
-     "end": 95,
+     "end": 111,
      "kind": "def",
-     "line": 87,
+     "line": 103,
      "name": "test_output_is_deterministic"
     },
     {
      "doc": "",
-     "end": 114,
+     "end": 131,
      "kind": "def",
-     "line": 104,
+     "line": 120,
      "name": "test_missing_inputs_give_not_run_rows"
     },
     {
      "doc": "",
-     "end": 127,
+     "end": 144,
      "kind": "def",
-     "line": 117,
+     "line": 134,
      "name": "test_schedule_job_without_a_scope_file_or_with_a_bad_one_is_not_run"
     },
     {
      "doc": "",
-     "end": 141,
+     "end": 158,
      "kind": "def",
-     "line": 130,
+     "line": 147,
      "name": "test_no_rates_and_a_bad_mapping_are_not_run_with_the_problems_kept"
-    },
-    {
-     "doc": "",
-     "end": 153,
-     "kind": "def",
-     "line": 144,
-     "name": "test_two_mapping_files_at_the_same_version_are_a_problem_not_a_guess"
-    },
-    {
-     "doc": "",
-     "end": 164,
-     "kind": "def",
-     "line": 156,
-     "name": "test_not_run_rows_stay_out_of_held_out_summaries"
     },
     {
      "doc": "",
      "end": 170,
      "kind": "def",
-     "line": 167,
-     "name": "test_versions_sort_by_number"
+     "line": 161,
+     "name": "test_two_mapping_files_at_the_same_version_are_a_problem_not_a_guess"
     },
     {
      "doc": "",
-     "end": 175,
+     "end": 187,
      "kind": "def",
      "line": 173,
-     "name": "test_out_inside_evals_is_refused"
-    },
-    {
-     "doc": "The runner's own rule (evals.md, W2.20): 0 when it ran and wrote the sheet, even with \"not run\" rows",
-     "end": 184,
-     "kind": "def",
-     "line": 178,
-     "name": "test_exit_codes_scores_written_0_no_jobs_1"
+     "name": "test_not_run_rows_stay_out_of_held_out_summaries"
     },
     {
      "doc": "",
      "end": 193,
      "kind": "def",
-     "line": 187,
+     "line": 190,
+     "name": "test_versions_sort_by_number"
+    },
+    {
+     "doc": "",
+     "end": 198,
+     "kind": "def",
+     "line": 196,
+     "name": "test_out_inside_evals_is_refused"
+    },
+    {
+     "doc": "The runner's own rule (evals.md, W2.20): 0 when it ran and wrote the sheet, even with \"not run\" rows",
+     "end": 207,
+     "kind": "def",
+     "line": 201,
+     "name": "test_exit_codes_scores_written_0_no_jobs_1"
+    },
+    {
+     "doc": "",
+     "end": 216,
+     "kind": "def",
+     "line": 210,
      "name": "test_command_line_runs_one_option"
     },
     {
      "doc": "W2.16: a job id in mock.v1 and mock.v2 gave two rows and one estimate file written over the other.",
-     "end": 209,
+     "end": 232,
      "kind": "def",
-     "line": 196,
+     "line": 219,
      "name": "test_a_job_id_in_two_mock_files_is_refused_not_overwritten"
     }
    ],

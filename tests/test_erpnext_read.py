@@ -138,3 +138,45 @@ def test_cli_refuses_to_write_over_an_input(tmp_path, capsys):
     before = q.read_bytes()
     assert main([str(q), str(q), "-o", str(q)]) == 2
     assert q.read_bytes() == before and "inputs are never written" in capsys.readouterr().err
+
+
+# ---- W2.22: the blind ERPNext run, recorded in evals/recorded/erpnext.mock.v2.json (direction2.md#blind-run)
+
+RECORDED_V1 = ROOT / "evals" / "recorded" / "erpnext.mock.v1.json"
+RECORDED_V2 = ROOT / "evals" / "recorded" / "erpnext.mock.v2.json"
+# key comparison as recorded in direction2.md: case B (right, wrong, unmapped right, unmapped wrong), case C (right,
+# wrong, missing, extra); traps caught of all
+KEY_B = {"J-005": (4, 0, 4, 0, 3, 3), "J-006": (5, 0, 3, 0, 3, 3), "J-007": (5, 0, 2, 0, 1, 1)}
+KEY_C = {"J-008": (10, 0, 0, 0, 8, 8), "J-009": (10, 0, 0, 0, 8, 8)}
+
+
+def test_recording_v2_keeps_v1_jobs_and_holds_five_blind_drafts():
+    v1, v2 = json.loads(RECORDED_V1.read_text()), json.loads(RECORDED_V2.read_text())
+    assert v2["schema"] == "recorded.v1" and v2["reader"] == v1["reader"] and v2["option"] == v1["option"]
+    assert {j: v2["jobs"][j] for j in v1["jobs"]} == v1["jobs"]
+    assert v2["blind"] == ["J-005", "J-006", "J-007", "J-008", "J-009"]
+    for j in v2["blind"]:
+        q = v2["jobs"][j]
+        assert (q["docstatus"], q["status"], q["title"]) == (0, "Draft", f"W2.22 {j}")
+        assert q["items"][-1]["item_code"] == "W28-PRELIMS"
+        assert "Not priced: " in q["terms"]
+
+
+def test_blind_choices_against_the_answer_keys():
+    from builders_estimate import evals as ev
+    from builders_estimate import schedule as sc
+    from builders_estimate.erpnext_read import as_mapping, choices
+    rec = load_json(RECORDED_V2)
+    kb = load_json(ROOT / "evals" / "answers" / "case-b-key.v1.json")["jobs"]
+    kc = load_json(ROOT / "evals" / "answers" / "case-c-key.v1.json")["jobs"]
+    for jid, want in KEY_B.items():
+        got = ev.compare_to_key(as_mapping(choices(rec["jobs"][jid], "W28-", ("PRELIMS",))), kb[jid])
+        assert (got["right"], got["wrong"], got["unmapped_right"], got["unmapped_wrong"], sum(got["traps"].values()),
+                len(got["traps"])) == want, jid
+    for jid, want in KEY_C.items():
+        got = sc.compare_to_key({"items": choices(rec["jobs"][jid], "W28-", ("PRELIMS",))}, kc[jid])
+        assert (got["right"], got["wrong"], got["missing"], got["extra"], sum(got["traps"].values()),
+                len(got["traps"])) == want, jid
+    # where d2 and d3 differ: both "close" items left unmapped by d2 (the key takes either), mapped as guess by d3
+    d2 = {c["ref"]: c["status"] for j in ("J-005", "J-007") for c in choices(rec["jobs"][j], "W28-", ("PRELIMS",))}
+    assert d2["F/03"] == d2["7.3"] == "unmapped"

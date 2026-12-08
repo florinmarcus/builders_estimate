@@ -66,6 +66,7 @@ tools/                 gates.py: the hard gates (commit message, push checks, CI
 | `erpnext_aws.py` | Shared AWS trial server: ERPNext, OpenConstructionERP, Bidwright (launch, teardown) |
 | `erpnext_users.py`, `erpnext_estimate.py`, `erpnext_scenario.py` | ERPNext mock company, users, the sample estimate and the won-bid path |
 | `erpnext_direction2.py` | Direction 2: the ERPNext agent's REST calls on the mock jobs, re-runnable (W2.8) |
+| `erpnext_tool.py` | Direction 2 blind: the small tool a fresh reader calls to list ERPNext items and make draft quotations; records the read-backs (W2.22) |
 | `estimate_model.py` | The sample fit-out estimate as plain data and plain sums (made-up rates) |
 | `odoo_rpc.py`, `odoo_company.py`, `odoo_scenario.py`, `odoo_setup.sh` | Odoo Community trial: RPC helper, mock company, scenario, set-up |
 | `oce_users.py` | OpenConstructionERP mock users and mock job |

@@ -27,6 +27,7 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0019](0019-case-b-bill-workbook-layout-file-and-cell-edits.md) | Case B bill workbook: Claude writes a layout file; plain code reads the items and writes our rates into a copy of their workbook, cell by cell | proposed (W2.17), waiting for Florin's review | |
 | [0020](0020-command-exit-codes.md) | Command exit codes: 0 done, 1 input problem, 2 command wrong or refused, 3 draft written with items not priced | proposed (W2.19), waiting for Florin's review | |
 | [0021](0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md) | Bill layout v2: our prelims, overheads and profit go into their bill where the layout names an item or a cell | proposed (W2.20), waiting for Florin's review | |
+| [0022](0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md) | Direction 2 blind: the reader chooses ERPNext items through a small tool; items not quoted ride in the quotation terms | proposed (W2.22), waiting for Florin's review | |
 
 ## For Florin's review
 
@@ -55,6 +56,7 @@ change is a new ADR; the proposed text is not rewritten. Read in this order: eac
 | [0019](0019-case-b-bill-workbook-layout-file-and-cell-edits.md) | Case B workbook: Claude writes `layout.json`; plain code reads the items and writes our rates into a copy of their workbook, cell by cell | Return their own workbook with our rates, with our prelims and OH&P outside their totals unless the layout places them (ADR 0021)? |
 | [0020](0020-command-exit-codes.md) | One exit-code scheme for the estimating commands; the pack now exits 3, as the engine, when items are not priced; `tools/` keep their own | Exit 3 = "draft written, items not priced": yes? (W2.20: bill, schedule, take-off and bill_xlsx write follow it; the eval runner keeps 0 when it ran, P74) |
 | [0021](0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md) | Layout v2 may name an item or cell for our prelims, overheads and profit; written by the rate rules; not named, as before (closes P67) | Write them into their bill where the layout says, never over their figures: yes? |
+| [0022](0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md) | Direction 2 blind: a fresh reader picks the ERPNext item and qty per bill item or clause; plain code checks the lines and types the rates; items not quoted as `Not priced:` paragraphs in the quotation terms; one recording file holds W2.8's and the blind read-backs | A fair blind test of ERPNext, with our checks in the tool (P77)? |
 
 Two choices made in W2.16 (fixes from a code review) with no ADR of their own, to confirm:
 
