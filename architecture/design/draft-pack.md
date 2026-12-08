@@ -119,9 +119,10 @@ DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to mea
 
 | Code | Means | Written |
 |---|---|---|
-| 0 | the draft pack is written | the pack |
+| 0 | the draft pack is written, every item priced | the pack |
 | 1 | an input has a problem: cannot read it, the mapping or scope check fails, nothing could be priced. The message lists every problem; Claude fixes its file and runs again | nothing |
 | 2 | the command or folder is wrong: no folder, case not found or two cases, a needed file missing, the out folder is the job folder or inside `evals/` or `src/` of this repo, an output would overwrite an input, or the pack files already exist (give `--replace`) | nothing |
+| 3 | the draft pack is written, but some items are not priced (or, with their own bill.xlsx, a rate of ours is not written in the copy: their cell holds a rate, a formula or their own total); the summary names them (ADR 0020, W2.19; the engine command uses 3 the same way) | the pack |
 
 - The out folder may not exist yet; it is made. It must not be the job folder, so drafts and inputs stay apart.
 - Real jobs: the job folder and the pack stay in the firm's storage or the private store, never git (rule 1).

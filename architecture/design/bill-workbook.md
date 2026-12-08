@@ -17,7 +17,7 @@ flowchart LR
         dump["dump<br/>sha256, sheets, merges,<br/>first rows"]
         chk{"check_layout<br/>+ read_bill<br/>sheets, header titles,<br/>units, qty, refs unique,<br/>totals not skipped"}
         rd["to_request<br/>-> request.json items"]
-        wr["write_rates<br/>copy: only rate, total<br/>(+ note) cells change"]
+        wr["write_rates<br/>copy: only rate, total<br/>(+ note) cells change;<br/>never over their figures"]
     end
     subgraph today["as today: bill.py, engine.py"]
         map[("mapping.json")]
@@ -81,7 +81,10 @@ Every row from first_row to last_row of each block, in order:
 | text only | a heading; `join` puts the latest run of heading rows before the next items' descriptions |
 
 - Text from shared strings, inline strings and numbers; formulas by their cached value (`src/builders_estimate/takeoff.py:read_workbook`).
-- Qty: a number, or number text (`"12.5"`, `"1,250"`); empty is no qty (not priced). Other text is a problem.
+- Qty: a number, or number text (`"12.5"`, `"1,250"`, `"12,500.5"`, `"1 250"`); empty is no qty (not priced).
+  A comma or space only between groups of three digits: `"12,5"`, `"1.250,5"`, `"1,2,3"` are problems, not 125,
+  1.2505 or 123 (W2.19). Other text is a problem. A number cell with more than 6 decimal places is float drift and
+  is rounded to 6 (`12.300000000000001` is 12.3; `QTY_DP` in `src/builders_estimate/bill_xlsx.py:_qty`).
 - Units: the usual words to ours (`lm` -> m, `m²`, `sq m` -> m2, `No.`, `each` -> nr, `sum` -> item, `hr`, `wk`,
   `tonne`), then the layout's own `units`. Unknown: a problem naming the row.
 - Refs must be unique across the bill: refs that repeat per page need a ref_prefix per block.
@@ -95,8 +98,8 @@ Every row from first_row to last_row of each block, in order:
 
 | Cell of a bill item | Written |
 |---|---|
-| rate, priced item | our unit rate, as a number; the cell's own style kept. Not written if the bill already gives a rate (reported) |
-| total, priced item | our total. A formula there (`C5*E5`, or a shared formula) is kept as it is; only its cached value is set |
+| rate, priced item | our unit rate, as a number; the cell's own style kept. Not written if the bill already gives a rate, or the rate cell holds a formula: then neither rate nor total is written, and the row is not counted as priced (reported) |
+| total, priced item | our total, when the cell is empty or holds a formula (`C5*E5`, or a shared formula: kept as it is, only its cached value is set). A cell holding their own value or text (`5000`, `Incl`) is never written over: our rate is written, the total is left, reported "not written: their total holds a value", and the row is not counted as priced or measured (W2.19) |
 | note (if the layout names one) | "DRAFT: NOT PRICED: reason. question" for unpriced items; "DRAFT: mapping likely: estimator to check" for not-sure maps; never over text already there |
 | rate and total, unpriced item | left as they are (a provisional sum the main contractor priced stays) |
 | any other cell, sheet or file part | not changed |
@@ -152,11 +155,14 @@ the pack from the bill workbook gives the same totals as the typed `request.json
   `src/builders_estimate/pack.py:write_pack`.
 - Tests: `tests/test_bill_xlsx.py:test_write_changes_only_the_target_cells`,
   `tests/test_bill_xlsx.py:test_full_bill_reads_shared_strings_text_qty_units_headings_and_skips`,
-  `tests/test_bill_xlsx.py:test_pack_from_the_bill_workbook_equals_the_typed_request`.
+  `tests/test_bill_xlsx.py:test_pack_from_the_bill_workbook_equals_the_typed_request`,
+  `tests/test_bill_xlsx.py:test_their_total_value_or_text_is_never_written_over`,
+  `tests/test_bill_xlsx.py:test_a_formula_rate_refuses_the_whole_row`,
+  `tests/test_bill_xlsx.py:test_qty_commas_only_between_groups_of_three`.
 
 ## Open points
 
-P66 (LibreOffice shows old totals until recalculated), P67 (our prelims, overheads and profit not in the bill's
+P71 (a target cell inside a merged range), P66 (LibreOffice shows old totals until recalculated), P67 (our prelims, overheads and profit not in the bill's
 totals), P68 (no DRAFT mark in the copy without a note column), P69 (descriptions over several rows, bills as PDF or
 .xls), P70 (a titled but wrong column is caught only by Claude's compare), P35 and Q9 (no real bill workbook seen
 yet).

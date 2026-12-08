@@ -13,8 +13,10 @@ edits an input and never sends anything (rule 5).
 
   python3 -m builders_estimate.pack JOB_DIR --rates R.json [--prelims P.json] -o OUT_DIR [--case A|B|C] [--replace]
 
-Exit codes: 0 pack written; 1 an input has a problem (nothing written); 2 the command or folder is wrong (nothing
-written). Design: architecture/design/draft-pack.md.
+Exit codes (ADR 0020): 0 pack written, every item priced; 1 an input has a problem (nothing written); 2 the command
+or folder is wrong (nothing written); 3 pack written, but some items are not priced (or, case B with their own
+bill.xlsx, a rate of ours is not written in the copy): the summary names them. Design:
+architecture/design/draft-pack.md.
 """
 from __future__ import annotations
 
@@ -288,7 +290,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no pack written: {e}", file=sys.stderr)
         return e.code
     print(summary(est, case, out, names, report or None), end="")
-    return 0
+    return exit_code(est, report or None)
+
+
+def exit_code(est: dict, bill: dict | None = None) -> int:
+    """0 when every item is priced (and, for a copy of their bill, every rate of ours is written in it); 3 when the
+    pack is written but something is not priced (ADR 0020: the same code as the engine)."""
+    missing = counts(est)["not priced"] or (bill is not None and bill["priced"] < len(est["lines"]))
+    return 3 if missing else 0
 
 
 if __name__ == "__main__":

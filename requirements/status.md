@@ -27,14 +27,14 @@ Code in `src/builders_estimate/` unless a folder is named. Layers and diagrams: 
 | Eval runner (W2.12) | One command: every option over every mock job, one % sheet; runs (with £) in git-ignored `runs/` | `test_run.py`; scoreboard below |
 | Build-up engine, xlsx, quote (W2.6, W2.16) | Prices a request with a rate library (Decimal, waste, packs, prelims, OH&P, trace); writes the draft xlsx and quote text; a mapped item it cannot price is "not priced", exit 3 | `test_engine.py`, `test_xlsx.py`; J-002 net £36,437.54 (mock), same as the trial model; [engine](../architecture/design/engine.md) |
 | Case B mapping and priced bill (W2.7, W2.10) | Claude maps bill items to systems by prompt `map_bill.v1`; `bill.py` checks, prices, writes a priced bill | `test_bill.py`; blind test 23 of 23 as the key, all 7 traps caught (P46: small, one model); [priced bill](../architecture/design/priced-bill.md) |
-| Case B bill workbook (W2.17) | Claude writes `layout.json` by `read_bill_layout.v1`; `bill_xlsx.py` reads the items from their `.xlsx` and writes our rates into a copy of it, only rate, total and note cells changed | `test_bill_xlsx.py`; made-up workbooks only, no real bill seen (P35, Q9); [bill workbook](../architecture/design/bill-workbook.md) |
-| Case C schedule (W2.13, W2.16) | Claude reads a schedule of works into `scope.json` by `read_schedule.v1`; `schedule.py` checks each qty against the clause's own words, prices what has a qty, lists the rest as questions | `test_schedule.py`; blind test 20 of 20 as the key, 16 of 16 traps (P55: small, one model); [schedule](../architecture/design/schedule.md) |
+| Case B bill workbook (W2.17, W2.19) | Claude writes `layout.json` by `read_bill_layout.v1`; `bill_xlsx.py` reads the items from their `.xlsx` and writes our rates into a copy of it, only rate, total and note cells changed; never over their own total, a formula rate or a given rate | `test_bill_xlsx.py`; made-up workbooks only, no real bill seen (P35, Q9); [bill workbook](../architecture/design/bill-workbook.md) |
+| Case C schedule (W2.13, W2.16, W2.19) | Claude reads a schedule of works into `scope.json` by `read_schedule.v1`; `schedule.py` checks each qty against the clause's own words, prices what has a qty, lists the rest as questions | `test_schedule.py`; blind test 20 of 20 as the key, 16 of 16 traps (P55: small, one model); [schedule](../architecture/design/schedule.md) |
 | Take-off bridge (W2.14) | Reads a builders-takeoff draft (`review.vN.json` or `review.xlsx`); Claude maps its lines by `map_takeoff.v1`; case A request, or case C "to measure" items filled | `test_takeoff.py`; made-up take-offs only, not blind (P56); [take-off bridge](../architecture/design/takeoff-bridge.md) |
-| Draft pack (W2.15, W2.17) | One command: a job folder of any case in; `estimate.xlsx`, `estimate.json`, `priced-bill.xlsx` (B), `questions.txt`, `quote.txt` out, all DRAFT; estimator how-to | `test_pack.py`; mock jobs; no estimator has used it (P61); [draft pack](../architecture/design/draft-pack.md) |
+| Draft pack (W2.15, W2.17) | One command: a job folder of any case in; `estimate.xlsx`, `estimate.json`, `priced-bill.xlsx` (B), `questions.txt`, `quote.txt` out, all DRAFT; estimator how-to; exit 3 when items are not priced (ADR 0020) | `test_pack.py`; mock jobs; no estimator has used it (P61); [draft pack](../architecture/design/draft-pack.md) |
 | Job intake (W2.11) | A real pack from the private store into `evals/jobs.vN.json`: made-up ID, hashes, case, split by date; no names, no money | `test_intake.py`; made-up packs only; [intake](../architecture/design/intake.md) |
 | Direction 2 read-back (W2.8) | The ERPNext agent priced J-002 to J-004 as draft quotations; plain code reads them back into `estimate.json` | `test_erpnext_read.py`; live trial site, mock data, not blind (P44); [direction 2](../architecture/design/direction2.md) |
 | ERP and tool trials (W1.1-W1.13) | ERPNext, Odoo, OpenConstructionERP, Bidwright on mock data; role guides; glossary | `trial/`, `knowledge/`; [trial results](trial-results.md); AWS server still up (P9) |
-| Repo tools, hooks, CI (W2.1, W2.16) | Commit and push gates, index and flow-map check, diagram check, `where.py` | `test_gates.py`, `test_tools.py` and others; [loop](../architecture/design/loop.md) |
+| Repo tools, hooks, CI (W2.1, W2.16, W2.19) | Commit and push gates (fail closed: a commit message the gate cannot read is blocked), index and flow-map check, diagram check, `where.py` | `test_gates.py`, `test_tools.py` and others; [loop](../architecture/design/loop.md) |
 
 ## Scoreboard
 
@@ -110,6 +110,7 @@ In order. A suggestion for Florin, not a decision.
 | W2.15 Draft pack: `pack.py` finds the case from the job folder's files, prices through the case code, writes estimate.xlsx, estimate.json, priced-bill.xlsx (B), questions.txt, quote.txt; estimator how-to in [draft pack](../architecture/design/draft-pack.md) | done on mock jobs: J-002 (B) £36,437.54, J-008 (C) £18,344.62 (3 to measure), J-008 with a made-up take-off £31,616.28, made-up case A £19,519.37; each equals its own command; ADR 0018 waits for Florin's review |
 | W2.16 Fixes from a read-only code review (10 findings) | done: case C qty must be whole words of its clause with the clause's unit; a mapped item the engine cannot price is a "not priced" entry in the quote, engine exits 3; xlsx and priced-bill formulas ROUND to the penny; flow map has a row per code file; the push and commit hook finds git anywhere in a command and reads heredoc messages; output-over-input guards; NaN refused; no email in ERPNext read-back; duplicate mock job ids refused; blind scope files still pass; shortcuts P62-P65 |
 | W2.17 Case B bill workbook: `bill_xlsx.py` reads `bill.xlsx` by `layout.json` (`bill_layout.v1`, prompt `read_bill_layout.v1`), writes rates into a copy of it; the pack takes `bill.xlsx` + `layout.json` + `mapping.json` | done on made-up workbooks only: the J-002-like bill gives net £36,437.54, as the typed request; the copy changes only target cells (every other zip entry byte for byte), formulas and styles kept, calcChain dropped, fullCalcOnLoad set; no real bill seen (P35, Q9); ADR 0019 waits for Florin's review |
+| W2.19 Fixes from a second read-only review (13 findings) | done: gate holes closed (backslash-newline, here-document markers in quotes or comments, bodies fed to a shell, an empty -m, -F, -C, editor commits, a hook crash exits 2), a backstop for git and the word left unexplained; bill copy never writes over their total or a formula rate's row, qty commas only between groups of three, float drift rounded; case C qty: "12," and a second occurrence pass, clause numbers, products, drawing refs and "1 250" refused; pack exits 3 when items are not priced; proposed ADR 0020; shortcuts P71-P73 |
 
 ## Per item
 
@@ -278,3 +279,17 @@ Excel recalculates their sums on open. The pack takes `bill.xlsx` + `layout.json
 `request.json`; the old path is kept. LibreOffice does not recalculate on open (P66); our prelims, overheads and
 profit are not in their bill's totals (P67). Proposed ADR 0019. Shortcuts P66-P70.
 [Bill workbook](../architecture/design/bill-workbook.md).
+
+W2.19 (8 Dec 2026): fixes from a second read-only review. Gates (`tools/gates.py`): backslash-newline is joined
+before reading, as bash does; a `<<WORD` in quotes or a comment is not a here-document; a here-document body on a
+line that names a shell (`cat <<EOF | bash`, `sudo bash <<EOF`) is read as commands; a backstop counts a push or
+commit when a word naming git and the word itself are left after the git calls the reader understood
+(`git -c alias.p=push p`); every commit in a command is checked; an empty `-m` no longer hides the next one; `-F file`
+and `-F - <<'EOF'` are read, `-C rev` is read from git, an editor, a template or `--fixup` is blocked with a reason;
+`--amend --no-edit` passes; a hook that breaks exits 2 (blocks), never 1. The git `commit-msg` and `pre-push` hooks
+are installed in the cloud clone. Bill workbook copy: a total cell holding their value or text ("Incl") is not
+written and the row not counted; a rate cell with a formula refuses the whole row; qty text takes commas or spaces
+only between groups of three; number cells rounded to 6 places. Case C: a comma after a number is punctuation, any
+occurrence of qty_text may pass, clause numbers (1.5.2), products (2 x 30), drawing refs (A-10) and "1 250" refused.
+Exit codes: one scheme for the estimating commands, the pack exits 3 when items are not priced (proposed ADR 0020).
+Shortcuts P71-P73; P63 updated.

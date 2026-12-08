@@ -48,7 +48,8 @@ ALIASES = {"m": "m", "lm": "m", "linm": "m", "rm": "m", "metre": "m", "metres": 
 _MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 _REL_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 _BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
-_QTY = re.compile(r"^\d+(\.\d+)?$")
+_QTY = re.compile(r"^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.\d+)?$")   # 1250, 1,250, 1 250 (.5)
+QTY_DP = 6                    # decimal places kept from a number cell: more is float drift
 # workbook.xml children that come after calcPr (ECMA-376 order): a new calcPr goes before the first of these.
 _AFTER_CALC = ("oleSize", "customWorkbookViews", "pivotCaches", "smartTagPr", "smartTagTypes", "webPublishing",
                "fileRecoveryPr", "webPublishObjects", "extLst")
@@ -145,16 +146,21 @@ def unit_of(text: str, extra: dict | None = None) -> str | None:
 
 
 def _qty(v) -> tuple[Decimal | None, str | None]:
-    """(qty, problem). Numbers as given; text such as '12.5' or '1,250' read as a number; empty is None."""
+    """(qty, problem). Numbers as given, rounded to QTY_DP decimal places when they have more (a float stored as
+    12.300000000000001 is 12.3); text such as '12.5', '1,250' or '12,500.5' read as a number, a comma or space only
+    between groups of three digits ('12,5', '1.250,5' and '1,2,3' are problems, W2.19); empty is None."""
     if v is None or (isinstance(v, str) and not v.strip()):
         return None, None
     if isinstance(v, Decimal):
+        if v.as_tuple().exponent < -QTY_DP:                         # float drift: 12.300000000000001 is 12.3
+            v = v.quantize(Decimal(1).scaleb(-QTY_DP))
+            v = v.quantize(Decimal(1)) if v == v.to_integral_value() else v.normalize()
         return (v, None) if v >= 0 else (None, f"qty {v} is below 0")
-    t = str(v).replace(",", "").replace(" ", "").strip()
+    t = str(v).strip()
     if not _QTY.match(t):
-        return None, f"qty {str(v).strip()!r} is not a number"
+        return None, f"qty {t!r} is not a number"
     try:
-        return Decimal(t), None
+        return Decimal(t.replace(",", "").replace(" ", "")), None
     except InvalidOperation:                        # pragma: no cover - _QTY already allows only digits
         return None, f"qty {str(v).strip()!r} is not a number"
 
@@ -346,9 +352,17 @@ def _full_calc(xml: str) -> str:
     return xml[:at] + f'<{p}calcPr fullCalcOnLoad="1"/>' + xml[at:]
 
 
+def _formula_refs(xml: str) -> set[str]:
+    """The refs of a worksheet's cells that hold a formula (<f>, a shared formula child included)."""
+    return set(re.findall(r'<(?:\w+:)?c\b[^>]*?\sr="([A-Z]+\d+)"[^>]*?>\s*<(?:\w+:)?f\b', xml))
+
+
 def plan_rates(xlsx_in: str | Path, layout: dict, est: dict) -> tuple[dict[str, dict], dict]:
-    """The cells to write (sheet name -> ref -> (kind, value)) and a report. Raises BillXlsxError when the bill and
-    the estimate do not belong together."""
+    """The cells to write (sheet name -> ref -> (kind, value)) and a report. A priced item gets our rate and our
+    total (a formula in the total cell is kept, its cached value set). Not written, with why, and not counted as
+    priced or measured: a row whose rate cell holds a figure or a formula (neither cell), and the total of a row whose
+    total cell holds their own value or text such as "Incl" (the rate is still written, W2.19). Raises
+    BillXlsxError when the bill and the estimate do not belong together."""
     request, places = load_bill(xlsx_in, layout)
     if est["estimate"]["request"] != layout["job"]["id"]:
         raise BillXlsxError(f"the estimate is for {est['estimate']['request']}, the layout for {layout['job']['id']}")
@@ -357,6 +371,8 @@ def plan_rates(xlsx_in: str | Path, layout: dict, est: dict) -> tuple[dict[str, 
     if stray:
         raise BillXlsxError(f"estimate lines not in the bill: {', '.join(stray)}")
     book = read_workbook(xlsx_in)
+    with zipfile.ZipFile(xlsx_in) as z:
+        formulas = {name: _formula_refs(z.read(part).decode("utf-8")) for name, part in sheet_parts(z).items()}
     why = {a["item"]: a["text"] for a in est.get("assumptions", []) if a.get("kind") == "not priced" and a.get("item")}
     asks = {q["item"]: q["text"] for q in est.get("questions", []) if q.get("item")}
     block = {}
@@ -377,8 +393,18 @@ def plan_rates(xlsx_in: str | Path, layout: dict, est: dict) -> tuple[dict[str, 
                 report["skipped"].append(f"{it['ref']} ({sheet}!{cols['rate']}{row}): the bill already gives a rate "
                                          f"({_text(given)}); not written over")
                 continue
-            mine[f"{cols['rate']}{row}"] = ("value", Decimal(ln["unit_rate"]))
-            mine[f"{cols['total']}{row}"] = ("keep_formula", Decimal(ln["total"]))
+            rate_at, total_at = f"{cols['rate']}{row}", f"{cols['total']}{row}"
+            if rate_at in formulas.get(sheet, set()):                 # W2.19: the whole row, not the total alone
+                report["skipped"].append(f"{it['ref']} ({sheet}!{rate_at}): the rate cell holds a formula; rate and "
+                                         f"total not written")
+                continue
+            mine[rate_at] = ("value", Decimal(ln["unit_rate"]))
+            total = _cell(book[sheet], row, cols["total"])
+            if total_at not in formulas.get(sheet, set()) and _nonzero(total):
+                report["skipped"].append(f"{it['ref']} ({sheet}!{total_at}): not written: their total holds a value "
+                                         f"({_text(total)}); our rate is written, the total is theirs to check")
+                continue                                            # W2.19: never over their figure or "Incl"
+            mine[total_at] = ("keep_formula", Decimal(ln["total"]))
             report["priced"] += 1
             report["measured"] += Decimal(ln["total"])
             if ln.get("confidence", "sure") != "sure":

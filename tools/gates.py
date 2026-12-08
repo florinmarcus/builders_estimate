@@ -7,14 +7,17 @@ planning-harvest, adapted (no database, no cards).
   python3 tools/gates.py drift [A..B]       # CI warning: code changed, the doc that names it did not (never fails)
   python3 tools/gates.py install            # git commit-msg and pre-push hooks for clones outside Claude Code
 
-On `git commit -m` the hook checks the message starts with an item ID ("W1.2: ...", "P7: ...", "ADR 0003: ...", or
-several: "P7, W1.1: ...") or is a merge, a revert or "Work plan: ...".
+On `git commit` the hook checks the message starts with an item ID ("W1.2: ...", "P7: ...", "ADR 0003: ...", or
+several: "P7, W1.1: ...") or is a merge, a revert or "Work plan: ...". The message is read from -m, a message
+here-document, -F file, -F - <<'EOF', or -C rev; a commit with no message it can read (an editor, a template) is
+blocked with a plain reason (W2.19).
 
 A git push or commit is found anywhere in the command (git_calls): after ; && || | & or a newline, inside { } ( ),
 $( ) and backticks, in sh/bash -c '...' and eval, after wrappers (env, command, sudo...), as /usr/bin/git, and after
-git's own options (git --no-pager -C dir push). Here-document bodies are text, not commands. A command it cannot read
-counts as a push or commit if it names git and the word (fails closed). A commit message given as
--m "$(cat <<'EOF' ... EOF)" is read from the here-document body.
+git's own options (git --no-pager -C dir push). Backslash-newline is joined first. Here-document bodies are text,
+not commands, unless their line names a shell (cat <<EOF | bash). A command it cannot read counts as a push or commit
+if it names git and the word (fails closed); so does one where a word naming git and the word are left after the git
+calls it understood (_backstop: git -c alias.p=push p).
 
 On `git push` it checks, in this order: a clean tree (no uncommitted change to a tracked file, no untracked file the
 checks read: the code folders, architecture/, decisions/, requirements/, evals/, root .py and .toml); changed threads
@@ -31,7 +34,8 @@ process/<session id>.jsonl and stages it, so the commit carries them (one file p
 tools/process_stats.py sums them.
 
 Emergency bypass (the manager only, say so in the report): put BE_GATES_SKIP=1 in front of the command
-(`BE_GATES_SKIP=1 git push ...`) or in the environment. Exit code 2 blocks the tool call (Claude Code hooks)."""
+(`BE_GATES_SKIP=1 git push ...`) or in the environment. Exit code 2 blocks the tool call (Claude Code hooks); any
+other code lets it through, so the hook exits 2 when it breaks."""
 from __future__ import annotations
 
 import datetime as dt
@@ -53,10 +57,16 @@ ALLOWED = re.compile(r"^(?:Merge\b|Revert\b|Work plan:\s+\S)")
 GIT_SUBS_MOVING = {"merge", "pull", "rebase", "cherry-pick", "checkout", "switch", "stash", "reset"}
 GIT_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"}
 SHELLS = {"sh", "bash", "zsh", "dash", "ksh"}
+RUNS_TEXT = {"source", ".", "eval", "exec", "xargs", "parallel", "su", "sudo", "ssh", "script"}  # may run stdin
 SEPARATORS = {";", "&", "&&", "|", "||", "|&", ";;", "(", ")", "{", "}", "!", "\n"}
 HEREDOC = re.compile(r"(?<!<)<<-?(?!<)[ \t]*(['\"]?)([\w.-]+)\1")
-MSG_HEREDOC = re.compile(r"\$\(\s*cat\s*<<-?[ \t]*(['\"]?)([\w.-]+)\1[ \t]*\n(.*?)\n[ \t]*\2[ \t]*\n?\s*\)\s*",
-                         re.S)
+MSG_HEREDOC = re.compile(r"""(-[a-zA-Z]*m|--message)(=|[ \t]*)"\$\(\s*cat\s*<<(-?)[ \t]*(['"]?)([\w.-]+)\4[ \t]*\n"""
+                         r"""(.*?)\n[ \t]*\5[ \t]*\n\s*\)"(?=[\s;&|)]|$)""", re.S)
+STDIN_COMMIT = re.compile(r"\bgit\b.*\bcommit\b.*(?:\s-[a-zA-Z]*F[ \t]*-|\s--file[= ]-)(?=[\s;&|)<]|$)")
+GIT_SUBS_KNOWN = {"add", "blame", "branch", "checkout", "cherry-pick", "clean", "clone", "describe", "diff", "fetch",
+                  "grep", "init", "log", "ls-files", "ls-remote", "ls-tree", "merge", "merge-base", "mv", "pull",
+                  "rebase", "reflog", "remote", "reset", "restore", "rev-list", "rev-parse", "rm", "shortlog", "show",
+                  "show-ref", "stash", "status", "switch", "tag", "worktree", "cat-file", "check-ignore"}
 BLOCK = 2
 BUDGET = 600              # seconds for all push checks; below the hook's own 900 s limit (.claude/settings.json)
 CODE_DIRS = ("src/", "tests/", "tools/", "trial/")
@@ -87,27 +97,87 @@ def _tokens(text: str) -> list[str]:
         raise Unsure(str(e)) from e
 
 
-def strip_heredocs(text: str) -> str:
-    """The command without the bodies of its here-documents (text fed to a program, not run), except a body fed to
-    a shell (bash <<EOF), which is commands and is kept."""
-    out, lines, i = [], text.split("\n"), 0
+def _state(text: str, end: int) -> str:
+    """Where position `end` of the command is: "" (plain shell), "'" or '"' (inside quotes), "#" (in a comment) or
+    "<" (inside a here-document body). A rough reader, used only to decide whether a here-document is a commit
+    message; when it is wrong the body stays visible (fails closed)."""
+    q, i, ends = "", 0, []
+    while i < end:
+        ch = text[i]
+        if q == "<":                                                # a here-document body: skip whole lines
+            j = text.find("\n", i)
+            j = len(text) if j < 0 else j
+            if text[i:j].strip() == ends[0]:
+                ends.pop(0)
+                q = "<" if ends else ""
+            i = j + 1
+            continue
+        if q == "#":
+            if ch == "\n":
+                q = ""
+                continue
+        elif q == "'":
+            q = "" if ch == "'" else q
+        elif q == '"':
+            if ch == "\\":
+                i += 1
+            elif ch == '"':
+                q = ""
+        elif ch == "\\":
+            i += 1
+        elif ch in "'\"":
+            q = ch
+        elif ch == "#" and (i == 0 or text[i - 1] in " \t\n;&|("):
+            q = "#"
+        elif ch == "<" and (h := HEREDOC.match(text, i)) and not text.startswith("<<<", i):
+            ends.append(h.group(2))
+            i = h.end()
+            continue
+        elif ch == "\n" and ends:
+            q = "<"
+        i += 1
+    return q
+
+
+def _prepare(command: str) -> tuple[str, dict[str, str]]:
+    """The command as the gate reads it, and the commit messages taken out of it. A message here-document,
+    -m "$(cat <<'EOF' ... EOF)", or the here-document fed to `git commit -F -`, becomes one word, __BE_MSG_n__; its
+    body goes in the dict. Any other here-document body is text fed to a program and is dropped, unless its line
+    names a shell or a program that may run it (SHELLS, RUNS_TEXT: cat <<EOF | bash, sudo bash <<EOF): then it is
+    read as commands. A <<WORD in quotes or a comment, or with no closing word, is not a here-document (W2.19). Then
+    backslash-newline is joined, as bash does (`git \\<newline>push`)."""
+    bodies: dict[str, str] = {}
+    text, pos = command, 0
+    while m := MSG_HEREDOC.search(text, pos):
+        if _state(text, m.start()) == "" and (m.start() == 0 or text[m.start() - 1] in " \t\n"):
+            ph = f"__BE_MSG_{len(bodies)}__"
+            bodies[ph] = m.group(6)
+            text = text[:m.start()] + m.group(1) + ("=" if m.group(2) == "=" else " ") + ph + text[m.end():]
+            pos = m.start() + len(m.group(1)) + 1 + len(ph)
+        else:
+            pos = m.start() + 1
+    lines, out, i = text.split("\n"), [], 0
     while i < len(lines):
         line = lines[i]
-        out.append(line)
         i += 1
-        for m in HEREDOC.finditer(line):
-            before = re.split(r"[;&|(]", line[:m.start()])[-1].split()
-            to_shell = bool(before) and before[0].rsplit("/", 1)[-1] in SHELLS
-            body = []
-            while i < len(lines) and lines[i].strip() != m.group(2):
-                body.append(lines[i])
-                i += 1
-            if to_shell or i == len(lines):                         # fed to a shell, or no closing word: kept
-                out += body
-            if i < len(lines):                                      # the closing word stays, on its own line
-                out.append(lines[i])
-                i += 1
-    return "\n".join(out)
+        to_shell = any(w.rsplit("/", 1)[-1] in SHELLS | RUNS_TEXT for w in re.split(r"[\s;&|()]+", line))
+        tail = []                                                   # closing words, after this line
+        for h in HEREDOC.finditer(line):
+            before = "\n".join(out + [line[:h.start()]])
+            if _state(before, len(before)) != "" or line.startswith("<<<", h.start()):
+                continue                                            # in quotes or a comment: not a here-document
+            end = next((k for k in range(i, len(lines)) if lines[k].strip() == h.group(2)), None)
+            if end is None:
+                continue                                            # no closing word: not a here-document
+            if STDIN_COMMIT.search(line):                           # git commit -F - <<'EOF': the message
+                ph = f"__BE_MSG_{len(bodies)}__"
+                bodies[ph] = "\n".join(lines[i:end])
+                line, i = line[:h.start()] + ph + line[h.end():], end + 1
+            elif not to_shell:                                      # text fed to a program: not commands
+                tail, i = [lines[end]], end + 1
+            break                                                   # one here-document per line is read
+        out += [line, *tail]
+    return "\n".join(out).replace("\\\n", ""), bodies
 
 
 def _inner(tok: str) -> list[str]:
@@ -128,20 +198,21 @@ def _inner(tok: str) -> list[str]:
         i = j
 
 
-def git_calls(command: str, depth: int = 0, keep_heredocs: bool = False) -> list[tuple[str, list[str]]]:
-    """Every git subcommand the command can run, with the words after it: anywhere in a list (; && || | & newline,
-    { }, ( )), after VAR=value, wrappers (command, env, sudo, xargs...) or a path (/usr/bin/git), after git's own
-    options (-C dir, -c k=v, --no-pager), inside $( ) and backticks, in sh/bash -c '...' and eval. Here-document
-    bodies are text, not commands (unless fed to a shell); keep_heredocs leaves them in the top-level words (to read
-    a commit message from one). Raises Unsure when it cannot read the command."""
+def git_calls(command: str, depth: int = 0) -> list[tuple[str, list[str], list[str]]]:
+    """Every git subcommand the command can run: (subcommand, the words after it, the words from git up to it, so
+    `git -C dir` is known). Found anywhere in a list (; && || | & newline, { }, ( )), after VAR=value, wrappers
+    (command, env, sudo, xargs...) or a path (/usr/bin/git), after git's own options (-C dir, -c k=v, --no-pager),
+    inside $( ) and backticks, in sh/bash -c '...' and eval. Commit message here-documents are one word
+    (_prepare); every other here-document body is read as commands. Raises Unsure when it cannot read the
+    command."""
     if depth > 4:
         raise Unsure("nested too deep")
-    text = command if keep_heredocs else strip_heredocs(command)
+    text = _prepare(command)[0] if depth == 0 else command
     toks = _tokens(text)
-    calls: list[tuple[str, list[str]]] = []
+    calls: list[tuple[str, list[str], list[str]]] = []
     cmds, cur = [], []
     for t in toks:
-        if t in SEPARATORS or set(t) <= set(";&|()`\n"):      # punctuation (and bare backticks) ends a command
+        if t in SEPARATORS or (t and set(t) <= set(";&|()`\n")):   # punctuation (and bare backticks) ends a command
             cmds.append(cur)
             cur = []
         else:
@@ -164,17 +235,37 @@ def git_calls(command: str, depth: int = 0, keep_heredocs: bool = False) -> list
                 while j < len(words) and words[j].startswith("-"):
                     j += 2 if words[j] in GIT_OPTS_WITH_ARG else 1
                 if j < len(words):
-                    calls.append((words[j], words[j + 1:]))
+                    calls.append((words[j], words[j + 1:], words[i:j]))
     return calls
 
 
-def _runs(command: str, subs: set[str], word: str) -> bool:
+def _backstop(text: str, calls: list, word: str) -> bool:
+    """Fail closed when the careful reader missed one: a word naming git (git, /usr/bin/git, g=git) and a word
+    naming `word` (push, alias.p=push) are both left after taking out every git call the reader did understand
+    (a known subcommand such as log or status, with its words). A quoted phrase with a space in it is text for a
+    program (grep "git push"), except where the reader runs it (bash -c, eval, $( )). A false alarm only runs
+    the push checks, or asks for a plain git commit -m (P63)."""
+    left = [w for w in _tokens(text) if w and not re.search(r"\s", w)]
+    for sub, args, head in calls:
+        if sub in GIT_SUBS_KNOWN:
+            for w in [*head, sub, *args]:
+                if w in left:
+                    left.remove(w)
+    return (any(re.search(r"(?:^|[^\w.-])git$", w) for w in left)
+            and any(re.search(rf"(?<![\w.-]){word}(?![\w-])", w) for w in left))
+
+
+def _runs(command: str, subs: set[str], word: str, backstop: bool = True) -> bool:
     """Does the command run git <one of subs>? When the command cannot be read, yes if git and the word both
-    appear (fail closed)."""
+    appear (fails closed); with backstop, also yes when _backstop finds them left over."""
+    text = _prepare(command)[0]
     try:
-        return any(sub in subs for sub, _ in git_calls(command))
+        calls = git_calls(text)
+        if any(sub in subs for sub, _, _ in calls):
+            return True
+        return backstop and _backstop(text, calls, word)
     except Unsure:
-        return bool(re.search(rf"\bgit\b[\s\S]*\b{word}\b", command))
+        return bool(re.search(rf"\bgit\b[\s\S]*\b{word}\b", text))
 
 
 def is_push(command: str) -> bool:
@@ -186,46 +277,115 @@ def is_commit(command: str) -> bool:
 
 
 def moves_tree(command: str) -> bool:
-    return _runs(command, GIT_SUBS_MOVING, "(?:" + "|".join(GIT_SUBS_MOVING) + ")")
+    return _runs(command, GIT_SUBS_MOVING, "(?:" + "|".join(GIT_SUBS_MOVING) + ")", backstop=False)
 
 
-def _message(value: str) -> str:
-    """An -m value; a $(cat <<'EOF' ... EOF) here-document gives its body."""
-    m = MSG_HEREDOC.fullmatch(value)
-    return m.group(3) if m else value
-
-
-def commit_message(command: str) -> str | None:
-    """The -m/--message text of a `git commit` command (a $(cat <<'EOF' ... EOF) here-document: its body), or None
-    when there is none to read (-F, an editor, a command it cannot read)."""
-    calls = None
-    for keep in (True, False):          # with the here-document bodies (a message can be one), else without
-        try:
-            calls = [args for sub, args in git_calls(command, keep_heredocs=keep) if sub == "commit"]
-            break
-        except Unsure:
-            continue
-    if not calls:
-        return None
-    words = calls[0]
-    parts: list[str] = []
+def _commit_opts(args: list[str]) -> dict:
+    """The message options of one `git commit`: -m (each one), -F file, -C/-c rev, -t template, --fixup/--squash,
+    --no-edit, short options joined (-qm, -am"x")."""
+    o: dict = {"m": [], "F": None, "C": None, "t": None, "fixup": None, "no_edit": False}
+    longs = {"message": "m", "file": "F", "reuse-message": "C", "reedit-message": "C", "template": "t",
+             "fixup": "fixup", "squash": "fixup"}
     i = 0
-    while i < len(words):
-        w = words[i]
-        if w in ("-m", "--message") and i + 1 < len(words):
-            parts.append(_message(words[i + 1]))
-            i += 2
-            continue
-        if w.startswith("--message="):
-            parts.append(_message(w.split("=", 1)[1]))
-        elif re.fullmatch(r"-[a-zA-Z]*m", w) and i + 1 < len(words):            # -qm "msg", -am "msg"
-            parts.append(_message(words[i + 1]))
-            i += 2
-            continue
-        elif re.fullmatch(r"-[a-zA-Z]*m.+", w) and not w.startswith("--"):        # -m"msg"
-            parts.append(_message(w[w.index("m") + 1:]))
+    while i < len(args):
+        w = args[i]
         i += 1
-    return "\n\n".join(parts) if parts else None
+        key = val = None
+        if w == "--":
+            break
+        if w.startswith("--"):
+            name, eq, val = w[2:].partition("=")
+            o["no_edit"] |= name == "no-edit"
+            key = longs.get(name)
+            if key and not eq:
+                val, i = (args[i], i + 1) if i < len(args) else (None, i)
+        elif w.startswith("-") and len(w) > 1:
+            for k, ch in enumerate(w[1:], 1):
+                if ch in "mFCct":
+                    key = {"c": "C"}.get(ch, ch)
+                    val = w[k + 1:]
+                    if not val:
+                        val, i = (args[i], i + 1) if i < len(args) else (None, i)
+                    break
+                if ch in "uS":                                      # an optional value joined to the letter
+                    break
+        if key == "m":
+            o["m"].append(val or "")
+        elif key and val is not None:
+            o[key] = val
+    return o
+
+
+def _message_of(args: list[str], head: list[str], bodies: dict[str, str], cwd: str | None,
+                runner=subprocess.run) -> tuple[str | None, str]:
+    """(message, why it cannot be read) for one `git commit`. Message None and why "" means there is nothing to
+    check (--no-edit: the message is already there, as in --amend --no-edit or a merge)."""
+    o = _commit_opts(args)
+    base = Path(cwd or os.getcwd())
+    for k, w in enumerate(head[:-1]):
+        if w == "-C":
+            base = base / head[k + 1]
+    if o["fixup"] is not None:
+        return None, "a --fixup or --squash commit has no item ID in its subject; give the message with -m"
+    if o["m"]:
+        return "\n\n".join(bodies.get(v, v) for v in o["m"]), ""   # git joins -m values as paragraphs
+    if o["F"] is not None:
+        if o["F"] == "-":
+            ph = next((a for a in args if a in bodies), None)
+            if ph:
+                return bodies[ph], ""
+            return None, "the message comes on stdin, which the gate cannot read; give it with -m or -F - <<'EOF'"
+        try:
+            return (base / Path(o["F"]).expanduser()).read_text(), ""
+        except (OSError, ValueError):
+            return None, f"the gate cannot read the message file {o['F']!r}; give the message with -m"
+    if o["C"] is not None:
+        try:
+            r = runner(["git", "log", "-1", "--format=%B", o["C"]], cwd=base, capture_output=True, text=True,
+                       timeout=30)
+            if r.returncode == 0:
+                return r.stdout, ""
+        except Exception:                                           # noqa: BLE001 - blocked below
+            pass
+        return None, f"the gate cannot read the message of {o['C']!r}; give the message with -m"
+    if o["no_edit"]:
+        return None, ""
+    return None, "give the message with -m so the gate can check it (an editor or a template cannot be checked)"
+
+
+def commit_problem(command: str, cwd: str | None = None, runner=subprocess.run) -> str:
+    """Why this command's git commit(s) must be blocked, or "": each commit's message (-m, a message
+    here-document, -F file or -F - <<'EOF', -C rev) must pass message_ok. A commit the gate cannot read is
+    blocked with a plain reason (fails closed, W2.19)."""
+    text, bodies = _prepare(command)
+    try:
+        calls = [(args, head) for sub, args, head in git_calls(text) if sub == "commit"]
+    except Unsure as e:
+        return f"the gate cannot read this command ({e}); write the commit as git commit -m \"W1.2: ...\""
+    if not calls:
+        return ("the command names git and commit, but the gate cannot find the commit (an alias, a variable?); "
+                "write it as git commit -m \"W1.2: ...\"")
+    for args, head in calls:
+        msg, why = _message_of(args, head, bodies, cwd, runner)
+        if msg is None:
+            if why:
+                return why
+            continue
+        ok, why = message_ok(msg)
+        if not ok:
+            return why
+    return ""
+
+
+def commit_message(command: str, cwd: str | None = None, runner=subprocess.run) -> str | None:
+    """The message of the command's first git commit (-m, a message here-document, -F, -C), or None when there is
+    none to read."""
+    text, bodies = _prepare(command)
+    try:
+        calls = [(args, head) for sub, args, head in git_calls(text) if sub == "commit"]
+    except Unsure:
+        return None
+    return _message_of(*calls[0], bodies, cwd, runner)[0] if calls else None
 
 
 def skipped(command: str = "") -> bool:
@@ -434,11 +594,9 @@ def hook(stdin: str, runner=subprocess.run, advisory=None, log: Path | None = No
     if skipped(command):
         return 0, "", ""
     if is_commit(command):
-        msg = commit_message(command)
-        if msg is not None:
-            ok, why = message_ok(msg)
-            if not ok:
-                return BLOCK, "", "BLOCKED: " + why + " (AGENTS.md, How to do a work item)"
+        why = commit_problem(command, call.get("cwd") or None, runner)
+        if why:
+            return BLOCK, "", "BLOCKED: " + why + " (AGENTS.md, How to do a work item)"
         if not moves_tree(command):                       # a merge in the same call would refuse a staged file
             flush_spool(runner)                                 # the commit carries the spooled push lines
     if is_push(command):
@@ -476,6 +634,8 @@ def guarded_failure(stdin: str, exc: BaseException) -> tuple[int, str, str]:
         command = ((json.loads(stdin or "{}").get("tool_input") or {}).get("command") or "")
     except Exception:                                               # noqa: BLE001
         command = stdin or ""
+    if not isinstance(command, str):                                # a list or a number: read its text
+        command = repr(command)
     if re.search(r"\bgit\b[\s\S]*\b(push|commit)\b", command):
         return BLOCK, "", f"blocked: the gate check failed ({type(exc).__name__}: {exc})"[:400]
     return 0, "", ""
@@ -543,16 +703,20 @@ def install(root: Path = ROOT) -> list[Path]:
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
     if cmd == "hook":
-        stdin = sys.stdin.read()
         try:
-            code, out, err = hook(stdin)
-        except Exception as e:                                      # noqa: BLE001 - fail closed for git only
-            code, out, err = guarded_failure(stdin, e)
-        if out:
-            print(out)
-        if err:
-            print(err, file=sys.stderr)
-        return code
+            stdin = sys.stdin.read()
+            try:
+                code, out, err = hook(stdin)
+            except Exception as e:                                  # noqa: BLE001 - fail closed for git only
+                code, out, err = guarded_failure(stdin, e)
+            if out:
+                print(out)
+            if err:
+                print(err, file=sys.stderr)
+            return code
+        except Exception as e:                                      # noqa: BLE001 - the gate itself broke: block
+            print(f"blocked: the gate check failed ({type(e).__name__})", file=sys.stderr)
+            return BLOCK            # exit 1 would let the call through (Claude Code: only 2 blocks), so 2 (W2.19)
     if cmd == "commit-msg" and len(argv) > 1:
         if skipped():
             return 0

@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P71
+Next free: P74
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -59,7 +59,7 @@ Next free: P71
 | P60 | Draft pack refuses an out folder in this repo's `evals/` or `src/` only; elsewhere in the repo (e.g. `runs/`, `docs/`) it writes, and a pack outside `runs/` would show as untracked in git | a check that the out folder is outside any git work tree, once real jobs run (P22) |
 | P61 | Draft pack layout (fixed file names, `job.json` for case A, `questions.txt` as plain text, one pack per folder) is our guess; no estimator has used it | the estimator's first run on a real job (Q7); the firm's own sheet and quote layout (P23) |
 | P62 | The push gate runs its checks on the working tree, not on the refs being pushed (`git push origin other-branch`, or a push of a commit that is not HEAD, is checked against the tree) | a check of the pushed refs in a temporary worktree, if a session ever pushes something other than HEAD |
-| P63 | The hook does not see a push made by a git alias (`git -c alias.p=push p`) or by a script file; unquoted text such as `echo git push` or a single-quoted `'$(git push)'` counts as a push (fails closed: the checks run) | a git `pre-push` hook in every clone (`tools/gates.py install`) covers aliases and scripts; false alarms only if they slow work |
+| P63 | The hook reads the shell command itself; a push it cannot see stays possible: a script file that pushes, a here-document fed to a program that runs it (`python3 - <<EOF` with `os.system(...)`), or a quoted command run by another program (`watch "git push"`, `script -c`). False alarms fail closed (the push checks run, and block on a dirty tree; a commit the gate cannot read is blocked): unquoted text such as `echo git push`, a here-document on a line that names a shell (`cat <<EOF | bash`) | the git `pre-push` and `commit-msg` hooks (`tools/gates.py install`, done in the cloud clone in W2.19) cover scripts and aliases at git level; false alarms only if they slow work |
 | P64 | Case C qty check: the label words (`LABELS` in schedule.py: Level 2, Room 4, Rev 3) before a number with no unit are our guess; a real schedule may need more or fewer | the first real schedule of works (Q14) |
 | P65 | The advisory doc check (`tools/doccheck.py:push_range`) still falls back to the last commit when there is no upstream, unlike the gate (`tools/gates.py:push_range`) | advisory only, never blocks; align it when doccheck is next changed |
 | P66 | Bill workbook copy: their page totals, collection and summary formulas keep old cached values; `fullCalcOnLoad` makes Excel recalculate on open, but LibreOffice (default settings) does not, so it shows the old totals (seen on the made-up bill, 8 Dec 2026) | compute the bill's own SUM cells in plain code, if an estimator opens bills in LibreOffice or a viewer |
@@ -67,3 +67,6 @@ Next free: P71
 | P68 | Bill workbook copy has no DRAFT line (their layout is kept); only note cells (when the layout names a note column), the file name in the pack and the pack's other files say DRAFT | an agreed place for a DRAFT mark (a document property, a cell the estimator clears) |
 | P69 | Bill workbook reader: one row per item; a description over several rows is read from the item row only (headings can be joined, "ditto" is not expanded); `.xls`, `.xlsm` macros, `.ods` and PDF bills are not read | the first real bill workbooks (Q9) |
 | P70 | Bill layout check: a column with a title in the header row but the wrong one (e.g. rate and total swapped) is caught only by Claude comparing `check`'s item list with the dump; no plain-code sense check of qty or unit words per column | a real bill, or a blind layout test like W2.10 |
+| P71 | Bill workbook copy: a rate, total or note cell inside a merged range (not its top-left cell) is written, but Excel shows only the top-left cell of a merge; no check | a check of `mergeCell` ranges in `plan_rates`, once a real bill has merged item cells (Q9) |
+| P72 | Exit codes (ADR 0020): `bill.py`, `schedule.py`, `takeoff.py` (price, fill) and `run.py` still exit 0 when items are not priced; only the engine and the pack exit 3 | move each to exit 3 when it is next changed, with its tests |
+| P73 | Case C qty check: readings still accepted as stated: a number after a word the `LABELS` list lacks ("Area 3 120 m2" reads 120 as a thousands group only with one space), a range ("10-12 doors" splits to 10 and 12), a qty after "approx." or in brackets | a blind test on a real schedule of works (Q14) |

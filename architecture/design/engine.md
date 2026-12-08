@@ -52,7 +52,9 @@ mock jobs use: EST-PAR92D, EST-BLKHD, EST-CEIGR, EST-MKGD. A firm's real library
 - A mapped item whose unit differs from the system unit, or whose system is not in the library: no line, but never
   dropped: a "not priced" assumption (so the quote lists it under exclusions and items not priced) and a question
   to the estimator. The command still writes the draft, prints a `NOT PRICED:` line per such item and exits 3
-  (W2.16; before, the item was in neither the inclusions nor the exclusions and the exit was 0).
+  (W2.16; before, the item was in neither the inclusions nor the exclusions and the exit was 0). Exit codes for
+  all estimating commands: [ADR 0020](../../decisions/0020-command-exit-codes.md) (0 done, 1 input problem,
+  2 command wrong or refused, 3 draft written with items not priced).
 - Unpriced items in the request: no line; a "not priced" assumption and a question (to the main contractor when the
   reason says "ask" or "main contractor").
 

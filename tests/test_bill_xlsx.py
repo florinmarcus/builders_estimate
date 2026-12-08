@@ -465,6 +465,55 @@ def test_write_refuses_its_input_a_given_rate_and_a_formula_rate(tmp_path):
                         '</sheetData></worksheet>')
 
 
+def _priced_with(tmp, row, col, value, name):
+    """Bill 2 alone with one cell changed, priced by the 2/ mapping: (report, the written copy's Bill 2, estimate)."""
+    bill = full_bill_with(tmp, row, col, value)
+    lay = layout_for(bill.read_bytes(), FULL_BLOCKS[:1])
+    mapping = full_mapping()
+    mapping["items"] = [e for e in mapping["items"] if e["item"].startswith("2/")]
+    req, _ = bx.load_bill(bill, lay)
+    est = price_with_mapping(req, mapping, load_json(RATES))
+    est = load_json(_save(tmp, dumps(est).encode(), f"{name}.json"))
+    out = tmp / f"{name}.xlsx"
+    return bx.write_rates(bill, lay, est, out), read_workbook(out)["Bill 2"], est
+
+
+@pytest.mark.parametrize("value", ["Incl", "5000", 5000])
+def test_their_total_value_or_text_is_never_written_over(tmp_path, value):
+    """W2.19: the total cell was always planned as keep_formula, so a plain 5000 or "Incl" became our total."""
+    r, b2, est = _priced_with(tmp_path, 5, 5, value, "t")
+    lines = {ln["ref"]: ln for ln in est["lines"]}
+    assert b2[4][5] == (D(value) if isinstance(value, int) else value)           # theirs kept
+    assert b2[4][4] == lines["2/A"]["unit_rate"]                                   # our rate still written
+    assert r["priced"] == 4 and any("their total holds a value" in x and "2/A" in x for x in r["skipped"])
+    assert r["measured"] == sum(D(lines[k]["total"]) for k in ("2/B", "2/C", "2/D", "2/E"))
+
+
+def test_a_formula_rate_refuses_the_whole_row(tmp_path):
+    """W2.19: the rate was refused (it holds a formula) but its total was still written and counted."""
+    r, b2, est = _priced_with(tmp_path, 5, 4, F("E4*0", 0), "f")                  # a formula, cached 0
+    lines = {ln["ref"]: ln for ln in est["lines"]}
+    assert b2[4][4] == 0 and b2[4][5] == 0                                       # rate and total as they were
+    assert r["priced"] == 4 and any("rate cell holds a formula" in x for x in r["skipped"])
+    assert r["measured"] == sum(D(lines[k]["total"]) for k in ("2/B", "2/C", "2/D", "2/E"))
+
+
+@pytest.mark.parametrize("text, expect", [("1,250", D(1250)), ("12,500.5", D("12500.5")), ("1 250", D(1250)),
+                                          ("12.5", D("12.5")), ("12,5", None), ("1.250,5", None), ("1,2,3", None),
+                                          ("1,25", None)])
+def test_qty_commas_only_between_groups_of_three(text, expect):
+    """W2.19: every comma was dropped: "12,5" read as 125, "1.250,5" as 1.2505, "1,2,3" as 123."""
+    qty, bad = bx._qty(text)
+    assert qty == expect and (bad is None) == (expect is not None), (text, qty, bad)
+
+
+def test_number_cells_lose_float_drift():
+    """W2.19: <v>12.300000000000001</v> went to the estimate as is."""
+    assert str(bx._qty(D("12.300000000000001"))[0]) == "12.3"
+    assert str(bx._qty(D("1250"))[0]) == "1250" and str(bx._qty(D("12.50"))[0]) == "12.50"
+    assert str(bx._qty(D("2.0000000000001"))[0]) == "2"
+
+
 def test_edit_sheet_inserts_cells_in_column_order_and_fills_empty_rows():
     xml = ('<x:worksheet xmlns:x="m"><x:sheetData><x:row r="2"><x:c r="A2"/><x:c r="D2"/></x:row><x:row r="3"/>'
            '</x:sheetData></x:worksheet>')
@@ -494,7 +543,7 @@ def test_pack_from_the_bill_workbook_equals_the_typed_request(tmp_path, capsys):
     job = _bill_job(tmp_path)
     before = {p.name: p.read_bytes() for p in job.iterdir()}
     out = tmp_path / "pack"
-    assert pack.main([str(job), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(out)]) == 0
+    assert pack.main([str(job), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(out)]) == 3  # ADR 0020
     text = capsys.readouterr().out
     assert "DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced" in text
     assert "priced-bill.xlsx is a copy of their bill.xlsx: 5 rates written" in text
@@ -512,7 +561,8 @@ def test_pack_from_the_bill_workbook_equals_the_typed_request(tmp_path, capsys):
     typed.mkdir()
     (typed / "request.json").write_text(dumps(req))
     (typed / "mapping.json").write_bytes((job / "mapping.json").read_bytes())
-    assert pack.main([str(typed), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(tmp_path / "p2")]) == 0
+    assert pack.main([str(typed), "--rates", str(RATES), "--prelims", str(PRELIMS),
+                      "-o", str(tmp_path / "p2")]) == 3                             # 1 not priced (ADR 0020)
     assert load_json(tmp_path / "p2" / "estimate.json")["totals"] == est["totals"]
     assert "Priced bill" in read_workbook(tmp_path / "p2" / "priced-bill.xlsx")     # old path: our own layout
 

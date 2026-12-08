@@ -94,11 +94,27 @@ def _words_number(words: list[str]) -> tuple[int | None, int]:
 
 
 def tokens(text: str) -> list[str]:
-    """The words and numbers of text, in the form read_qty and the qty check compare: digits keep their commas and
-    decimal point (1,250 and 42.5 are one token), hyphens split words, a full stop ending a word is dropped."""
-    t = norm(text).replace("-", " ")
-    out = [w.rstrip(".") for w in re.findall(r"[0-9][0-9,]*(?:\.[0-9]+)?|[a-z²³.][a-z0-9²³.]*", t)]
-    return [w for w in out if w]
+    """The words and numbers of text, in the form read_qty and the qty check compare: a number keeps its decimal
+    point and its thousands commas (1,250 and 12,500.5 are one token; a comma not followed by three digits is
+    punctuation: "12, all" is 12, W2.19); a clause number stays one token (1.5.2, not 1.5); a letter code joined to a
+    number by a hyphen stays one word (A-10, not 10); other hyphens split words; x and × are words; a full stop ending
+    a word is dropped."""
+    return [w for w, _ in _spaced(text)]
+
+
+def _spaced(text: str) -> list[tuple[str, bool]]:
+    """tokens(text), each with whether only one space parts it from a number before it ("1 250": a thousands
+    group?)."""
+    t = re.sub(r"\b([a-z][a-z0-9]*)-(?=[0-9])", r"\1~", norm(text).replace("×", " x "))
+    t = t.replace("-", " ")
+    out, end = [], None
+    for m in re.finditer(r"[0-9]{1,3}(?:,[0-9]{3})+(?![0-9])(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)*"
+                         r"|[a-z²³.][a-z0-9²³.~]*", t):
+        w = m.group(0).rstrip(".")
+        if w:
+            out.append((w, bool(out) and out[-1][0][0].isdigit() and t[end:m.start()] == " "))
+            end = m.end()
+    return out
 
 
 def _number_at(toks: list[str], i: int) -> tuple[Decimal | None, int]:
@@ -198,23 +214,43 @@ def _number_word(tok: str) -> bool:
 def _check_qty(ref: str, e: dict, clause_text: str) -> list[str]:
     """A priced qty must be stated in its clause: qty_text is in the clause as whole words, word for word; the
     number it holds is a whole number of the clause (not part of a bigger one: "12" in "120", "twenty" in "one
-    hundred and twenty") and reads as qty; the unit the clause names right after that number (whether or not
-    qty_text copies it) is the item's unit; a number with no unit after it does not follow a label word (LABELS:
-    Level 2, Room 4)."""
-    want, clause = tokens(e["qty_text"]), tokens(clause_text)
+    hundred and twenty", "250" in "1 250") and reads as qty; it is not one side of a product or a size ("2 x 30 m2",
+    "30 x 600"); the unit the clause names right after that number (whether or not qty_text copies it) is the item's
+    unit; a number with no unit after it does not follow a label word (LABELS: Level 2, Room 4). When qty_text is in
+    the clause more than once, one place passing every rule is enough ("3" in "Room 3: supply 3 chairs", W2.19)."""
+    want, spaced = tokens(e["qty_text"]), _spaced(clause_text)
+    clause = [w for w, _ in spaced]
     starts = _find(want, clause) if want else []
     if not starts:
         return [f"{ref}: qty_text {e['qty_text']!r} is not in clause {e['clause']} word for word"]
     k = next((i for i in range(len(want)) if _number_at(want, i)[0] is not None), None)
     if k is None:
         return [f"{ref}: qty_text {e['qty_text']!r} holds no number"]
+    first = None
+    for st in starts:
+        out = _qty_at(ref, e, clause, st + k, spaced[st + k][1])
+        if not out:
+            return []
+        first = first if first is not None else out
+    return first
+
+
+def _qty_at(ref: str, e: dict, clause: list[str], p: int, one_space: bool = False) -> list[str]:
+    """The qty rules (_check_qty) for the number at clause[p]; one_space: only a space parts it from the number
+    before it."""
     out = []
-    p = starts[0] + k                      # the number's place in the clause
     before = clause[p - 1] if p > 0 else ""
     if _number_word(clause[p]) and (_number_word(before) or (before == "and" and p > 1
                                                              and _number_word(clause[p - 2]))):
         out.append(f"{ref}: qty_text {e['qty_text']!r} is part of a bigger number in clause {e['clause']}")
+    if one_space and re.fullmatch(r"[0-9]{3}", clause[p]) and re.fullmatch(r"[0-9]{1,3}", before):
+        out.append(f"{ref}: qty_text {e['qty_text']!r} may be part of a bigger number ({before} {clause[p]}) in "
+                   f"clause {e['clause']}")
     value, used = _number_at(clause, p)
+    after = clause[p + used] if p + used < len(clause) else ""
+    if before == "x" or after == "x":
+        out.append(f"{ref}: qty_text {e['qty_text']!r} is one side of a product or a size (x) in clause "
+                   f"{e['clause']}: mark it to measure, or give the total and say how in why")
     unit = _unit_at(clause, p + used)
     if before in LABELS and unit is None:
         out.append(f"{ref}: qty_text {e['qty_text']!r}: {before} {clause[p]} names a place or a document, not a qty")

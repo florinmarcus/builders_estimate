@@ -7,7 +7,7 @@ planning-harvest, adapted: no test database, no cards.
 ```mermaid
 flowchart LR
     w["tools/where.py topic:<br/>doc, sections, code, tests, ADRs"] --> d["1 diagram, doc"] --> c["2 code, 3 tests"]
-    c --> m{"git commit:<br/>message starts<br/>with the item ID?"}
+    c --> m{"git commit:<br/>message readable and<br/>starts with the item ID?"}
     m -- no --> x1["blocked"]
     m -- yes --> th{"git push: threads files<br/>changed? they pass the schema"}
     th -- no --> x2["blocked, the schema error"]
@@ -29,13 +29,25 @@ flowchart LR
   anywhere in the command (`tools/gates.py:git_calls`): after `;`, `&&`, `||`, `|`, `&` or a newline; inside
   `{ }`, `( )`, `$( )` and backticks; in `bash -c '...'`, `sh -c` and `eval`; after `VAR=value` and wrappers
   (`command`, `env`, `sudo`, `timeout`...); as a path (`/usr/bin/git`); and after git's own options
-  (`git --no-pager -C dir push`). A here-document body is text, not commands, unless it is fed to a shell. A
-  command it cannot read (unbalanced quotes) counts as a push or commit if it names git and the word (fails
-  closed). Not caught: a git alias for push, or a script file that pushes (P63).
+  (`git --no-pager -C dir push`). Backslash-newline is joined first, as bash does (`git \` then `push` on the next
+  line). A here-document body is text, not commands, unless its line names a shell or a program that may run it
+  (`cat <<EOF | bash`, `sudo bash <<EOF`: `SHELLS`, `RUNS_TEXT`); a `<<EOF` in quotes or a comment is not a
+  here-document (`tools/gates.py:_prepare`, W2.19). A command it cannot read (unbalanced quotes) counts as a push or
+  commit if it names git and the word (fails closed). A backstop (`tools/gates.py:_backstop`) also counts one when a
+  word naming git (`git`, `/usr/bin/git`, `g=git`) and the word `push` or `commit` are both left after taking out
+  the git calls the reader understood (`git log --grep push` is understood; `git -c alias.p=push p` is not). A
+  phrase in quotes with a space in it is text (`grep "git push"`). False alarms (`echo git push`) only run the
+  checks. Not caught: a script file that pushes, a quoted command run by another program (P63).
 - **Commit message**: the first line starts with an item ID: `W1.2: ...`, `P7: ...`, `ADR 0003: ...`, a letter
   allowed (`W1.2b: ...`), several joined by commas (`P7, W1.1: ...`). Or `Merge ...`, `Revert ...`,
-  `Work plan: ...`. A message given as `-m "$(cat <<'EOF' ... EOF)"` is read from the here-document body. A
-  message the hook cannot read (`-F`, an editor) is let through; the git `commit-msg` hook (below) checks it there.
+  `Work plan: ...`. Every commit in the command is checked (`tools/gates.py:commit_problem`). The message is read
+  from `-m` (several `-m` are paragraphs, an empty one is skipped, as git does), a here-document
+  (`-m "$(cat <<'EOF' ... EOF)"`, or `git commit -F - <<'EOF' ... EOF` on stdin; its quotes need not balance), a file
+  (`-F file`, `--file=file`, from the call's working folder or `git -C dir`) or another commit (`-C`, `-c`,
+  `--reuse-message`: read with `git log -1`). A commit with no message to read is **blocked** with a plain reason
+  (W2.19; before, it was let through): an editor, a template (`-t`), stdin that is not a here-document, a file the
+  gate cannot read, `--fixup`/`--squash`, a git alias for commit. `--amend --no-edit` and `--no-edit` pass (the
+  message is already there). The git `commit-msg` hook (below) checks the final message as well, where installed.
 - **Push, in order**: (1) a clean tree (`git status --porcelain -z`, so odd file names are exact): no uncommitted
   change to a tracked file, no untracked file the checks read (`src/`, `tests/`, `tools/`, `trial/`,
   `architecture/`, `decisions/`, `requirements/`, `evals/`, root `.py` and `.toml`); the checks run on the tree,
@@ -46,7 +58,8 @@ flowchart LR
   `tools/render_diagrams.py --check`, `tools/index.py --check`, within 600 s in all. They run under
   `uv run --frozen python` when the clone has `.venv` (from `uv sync`), else under this Python. The first failure
   blocks the push with its last lines. A timeout or an error in the gate also blocks (fails closed); other commands
-  are never blocked by a gate error. The hook checks the tree before the command runs: rebuild the index and commit
+  are never blocked by a gate error. If the error handling itself breaks (a command that is not text), the hook
+  exits 2, never 1: Claude Code lets a call through on any exit but 2 (W2.19). The hook checks the tree before the command runs: rebuild the index and commit
   in one call, push in the next.
 - **Index check** (`tools/index.py --check`): every code file (`.py`, `.sh`, `.js`) has its own row in the
   [flow map](../flows.md); a folder row (ending in `/`) is allowed only for `tests/` (a test file is tied to its
@@ -71,7 +84,8 @@ flowchart LR
   index checks, `tools/gates.py drift` (a warning when a code file changed while no architecture doc naming it
   changed; never a failure), and shellcheck on `trial/*.sh`.
 - **Other clones** (Florin's PC): `python3 tools/gates.py install` writes git `commit-msg` and `pre-push` hooks
-  that call the same checks.
+  that call the same checks. They are local to a clone (`.git/hooks`, never committed); the cloud clone got them in
+  W2.19. With both the Claude Code hook and the git `pre-push` hook, a push runs the checks twice.
 - **Emergency bypass** (manager only): `BE_GATES_SKIP=1 git push ...` (or `git commit`), or the variable in the
   environment. Say so in the report with the reason. CI still runs.
 
@@ -106,7 +120,8 @@ so the items survive. `autoCompactWindow` is 200,000 tokens. No role or no file:
 
 ## Where in the code
 
-- Gates: `tools/gates.py:hook`, `tools/gates.py:git_calls`, `tools/gates.py:strip_heredocs`,
+- Gates: `tools/gates.py:hook`, `tools/gates.py:git_calls`, `tools/gates.py:_prepare`, `tools/gates.py:_backstop`,
+  `tools/gates.py:commit_problem`, `tools/gates.py:guarded_failure`,
   `tools/gates.py:is_push`, `tools/gates.py:push_range`, `tools/gates.py:message_ok`, `tools/gates.py:commit_message`,
   `tools/gates.py:run_checks`, `tools/gates.py:dirty`, `tools/gates.py:threads_check`,
   `tools/gates.py:flush_spool`, `tools/gates.py:drift`, `tools/gates.py:install`; tests `tests/test_gates.py`.

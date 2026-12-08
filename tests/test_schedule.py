@@ -259,6 +259,29 @@ def test_qty_text_stated_in_the_clause_passes(clause, qty_text, qty, unit):
     assert sc._check_qty("1", {"clause": "1", "qty_text": qty_text, "qty": qty, "unit": unit}, clause) == []
 
 
+@pytest.mark.parametrize("clause, qty_text, qty, unit", [
+    ("Doors: 12, all FD30.", "12", 12, "nr"),                    # a comma after a number is punctuation
+    ("Ceiling, about 1,250, measured on site.", "1,250", 1250, "m2"),
+    ("Room 3: supply 3 chairs.", "3", 3, "nr"),                  # the second 3 passes every rule
+    ("Drawing ref A-10 shows 10 m2 of lining.", "10 m2", 10, "m2"),
+    ("1.5.2 Supply 30 m2 of lining.", "30 m2", 30, "m2"),
+])
+def test_w219_qty_regressions_pass(clause, qty_text, qty, unit):
+    """W2.19: "12," was one token, so "12" in "Doors: 12, all FD30" was refused; only the first "3" was checked."""
+    assert sc._check_qty("1", {"clause": "1", "qty_text": qty_text, "qty": qty, "unit": unit}, clause) == []
+
+
+@pytest.mark.parametrize("clause, qty_text, qty, unit", [
+    ("1.5.2 Supply 30 m2 of lining.", "1.5", "1.5", "m2"),         # a clause number, not a qty
+    ("Lining to 2 x 30 m2 rooms.", "2", 2, "m2"),                   # one side of a product
+    ("Lining to 2 x 30 m2 rooms.", "30 m2", 30, "m2"),
+    ("Lining, see A-10.", "10", 10, "m2"),                          # a drawing ref
+    ("Partition, 1 250 m2.", "250 m2", 250, "m2"),                  # a thousands group
+])
+def test_w219_wrong_qty_is_refused(clause, qty_text, qty, unit):
+    assert sc._check_qty("1", {"clause": "1", "qty_text": qty_text, "qty": qty, "unit": unit}, clause)
+
+
 @pytest.mark.parametrize("clause, qty_text", [
     ("Fix one hundred and twenty square metres.", "twenty square metres"),
     ("Fix one hundred and twelve square metres.", "one hundred"),

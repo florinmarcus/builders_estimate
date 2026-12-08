@@ -39,7 +39,7 @@ def test_commit_message_is_read_from_the_command():
     assert gates.commit_message('git commit -qm "W1.2: x\n\nbody"') == "W1.2: x\n\nbody"
     assert gates.commit_message("cd a && git add -A && git commit -m 'W1.2: y' && git push") == "W1.2: y"
     assert gates.commit_message("git commit --message='W1.2: z'") == "W1.2: z"
-    assert gates.commit_message("git commit -F msg.txt") is None                    # not readable: allowed
+    assert gates.commit_message("git commit -F no-such-file.txt") is None           # not readable: blocked
 
 
 def test_hook_blocks_a_bad_commit_and_allows_others():
@@ -241,6 +241,7 @@ def test_a_push_is_found_anywhere_in_the_command(command):
 @pytest.mark.parametrize("command", [
     f'grep -n "git {P}" AGENTS.md', f"echo 'git {P}'", f"git log --grep {P}", "git status", f"ls {P}",
     f"cat > notes.md <<'EOF'\ngit {P} origin x\nEOF", f'git {C} -m "W2.16: fix git {P} detection"',
+    f"git stash {P} -m x", f"git status && grep {P} x", f"python3 - <<'EOF'\nprint('git {P}')\nEOF",
     f"""git {C} -m "$(cat <<'EOF'\nW2.16: x\n\ngit {P} is found anywhere\nEOF\n)""" + '"',
 ])
 def test_text_that_only_names_a_push_is_not_a_push(command):
@@ -268,6 +269,66 @@ def test_commit_message_from_a_heredoc():
     bad = f"""git add -A && git {C} -m "$(cat <<'EOF'\ntidy up\nEOF\n)" && git status"""
     assert gates.commit_message(bad) == "tidy up" and gates.hook(call(bad))[0] == 2
     assert gates.commit_message(f'git {C} -m "$(cat <<EOF\nW1.2: plain\nEOF\n)"') == "W1.2: plain"
+
+
+@pytest.mark.parametrize("command", [
+    f"git \\\n{P} origin HEAD", f"git -C /x \\\n {P}",                     # backslash-newline, joined as bash does
+    f'echo "<<EOF"\ngit {P}\nEOF', f"# <<EOF\ngit {P}\nEOF",              # a here-document marker in quotes, a comment
+    f"cat <<EOF | bash\ngit {P}\nEOF", f"sudo bash <<EOF\ngit {P}\nEOF",   # a body fed to a shell
+    f"git -c alias.p={P} p", f"g=git; $g {P}",                           # the backstop: git and the word left over
+])
+def test_w219_gate_holes_are_closed(command):
+    """W2.19: a second read-only review found these pushes slipped past the hook."""
+    assert gates.is_push(command), command
+
+
+@pytest.mark.parametrize("command", [f'git {C} \\\n  -m "bad message"', f'git {C} -m "" -m "bad message"',
+                                     f"git {C}", f"git {C} --amend", f"git {C} -t tmpl", f"git {C} --fixup HEAD",
+                                     f"git {C} --file=no-such-file", f"echo x | git {C} -F -",
+                                     f"git -c alias.ci={C} ci -m bad", f'git {C} -m "W1.2: a" && git {C} -m bad'])
+def test_w219_commits_the_gate_cannot_check_are_blocked(command):
+    """W2.19: an empty -m hid the next one; -F, -C, an editor, a template or an alias were let through unread."""
+    code, _, err = gates.hook(call(command))
+    assert code == 2 and err.startswith("BLOCKED"), command
+
+
+def test_w219_commit_messages_from_a_file_stdin_or_a_commit(tmp_path):
+    (tmp_path / "msg.txt").write_text("W2.19: from a file\n")
+    (tmp_path / "bad.txt").write_text("tidy up\n")
+    assert gates.hook(json.dumps({"tool_name": "Bash", "cwd": str(tmp_path),
+                                  "tool_input": {"command": f"git {C} -F msg.txt"}}))[0] == 0
+    assert gates.hook(json.dumps({"tool_name": "Bash", "cwd": str(tmp_path),
+                                  "tool_input": {"command": f"git {C} --file bad.txt"}}))[0] == 2
+    assert gates.hook(json.dumps({"tool_name": "Bash", "tool_input": {"command": f"git -C {tmp_path} {C} -qF msg.txt"}}
+                                 ))[0] == 0
+    stdin = f"git {C} -q -F - <<'EOF'\nW2.19: gate fixes, git {P} holes\n\nA \"quote and a 5\" screen.\nEOF"
+    assert gates.commit_message(stdin) == 'W2.19: gate fixes, git {P} holes\n\nA "quote and a 5" screen.'.format(P=P)
+    assert not gates.is_push(stdin) and gates.hook(call(stdin))[0] == 0
+    assert gates.hook(call(f"git {C} -q -F - <<'EOF'\ntidy up\nEOF"))[0] == 2
+    assert gates.hook(call(f"git {C} -C HEAD"), runner=Runner())[0] == 0             # Runner's log: "W2.1: gates"
+    assert gates.hook(call(f"git {C} --amend --no-edit"))[0] == 0                   # the message is already there
+    assert gates.hook(call(f'git {C} -m "" -m "W2.19: second paragraph is the subject"'))[0] == 0
+
+
+def test_w219_a_heredoc_message_with_an_odd_quote_passes():
+    cmd = f"""git {C} -m "$(cat <<'EOF'\nW1.2: fix 5" screen\n\nbody\nEOF\n)" """
+    assert gates.commit_message(cmd) == 'W1.2: fix 5" screen\n\nbody'
+    assert gates.hook(call(cmd))[0] == 0
+
+
+def test_w219_the_hook_blocks_when_it_breaks(monkeypatch, capsys):
+    """W2.19: a command that is a list made the hook and its guard raise: exit 1, which Claude Code lets through."""
+    env = {"PATH": "/usr/bin:/bin"}
+    stdin = json.dumps({"tool_name": "Bash", "tool_input": {"command": ["git", P, "origin", "x"]}})
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "gates.py"), "hook"], input=stdin,
+                       capture_output=True, text=True, env=env)
+    assert r.returncode == 2
+    def boom(*a):
+        raise RuntimeError("guard broke")
+    monkeypatch.setattr(gates, "hook", boom)
+    monkeypatch.setattr(gates, "guarded_failure", boom)
+    monkeypatch.setattr(sys, "stdin", __import__("io").StringIO(call("ls")))
+    assert gates.main(["hook"]) == 2
 
 
 def test_normal_commit_and_push_pass_the_hook_end_to_end(tmp_path):

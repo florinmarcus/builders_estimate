@@ -81,7 +81,7 @@ def _assert_pack(out, bill_copy=False):
 def test_case_b_pack_equals_the_bill_command(tmp_path, capsys):
     job = job_b(tmp_path)
     before = _hashes(job)
-    assert _run(job, tmp_path / "out", PRELIMS1) == 0
+    assert _run(job, tmp_path / "out", PRELIMS1) == 3  # ADR 0020: items not priced
     printed = capsys.readouterr().out
     _assert_pack(tmp_path / "out", bill_copy=True)
     assert _hashes(job) == before                                                # inputs never written
@@ -98,7 +98,7 @@ def test_case_b_pack_equals_the_bill_command(tmp_path, capsys):
 
 def test_case_c_pack_equals_the_schedule_command(tmp_path, capsys):
     job = job_c(tmp_path)
-    assert _run(job, tmp_path / "out", PRELIMS3) == 0
+    assert _run(job, tmp_path / "out", PRELIMS3) == 3  # ADR 0020: items not priced
     printed = capsys.readouterr().out
     _assert_pack(tmp_path / "out")
     assert schedule.main([str(job / "schedule.json"), "--scope", str(job / "scope.json"), "--rates", str(RATES),
@@ -112,7 +112,7 @@ def test_case_c_pack_equals_the_schedule_command(tmp_path, capsys):
 
 def test_case_c_with_a_takeoff_equals_the_takeoff_fill_command(tmp_path, capsys):
     job = job_c(tmp_path, with_takeoff=True)
-    assert _run(job, tmp_path / "out", PRELIMS3) == 0
+    assert _run(job, tmp_path / "out", PRELIMS3) == 3  # ADR 0020: items not priced
     printed = capsys.readouterr().out
     _assert_pack(tmp_path / "out")
     assert takeoff.main(["fill", str(job / "review.v1.json"), "--schedule", str(job / "schedule.json"), "--scope",
@@ -125,7 +125,7 @@ def test_case_c_with_a_takeoff_equals_the_takeoff_fill_command(tmp_path, capsys)
 @pytest.mark.parametrize("xlsx", [False, True])
 def test_case_a_pack_equals_the_takeoff_price_command(tmp_path, capsys, xlsx):
     job = job_a(tmp_path, xlsx)
-    assert _run(job, tmp_path / "out") == 0
+    assert _run(job, tmp_path / "out") == 3  # ADR 0020: items not priced
     printed = capsys.readouterr().out
     _assert_pack(tmp_path / "out")
     tk = job / ("review.xlsx" if xlsx else "review.v2.json")
@@ -210,11 +210,11 @@ def test_out_folder_rules(tmp_path, capsys):
     assert pack.main([str(job), "--rates", str(rates_in_out / "estimate.json"), "-o", str(rates_in_out)]) == 2
     assert "would overwrite an input" in capsys.readouterr().err
     out = job / "pack"                                                           # a sub-folder of the job is fine
-    assert _run(job, out, PRELIMS1) == 0
+    assert _run(job, out, PRELIMS1) == 3  # ADR 0020: items not priced
     first = _hashes(out)
     assert _run(job, out, PRELIMS1) == 2                                         # an earlier pack is kept
     assert "--replace" in capsys.readouterr().err
-    assert _run(job, out, PRELIMS1, "--replace") == 0
+    assert _run(job, out, PRELIMS1, "--replace") == 3  # ADR 0020: items not priced
     assert _hashes(out) == first                                                 # same inputs, same bytes
 
 
@@ -228,3 +228,13 @@ def test_questions_text_groups_main_contractor_first():
     assert text.index("For the main contractor") < text.index("For the estimator")
     assert text.index("2: to measure") < text.index("1: provisional")
     assert pack.questions_text({**est, "questions": []}).count("- none") == 1
+
+
+def test_exit_code_3_when_anything_is_not_priced():
+    """ADR 0020 (W2.19): the pack exited 0 with items not priced; the engine exits 3. Now both do."""
+    est = {"lines": [{"ref": "1"}, {"ref": "2"}], "assumptions": [], "questions": []}
+    assert pack.exit_code(est) == 0
+    assert pack.exit_code(est, {"priced": 2}) == 0
+    assert pack.exit_code(est, {"priced": 1}) == 3                     # a rate of ours not written in their copy
+    est["assumptions"] = [{"kind": "not priced", "item": "3", "text": "x"}]
+    assert pack.exit_code(est) == 3

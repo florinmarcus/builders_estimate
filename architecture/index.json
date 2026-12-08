@@ -75,6 +75,10 @@
   "decisions/0019-case-b-bill-workbook-layout-file-and-cell-edits.md": {
    "status": "Proposed (decided by Claude in W2.17, 8 Dec 2026); waiting for Florin's review",
    "title": "0019: Case B bill workbook: Claude writes a layout file; plain code reads the items and writes our rates into a copy of their workbook, cell by cell"
+  },
+  "decisions/0020-command-exit-codes.md": {
+   "status": "Proposed (decided by Claude in W2.19, 8 Dec 2026); waiting for Florin's review",
+   "title": "0020: Command exit codes"
   }
  },
  "docs": {
@@ -267,27 +271,27 @@
     },
     {
      "level": 2,
-     "line": 94,
+     "line": 97,
      "text": "Writing into a copy (`write_rates`)"
     },
     {
      "level": 2,
-     "line": 120,
+     "line": 123,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 131,
+     "line": 134,
      "text": "Tests (made-up workbooks only)"
     },
     {
      "level": 2,
-     "line": 142,
+     "line": 145,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 157,
+     "line": 163,
      "text": "Open points"
     }
    ],
@@ -305,6 +309,10 @@
     [
      "src/builders_estimate/takeoff.py",
      "read_workbook"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "_qty"
     ],
     [
      "src/builders_estimate/bill_xlsx.py",
@@ -381,6 +389,18 @@
     [
      "tests/test_bill_xlsx.py",
      "test_pack_from_the_bill_workbook_equals_the_typed_request"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_their_total_value_or_text_is_never_written_over"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_a_formula_rate_refuses_the_whole_row"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_qty_commas_only_between_groups_of_three"
     ]
    ],
    "title": "Case B: the main contractor's bill workbook, in and out"
@@ -657,27 +677,27 @@
     },
     {
      "level": 2,
-     "line": 129,
+     "line": 130,
      "text": "How an estimator uses it"
     },
     {
      "level": 2,
-     "line": 161,
+     "line": 162,
      "text": "Command"
     },
     {
      "level": 2,
-     "line": 167,
+     "line": 168,
      "text": "Tests (mock and made up)"
     },
     {
      "level": 2,
-     "line": 184,
+     "line": 185,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 198,
+     "line": 199,
      "text": "Open points"
     }
    ],
@@ -802,7 +822,8 @@
    "adrs": [
     "0008",
     "0009",
-    "0011"
+    "0011",
+    "0020"
    ],
    "headings": [
     {
@@ -822,37 +843,37 @@
     },
     {
      "level": 2,
-     "line": 59,
+     "line": 61,
      "text": "Rounding"
     },
     {
      "level": 2,
-     "line": 66,
+     "line": 68,
      "text": "Trace"
     },
     {
      "level": 2,
-     "line": 73,
+     "line": 75,
      "text": "xlsx and quote"
     },
     {
      "level": 2,
-     "line": 97,
+     "line": 99,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 110,
+     "line": 112,
      "text": "Results on the mock jobs (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 128,
+     "line": 130,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 144,
+     "line": 146,
      "text": "Open points"
     }
    ],
@@ -1374,22 +1395,22 @@
     },
     {
      "level": 2,
-     "line": 78,
+     "line": 92,
      "text": "Advisory doc check"
     },
     {
      "level": 2,
-     "line": 88,
+     "line": 102,
      "text": "Session threads and compaction"
     },
     {
      "level": 2,
-     "line": 96,
+     "line": 110,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 107,
+     "line": 121,
      "text": "Where in the code"
     }
    ],
@@ -1418,6 +1439,18 @@
     ],
     [
      "tools/gates.py",
+     "_prepare"
+    ],
+    [
+     "tools/gates.py",
+     "_backstop"
+    ],
+    [
+     "tools/gates.py",
+     "commit_problem"
+    ],
+    [
+     "tools/gates.py",
      "push_range"
     ],
     [
@@ -1430,7 +1463,19 @@
     ],
     [
      "tools/gates.py",
-     "strip_heredocs"
+     "_prepare"
+    ],
+    [
+     "tools/gates.py",
+     "_backstop"
+    ],
+    [
+     "tools/gates.py",
+     "commit_problem"
+    ],
+    [
+     "tools/gates.py",
+     "guarded_failure"
     ],
     [
      "tools/gates.py",
@@ -1788,22 +1833,22 @@
     },
     {
      "level": 2,
-     "line": 93,
+     "line": 99,
      "text": "Blind test"
     },
     {
      "level": 2,
-     "line": 162,
+     "line": 168,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 174,
+     "line": 180,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 186,
+     "line": 192,
      "text": "Open points"
     }
    ],
@@ -1823,6 +1868,10 @@
     [
      "src/builders_estimate/schedule.py",
      "_check_qty"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "_qty_at"
     ],
     [
      "src/builders_estimate/schedule.py",
@@ -2982,6 +3031,41 @@
    "refs": [],
    "title": "0019: Case B bill workbook: Claude writes a layout file; plain code reads the items and writes our rates into a copy of their workbook, cell by cell"
   },
+  "decisions/0020-command-exit-codes.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0020: Command exit codes"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 16,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 34,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 41,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [
+    "tools/render_diagrams.py"
+   ],
+   "refs": [],
+   "title": "0020: Command exit codes"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -2992,7 +3076,7 @@
     },
     {
      "level": 2,
-     "line": 29,
+     "line": 30,
      "text": "For Florin's review"
     }
    ],
@@ -3903,14 +3987,15 @@
     },
     {
      "level": 2,
-     "line": 114,
+     "line": 115,
      "text": "Per item"
     }
    ],
    "modules": [
     "src/builders_estimate/engine.py",
     "src/builders_estimate/erpnext_read.py",
-    "src/builders_estimate/takeoff.py"
+    "src/builders_estimate/takeoff.py",
+    "tools/gates.py"
    ],
    "refs": [],
    "title": "Status"
@@ -4679,7 +4764,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "ce3abfb7826e0268",
+ "fingerprint": "69a7dbf187df2167",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -4869,168 +4954,175 @@
    "defs": [
     {
      "doc": "The bill workbook or its layout has a problem; the message lists every one.",
-     "end": 58,
+     "end": 59,
      "kind": "class",
-     "line": 57,
+     "line": 58,
      "name": "BillXlsxError"
     },
     {
      "doc": "layout.json as a dict (numbers as Decimal). Raises BillXlsxError when it cannot be read.",
-     "end": 71,
+     "end": 72,
      "kind": "def",
-     "line": 63,
+     "line": 64,
      "name": "read_layout"
     },
     {
      "doc": "1-based column number: A -> 1, AA -> 27.",
-     "end": 79,
+     "end": 80,
      "kind": "def",
-     "line": 74,
+     "line": 75,
      "name": "col_number"
     },
     {
      "doc": "",
-     "end": 85,
+     "end": 86,
      "kind": "def",
-     "line": 82,
+     "line": 83,
      "name": "_cell"
     },
     {
      "doc": "",
-     "end": 93,
+     "end": 94,
      "kind": "def",
-     "line": 88,
+     "line": 89,
      "name": "_text"
     },
     {
      "doc": "All checks for one layout.json: shape, dates, unit words, columns. With the workbook (as read by",
-     "end": 130,
+     "end": 131,
      "kind": "def",
-     "line": 96,
+     "line": 97,
      "name": "check_layout"
     },
     {
      "doc": "",
-     "end": 137,
+     "end": 138,
      "kind": "def",
-     "line": 135,
+     "line": 136,
      "name": "_unit_word"
     },
     {
      "doc": "Our unit for a bill's unit word, or None when not known. extra: the layout's own words (checked firs",
-     "end": 144,
+     "end": 145,
      "kind": "def",
-     "line": 140,
+     "line": 141,
      "name": "unit_of"
     },
     {
-     "doc": "(qty, problem). Numbers as given; text such as '12.5' or '1,250' read as a number; empty is None.",
-     "end": 159,
+     "doc": "(qty, problem). Numbers as given, rounded to QTY_DP decimal places when they have more (a float stor",
+     "end": 165,
      "kind": "def",
-     "line": 147,
+     "line": 148,
      "name": "_qty"
     },
     {
      "doc": "",
-     "end": 165,
+     "end": 171,
      "kind": "def",
-     "line": 162,
+     "line": 168,
      "name": "_nonzero"
     },
     {
      "doc": "",
-     "end": 169,
+     "end": 175,
      "kind": "def",
-     "line": 168,
+     "line": 174,
      "name": "digest_of"
     },
     {
      "doc": "The bill items of a main contractor's workbook, by its layout. Returns {items (request.v1 items, bil",
-     "end": 247,
+     "end": 253,
      "kind": "def",
-     "line": 172,
+     "line": 178,
      "name": "read_bill"
     },
     {
      "doc": "A request.v1 (case B, not yet mapped) from a clean read_bill result and its layout's job details.",
-     "end": 261,
+     "end": 267,
      "kind": "def",
-     "line": 250,
+     "line": 256,
      "name": "to_request"
     },
     {
      "doc": "(request, places) from the workbook and its layout. Raises BillXlsxError listing every problem.",
-     "end": 269,
+     "end": 275,
      "kind": "def",
-     "line": 264,
+     "line": 270,
      "name": "load_bill"
     },
     {
      "doc": "Sheet name -> its part in the zip (xl/worksheets/sheetN.xml), from workbook.xml and its rels.",
-     "end": 282,
+     "end": 288,
      "kind": "def",
-     "line": 274,
+     "line": 280,
      "name": "sheet_parts"
     },
     {
      "doc": "",
-     "end": 287,
+     "end": 293,
      "kind": "def",
-     "line": 285,
+     "line": 291,
      "name": "_prefix"
     },
     {
      "doc": "",
-     "end": 296,
+     "end": 302,
      "kind": "def",
-     "line": 290,
+     "line": 296,
      "name": "_new_cell"
     },
     {
      "doc": "Set cells in one worksheet's XML text, changing nothing else. cells: ref -> (kind, value), kind one ",
-     "end": 334,
+     "end": 340,
      "kind": "def",
-     "line": 299,
+     "line": 305,
      "name": "edit_sheet"
     },
     {
      "doc": "workbook.xml with calcPr fullCalcOnLoad=\"1\": Excel recalculates every formula when it opens the copy",
-     "end": 346,
+     "end": 352,
      "kind": "def",
-     "line": 337,
+     "line": 343,
      "name": "_full_calc"
     },
     {
-     "doc": "The cells to write (sheet name -> ref -> (kind, value)) and a report. Raises BillXlsxError when the ",
-     "end": 397,
+     "doc": "The refs of a worksheet's cells that hold a formula (<f>, a shared formula child included).",
+     "end": 357,
      "kind": "def",
-     "line": 349,
+     "line": 355,
+     "name": "_formula_refs"
+    },
+    {
+     "doc": "The cells to write (sheet name -> ref -> (kind, value)) and a report. A priced item gets our rate an",
+     "end": 423,
+     "kind": "def",
+     "line": 360,
      "name": "plan_rates"
     },
     {
      "doc": "Write our rates and totals into a copy of the main contractor's workbook. Only the rate and total ce",
-     "end": 443,
+     "end": 469,
      "kind": "def",
-     "line": 400,
+     "line": 426,
      "name": "write_rates"
     },
     {
      "doc": "The workbook as text for Claude to read: its sha256, each sheet's merged ranges and first rows, one ",
-     "end": 466,
+     "end": 492,
      "kind": "def",
-     "line": 448,
+     "line": 474,
      "name": "dump"
     },
     {
      "doc": "",
-     "end": 521,
+     "end": 547,
      "kind": "def",
-     "line": 469,
+     "line": 495,
      "name": "main"
     }
    ],
    "doc": "Case B bill workbook in and out (W2.17, ADR 0019): read a main contractor's bill .xlsx into request ",
-   "lines": 525
+   "lines": 551
   },
   "src/builders_estimate/engine.py": {
    "defs": [
@@ -5438,91 +5530,98 @@
    "defs": [
     {
      "doc": "The job folder or the command is wrong (exit 2), or an input has a problem (exit 1).",
-     "end": 50,
+     "end": 52,
      "kind": "class",
-     "line": 45,
+     "line": 47,
      "name": "PackError"
     },
     {
      "doc": "",
-     "end": 50,
+     "end": 52,
      "kind": "def",
-     "line": 48,
+     "line": 50,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 54,
+     "end": 56,
      "kind": "def",
-     "line": 53,
+     "line": 55,
      "name": "_takeoff_files"
     },
     {
      "doc": "The case (A, B or C) and the input files it uses, from the files in the job folder; or the case name",
-     "end": 108,
+     "end": 110,
      "kind": "def",
-     "line": 57,
+     "line": 59,
      "name": "find_case"
     },
     {
      "doc": "Read the case's input files. Raises PackError (exit 1) when one cannot be read or does not pass its ",
-     "end": 140,
+     "end": 142,
      "kind": "def",
-     "line": 111,
+     "line": 113,
      "name": "load_job"
     },
     {
      "doc": "Price through the case's own code. Returns (estimate as written, the mapped request for the priced b",
-     "end": 163,
+     "end": 165,
      "kind": "def",
-     "line": 143,
+     "line": 145,
      "name": "price_job"
     },
     {
      "doc": "The out folder, made safe: not the job folder, not inside this repo's evals/ or src/, no output over",
-     "end": 186,
+     "end": 188,
      "kind": "def",
-     "line": 166,
+     "line": 168,
      "name": "check_out"
     },
     {
      "doc": "The question list: tender queries for the main contractor, then questions for the estimator; in each",
-     "end": 202,
+     "end": 204,
      "kind": "def",
-     "line": 189,
+     "line": 191,
      "name": "questions_text"
     },
     {
      "doc": "Write the pack files into out (made if needed). Returns the names written. Case B: bill_book (the bi",
-     "end": 229,
+     "end": 231,
      "kind": "def",
-     "line": 205,
+     "line": 207,
      "name": "write_pack"
     },
     {
      "doc": "priced (lines), not priced, to measure (still), excluded, questions.",
-     "end": 238,
+     "end": 240,
      "kind": "def",
-     "line": 232,
+     "line": 234,
      "name": "counts"
     },
     {
      "doc": "The short plain summary the command prints. bill: write_rates' report, when priced-bill.xlsx is a co",
-     "end": 258,
+     "end": 260,
      "kind": "def",
-     "line": 241,
+     "line": 243,
      "name": "summary"
     },
     {
      "doc": "",
-     "end": 291,
+     "end": 293,
      "kind": "def",
-     "line": 261,
+     "line": 263,
      "name": "main"
+    },
+    {
+     "doc": "0 when every item is priced (and, for a copy of their bill, every rate of ours is written in it); 3 ",
+     "end": 300,
+     "kind": "def",
+     "line": 296,
+     "name": "exit_code"
     }
    ],
    "doc": "Draft pack: one command takes a job folder and writes the estimator's draft pack (W2.15, ADR 0018). ",
-   "lines": 295
+   "lines": 304
   },
   "src/builders_estimate/run.py": {
    "defs": [
@@ -5680,120 +5779,134 @@
      "name": "_words_number"
     },
     {
-     "doc": "The words and numbers of text, in the form read_qty and the qty check compare: digits keep their com",
-     "end": 101,
+     "doc": "The words and numbers of text, in the form read_qty and the qty check compare: a number keeps its de",
+     "end": 102,
      "kind": "def",
      "line": 96,
      "name": "tokens"
     },
     {
-     "doc": "The number starting at toks[i] (digits or plain words) and how many tokens it uses. (None, 0) if non",
-     "end": 113,
+     "doc": "tokens(text), each with whether only one space parts it from a number before it (\"1 250\": a thousand",
+     "end": 117,
      "kind": "def",
-     "line": 104,
+     "line": 105,
+     "name": "_spaced"
+    },
+    {
+     "doc": "The number starting at toks[i] (digits or plain words) and how many tokens it uses. (None, 0) if non",
+     "end": 129,
+     "kind": "def",
+     "line": 120,
      "name": "_number_at"
     },
     {
      "doc": "The unit named by the words at toks[i:], if any.",
-     "end": 122,
+     "end": 138,
      "kind": "def",
-     "line": 116,
+     "line": 132,
      "name": "_unit_at"
     },
     {
      "doc": "The first number in text (digits like 1,250 or 42.5, or plain words like forty-two) and the unit rig",
-     "end": 133,
+     "end": 149,
      "kind": "def",
-     "line": 125,
+     "line": 141,
      "name": "read_qty"
     },
     {
      "doc": "The clause a scope ref belongs to: 3.2/a -> 3.2.",
-     "end": 140,
+     "end": 156,
      "kind": "def",
-     "line": 138,
+     "line": 154,
      "name": "clause_of"
     },
     {
      "doc": "All checks for one scope.json against its schedule and library. Empty list = fine.",
-     "end": 185,
+     "end": 201,
      "kind": "def",
-     "line": 143,
+     "line": 159,
      "name": "check_scope"
     },
     {
      "doc": "Every place needle starts in hay, as whole tokens.",
-     "end": 191,
+     "end": 207,
      "kind": "def",
-     "line": 188,
+     "line": 204,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 195,
+     "end": 211,
      "kind": "def",
-     "line": 194,
+     "line": 210,
      "name": "_number_word"
     },
     {
      "doc": "A priced qty must be stated in its clause: qty_text is in the clause as whole words, word for word; ",
-     "end": 228,
+     "end": 235,
      "kind": "def",
-     "line": 198,
+     "line": 214,
      "name": "_check_qty"
     },
     {
-     "doc": "A request.v1 (case C) from a checked scope file: every item except the excluded ones; priced items m",
-     "end": 256,
+     "doc": "The qty rules (_check_qty) for the number at clause[p]; one_space: only a space parts it from the nu",
+     "end": 264,
      "kind": "def",
-     "line": 233,
+     "line": 238,
+     "name": "_qty_at"
+    },
+    {
+     "doc": "A request.v1 (case C) from a checked scope file: every item except the excluded ones; priced items m",
+     "end": 292,
+     "kind": "def",
+     "line": 269,
      "name": "to_request"
     },
     {
      "doc": "Check the scope file, make the request, price with the engine, then put each item's own question (to",
-     "end": 289,
+     "end": 325,
      "kind": "def",
-     "line": 259,
+     "line": 295,
      "name": "price_with_scope"
     },
     {
      "doc": "Scope refs by status, in schedule order: what is priced, what waits to be measured, what is excluded",
-     "end": 297,
+     "end": 333,
      "kind": "def",
-     "line": 292,
+     "line": 328,
      "name": "summary"
     },
     {
      "doc": "A scope.v1 against the setter's answer key for one job (W2.13). Each key entry: item (ref), expect (",
-     "end": 331,
+     "end": 367,
      "kind": "def",
-     "line": 300,
+     "line": 336,
      "name": "compare_to_key"
     },
     {
      "doc": "",
-     "end": 314,
+     "end": 350,
      "kind": "def",
-     "line": 309,
+     "line": 345,
      "name": "fits"
     },
     {
      "doc": "(schedule, mock job or None) from a schedule.v1 file, or a mock.vN.json file with --job.",
-     "end": 344,
+     "end": 380,
      "kind": "def",
-     "line": 336,
+     "line": 372,
      "name": "load_schedule"
     },
     {
      "doc": "",
-     "end": 410,
+     "end": 446,
      "kind": "def",
-     "line": 347,
+     "line": 383,
      "name": "main"
     }
    ],
    "doc": "Direction 3, case C: check Claude's scope.json against the schedule of works, turn it into a request",
-   "lines": 414
+   "lines": 450
   },
   "src/builders_estimate/schema.py": {
    "defs": [
@@ -6367,245 +6480,273 @@
    "defs": [
     {
      "doc": "(ok, why not): the first line starts with an item ID, or is a merge, a revert or a work-plan edit.",
-     "end": 74,
+     "end": 84,
      "kind": "def",
-     "line": 68,
+     "line": 78,
      "name": "message_ok"
     },
     {
      "doc": "The command could not be read (unbalanced quotes, too deep): callers fail closed.",
-     "end": 78,
+     "end": 88,
      "kind": "class",
-     "line": 77,
+     "line": 87,
      "name": "Unsure"
     },
     {
      "doc": "",
-     "end": 87,
+     "end": 97,
      "kind": "def",
-     "line": 81,
+     "line": 91,
      "name": "_tokens"
     },
     {
-     "doc": "The command without the bodies of its here-documents (text fed to a program, not run), except a body",
-     "end": 110,
+     "doc": "Where position `end` of the command is: \"\" (plain shell), \"'\" or '\"' (inside quotes), \"#\" (in a comm",
+     "end": 139,
      "kind": "def",
-     "line": 90,
-     "name": "strip_heredocs"
+     "line": 100,
+     "name": "_state"
+    },
+    {
+     "doc": "The command as the gate reads it, and the commit messages taken out of it. A message here-document,",
+     "end": 180,
+     "kind": "def",
+     "line": 142,
+     "name": "_prepare"
     },
     {
      "doc": "Command text a word runs as it is expanded: each $( ... ) (balanced) and each `...`.",
-     "end": 128,
+     "end": 198,
      "kind": "def",
-     "line": 113,
+     "line": 183,
      "name": "_inner"
     },
     {
-     "doc": "Every git subcommand the command can run, with the words after it: anywhere in a list (; && || | & n",
-     "end": 168,
+     "doc": "Every git subcommand the command can run: (subcommand, the words after it, the words from git up to ",
+     "end": 239,
      "kind": "def",
-     "line": 131,
+     "line": 201,
      "name": "git_calls"
     },
     {
-     "doc": "Does the command run git <one of subs>? When the command cannot be read, yes if git and the word bot",
-     "end": 177,
+     "doc": "Fail closed when the careful reader missed one: a word naming git (git, /usr/bin/git, g=git) and a w",
+     "end": 255,
      "kind": "def",
-     "line": 171,
+     "line": 242,
+     "name": "_backstop"
+    },
+    {
+     "doc": "Does the command run git <one of subs>? When the command cannot be read, yes if git and the word bot",
+     "end": 268,
+     "kind": "def",
+     "line": 258,
      "name": "_runs"
     },
     {
      "doc": "",
-     "end": 181,
+     "end": 272,
      "kind": "def",
-     "line": 180,
+     "line": 271,
      "name": "is_push"
     },
     {
      "doc": "",
-     "end": 185,
+     "end": 276,
      "kind": "def",
-     "line": 184,
+     "line": 275,
      "name": "is_commit"
-    },
-    {
-     "doc": "",
-     "end": 189,
-     "kind": "def",
-     "line": 188,
-     "name": "moves_tree"
-    },
-    {
-     "doc": "An -m value; a $(cat <<'EOF' ... EOF) here-document gives its body.",
-     "end": 195,
-     "kind": "def",
-     "line": 192,
-     "name": "_message"
-    },
-    {
-     "doc": "The -m/--message text of a `git commit` command (a $(cat <<'EOF' ... EOF) here-document: its body), ",
-     "end": 228,
-     "kind": "def",
-     "line": 198,
-     "name": "commit_message"
-    },
-    {
-     "doc": "",
-     "end": 232,
-     "kind": "def",
-     "line": 231,
-     "name": "skipped"
-    },
-    {
-     "doc": "This Claude Code session (CLAUDE_CODE_SESSION_ID), else the machine's name; safe as a file name.",
-     "end": 238,
-     "kind": "def",
-     "line": 235,
-     "name": "session_id"
-    },
-    {
-     "doc": "BE_PROCESS_DIR if set (tests), else process/ in the repo.",
-     "end": 243,
-     "kind": "def",
-     "line": 241,
-     "name": "process_dir"
-    },
-    {
-     "doc": "Where a push attempt's line goes first: BE_PROCESS_LOG if set (tests), a temp file under pytest, els",
-     "end": 253,
-     "kind": "def",
-     "line": 246,
-     "name": "process_log"
-    },
-    {
-     "doc": "Before a commit: move the spooled lines into the tracked process/<session>.jsonl and stage it, so th",
-     "end": 273,
-     "kind": "def",
-     "line": 256,
-     "name": "flush_spool"
     },
     {
      "doc": "",
      "end": 280,
      "kind": "def",
-     "line": 276,
+     "line": 279,
+     "name": "moves_tree"
+    },
+    {
+     "doc": "The message options of one `git commit`: -m (each one), -F file, -C/-c rev, -t template, --fixup/--s",
+     "end": 316,
+     "kind": "def",
+     "line": 283,
+     "name": "_commit_opts"
+    },
+    {
+     "doc": "(message, why it cannot be read) for one `git commit`. Message None and why \"\" means there is nothin",
+     "end": 353,
+     "kind": "def",
+     "line": 319,
+     "name": "_message_of"
+    },
+    {
+     "doc": "Why this command's git commit(s) must be blocked, or \"\": each commit's message (-m, a message",
+     "end": 377,
+     "kind": "def",
+     "line": 356,
+     "name": "commit_problem"
+    },
+    {
+     "doc": "The message of the command's first git commit (-m, a message here-document, -F, -C), or None when th",
+     "end": 388,
+     "kind": "def",
+     "line": 380,
+     "name": "commit_message"
+    },
+    {
+     "doc": "",
+     "end": 392,
+     "kind": "def",
+     "line": 391,
+     "name": "skipped"
+    },
+    {
+     "doc": "This Claude Code session (CLAUDE_CODE_SESSION_ID), else the machine's name; safe as a file name.",
+     "end": 398,
+     "kind": "def",
+     "line": 395,
+     "name": "session_id"
+    },
+    {
+     "doc": "BE_PROCESS_DIR if set (tests), else process/ in the repo.",
+     "end": 403,
+     "kind": "def",
+     "line": 401,
+     "name": "process_dir"
+    },
+    {
+     "doc": "Where a push attempt's line goes first: BE_PROCESS_LOG if set (tests), a temp file under pytest, els",
+     "end": 413,
+     "kind": "def",
+     "line": 406,
+     "name": "process_log"
+    },
+    {
+     "doc": "Before a commit: move the spooled lines into the tracked process/<session>.jsonl and stage it, so th",
+     "end": 433,
+     "kind": "def",
+     "line": 416,
+     "name": "flush_spool"
+    },
+    {
+     "doc": "",
+     "end": 440,
+     "kind": "def",
+     "line": 436,
      "name": "append_process"
     },
     {
      "doc": "",
-     "end": 288,
+     "end": 448,
      "kind": "def",
-     "line": 283,
+     "line": 443,
      "name": "git_out"
     },
     {
      "doc": "The commits this push sends: upstream..HEAD; with no upstream (a new branch), origin's default branc",
-     "end": 297,
+     "end": 457,
      "kind": "def",
-     "line": 291,
+     "line": 451,
      "name": "push_range"
     },
     {
      "doc": "Item IDs at the start of the commits this push sends (push_range), merges left out.",
-     "end": 309,
+     "end": 469,
      "kind": "def",
-     "line": 300,
+     "line": 460,
      "name": "pushed_items"
     },
     {
      "doc": "(triggered, why blocked or \"\"). The pushed commits' changed sessions/*.json (still present) must pas",
-     "end": 330,
+     "end": 490,
      "kind": "def",
-     "line": 312,
+     "line": 472,
      "name": "threads_check"
     },
     {
      "doc": "Why the working tree is not the commit being pushed, or \"\". The checks run on the tree, so it must b",
-     "end": 359,
+     "end": 519,
      "kind": "def",
-     "line": 333,
+     "line": 493,
      "name": "dirty"
     },
     {
      "doc": "The checks run in the uv environment (uv run --frozen python: exactly uv.lock) when this clone has o",
-     "end": 369,
+     "end": 529,
      "kind": "def",
-     "line": 362,
+     "line": 522,
      "name": "python_cmd"
     },
     {
      "doc": "A clean tree, valid threads files, then pytest, the diagram check and the index check, within `budge",
-     "end": 419,
+     "end": 579,
      "kind": "def",
-     "line": 372,
+     "line": 532,
      "name": "run_checks"
     },
     {
      "doc": "Claude Code PreToolUse. Returns (exit code, stdout, stderr).",
-     "end": 463,
+     "end": 621,
      "kind": "def",
-     "line": 422,
+     "line": 582,
      "name": "hook"
     },
     {
      "doc": "",
-     "end": 470,
+     "end": 628,
      "kind": "def",
-     "line": 466,
+     "line": 624,
      "name": "_log"
     },
     {
      "doc": "The hook itself failed: block a git commit or push (fail closed), let every other command through.",
-     "end": 481,
+     "end": 641,
      "kind": "def",
-     "line": 473,
+     "line": 631,
      "name": "guarded_failure"
     },
     {
      "doc": "(the note for Claude, the doc check's results); the results feed the process log.",
-     "end": 494,
+     "end": 654,
      "kind": "def",
-     "line": 484,
+     "line": 644,
      "name": "_advisory"
     },
     {
      "doc": "",
-     "end": 501,
+     "end": 661,
      "kind": "def",
-     "line": 499,
+     "line": 659,
      "name": "changed_files"
     },
     {
      "doc": "Code file path -> docs whose text names it (index docs: `modules` paths and `refs` path:function).",
-     "end": 512,
+     "end": 672,
      "kind": "def",
-     "line": 504,
+     "line": 664,
      "name": "docs_naming"
     },
     {
      "doc": "Changed code files whose docs (every architecture doc naming them) did not change. Files no doc name",
-     "end": 527,
+     "end": 687,
      "kind": "def",
-     "line": 515,
+     "line": 675,
      "name": "drift"
     },
     {
      "doc": "Write git commit-msg and pre-push hooks that call these checks (clones outside Claude Code).",
-     "end": 540,
+     "end": 700,
      "kind": "def",
-     "line": 530,
+     "line": 690,
      "name": "install"
     },
     {
      "doc": "",
-     "end": 583,
+     "end": 747,
      "kind": "def",
-     "line": 543,
+     "line": 703,
      "name": "main"
     }
    ],
    "doc": "Hard gates for every work item: plain code, deterministic, fast to read. Ported from the sibling rep",
-   "lines": 587
+   "lines": 751
   },
   "tools/index.py": {
    "defs": [
@@ -8594,38 +8735,66 @@
      "name": "test_write_refuses_its_input_a_given_rate_and_a_formula_rate"
     },
     {
-     "doc": "",
-     "end": 476,
+     "doc": "W2.19: the total cell was always planned as keep_formula, so a plain 5000 or \"Incl\" became our total",
+     "end": 489,
      "kind": "def",
-     "line": 468,
+     "line": 482,
+     "name": "test_their_total_value_or_text_is_never_written_over"
+    },
+    {
+     "doc": "W2.19: the rate was refused (it holds a formula) but its total was still written and counted.",
+     "end": 498,
+     "kind": "def",
+     "line": 492,
+     "name": "test_a_formula_rate_refuses_the_whole_row"
+    },
+    {
+     "doc": "W2.19: every comma was dropped: \"12,5\" read as 125, \"1.250,5\" as 1.2505, \"1,2,3\" as 123.",
+     "end": 507,
+     "kind": "def",
+     "line": 504,
+     "name": "test_qty_commas_only_between_groups_of_three"
+    },
+    {
+     "doc": "W2.19: <v>12.300000000000001</v> went to the estimate as is.",
+     "end": 514,
+     "kind": "def",
+     "line": 510,
+     "name": "test_number_cells_lose_float_drift"
+    },
+    {
+     "doc": "",
+     "end": 525,
+     "kind": "def",
+     "line": 517,
      "name": "test_edit_sheet_inserts_cells_in_column_order_and_fills_empty_rows"
     },
     {
      "doc": "",
-     "end": 517,
+     "end": 567,
      "kind": "def",
-     "line": 493,
+     "line": 542,
      "name": "test_pack_from_the_bill_workbook_equals_the_typed_request"
     },
     {
      "doc": "",
-     "end": 538,
+     "end": 588,
      "kind": "def",
-     "line": 520,
+     "line": 570,
      "name": "test_pack_bill_workbook_folder_problems"
     },
     {
      "doc": "",
-     "end": 559,
+     "end": 609,
      "kind": "def",
-     "line": 543,
+     "line": 593,
      "name": "test_commands_dump_check_read_write"
     },
     {
      "doc": "",
-     "end": 565,
+     "end": 615,
      "kind": "def",
-     "line": 562,
+     "line": 612,
      "name": "test_prompt_exists_and_names_the_commands"
     }
    ],
@@ -9436,86 +9605,121 @@
     },
     {
      "doc": "",
-     "end": 247,
+     "end": 248,
      "kind": "def",
-     "line": 246,
+     "line": 247,
      "name": "test_text_that_only_names_a_push_is_not_a_push"
     },
     {
      "doc": "",
-     "end": 253,
+     "end": 254,
      "kind": "def",
-     "line": 252,
+     "line": 253,
      "name": "test_a_commit_is_found_anywhere_in_the_command"
     },
     {
      "doc": "",
-     "end": 260,
+     "end": 261,
      "kind": "def",
-     "line": 256,
+     "line": 257,
      "name": "test_a_bad_commit_message_behind_a_wrapper_is_blocked"
     },
     {
      "doc": "W2.16: -m \"$(cat <<'EOF' ... EOF)\" was refused: shlex gave the literal $(cat ...), not the message.",
-     "end": 270,
+     "end": 271,
      "kind": "def",
-     "line": 263,
+     "line": 264,
      "name": "test_commit_message_from_a_heredoc"
     },
     {
-     "doc": "The commands the manager runs, through the real hook entry point: a good message passes; a push runs",
-     "end": 283,
+     "doc": "W2.19: a second read-only review found these pushes slipped past the hook.",
+     "end": 282,
      "kind": "def",
-     "line": 273,
+     "line": 280,
+     "name": "test_w219_gate_holes_are_closed"
+    },
+    {
+     "doc": "W2.19: an empty -m hid the next one; -F, -C, an editor, a template or an alias were let through unre",
+     "end": 292,
+     "kind": "def",
+     "line": 289,
+     "name": "test_w219_commits_the_gate_cannot_check_are_blocked"
+    },
+    {
+     "doc": "",
+     "end": 310,
+     "kind": "def",
+     "line": 295,
+     "name": "test_w219_commit_messages_from_a_file_stdin_or_a_commit"
+    },
+    {
+     "doc": "",
+     "end": 316,
+     "kind": "def",
+     "line": 313,
+     "name": "test_w219_a_heredoc_message_with_an_odd_quote_passes"
+    },
+    {
+     "doc": "W2.19: a command that is a list made the hook and its guard raise: exit 1, which Claude Code lets th",
+     "end": 331,
+     "kind": "def",
+     "line": 319,
+     "name": "test_w219_the_hook_blocks_when_it_breaks"
+    },
+    {
+     "doc": "The commands the manager runs, through the real hook entry point: a good message passes; a push runs",
+     "end": 344,
+     "kind": "def",
+     "line": 334,
      "name": "test_normal_commit_and_push_pass_the_hook_end_to_end"
     },
     {
      "doc": "W2.16: with no upstream, @{u}..HEAD was empty, so the threads check and the items were skipped.",
-     "end": 306,
+     "end": 367,
      "kind": "def",
-     "line": 301,
+     "line": 362,
      "name": "test_with_no_upstream_the_pushed_range_falls_back_not_skips"
-    },
-    {
-     "doc": "",
-     "end": 335,
-     "kind": "def",
-     "line": 321,
-     "name": "test_threads_files_must_pass_the_schema"
-    },
-    {
-     "doc": "",
-     "end": 345,
-     "kind": "def",
-     "line": 338,
-     "name": "test_checks_run_in_the_uv_environment_when_the_clone_has_one"
-    },
-    {
-     "doc": "",
-     "end": 356,
-     "kind": "def",
-     "line": 348,
-     "name": "test_drift_names_code_changed_without_its_doc"
-    },
-    {
-     "doc": "",
-     "end": 362,
-     "kind": "def",
-     "line": 359,
-     "name": "test_install_writes_both_git_hooks"
-    },
-    {
-     "doc": "",
-     "end": 369,
-     "kind": "def",
-     "line": 365,
-     "name": "test_settings_wire_the_hook"
     },
     {
      "doc": "",
      "end": 396,
      "kind": "def",
-     "line": 372,
+     "line": 382,
+     "name": "test_threads_files_must_pass_the_schema"
+    },
+    {
+     "doc": "",
+     "end": 406,
+     "kind": "def",
+     "line": 399,
+     "name": "test_checks_run_in_the_uv_environment_when_the_clone_has_one"
+    },
+    {
+     "doc": "",
+     "end": 417,
+     "kind": "def",
+     "line": 409,
+     "name": "test_drift_names_code_changed_without_its_doc"
+    },
+    {
+     "doc": "",
+     "end": 423,
+     "kind": "def",
+     "line": 420,
+     "name": "test_install_writes_both_git_hooks"
+    },
+    {
+     "doc": "",
+     "end": 430,
+     "kind": "def",
+     "line": 426,
+     "name": "test_settings_wire_the_hook"
+    },
+    {
+     "doc": "",
+     "end": 457,
+     "kind": "def",
+     "line": 433,
      "name": "test_process_stats_sums_sessions"
     }
    ],
@@ -9773,6 +9977,13 @@
      "kind": "def",
      "line": 221,
      "name": "test_questions_text_groups_main_contractor_first"
+    },
+    {
+     "doc": "ADR 0020 (W2.19): the pack exited 0 with items not priced; the engine exits 3. Now both do.",
+     "end": 240,
+     "kind": "def",
+     "line": 233,
+     "name": "test_exit_code_3_when_anything_is_not_priced"
     }
    ],
    "uses": [
@@ -10024,10 +10235,24 @@
      "name": "test_qty_text_stated_in_the_clause_passes"
     },
     {
-     "doc": "",
-     "end": 270,
+     "doc": "W2.19: \"12,\" was one token, so \"12\" in \"Doors: 12, all FD30\" was refused; only the first \"3\" was che",
+     "end": 271,
      "kind": "def",
-     "line": 266,
+     "line": 269,
+     "name": "test_w219_qty_regressions_pass"
+    },
+    {
+     "doc": "",
+     "end": 282,
+     "kind": "def",
+     "line": 281,
+     "name": "test_w219_wrong_qty_is_refused"
+    },
+    {
+     "doc": "",
+     "end": 293,
+     "kind": "def",
+     "line": 289,
      "name": "test_number_words_inside_a_bigger_number_are_refused"
     }
    ],
