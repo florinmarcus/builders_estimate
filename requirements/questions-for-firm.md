@@ -24,3 +24,4 @@ only generic facts here, or "answered, kept outside git".
 | Q17 | Are prelims, overheads and profit separate lines in what you send, or spread in the rates? | Line matching and totals | no | |
 | Q18 | Who checks an estimate before it goes out, and what do they look at? | Where the draft fits (process step 5) | no | |
 | Q19 | If two of your estimators priced the same job, how far apart would they usually be? | What counts as "close" (ADR 0004) | no | |
+| Q20 | For one partition line, how do you get your £ per m2? Show us one: full build-up (materials, labour hours), an all-in rate from memory, a rate from a past job, or a supplier or labour-only quote? | We assumed the firm has build-ups; not confirmed. Sets the shape of the rate library | no | |

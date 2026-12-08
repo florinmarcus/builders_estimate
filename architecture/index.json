@@ -1417,62 +1417,62 @@
     },
     {
      "level": 2,
-     "line": 117,
+     "line": 120,
      "text": "Step by step"
     },
     {
      "level": 3,
-     "line": 125,
+     "line": 128,
      "text": "1. Intake (every case)"
     },
     {
      "level": 3,
-     "line": 144,
+     "line": 147,
      "text": "2. Claude reads the pack (per case)"
     },
     {
      "level": 3,
-     "line": 199,
+     "line": 202,
      "text": "3. Freeze Claude's files"
     },
     {
      "level": 3,
-     "line": 210,
+     "line": 213,
      "text": "4. The draft pack"
     },
     {
      "level": 3,
-     "line": 236,
+     "line": 239,
      "text": "5. Type the sent estimate"
     },
     {
      "level": 3,
-     "line": 263,
+     "line": 266,
      "text": "6. Score"
     },
     {
      "level": 3,
-     "line": 284,
+     "line": 287,
      "text": "What may go into git"
     },
     {
      "level": 2,
-     "line": 294,
+     "line": 297,
      "text": "First run: what to expect"
     },
     {
      "level": 2,
-     "line": 322,
+     "line": 325,
      "text": "Troubleshooting"
     },
     {
      "level": 2,
-     "line": 350,
+     "line": 353,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 363,
+     "line": 366,
      "text": "Open points"
     }
    ],
@@ -5470,7 +5470,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "143ffb78df150d2e",
+ "fingerprint": "cb61f399de237b75",
  "flows": [
   {
    "code": "tools/doccheck.py",

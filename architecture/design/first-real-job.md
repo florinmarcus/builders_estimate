@@ -93,6 +93,9 @@ material, labour, plant or subcontract; unit; price; optional pack and pack name
 version, lines of resource, `qty_per_unit`, optional `waste_pct` on materials). Units: m, m2, m3, nr, item, hour,
 week, kg, t.
 
+- **How the firm gets its £ per m2 is not known** (Q20). It may be a full build-up, an all-in rate from memory, a
+  rate copied from a past job, or a supplier or labour-only quote. Each case below is a guess until Q20 is answered.
+  Whatever the way, the rate is an input: the tool never makes one up.
 - **No tool makes it from the firm's own rates** (a gap). Claude types it from what the firm gives (Q8), in a
   session on the firm's plan.
 - **If the firm has build-ups** (materials, labour hours per m2): one resource per material and labour grade, one
