@@ -12,4 +12,6 @@ fails when a Python file is not covered by a row, or a row's doc is missing.
 | src/builders_estimate/score.py | architecture/design/evals.md |
 | src/builders_estimate/sheet.py | architecture/design/evals.md |
 | src/builders_estimate/evals.py | architecture/design/evals.md |
+| src/builders_estimate/engine.py | architecture/design/engine.md |
+| src/builders_estimate/xlsx.py | architecture/design/engine.md |
 | src/ | architecture/design/loop.md |

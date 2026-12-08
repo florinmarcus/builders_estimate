@@ -1,0 +1,94 @@
+{
+ "schema": "rates.v1",
+ "name": "mock rates",
+ "version": 1,
+ "priced_on": "2026-12-01",
+ "note": "made-up mock data: no real firm, supplier or price. A made-up library of resources and systems (build-ups) for the mock jobs in mock.v1.json (W2.6). The first five systems copy the ERP trial model trial/estimate_model.py; EST-PAR92D, EST-BLKHD, EST-CEIGR and EST-MKGD are new and made up (P34). Never edit: a change is rates.mock.v2.json.",
+ "markups": {
+  "overheads_pct": 8,
+  "profit_pct": 6,
+  "show": "in rates",
+  "note": "made up. 'in rates': overheads and profit go into each unit rate and the prelims (as the mock sent estimates do); 'apart': lines at cost, overheads and profit as two totals"
+ },
+ "prelims_default_pct": 20,
+ "resources": [
+  {"code": "MAT-BRD125", "name": "Plasterboard 12.5 mm, 2400 x 1200 (mock)", "kind": "material", "unit": "m2", "price": 3.20, "pack": 2.88, "pack_name": "sheet"},
+  {"code": "MAT-BRD15F", "name": "Fire-rated plasterboard 15 mm, 2400 x 1200 (mock)", "kind": "material", "unit": "m2", "price": 5.10, "pack": 2.88, "pack_name": "sheet"},
+  {"code": "MAT-STD70", "name": "Metal C stud 70 mm, 3.0 m (mock)", "kind": "material", "unit": "m", "price": 1.30, "pack": 3.0, "pack_name": "length"},
+  {"code": "MAT-TRK72", "name": "Metal U track 72 mm, 3.0 m (mock)", "kind": "material", "unit": "m", "price": 1.15, "pack": 3.0, "pack_name": "length"},
+  {"code": "MAT-STD92", "name": "Metal C stud 92 mm, 3.0 m (mock)", "kind": "material", "unit": "m", "price": 1.75, "pack": 3.0, "pack_name": "length"},
+  {"code": "MAT-TRK94", "name": "Metal U track 94 mm, 3.0 m (mock)", "kind": "material", "unit": "m", "price": 1.55, "pack": 3.0, "pack_name": "length"},
+  {"code": "MAT-MFSEC", "name": "MF ceiling section, 3.6 m (mock)", "kind": "material", "unit": "m", "price": 1.05, "pack": 3.6, "pack_name": "length"},
+  {"code": "MAT-MFHNG", "name": "MF hanger and fixing set (mock)", "kind": "material", "unit": "nr", "price": 0.40, "pack": 50, "pack_name": "box of 50"},
+  {"code": "MAT-BEAD", "name": "Metal corner bead, 3.0 m (mock)", "kind": "material", "unit": "m", "price": 0.60, "pack": 3.0, "pack_name": "length"},
+  {"code": "MAT-SUNDRY", "name": "Screws, tape and joint compound per m2 (mock)", "kind": "material", "unit": "m2", "price": 0.90},
+  {"code": "MAT-ADHES", "name": "Board adhesive, 25 kg bag (mock)", "kind": "material", "unit": "nr", "price": 8.50, "pack": 1, "pack_name": "bag"},
+  {"code": "MAT-SKIM", "name": "Finish plaster, 25 kg bag (mock)", "kind": "material", "unit": "nr", "price": 9.80, "pack": 1, "pack_name": "bag"},
+  {"code": "MAT-PAINT", "name": "Emulsion paint, 10 litre tub (mock)", "kind": "material", "unit": "nr", "price": 42.00, "pack": 1, "pack_name": "10 litre tub"},
+  {"code": "MAT-DOOR", "name": "Door set, FD30, frame and leaf (mock)", "kind": "material", "unit": "nr", "price": 185.00, "pack": 1, "pack_name": "set"},
+  {"code": "MAT-IRON", "name": "Ironmongery set per door (mock)", "kind": "material", "unit": "nr", "price": 65.00, "pack": 1, "pack_name": "set"},
+  {"code": "MAT-GRDMT", "name": "Grid main tee, 3.6 m (mock)", "kind": "material", "unit": "m", "price": 1.10, "pack": 3.6, "pack_name": "length"},
+  {"code": "MAT-GRDCT", "name": "Grid cross tee, 1.2 m (mock)", "kind": "material", "unit": "m", "price": 0.95, "pack": 1.2, "pack_name": "length"},
+  {"code": "MAT-GRDWA", "name": "Grid wall angle, 3.0 m (mock)", "kind": "material", "unit": "m", "price": 0.80, "pack": 3.0, "pack_name": "length"},
+  {"code": "MAT-GRDHG", "name": "Grid hanger wire set (mock)", "kind": "material", "unit": "nr", "price": 0.35, "pack": 100, "pack_name": "box of 100"},
+  {"code": "MAT-TILE6", "name": "Mineral ceiling tile 600 x 600, box of 16 (mock)", "kind": "material", "unit": "m2", "price": 4.50, "pack": 5.76, "pack_name": "box of 16"},
+  {"code": "LAB-DRY", "name": "Drylining labour (mock)", "kind": "labour", "unit": "hour", "price": 30.00},
+  {"code": "LAB-CEI", "name": "Ceiling fixer labour (mock)", "kind": "labour", "unit": "hour", "price": 30.00},
+  {"code": "LAB-PLS", "name": "Plasterer labour (mock)", "kind": "labour", "unit": "hour", "price": 32.00},
+  {"code": "LAB-DEC", "name": "Decorator labour (mock)", "kind": "labour", "unit": "hour", "price": 26.00},
+  {"code": "LAB-JNR", "name": "Joiner labour (mock)", "kind": "labour", "unit": "hour", "price": 30.00}
+ ],
+ "systems": [
+  {"code": "EST-PAR70", "name": "Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)", "unit": "m2", "version": 1, "lines": [
+   {"resource": "MAT-BRD125", "qty_per_unit": 2.0, "waste_pct": 10},
+   {"resource": "MAT-STD70", "qty_per_unit": 2.0, "waste_pct": 5},
+   {"resource": "MAT-TRK72", "qty_per_unit": 0.7, "waste_pct": 5},
+   {"resource": "MAT-SUNDRY", "qty_per_unit": 1.0},
+   {"resource": "LAB-DRY", "qty_per_unit": 0.55}]},
+  {"code": "EST-PAR92D", "name": "Metal stud partition 92 mm, two layers 15 mm fire board each side, 60 min (mock)", "unit": "m2", "version": 1, "lines": [
+   {"resource": "MAT-BRD15F", "qty_per_unit": 4.0, "waste_pct": 10},
+   {"resource": "MAT-STD92", "qty_per_unit": 2.0, "waste_pct": 5},
+   {"resource": "MAT-TRK94", "qty_per_unit": 0.7, "waste_pct": 5},
+   {"resource": "MAT-SUNDRY", "qty_per_unit": 1.5, "note": "more screws and tape for two layers (mock)"},
+   {"resource": "LAB-DRY", "qty_per_unit": 0.70}]},
+  {"code": "EST-CEIMF", "name": "MF suspended plasterboard ceiling, one layer 12.5 mm (mock)", "unit": "m2", "version": 1, "lines": [
+   {"resource": "MAT-BRD125", "qty_per_unit": 1.0, "waste_pct": 12},
+   {"resource": "MAT-MFSEC", "qty_per_unit": 3.2, "waste_pct": 5},
+   {"resource": "MAT-MFHNG", "qty_per_unit": 1.2, "waste_pct": 5},
+   {"resource": "MAT-SUNDRY", "qty_per_unit": 1.0},
+   {"resource": "LAB-DRY", "qty_per_unit": 0.70}]},
+  {"code": "EST-BLKHD", "name": "Plasterboard bulkhead 300 x 300 mm on MF sections, per m run (mock)", "unit": "m", "version": 1, "lines": [
+   {"resource": "MAT-BRD125", "qty_per_unit": 0.6, "waste_pct": 15, "note": "0.6 m girth (mock)"},
+   {"resource": "MAT-MFSEC", "qty_per_unit": 2.5, "waste_pct": 5},
+   {"resource": "MAT-MFHNG", "qty_per_unit": 1.0, "waste_pct": 5},
+   {"resource": "MAT-BEAD", "qty_per_unit": 2.0, "waste_pct": 5},
+   {"resource": "MAT-SUNDRY", "qty_per_unit": 0.6},
+   {"resource": "LAB-DRY", "qty_per_unit": 0.90}]},
+  {"code": "EST-CEIGR", "name": "Suspended grid ceiling, 600 x 600 mineral tile (mock)", "unit": "m2", "version": 1, "lines": [
+   {"resource": "MAT-TILE6", "qty_per_unit": 1.0, "waste_pct": 5},
+   {"resource": "MAT-GRDMT", "qty_per_unit": 0.84, "waste_pct": 5},
+   {"resource": "MAT-GRDCT", "qty_per_unit": 1.67, "waste_pct": 5},
+   {"resource": "MAT-GRDWA", "qty_per_unit": 0.4, "waste_pct": 5},
+   {"resource": "MAT-GRDHG", "qty_per_unit": 0.7, "waste_pct": 5},
+   {"resource": "LAB-CEI", "qty_per_unit": 0.35}]},
+  {"code": "EST-LINDD", "name": "Wall lining, 12.5 mm board on dabs (mock)", "unit": "m2", "version": 1, "lines": [
+   {"resource": "MAT-BRD125", "qty_per_unit": 1.0, "waste_pct": 10},
+   {"resource": "MAT-ADHES", "qty_per_unit": 0.12, "waste_pct": 5},
+   {"resource": "MAT-SUNDRY", "qty_per_unit": 1.0},
+   {"resource": "LAB-DRY", "qty_per_unit": 0.35}]},
+  {"code": "EST-SKMDEC", "name": "Skim coat and two coats emulsion on board (mock)", "unit": "m2", "version": 1, "lines": [
+   {"resource": "MAT-SKIM", "qty_per_unit": 0.08, "waste_pct": 10},
+   {"resource": "MAT-PAINT", "qty_per_unit": 0.025, "waste_pct": 10, "note": "0.25 litre per m2 (mock)"},
+   {"resource": "LAB-PLS", "qty_per_unit": 0.25},
+   {"resource": "LAB-DEC", "qty_per_unit": 0.20}]},
+  {"code": "EST-DOOR", "name": "Door set FD30 with ironmongery, supply and fix (mock)", "unit": "nr", "version": 1, "lines": [
+   {"resource": "MAT-DOOR", "qty_per_unit": 1.0},
+   {"resource": "MAT-IRON", "qty_per_unit": 1.0},
+   {"resource": "LAB-JNR", "qty_per_unit": 3.0}]},
+  {"code": "EST-MKGD", "name": "Make good walls after M&E first fix, per item (mock)", "unit": "item", "version": 1, "lines": [
+   {"resource": "MAT-SKIM", "qty_per_unit": 2.0, "waste_pct": 10},
+   {"resource": "MAT-SUNDRY", "qty_per_unit": 3.0},
+   {"resource": "LAB-PLS", "qty_per_unit": 8.0},
+   {"resource": "LAB-DEC", "qty_per_unit": 4.0}]}
+ ]
+}

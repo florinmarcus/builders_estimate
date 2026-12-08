@@ -72,7 +72,7 @@ flowchart TB
 | Repo tools and hooks | `tools/` (gates, index, where, next_id, threads, render_diagrams, doccheck, process_stats, nav_stats), `.claude/settings.json`, `.github/workflows/ci.yml` | done (W2.1, ported from planning-harvest) |
 | Eval harness | `src/builders_estimate/` (schema, score, sheet; schemas/*.v1.json) | built on test fixtures (W2.3) |
 | Mock eval jobs | `evals/mock.vN.json` | proposed (W2.4) |
-| Build-up engine, xlsx | not built | proposed (W2.6) |
+| Build-up engine, xlsx and quote writer | `src/builders_estimate/` (engine, xlsx), `evals/rates.mock.v1.json`, `evals/prelims.mock.v1.json` | built on mock data (W2.6): [engine](design/engine.md) |
 
 ## Finding your way
 
@@ -96,6 +96,7 @@ flowchart LR
 | Inputs (cases A, B, C) and outputs | [inputs-outputs.md](design/inputs-outputs.md) |
 | Data model | [data-model.md](design/data-model.md) |
 | Evals: datasets, phases, scores, sheet | [evals.md](design/evals.md) |
+| Build-up engine, draft xlsx and quote | [engine.md](design/engine.md) |
 | Options: the three directions and candidates | [options.md](design/options.md) |
 | Constraints: rules that shape the design | [constraints.md](design/constraints.md) |
 | ERP and estimating tool trials, trial server | [trial.md](design/trial.md) |

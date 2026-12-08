@@ -1,6 +1,6 @@
 # Status
 
-8 Dec 2026. Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
+8 Dec 2026. Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
 discovery written (W2.2). No real job yet.
 
 | Item | State |
@@ -14,6 +14,7 @@ discovery written (W2.2). No real job yet.
 | W2.2 Discovery: architecture and specs | done, waiting for Florin's review of ADRs 0003-0009 |
 | W2.3 Eval harness: request/estimate schemas v1, checks, scorer, score sheet | done on test fixtures; ADR 0010 waits for Florin's review |
 | W2.4 Mock eval jobs: J-002 (B), J-003 (A), J-004 (C) in `evals/mock.v1.json` | done; all pass the harness checks |
+| W2.6 Build-up engine, draft xlsx and quote (`engine.py`, `xlsx.py`, mock library `evals/rates.mock.v1.json`) | done on mock data: J-002 net £36,437.54 equals the trial model; price delta vs mock sent: J-002 0.0%, J-003 -0.75%, J-004 -5.15%; ADR 0011 waits for Florin's review |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
 Both carry the money flow (quote, order, project, purchases, timesheets, invoices). Neither covers variations,
@@ -66,6 +67,14 @@ W2.4 (8 Dec 2026): `evals/mock.v1.json` holds three made-up jobs in full, one pe
 as a bill, net £36,437.54 mock), J-003 (A, our take-off), J-004 (C, a main contractor's schedule). Each has a
 request, a made-up "sent" estimate and, for A and C, a matching table; all pass the harness checks
 (`python3 -m builders_estimate.evals`). Tests score each sent estimate against itself and perturbed copies.
-Shortcuts P34, P35.
+Shortcuts P34 (closed in W2.6), P35.
 
-Next: Florin reviews ADRs 0002-0010; the firm's first past job (Q7); W2.6 engine.
+W2.6 (8 Dec 2026): build-up engine `src/builders_estimate/engine.py` prices a `request.json` with a rate library
+into an `estimate.json` (Decimal, waste per line, packs per job, prelims, overheads and profit, a trace for every
+number); `xlsx.py` writes the draft xlsx (9 sheets, all marked DRAFT) and a draft quote text, standard library only.
+Made-up library `evals/rates.mock.v1.json` builds up every mock system (P34 closed); prelims in
+`evals/prelims.mock.v1.json`. J-002 net £36,437.54, equal to the trial model. Scores vs the mock sent estimates:
+price delta J-002 0.0%, J-003 -0.75%, J-004 -5.15%; no missed or extra lines. Proposed ADR 0011 (standard-library
+xlsx, mock library as eval files, markups in rates). Shortcuts P36-P39. [Engine](../architecture/design/engine.md).
+
+Next: Florin reviews ADRs 0002-0011; the firm's first past job (Q7); W2.7 direction 3 on the mock jobs.

@@ -180,7 +180,7 @@ totals and document hashes are invented (the hashes are of the text `mock file: 
 
 ## Open points
 
-P16, P17, P18, P20, P21, P22, P25, P33, P34, P35. Questions Q11, Q12, Q13, Q15, Q19.
+P16, P17, P18, P20, P21, P22, P25, P33, P35. Questions Q11, Q12, Q13, Q15, Q19.
 
 ## Decisions
 

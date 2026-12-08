@@ -39,6 +39,10 @@
   "decisions/0010-eval-harness-file-checks-and-score-definitions.md": {
    "status": "Proposed (decided by Claude in W2.3, 8 Dec 2026); waiting for Florin's review",
    "title": "0010: Eval harness: own checker for the v1 schemas; exact score definitions"
+  },
+  "decisions/0011-engine-v1-stdlib-xlsx-mock-library-in-evals.md": {
+   "status": "Proposed (decided by Claude in W2.6, 8 Dec 2026); waiting for Florin's review",
+   "title": "0011: Engine v1: xlsx by the standard library; mock library and prelims as eval files; markups in rates"
   }
  },
  "docs": {
@@ -117,7 +121,7 @@
     },
     {
      "level": 2,
-     "line": 44,
+     "line": 45,
      "text": "`trial/`"
     }
    ],
@@ -243,11 +247,12 @@
     },
     {
      "level": 2,
-     "line": 86,
+     "line": 89,
      "text": "Decisions"
     }
    ],
    "modules": [
+    "src/builders_estimate/engine.py",
     "src/builders_estimate/schema.py",
     "trial/estimate_model.py"
    ],
@@ -259,6 +264,18 @@
     [
      "src/builders_estimate/schema.py",
      "check_estimate"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "price"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "build_up"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "check_library"
     ],
     [
      "trial/estimate_model.py",
@@ -286,6 +303,151 @@
     ]
    ],
    "title": "Data model"
+  },
+  "architecture/design/engine.md": {
+   "adrs": [
+    "0008",
+    "0009",
+    "0011"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Build-up engine and xlsx writer"
+    },
+    {
+     "level": 2,
+     "line": 23,
+     "text": "Inputs"
+    },
+    {
+     "level": 2,
+     "line": 34,
+     "text": "Build-up rules"
+    },
+    {
+     "level": 2,
+     "line": 54,
+     "text": "Rounding"
+    },
+    {
+     "level": 2,
+     "line": 61,
+     "text": "Trace"
+    },
+    {
+     "level": 2,
+     "line": 68,
+     "text": "xlsx and quote"
+    },
+    {
+     "level": 2,
+     "line": 89,
+     "text": "Commands"
+    },
+    {
+     "level": 2,
+     "line": 100,
+     "text": "Results on the mock jobs (8 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 118,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 133,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/xlsx.py",
+    "tests/test_engine.py",
+    "tests/test_xlsx.py",
+    "trial/estimate_model.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/engine.py",
+     "price"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "build_up"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "packs_needed"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "money"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "check_library"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "job_prelims"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "load_request"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "dumps"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "main"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "sheets"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "sheet_xml"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "write_xlsx"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "quote_text"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "main"
+    ],
+    [
+     "tests/test_engine.py",
+     "test_j002_reproduces_the_trial_model_net"
+    ],
+    [
+     "tests/test_engine.py",
+     "test_every_number_has_a_trace_entry"
+    ],
+    [
+     "tests/test_engine.py",
+     "test_scores_on_the_mock_jobs"
+    ],
+    [
+     "tests/test_xlsx.py",
+     "test_workbook_has_the_sheets_and_draft_marks"
+    ],
+    [
+     "tests/test_xlsx.py",
+     "test_quote_is_a_draft_with_the_price_and_no_send_action"
+    ]
+   ],
+   "title": "Build-up engine and xlsx writer"
   },
   "architecture/design/evals.md": {
    "adrs": [
@@ -487,7 +649,7 @@
     },
     {
      "level": 2,
-     "line": 87,
+     "line": 89,
      "text": "Open points"
     }
    ],
@@ -1037,10 +1199,12 @@
     }
    ],
    "modules": [
+    "src/builders_estimate/engine.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
+    "src/builders_estimate/xlsx.py",
     "tools/index.py"
    ],
    "refs": [],
@@ -1378,6 +1542,39 @@
    "refs": [],
    "title": "0010: Eval harness: own checker for the v1 schemas; exact score definitions"
   },
+  "decisions/0011-engine-v1-stdlib-xlsx-mock-library-in-evals.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0011: Engine v1: xlsx by the standard library; mock library and prelims as eval files; markups in rates"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 38,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 48,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0011: Engine v1: xlsx by the standard library; mock library and prelims as eval files; markups in rates"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -1409,7 +1606,8 @@
    ],
    "modules": [
     "tests/test_evals_manifest.py",
-    "tools/doccheck.py"
+    "tools/doccheck.py",
+    "trial/estimate_model.py"
    ],
    "refs": [],
    "title": "Evals"
@@ -2244,7 +2442,9 @@
      "text": "Status"
     }
    ],
-   "modules": [],
+   "modules": [
+    "src/builders_estimate/engine.py"
+   ],
    "refs": [],
    "title": "Status"
   },
@@ -2860,7 +3060,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "b04da234983e0e04",
+ "fingerprint": "a5d22f21e010b627",
  "flows": [
   {
    "code": "tools/",
@@ -2891,6 +3091,14 @@
    "doc": "architecture/design/evals.md"
   },
   {
+   "code": "src/builders_estimate/engine.py",
+   "doc": "architecture/design/engine.md"
+  },
+  {
+   "code": "src/builders_estimate/xlsx.py",
+   "doc": "architecture/design/engine.md"
+  },
+  {
    "code": "src/",
    "doc": "architecture/design/loop.md"
   }
@@ -2899,7 +3107,132 @@
   "src/builders_estimate/__init__.py": {
    "defs": [],
    "doc": "builders_estimate: pricing for UK building firms, from a draft take-off to a draft estimate and quot",
-   "lines": 5
+   "lines": 6
+  },
+  "src/builders_estimate/engine.py": {
+   "defs": [
+    {
+     "doc": "The request, library or prelims cannot be priced; the message lists every problem.",
+     "end": 43,
+     "kind": "class",
+     "line": 42,
+     "name": "EngineError"
+    },
+    {
+     "doc": "A number as Decimal; floats through their text, so 0.1 stays 0.1.",
+     "end": 52,
+     "kind": "def",
+     "line": 46,
+     "name": "D"
+    },
+    {
+     "doc": "Round half up to the penny.",
+     "end": 57,
+     "kind": "def",
+     "line": 55,
+     "name": "money"
+    },
+    {
+     "doc": "Round a quantity half up (default 3 places).",
+     "end": 62,
+     "kind": "def",
+     "line": 60,
+     "name": "qround"
+    },
+    {
+     "doc": "Whole packs to buy for a need: the need divided by the pack size, rounded up. 0 need is 0 packs.",
+     "end": 69,
+     "kind": "def",
+     "line": 65,
+     "name": "packs_needed"
+    },
+    {
+     "doc": "Plain text of a number for formulas: no exponent, no trailing zeros past the point.",
+     "end": 76,
+     "kind": "def",
+     "line": 72,
+     "name": "_num"
+    },
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 79,
+     "name": "_gbp"
+    },
+    {
+     "doc": "Plain checks for a rates.v1 library: header, unique codes, kinds and units known, numbers not negati",
+     "end": 143,
+     "kind": "def",
+     "line": 85,
+     "name": "check_library"
+    },
+    {
+     "doc": "The lump sums for one job from a prelims.v1 file, or None if the file or the job is not there.",
+     "end": 159,
+     "kind": "def",
+     "line": 146,
+     "name": "job_prelims"
+    },
+    {
+     "doc": "Cost of one unit of a system, unrounded, with one trace formula per line. Returns materials, labour,",
+     "end": 188,
+     "kind": "def",
+     "line": 164,
+     "name": "build_up"
+    },
+    {
+     "doc": "",
+     "end": 195,
+     "kind": "def",
+     "line": 191,
+     "name": "_item_source"
+    },
+    {
+     "doc": "Price one checked request.json with a library into an estimate.json (a dict, numbers as Decimal).",
+     "end": 379,
+     "kind": "def",
+     "line": 198,
+     "name": "price"
+    },
+    {
+     "doc": "",
+     "end": 218,
+     "kind": "def",
+     "line": 217,
+     "name": "tr"
+    },
+    {
+     "doc": "JSON text with Decimal written exactly as a number (never through float).",
+     "end": 400,
+     "kind": "def",
+     "line": 384,
+     "name": "dumps"
+    },
+    {
+     "doc": "",
+     "end": 397,
+     "kind": "def",
+     "line": 388,
+     "name": "walk"
+    },
+    {
+     "doc": "A request.v1 file, or the request of one job in a mock.vN.json file.",
+     "end": 413,
+     "kind": "def",
+     "line": 403,
+     "name": "load_request"
+    },
+    {
+     "doc": "",
+     "end": 449,
+     "kind": "def",
+     "line": 416,
+     "name": "main"
+    }
+   ],
+   "doc": "Build-up engine: price a request.json with a rate library into an estimate.json (W2.6, ADR 0008, 001",
+   "lines": 453
   },
   "src/builders_estimate/evals.py": {
    "defs": [
@@ -3148,6 +3481,96 @@
    ],
    "doc": "Score sheet: one row per option and job, one summary row per option and case, held-out jobs only (W2",
    "lines": 82
+  },
+  "src/builders_estimate/xlsx.py": {
+   "defs": [
+    {
+     "doc": "One cell: a value (text or number), an optional formula (its cached value is `value`) and a style id",
+     "end": 44,
+     "kind": "class",
+     "line": 39,
+     "name": "Cell"
+    },
+    {
+     "doc": "",
+     "end": 44,
+     "kind": "def",
+     "line": 43,
+     "name": "__init__"
+    },
+    {
+     "doc": "Column letters for a 1-based column number: 1 -> A, 27 -> AA.",
+     "end": 53,
+     "kind": "def",
+     "line": 47,
+     "name": "col"
+    },
+    {
+     "doc": "",
+     "end": 66,
+     "kind": "def",
+     "line": 56,
+     "name": "_cell_xml"
+    },
+    {
+     "doc": "One worksheet from rows of cells (plain values or Cell).",
+     "end": 77,
+     "kind": "def",
+     "line": 69,
+     "name": "sheet_xml"
+    },
+    {
+     "doc": "",
+     "end": 81,
+     "kind": "def",
+     "line": 80,
+     "name": "_head"
+    },
+    {
+     "doc": "",
+     "end": 85,
+     "kind": "def",
+     "line": 84,
+     "name": "_m"
+    },
+    {
+     "doc": "The rows of every sheet, by name (SHEETS order). Only from the estimate.json.",
+     "end": 139,
+     "kind": "def",
+     "line": 88,
+     "name": "sheets"
+    },
+    {
+     "doc": "Write the draft estimate workbook. Same estimate, same bytes.",
+     "end": 178,
+     "kind": "def",
+     "line": 142,
+     "name": "write_xlsx"
+    },
+    {
+     "doc": "",
+     "end": 182,
+     "kind": "def",
+     "line": 181,
+     "name": "_gbp"
+    },
+    {
+     "doc": "The draft quote: cover, price, inclusions, exclusions, qualifications, questions, validity. Plain te",
+     "end": 213,
+     "kind": "def",
+     "line": 185,
+     "name": "quote_text"
+    },
+    {
+     "doc": "",
+     "end": 234,
+     "kind": "def",
+     "line": 216,
+     "name": "main"
+    }
+   ],
+   "doc": "Draft estimate .xlsx and draft quote text from an estimate.json (W2.6, ADR 0009, 0011). Plain code, ",
+   "lines": 238
   },
   "tools/doccheck.py": {
    "defs": [
@@ -5140,6 +5563,150 @@
    ],
    "uses": []
   },
+  "tests/test_engine.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 75,
+     "name": "test_j002_reproduces_the_trial_model_net"
+    },
+    {
+     "doc": "",
+     "end": 88,
+     "kind": "def",
+     "line": 83,
+     "name": "test_j002_rates_match_the_trial_model_line_by_line"
+    },
+    {
+     "doc": "",
+     "end": 100,
+     "kind": "def",
+     "line": 91,
+     "name": "test_j002_packs_match_the_trial_model"
+    },
+    {
+     "doc": "",
+     "end": 106,
+     "kind": "def",
+     "line": 103,
+     "name": "test_j002_is_scored_equal_to_the_sent_estimate"
+    },
+    {
+     "doc": "",
+     "end": 120,
+     "kind": "def",
+     "line": 111,
+     "name": "test_waste_goes_into_the_rate_and_packs_are_rounded_up_per_job"
+    },
+    {
+     "doc": "",
+     "end": 134,
+     "kind": "def",
+     "line": 123,
+     "name": "test_packs_are_summed_over_the_job_before_rounding"
+    },
+    {
+     "doc": "",
+     "end": 143,
+     "kind": "def",
+     "line": 137,
+     "name": "test_packs_needed"
+    },
+    {
+     "doc": "",
+     "end": 150,
+     "kind": "def",
+     "line": 146,
+     "name": "test_money_rounds_half_up_to_the_penny"
+    },
+    {
+     "doc": "",
+     "end": 161,
+     "kind": "def",
+     "line": 153,
+     "name": "test_rate_is_rounded_once_then_line_total_to_the_penny"
+    },
+    {
+     "doc": "",
+     "end": 174,
+     "kind": "def",
+     "line": 164,
+     "name": "test_markups_in_rates_and_apart"
+    },
+    {
+     "doc": "",
+     "end": 181,
+     "kind": "def",
+     "line": 177,
+     "name": "test_prelims_default_rule_when_the_job_has_none"
+    },
+    {
+     "doc": "",
+     "end": 191,
+     "kind": "def",
+     "line": 184,
+     "name": "test_unknown_system_becomes_a_question_not_a_crash"
+    },
+    {
+     "doc": "",
+     "end": 207,
+     "kind": "def",
+     "line": 194,
+     "name": "test_bad_inputs_are_refused"
+    },
+    {
+     "doc": "",
+     "end": 215,
+     "kind": "def",
+     "line": 210,
+     "name": "test_the_mock_library_passes_its_checks_and_covers_every_mock_system"
+    },
+    {
+     "doc": "",
+     "end": 226,
+     "kind": "def",
+     "line": 221,
+     "name": "test_output_passes_the_schema_checks"
+    },
+    {
+     "doc": "",
+     "end": 243,
+     "kind": "def",
+     "line": 230,
+     "name": "test_every_number_has_a_trace_entry"
+    },
+    {
+     "doc": "The engine with the mock library against the made-up sent estimates (recorded in engine.md).",
+     "end": 255,
+     "kind": "def",
+     "line": 246,
+     "name": "test_scores_on_the_mock_jobs"
+    },
+    {
+     "doc": "",
+     "end": 265,
+     "kind": "def",
+     "line": 258,
+     "name": "test_cli_writes_json_xlsx_and_quote"
+    },
+    {
+     "doc": "",
+     "end": 271,
+     "kind": "def",
+     "line": 268,
+     "name": "test_dumps_writes_decimals_exactly"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
+    "trial/estimate_model.py"
+   ]
+  },
   "tests/test_erpnext_aws.py": {
    "tests": [
     {
@@ -5871,6 +6438,72 @@
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py"
+   ]
+  },
+  "tests/test_xlsx.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 51,
+     "kind": "def",
+     "line": 46,
+     "name": "test_workbook_has_the_sheets_and_draft_marks"
+    },
+    {
+     "doc": "",
+     "end": 62,
+     "kind": "def",
+     "line": 54,
+     "name": "test_lines_sheet_holds_every_line_with_a_total_formula"
+    },
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "def",
+     "line": 65,
+     "name": "test_same_estimate_same_bytes"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 70,
+     "name": "test_opens_in_openpyxl_if_installed"
+    },
+    {
+     "doc": "",
+     "end": 83,
+     "kind": "def",
+     "line": 79,
+     "name": "test_text_is_escaped_and_control_characters_dropped"
+    },
+    {
+     "doc": "",
+     "end": 92,
+     "kind": "def",
+     "line": 86,
+     "name": "test_quote_is_a_draft_with_the_price_and_no_send_action"
+    },
+    {
+     "doc": "Rule 5: no mail, network or HTTP modules imported by the engine or the writer.",
+     "end": 103,
+     "kind": "def",
+     "line": 95,
+     "name": "test_engine_and_writer_have_no_way_to_send"
+    },
+    {
+     "doc": "",
+     "end": 110,
+     "kind": "def",
+     "line": 106,
+     "name": "test_cli_from_an_estimate_file"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/xlsx.py"
    ]
   }
  },

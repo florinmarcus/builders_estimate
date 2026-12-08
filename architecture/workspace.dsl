@@ -10,9 +10,9 @@ workspace "builders_estimate" "Estimating and bidding for UK building firms: fro
         erp = softwareSystem "Firm's ERP / accounts" "Job budget, variations, applications, CIS, VAT. Which ERP is open (ERP trial, W1.1)." "External"
 
         be = softwareSystem "builders_estimate" "Prices a draft take-off: rate build-ups, supplier quotes, prelims, OH&P. Every estimate and quote is a draft (rule 5)." {
-            pricing = container "Pricing engine" "Rate build-ups, waste, packs, labour, prelims, OH&P (planned, src/builders_estimate/)." "Python, plain code"
+            pricing = container "Pricing engine" "Rate build-ups, waste, packs, labour, prelims, OH&P (built on mock data, W2.6: src/builders_estimate/engine.py)." "Python, plain code"
             rates = container "Rate library" "The firm's own rates and supplier prices; never in git (planned)." "Planned" "Database"
-            quote = container "Draft estimate and quote" "Estimate lines and a quote for the estimator to check; never sent (planned)." "Planned"
+            quote = container "Draft estimate and quote" "Draft xlsx and quote text for the estimator to check; never sent (built on mock data, W2.6: src/builders_estimate/xlsx.py)." "Python, plain code"
             handover = container "Won-bid handover" "Turns a won quote into the ERP's job budget (planned)." "Planned"
         }
 

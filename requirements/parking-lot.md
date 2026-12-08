@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P36
+Next free: P40
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -35,5 +35,8 @@ Next free: P36
 | P30 | Advisory doc check (`tools/doccheck.py`) runs a model on the developer's own plan at each push; not judged yet | judge from its local log after a week of pushes; drop it if noise |
 | P31 | CI has not run on GitHub yet; actions pinned by tag, not by SHA | check the first run after the push; pin SHAs if wanted |
 | P33 | The coded score sheet has no set-up hours, check hours, time saved or run cost columns; they are logged by hand | add when the first timed run exists (Q11) |
-| P34 | Mock jobs use made-up systems with no build-up anywhere (EST-PAR92D, EST-BLKHD, EST-CEIGR, EST-MKGD): their rates in `evals/mock.v1.json` are bare numbers; all mock sent estimates put overheads and profit in the rates (none shown apart) | the build-up engine and a mock library (W2.6); a firm that shows them apart, once seen (Q9) |
 | P35 | Mock jobs have no documents: the hashes in `evals/mock.v1.json` are of the text `mock file: <name>`, so no run can read a drawing, spec or bill for them; no mock A/C candidate draft yet, only test-built ones | made-up PDFs and a bill xlsx when a direction first reads packs |
+| P36 | Packs are for ordering only: unit rates price the need with waste, as the trial model does; the cost of the pack surplus (Materials sheet, whole packs) is not charged | ask the firm whether they price whole packs (Q9) |
+| P37 | Prelims are lump sums per job from a prelims file, else a made-up default 20% of measured cost plus a question; no prelims build-up (weeks x rate, supervision hours) | the firm's own prelims sheet, once seen (Q9) |
+| P38 | The xlsx writer is minimal (standard library): plain styles, live formulas only for line and labour totals, no column widths or print set-up; trace formulas show unrounded £ values | the firm's own estimate sheet (P23); openpyxl if more is needed (ADR 0011) |
+| P39 | No unit conversion: an item whose unit differs from its system's (e.g. m of partition vs m2) is not priced, only questioned | when a real bill shows it |

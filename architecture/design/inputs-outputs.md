@@ -83,6 +83,8 @@ assumptions, questions and trace are optional, so the firm's sent estimate (line
 - **Case B also writes the prices back into the bill's own layout**, so the estimator can return it.
 - **Draft quote**: cover text, price, inclusions, exclusions, qualifications, validity. Never sent by us (rule 5).
 - `estimate.json` is what the [eval harness](evals.md) scores; the xlsx is made from it, never read back.
+- Built for direction 3 (W2.6): the [engine](engine.md) writes `estimate.json`, the draft xlsx (the sheets above
+  plus Build-ups, Trace and Quote draft) and the draft quote text.
 
 ## Open points
 

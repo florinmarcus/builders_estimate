@@ -1,0 +1,20 @@
+{
+ "schema": "prelims.v1",
+ "note": "made-up mock data: no real firm, job or price. Preliminaries per mock job as lump sums at cost (before overheads and profit), as an estimator would set them (W2.6). J-002 copies the ERP trial model trial/estimate_model.py; J-003 and J-004 are made up. Never edit: a change is prelims.mock.v2.json.",
+ "jobs": {
+  "J-002": [
+   {"code": "PRE-SUPV", "name": "Site supervision, 120 h at 35.00 (mock)", "cost": 4200.00},
+   {"code": "PRE-WELF", "name": "Welfare, waste and skips (mock)", "cost": 1200.00},
+   {"code": "PRE-ACCS", "name": "Access towers hire (mock)", "cost": 600.00}
+  ],
+  "J-003": [
+   {"code": "PRE-SUPV", "name": "Site supervision, 60 h at 35.00 (mock)", "cost": 2100.00},
+   {"code": "PRE-WELF", "name": "Welfare, waste and skips (mock)", "cost": 500.00},
+   {"code": "PRE-ACCS", "name": "Access towers hire (mock)", "cost": 300.00}
+  ],
+  "J-004": [
+   {"code": "PRE-SUPV", "name": "Site supervision, 30 h at 35.00 (mock)", "cost": 1050.00},
+   {"code": "PRE-WELF", "name": "Waste removal (mock)", "cost": 250.00}
+  ]
+ }
+}

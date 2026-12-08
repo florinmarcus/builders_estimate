@@ -2,7 +2,7 @@
 
 The core things an estimate is made of. They are the fields of `request.json` and `estimate.json`
 ([inputs and outputs](inputs-outputs.md)), fixed for the first time in the v1 schemas (W2.3, below), and later of
-the system library (planned). Mock examples only; the mock
+the system library (`rates.v1`, [engine](engine.md)). Mock examples only; the mock
 job J-002 is in `trial/estimate_model.py`, and as a case B request in `evals/mock.v1.json`.
 
 ```mermaid
@@ -79,7 +79,10 @@ Units in v1: m, m2, m3, nr, item, hour, week, kg, t.
 ## Where in the code
 
 The v1 files are checked by `src/builders_estimate/schema.py:check_request` and
-`src/builders_estimate/schema.py:check_estimate`. The engine is planned (W2.6). The trial model has the same shapes:
+`src/builders_estimate/schema.py:check_estimate`. The engine (W2.6, [engine](engine.md)) prices with them:
+`src/builders_estimate/engine.py:price`, `src/builders_estimate/engine.py:build_up`,
+`src/builders_estimate/engine.py:check_library`; the mock library is `evals/rates.mock.v1.json`. The trial model has
+the same shapes:
 `trial/estimate_model.py:Resource`, `trial/estimate_model.py:Component`, `trial/estimate_model.py:MeasuredItem`,
 `trial/estimate_model.py:build_up`, `trial/estimate_model.py:material_orders`, `trial/estimate_model.py:estimate`.
 
