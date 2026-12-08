@@ -803,31 +803,36 @@
     {
      "level": 2,
      "line": 118,
+     "text": "Option name"
+    },
+    {
+     "level": 2,
+     "line": 124,
      "text": "Exit codes"
     },
     {
      "level": 2,
-     "line": 130,
+     "line": 136,
      "text": "How an estimator uses it"
     },
     {
      "level": 2,
-     "line": 163,
+     "line": 169,
      "text": "Command"
     },
     {
      "level": 2,
-     "line": 169,
+     "line": 175,
      "text": "Tests (mock and made up)"
     },
     {
      "level": 2,
-     "line": 187,
+     "line": 193,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 201,
+     "line": 207,
      "text": "Open points"
     }
    ],
@@ -876,6 +881,10 @@
     [
      "src/builders_estimate/takeoff.py",
      "fill_scope"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "option_name"
     ],
     [
      "src/builders_estimate/pack.py",
@@ -1166,32 +1175,34 @@
     },
     {
      "level": 3,
-     "line": 240,
+     "line": 243,
      "text": "Scoreboard (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 276,
+     "line": 279,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 302,
+     "line": 307,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 306,
+     "line": 311,
      "text": "Decisions"
     }
    ],
    "modules": [
+    "src/builders_estimate/engine.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/run.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
     "tests/eval_fixtures.py",
+    "tests/test_commands.py",
     "tests/test_eval_mock.py",
     "tests/test_eval_schema.py",
     "tests/test_eval_score.py",
@@ -1210,6 +1221,10 @@
     [
      "src/builders_estimate/evals.py",
      "check_schedule_job"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "option_name"
     ],
     [
      "src/builders_estimate/schema.py",
@@ -1354,6 +1369,10 @@
     [
      "src/builders_estimate/run.py",
      "main"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "option_name"
     ]
    ],
    "title": "Evals"
@@ -1403,57 +1422,57 @@
     },
     {
      "level": 3,
-     "line": 124,
+     "line": 125,
      "text": "1. Intake (every case)"
     },
     {
      "level": 3,
-     "line": 143,
+     "line": 144,
      "text": "2. Claude reads the pack (per case)"
     },
     {
      "level": 3,
-     "line": 198,
+     "line": 199,
      "text": "3. Freeze Claude's files"
     },
     {
      "level": 3,
-     "line": 209,
+     "line": 210,
      "text": "4. The draft pack"
     },
     {
      "level": 3,
-     "line": 235,
+     "line": 236,
      "text": "5. Type the sent estimate"
     },
     {
      "level": 3,
-     "line": 262,
+     "line": 263,
      "text": "6. Score"
     },
     {
      "level": 3,
-     "line": 283,
+     "line": 284,
      "text": "What may go into git"
     },
     {
      "level": 2,
-     "line": 293,
+     "line": 294,
      "text": "First run: what to expect"
     },
     {
      "level": 2,
-     "line": 321,
+     "line": 322,
      "text": "Troubleshooting"
     },
     {
      "level": 2,
-     "line": 348,
+     "line": 350,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 361,
+     "line": 363,
      "text": "Open points"
     }
    ],
@@ -1582,7 +1601,8 @@
   "architecture/design/intake.md": {
    "adrs": [
     "0005",
-    "0014"
+    "0014",
+    "0020"
    ],
    "headings": [
     {
@@ -1608,11 +1628,16 @@
     {
      "level": 2,
      "line": 90,
+     "text": "Exit codes"
+    },
+    {
+     "level": 2,
+     "line": 103,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 105,
+     "line": 118,
      "text": "Open points"
     }
    ],
@@ -1623,6 +1648,10 @@
     "tests/test_intake.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/intake.py",
+     "IntakeError"
+    ],
     [
      "src/builders_estimate/intake.py",
      "store_path"
@@ -4475,7 +4504,6 @@
     }
    ],
    "modules": [
-    "src/builders_estimate/pack.py",
     "tools/doccheck.py",
     "tools/gates.py",
     "tools/index.py",
@@ -4492,10 +4520,6 @@
     [
      "tools/gates.py",
      "push_range"
-    ],
-    [
-     "src/builders_estimate/pack.py",
-     "summary"
     ]
    ],
    "title": "Parking lot"
@@ -4548,7 +4572,7 @@
     },
     {
      "level": 2,
-     "line": 122,
+     "line": 123,
      "text": "Per item"
     }
    ],
@@ -4556,6 +4580,7 @@
     "src/builders_estimate/engine.py",
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/takeoff.py",
+    "tests/test_commands.py",
     "tools/gates.py",
     "trial/erpnext_tool.py"
    ],
@@ -5445,7 +5470,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "68401eb6e442a40c",
+ "fingerprint": "143ffb78df150d2e",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -5845,140 +5870,147 @@
    "defs": [
     {
      "doc": "The request, library or prelims cannot be priced; the message lists every problem.",
-     "end": 48,
+     "end": 52,
      "kind": "class",
-     "line": 47,
+     "line": 51,
      "name": "EngineError"
     },
     {
      "doc": "A number as Decimal; floats through their text, so 0.1 stays 0.1.",
-     "end": 57,
+     "end": 61,
      "kind": "def",
-     "line": 51,
+     "line": 55,
      "name": "D"
     },
     {
      "doc": "Round half up to the penny.",
-     "end": 62,
+     "end": 66,
      "kind": "def",
-     "line": 60,
+     "line": 64,
      "name": "money"
     },
     {
      "doc": "Round a quantity half up (default 3 places).",
-     "end": 67,
+     "end": 71,
      "kind": "def",
-     "line": 65,
+     "line": 69,
      "name": "qround"
     },
     {
      "doc": "Whole packs to buy for a need: the need divided by the pack size, rounded up. 0 need is 0 packs.",
-     "end": 74,
+     "end": 78,
      "kind": "def",
-     "line": 70,
+     "line": 74,
      "name": "packs_needed"
     },
     {
      "doc": "Plain text of a number for formulas: no exponent, no trailing zeros past the point.",
-     "end": 81,
+     "end": 85,
      "kind": "def",
-     "line": 77,
+     "line": 81,
      "name": "_num"
     },
     {
      "doc": "",
-     "end": 85,
+     "end": 89,
      "kind": "def",
-     "line": 84,
+     "line": 88,
      "name": "_gbp"
     },
     {
      "doc": "Plain checks for a rates.v1 library: header, unique codes, kinds and units known, numbers not negati",
-     "end": 148,
+     "end": 152,
      "kind": "def",
-     "line": 90,
+     "line": 94,
      "name": "check_library"
     },
     {
      "doc": "The lump sums for one job from a prelims.v1 file, or None if the file or the job is not there.",
-     "end": 164,
+     "end": 168,
      "kind": "def",
-     "line": 151,
+     "line": 155,
      "name": "job_prelims"
     },
     {
      "doc": "Cost of one unit of a system, unrounded, with one trace formula per line. Returns materials, labour,",
-     "end": 193,
+     "end": 197,
      "kind": "def",
-     "line": 169,
+     "line": 173,
      "name": "build_up"
     },
     {
      "doc": "",
-     "end": 200,
+     "end": 204,
      "kind": "def",
-     "line": 196,
+     "line": 200,
      "name": "_item_source"
     },
     {
-     "doc": "Price one checked request.json with a library into an estimate.json (a dict, numbers as Decimal).",
-     "end": 384,
+     "doc": "The name an estimate and the score sheet give an option: d3 (our engine) or d2 (ERPNext), see OPTION",
+     "end": 209,
      "kind": "def",
-     "line": 203,
+     "line": 207,
+     "name": "option_name"
+    },
+    {
+     "doc": "Price one checked request.json with a library into an estimate.json (a dict, numbers as Decimal).",
+     "end": 393,
+     "kind": "def",
+     "line": 212,
      "name": "price"
     },
     {
      "doc": "",
-     "end": 223,
+     "end": 232,
      "kind": "def",
-     "line": 222,
+     "line": 231,
      "name": "tr"
     },
     {
      "doc": "JSON text with Decimal written exactly as a number (never through float).",
-     "end": 405,
+     "end": 414,
      "kind": "def",
-     "line": 389,
+     "line": 398,
      "name": "dumps"
     },
     {
      "doc": "",
-     "end": 402,
+     "end": 411,
      "kind": "def",
-     "line": 393,
+     "line": 402,
      "name": "walk"
     },
     {
      "doc": "The items a draft does not price (its \"not priced\" entries), one \"ref: why\" each, in the draft's ord",
-     "end": 410,
+     "end": 419,
      "kind": "def",
-     "line": 408,
+     "line": 417,
      "name": "not_priced"
     },
     {
      "doc": "Print one NOT PRICED line (stderr) per item the draft does not price. 3 when there is any, else 0 (A",
-     "end": 419,
+     "end": 428,
      "kind": "def",
-     "line": 413,
+     "line": 422,
      "name": "not_priced_exit"
     },
     {
      "doc": "A request.v1 file, or the request of one job in a mock.vN.json file.",
-     "end": 432,
+     "end": 441,
      "kind": "def",
-     "line": 422,
+     "line": 431,
      "name": "load_request"
     },
     {
      "doc": "",
-     "end": 476,
+     "end": 486,
      "kind": "def",
-     "line": 435,
+     "line": 444,
      "name": "main"
     }
    ],
    "doc": "Build-up engine: price a request.json with a rate library into an estimate.json (W2.6, ADR 0008, 001",
-   "lines": 480
+   "lines": 490
   },
   "src/builders_estimate/erpnext_read.py": {
    "defs": [
@@ -6047,14 +6079,14 @@
     },
     {
      "doc": "",
-     "end": 261,
+     "end": 265,
      "kind": "def",
      "line": 236,
      "name": "main"
     }
    ],
    "doc": "Turn an ERPNext Quotation (its REST JSON) into an estimate.json (W2.8, direction 2). Plain code, sta",
-   "lines": 265
+   "lines": 269
   },
   "src/builders_estimate/evals.py": {
    "defs": [
@@ -6107,190 +6139,197 @@
   "src/builders_estimate/intake.py": {
    "defs": [
     {
-     "doc": "A refusal, in plain English. Nothing has been written when it is raised.",
-     "end": 49,
+     "doc": "A refusal, in plain English. Nothing has been written when it is raised. code (ADR 0020): REFUSED (2",
+     "end": 57,
      "kind": "class",
-     "line": 48,
+     "line": 51,
      "name": "IntakeError"
     },
     {
-     "doc": "The nearest folder at or above path that holds a .git (a git work tree), or None.",
+     "doc": "",
      "end": 57,
      "kind": "def",
-     "line": 52,
+     "line": 55,
+     "name": "__init__"
+    },
+    {
+     "doc": "The nearest folder at or above path that holds a .git (a git work tree), or None.",
+     "end": 65,
+     "kind": "def",
+     "line": 60,
      "name": "inside_git"
     },
     {
      "doc": "The private store: --store, else BE_JOB_STORE. Refused inside this repo or any git work tree.",
-     "end": 72,
+     "end": 80,
      "kind": "def",
-     "line": 60,
+     "line": 68,
      "name": "store_path"
     },
     {
      "doc": "pdf, cad, sheet, word, email or other, by the file's extension.",
-     "end": 77,
+     "end": 85,
      "kind": "def",
-     "line": 75,
+     "line": 83,
      "name": "file_kind"
     },
     {
      "doc": "Every file in the pack folder (sub-folders too): sha256, kind, bytes. Sorted by hash, so the order s",
-     "end": 93,
+     "end": 101,
      "kind": "def",
-     "line": 80,
+     "line": 88,
      "name": "scan_pack"
     },
     {
      "doc": "One sha256 for the whole pack: of the sorted `sha256:bytes` lines.",
-     "end": 99,
+     "end": 107,
      "kind": "def",
-     "line": 96,
+     "line": 104,
      "name": "pack_hash"
     },
     {
      "doc": "B if the pack has a spreadsheet (likely a bill), else A. C cannot be told from kinds: a person decid",
-     "end": 104,
+     "end": 112,
      "kind": "def",
-     "line": 102,
+     "line": 110,
      "name": "guess_case"
     },
     {
      "doc": "The next free made-up real-job ID: one above the highest J-101..J-899 taken, J-101 if none.",
-     "end": 113,
+     "end": 121,
      "kind": "def",
-     "line": 107,
+     "line": 115,
      "name": "next_id"
     },
     {
      "doc": "A held-out share such as 1/3 or 0.25, between 0 and 1.",
-     "end": 124,
+     "end": 132,
      "kind": "def",
-     "line": 116,
+     "line": 124,
      "name": "parse_share"
     },
     {
      "doc": "How many of a case's n jobs to hold out: none below 2 jobs, else floor(n x share), at least 1.",
-     "end": 129,
+     "end": 137,
      "kind": "def",
-     "line": 127,
+     "line": 135,
      "name": "held_out_count"
     },
     {
      "doc": "Per case, the newest k jobs by exact sent date (then ID) are held out, but only if new in this versi",
-     "end": 143,
+     "end": 151,
      "kind": "def",
-     "line": 132,
+     "line": 140,
      "name": "assign_split"
     },
     {
      "doc": "All checks for one jobs.vN.json: shape, then IDs and packs unique, burnt is tuning, dates in order.",
-     "end": 171,
+     "end": 179,
      "kind": "def",
-     "line": 146,
+     "line": 154,
      "name": "check_manifest"
     },
     {
      "doc": "A new version keeps every job as it was (case, dates, files), never unburns, never moves tuning to h",
-     "end": 195,
+     "end": 203,
      "kind": "def",
-     "line": 174,
+     "line": 182,
      "name": "check_successor"
     },
     {
      "doc": "The next manifest: every prior job copied, new jobs added, burn_ids burnt, the split worked out agai",
-     "end": 228,
+     "end": 236,
      "kind": "def",
-     "line": 198,
+     "line": 206,
      "name": "build_next"
     },
     {
      "doc": "Every jobs.vN.json in the evals folder, oldest first.",
-     "end": 234,
+     "end": 242,
      "kind": "def",
-     "line": 231,
+     "line": 239,
      "name": "manifests"
     },
     {
      "doc": "The newest manifest and its sha256, or (None, None).",
-     "end": 243,
+     "end": 251,
      "kind": "def",
-     "line": 237,
+     "line": 245,
      "name": "latest"
     },
     {
      "doc": "Write jobs.vN.json once (never over an existing file) and add its sha256 to evals/MANIFEST.json.",
-     "end": 263,
+     "end": 271,
      "kind": "def",
-     "line": 246,
+     "line": 254,
      "name": "write_manifest"
     },
     {
      "doc": "The private side file in the store: {\"note\", \"jobs\": {ID: {folder, received, sent, ...}}}.",
-     "end": 269,
+     "end": 277,
      "kind": "def",
-     "line": 266,
+     "line": 274,
      "name": "load_side"
     },
     {
      "doc": "",
-     "end": 275,
+     "end": 283,
      "kind": "def",
-     "line": 272,
+     "line": 280,
      "name": "save_side"
     },
     {
      "doc": "",
-     "end": 282,
+     "end": 290,
      "kind": "def",
-     "line": 278,
+     "line": 286,
      "name": "_date"
     },
     {
      "doc": "",
-     "end": 286,
+     "end": 294,
      "kind": "def",
-     "line": 285,
+     "line": 293,
      "name": "_kinds"
     },
     {
      "doc": "Build, check and (unless dry_run) write the next manifest from the prior one, the queued jobs and bu",
-     "end": 321,
+     "end": 329,
      "kind": "def",
-     "line": 289,
+     "line": 297,
      "name": "_next_version"
     },
     {
      "doc": "Take one pack in: ID, hashes, case, dates; then write the next manifest (or only queue it).",
-     "end": 373,
+     "end": 381,
      "kind": "def",
-     "line": 324,
+     "line": 332,
      "name": "add"
     },
     {
      "doc": "Write every queued job as the next manifest version.",
-     "end": 382,
+     "end": 390,
      "kind": "def",
-     "line": 376,
+     "line": 384,
      "name": "write"
     },
     {
      "doc": "Held-out jobs looked at after a change (ADR 0005): a new version where they are tuning and burnt.",
-     "end": 392,
+     "end": 400,
      "kind": "def",
-     "line": 385,
+     "line": 393,
      "name": "burn"
     },
     {
      "doc": "",
-     "end": 434,
+     "end": 445,
      "kind": "def",
-     "line": 395,
+     "line": 403,
      "name": "main"
     }
    ],
    "doc": "Job intake: take a real past job into the evals without putting it in git (W2.11, code part of W2.5)",
-   "lines": 438
+   "lines": 449
   },
   "src/builders_estimate/pack.py": {
    "defs": [
@@ -6844,22 +6883,22 @@
      "name": "share"
     },
     {
-     "doc": "Load, check and score. Returns (score, []) or (None, problems).",
-     "end": 132,
+     "doc": "Load, check and score. Returns (score, []) or (None, problems). A file that cannot be read, or is no",
+     "end": 136,
      "kind": "def",
      "line": 120,
      "name": "score_files"
     },
     {
      "doc": "",
-     "end": 152,
+     "end": 156,
      "kind": "def",
-     "line": 135,
+     "line": 139,
      "name": "main"
     }
    ],
    "doc": "Score one candidate estimate.json against the one the firm sent (W2.3, ADR 0004). Plain code, no mod",
-   "lines": 156
+   "lines": 160
   },
   "src/builders_estimate/sheet.py": {
    "defs": [
@@ -7331,14 +7370,14 @@
     },
     {
      "doc": "",
-     "end": 242,
+     "end": 246,
      "kind": "def",
      "line": 220,
      "name": "main"
     }
    ],
    "doc": "Draft estimate .xlsx and draft quote text from an estimate.json (W2.6, ADR 0009, 0011). Plain code, ",
-   "lines": 246
+   "lines": 250
   },
   "tools/doccheck.py": {
    "defs": [
@@ -9877,31 +9916,38 @@
      "name": "test_not_named_keeps_the_old_behaviour"
     },
     {
-     "doc": "Markups 'in rates' (the mock library): overheads and profit are £0, so nothing goes in 1/B; it gets ",
-     "end": 748,
+     "doc": "P78: the out-file list stays the files written, not the letters of the parts not placed.",
+     "end": 743,
      "kind": "def",
      "line": 737,
-     "name": "test_overheads_and_profit_in_our_rates_are_not_written_and_not_missing"
+     "name": "test_summary_lists_the_pack_files_when_our_parts_are_not_placed"
     },
     {
-     "doc": "",
-     "end": 765,
+     "doc": "Markups 'in rates' (the mock library): overheads and profit are £0, so nothing goes in 1/B; it gets ",
+     "end": 757,
      "kind": "def",
-     "line": 751,
-     "name": "test_additions_layout_problems"
+     "line": 746,
+     "name": "test_overheads_and_profit_in_our_rates_are_not_written_and_not_missing"
     },
     {
      "doc": "",
      "end": 774,
      "kind": "def",
-     "line": 768,
+     "line": 760,
+     "name": "test_additions_layout_problems"
+    },
+    {
+     "doc": "",
+     "end": 783,
+     "kind": "def",
+     "line": 777,
      "name": "test_an_addition_item_the_estimate_prices_is_refused"
     },
     {
      "doc": "",
-     "end": 793,
+     "end": 802,
      "kind": "def",
-     "line": 777,
+     "line": 786,
      "name": "test_pack_writes_our_prelims_into_their_bill"
     }
    ],
@@ -9912,6 +9958,40 @@
     "src/builders_estimate/pack.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/takeoff.py"
+   ]
+  },
+  "tests/test_commands.py": {
+   "tests": [
+    {
+     "doc": "A new command in src/builders_estimate/ (a file with def main) must join the sweep.",
+     "end": 44,
+     "kind": "def",
+     "line": 40,
+     "name": "test_every_command_is_swept"
+    },
+    {
+     "doc": "",
+     "end": 54,
+     "kind": "def",
+     "line": 48,
+     "name": "test_missing_input_file_is_a_plain_message_and_exit_1"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/bill_xlsx.py",
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/erpnext_read.py",
+    "src/builders_estimate/evals.py",
+    "src/builders_estimate/intake.py",
+    "src/builders_estimate/pack.py",
+    "src/builders_estimate/run.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
+    "src/builders_estimate/takeoff.py",
+    "src/builders_estimate/transcribe.py",
+    "src/builders_estimate/xlsx.py"
    ]
   },
   "tests/test_doccheck.py": {
@@ -11017,6 +11097,13 @@
      "kind": "def",
      "line": 248,
      "name": "test_cli_add_and_check"
+    },
+    {
+     "doc": "2: the command, an argument or a place is wrong; 1: a file read has a problem. Never a traceback.",
+     "end": 286,
+     "kind": "def",
+     "line": 263,
+     "name": "test_cli_exit_codes_follow_adr_0020"
     }
    ],
    "uses": [
@@ -11116,52 +11203,59 @@
      "name": "test_case_a_pack_equals_the_takeoff_price_command"
     },
     {
-     "doc": "",
-     "end": 154,
+     "doc": "P83: a real job's row (from the pack) and the mock rows (from the runner) name the option the same w",
+     "end": 145,
      "kind": "def",
-     "line": 141,
+     "line": 142,
+     "name": "test_option_name_is_the_runners_in_every_case"
+    },
+    {
+     "doc": "",
+     "end": 161,
+     "kind": "def",
+     "line": 148,
      "name": "test_find_case"
     },
     {
      "doc": "",
-     "end": 170,
+     "end": 177,
      "kind": "def",
-     "line": 167,
+     "line": 174,
      "name": "test_bad_folder_exit_2_and_nothing_written"
     },
     {
      "doc": "",
-     "end": 185,
+     "end": 192,
      "kind": "def",
-     "line": 179,
+     "line": 186,
      "name": "test_bad_input_exit_1_and_nothing_written"
     },
     {
      "doc": "",
-     "end": 195,
+     "end": 202,
      "kind": "def",
-     "line": 188,
+     "line": 195,
      "name": "test_bad_job_json_exit_1"
     },
     {
      "doc": "",
-     "end": 218,
+     "end": 225,
      "kind": "def",
-     "line": 200,
+     "line": 207,
      "name": "test_out_folder_rules"
     },
     {
      "doc": "",
-     "end": 230,
+     "end": 237,
      "kind": "def",
-     "line": 221,
+     "line": 228,
      "name": "test_questions_text_groups_main_contractor_first"
     },
     {
      "doc": "ADR 0020 (W2.19): the pack exited 0 with items not priced; the engine exits 3. Now both do.",
-     "end": 240,
+     "end": 247,
      "kind": "def",
-     "line": 233,
+     "line": 240,
      "name": "test_exit_code_3_when_anything_is_not_priced"
     }
    ],
@@ -11169,6 +11263,7 @@
     "src/builders_estimate/bill.py",
     "src/builders_estimate/engine.py",
     "src/builders_estimate/pack.py",
+    "src/builders_estimate/run.py",
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/takeoff.py"

@@ -249,7 +249,7 @@ def test_cli_add_and_check(env, capsys):
     store, evals = env
     folder = make_pack(store, SECRET, {FILE: "bill"})
     args = ["--store", str(store), "--evals", str(evals), "--received", "2026-09-01", "--sent", "2026-09-02"]
-    assert intake.main(["add", str(folder), *args]) == 1
+    assert intake.main(["add", str(folder), *args]) == 2
     assert "give --case" in capsys.readouterr().err
     assert intake.main(["add", str(folder), *args, "--case", "B", "--held-out-share", "1/4"]) == 0
     out = capsys.readouterr().out
@@ -258,3 +258,29 @@ def test_cli_add_and_check(env, capsys):
     assert intake.main(["check", str(evals / "jobs.v1.json")]) == 0
     with pytest.raises(IntakeError, match="between 0 and 1"):
         intake.parse_share("3/2")
+
+
+def test_cli_exit_codes_follow_adr_0020(env, capsys):
+    """2: the command, an argument or a place is wrong; 1: a file read has a problem. Never a traceback."""
+    store, evals = env
+    folder = make_pack(store, "p1", {"a.pdf": "1"})
+    common = ["--store", str(store), "--evals", str(evals)]
+    dates = ["--received", "2026-09-01", "--sent", "2026-09-02"]
+    assert intake.main(["add", str(folder), "--store", str(intake.REPO), "--evals", str(evals), "--case", "B",
+                        *dates]) == 2
+    assert "inside this repo" in capsys.readouterr().err
+    assert intake.main(["add", str(store / "packs" / "nope"), *common, "--case", "B", *dates]) == 2
+    assert "not an existing folder" in capsys.readouterr().err
+    assert intake.main(["add", str(folder), *common, "--case", "B", "--received", "2026-9-1", "--sent",
+                        "2026-09-02"]) == 2
+    assert intake.main(["add", str(folder), *common, "--case", "B", *dates, "--queue"]) == 0
+    (folder / "a.pdf").write_text("changed")
+    capsys.readouterr()
+    assert intake.main(["write", *common]) == 1
+    assert "missing or changed" in capsys.readouterr().err
+    assert intake.main(["check", str(evals / "jobs.v9.json")]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("cannot read:") and "Traceback" not in err
+    (evals / "bad.json").write_text("{not json")
+    assert intake.main(["check", str(evals / "bad.json")]) == 1
+    assert capsys.readouterr().err.startswith("cannot read:")

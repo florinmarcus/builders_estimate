@@ -734,6 +734,15 @@ def test_not_named_keeps_the_old_behaviour(tmp_path):
     assert f"Our prelims, overheads and profit (£{sum(parts.values()):,.2f}) are not in its totals" in text
 
 
+def test_summary_lists_the_pack_files_when_our_parts_are_not_placed(tmp_path):
+    """P78: the out-file list stays the files written, not the letters of the parts not placed."""
+    path, layout, est = additions_case(tmp_path, None)
+    r = bx.write_rates(path, layout, est, tmp_path / "priced.xlsx")
+    files = ["estimate.json", "priced-bill.xlsx", "quote.md"]
+    text = pack.summary(est, "B", tmp_path, files, r)
+    assert f"  -> {tmp_path}/estimate.json, priced-bill.xlsx, quote.md\n" in text
+
+
 def test_overheads_and_profit_in_our_rates_are_not_written_and_not_missing(tmp_path):
     """Markups 'in rates' (the mock library): overheads and profit are £0, so nothing goes in 1/B; it gets a note,
     is not counted as not priced, and no part is refused."""

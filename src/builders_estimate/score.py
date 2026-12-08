@@ -118,12 +118,16 @@ def score(candidate: dict, sent: dict, table: dict[str, str] | None = None) -> J
 
 
 def score_files(candidate_path: str, sent_path: str, matches_path: str | None = None) -> tuple[JobScore | None, list[str]]:
-    """Load, check and score. Returns (score, []) or (None, problems)."""
-    cand, sent = load_json(candidate_path), load_json(sent_path)
+    """Load, check and score. Returns (score, []) or (None, problems). A file that cannot be read, or is not JSON,
+    is a problem too (ADR 0020: exit 1), never a traceback."""
+    try:
+        cand, sent = load_json(candidate_path), load_json(sent_path)
+        table = load_json(matches_path) if matches_path else None
+    except (OSError, ValueError) as e:
+        return None, [f"cannot read: {e}"]
     problems = [f"candidate: {p}" for p in check_estimate(cand)] + [f"sent: {p}" for p in check_estimate(sent)]
     if problems:
         return None, problems
-    table = load_json(matches_path) if matches_path else None
     if table is not None and not (isinstance(table, dict) and all(isinstance(v, str) for v in table.values())):
         return None, ['matches: should be one JSON object {"candidate ref": "sent ref"}']
     try:

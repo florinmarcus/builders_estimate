@@ -118,8 +118,9 @@ resources`). The pack runs the same check before it prices.
 
 `FOLDER` is the firm's own folder name (stays in the store). `J-1NN` is the ID intake gives. `RATES` is
 `$BE_JOB_STORE/rates/rates.firm.v1.json`. Exit codes: [ADR 0020](../../decisions/0020-command-exit-codes.md) for the
-estimating commands (0 done, 1 input problem, 2 command or folder wrong, 3 written but not all priced); intake
-exits 0 done, 1 refused.
+estimating commands (0 done, 1 input problem, 2 command or folder wrong, 3 written but not all priced). Intake uses
+the same 0, 1 and 2 ([intake](intake.md#exit-codes)): 2 when the command, an argument or a place is wrong, 1 when a
+file it reads has a problem. A missing input file is a plain message and exit 1 in every command, never a traceback.
 
 ### 1. Intake (every case)
 
@@ -271,7 +272,7 @@ Expected (made-up case B, exit 0):
 ```
 | Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| d3 case B v1 | J-101 | B | tuning | +3.0% | 1, 1.1% | 0, 0.0% | 3.5% | n/a |  |
+| d3 v1 | J-101 | B | tuning | +3.0% | 1, 1.1% | 0, 0.0% | 3.5% | n/a |  |
 ```
 
 - The row holds %, counts, the made-up ID and the case. The sheet code refuses a £ sign. The Notes column lists
@@ -296,7 +297,7 @@ Expected (made-up case B, exit 0):
   tuning score: it shows where the draft falls short, not how good an option is. No held-out score, no summary row.
 - **Held-out jobs, later.** Do not open a held-out pack, draft or sent estimate before the options are frozen. Run
   each frozen option once, score, record. If anyone looks into a held-out job and then changes a prompt, rule or
-  library, burn it first: `python3 -m builders_estimate.intake burn J-1NN` (refused, exit 1, for a job that is not
+  library, burn it first: `python3 -m builders_estimate.intake burn J-1NN` (refused, exit 2, for a job that is not
   held-out). Burnt is tuning for good.
 - **What good looks like.** No target is set: what counts as close waits for Q19 (ADR 0004). Read the row job by
   job (P18): a price delta near 0 with few missed lines; missed value low; rate delta shows the library, qty delta
@@ -322,14 +323,16 @@ Expected (made-up case B, exit 0):
 
 | Message (start) | Exit | Means | Do |
 |---|---|---|---|
-| `refused: no store: give --store DIR or set BE_JOB_STORE` | 1 | intake has no store | set `BE_JOB_STORE` |
-| `refused: the store is inside this repo` / `inside a git work tree` | 1 | the store would end up in git | move the store |
-| `refused: the pack must be a folder inside the store` / `is not an existing folder` | 1 | wrong path | give `packs/FOLDER` under the store |
-| `refused: give --case A, B or C` | 1 | a person must confirm the case | add `--case` |
-| `refused: this folder was taken in already as J-1NN` / `the same files were taken in already` | 1 | already in | use that ID |
+| `refused: no store: give --store DIR or set BE_JOB_STORE` | 2 | intake has no store | set `BE_JOB_STORE` |
+| `refused: the store is inside this repo` / `inside a git work tree` | 2 | the store would end up in git | move the store |
+| `refused: the pack must be a folder inside the store` / `is not an existing folder` | 2 | wrong path | give `packs/FOLDER` under the store |
+| `refused: give --case A, B or C` | 2 | a person must confirm the case | add `--case` |
+| `refused: this folder was taken in already as J-1NN` / `the same files were taken in already` | 2 | already in | use that ID |
 | `refused: J-1NN: its pack is missing or changed since it was taken in` | 1 | a file in `packs/FOLDER` changed (often Claude's files put there) | move them to `work/J-1NN`, or take the pack in again |
-| `refused: sent is in the future` / `sent is before received` | 1 | dates wrong | check the dates |
-| `refused: J-1NN is tuning, not held-out: nothing to burn` | 1 | only held-out jobs burn | nothing to do |
+| `refused: the pack has no files` / `the pack holds a symbolic link` | 1 | the pack folder's files | copy the real files in |
+| `refused: sent is in the future` / `sent is before received` | 2 | dates wrong | check the dates |
+| `refused: J-1NN is tuning, not held-out: nothing to burn` | 2 | only held-out jobs burn | nothing to do |
+| `cannot read: ...` from intake | 1 | a file intake reads (a manifest, `intake-private.json`) is missing or not JSON | check the path; do not edit `intake-private.json` by hand |
 | `no pack written: ... cannot tell the case from the files` | 2 | the job folder lacks the files of any case | the message lists each case's files |
 | `no pack written: ... both request.json and layout.json` | 2 | two sources for the bill items | keep one |
 | `no pack written: ... already holds estimate.xlsx ...` | 2 | an earlier pack is there | `--replace`, if no one edited it |
@@ -339,10 +342,9 @@ Expected (made-up case B, exit 0):
 | `no pack written: ... the layout was read from another file` | 1 | `bill.xlsx` changed after the layout was written | read the layout again |
 | `- 2.1: system EST-... is not in the library` / `bill item 2/A: has no entry` | 1 | a check failed | Claude fixes its file and runs the check again |
 | `DRAFT pack ...`, exit 3 | 3 | written; some items not priced | normal; read `questions.txt` |
-| `-> OUT/p, r, e, l, i, m, s` in the pack summary | 3 | a display bug when our prelims or OH&P are not placed in their bill; the files are written | ignore; parked as a gap |
 | `- sent: totals.net_total ... is not lines + prelims + overheads + profit` | 1 | the typed sent totals do not add up | fix the typing |
 | `- not the same job: J-1NN case A vs J-1NN case B` | 1 | the two files are of different jobs | check the paths |
-| a Python traceback ending `FileNotFoundError` from `score` | 1 | a path is wrong | check the path (the traceback is a gap) |
+| `- cannot read: [Errno 2] No such file or directory: ...` from `score` | 1 | a path is wrong | check the path |
 | `schema field is 'rates.v1'; expected one of ...` | 1 | `schema.py` does not check libraries | use the library check above |
 
 ## Where in the code
@@ -360,5 +362,5 @@ Expected (made-up case B, exit 0):
 
 ## Open points
 
-P16, P20, P21, P22, P49, P51, P61, P78-P87; questions Q7, Q9, Q12, Q13, Q15, Q16, Q17. Gaps found writing this page
-are parked as P78-P83.
+P16, P20, P21, P22, P49, P51, P61, P79-P82, P84-P87; questions Q7, Q9, Q12, Q13, Q15, Q16, Q17. Gaps found writing
+this page were parked as P78-P83; W2.25 closed P78 and P83 and half of P82.

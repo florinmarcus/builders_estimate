@@ -26,12 +26,12 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from builders_estimate.engine import EngineError, dumps, load_request, not_priced_exit, price
+from builders_estimate.engine import EngineError, dumps, load_request, not_priced_exit, option_name, price
 from builders_estimate.schema import (_duplicates, check_estimate, check_request, check_shape, load_json,
                                       load_schema)
 from builders_estimate.xlsx import BOLD, DRAFT, MONEY, Cell, write_workbook
 
-OPTION = "d3 case B v1"
+OPTION = option_name("d3")
 NOT_PRICED = "NOT PRICED"
 
 

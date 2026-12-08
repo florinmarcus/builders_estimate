@@ -25,7 +25,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from builders_estimate.engine import dumps
+from builders_estimate.engine import dumps, option_name
 from builders_estimate.schema import check_estimate, check_estimate_against_request, load_json
 
 PENNY = Decimal("0.01")
@@ -84,7 +84,7 @@ def terms_notes(terms, prefix: str = "") -> tuple[str, list[dict], list[str]]:
     return text[:at].strip(), entries, problems
 
 
-def quotation_to_estimate(quotation: dict, request: dict, option: str = "d2 erpnext v1", version: int = 1,
+def quotation_to_estimate(quotation: dict, request: dict, option: str = option_name("d2"), version: int = 1,
                           prefix: str = "", prelims_items: tuple[str, ...] = ("PRELIMS",)) -> tuple[dict | None, list[str]]:
     """One ERPNext Quotation dict and the request it prices -> (estimate.v1 dict, []) or (None, problems).
 
@@ -238,16 +238,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("quotation", help="an ERPNext Quotation as JSON (GET /api/resource/Quotation/<name>, 'data')")
     ap.add_argument("request", help="the request.v1 file it prices")
     ap.add_argument("-o", "--out")
-    ap.add_argument("--option", default="d2 erpnext v1")
+    ap.add_argument("--option", default=option_name("d2"))
     ap.add_argument("--prefix", default="", help="record prefix on item codes, e.g. W28-")
     ap.add_argument("--prelims-item", action="append", default=None, help="item code(s) of prelims lines")
     a = ap.parse_args(argv)
     if a.out and Path(a.out).resolve() in {Path(a.quotation).resolve(), Path(a.request).resolve()}:
         print("the output path is an input file: inputs are never written", file=sys.stderr)
         return 2
-    q = load_json(a.quotation)
+    try:
+        q, request = load_json(a.quotation), load_json(a.request)
+    except (OSError, ValueError) as e:                  # ADR 0020: an input that cannot be read, exit 1
+        print(f"cannot read: {e}", file=sys.stderr)
+        return 1
     q = q.get("data", q)
-    est, problems = quotation_to_estimate(q, load_json(a.request), a.option, prefix=a.prefix,
+    est, problems = quotation_to_estimate(q, request, a.option, prefix=a.prefix,
                                           prelims_items=tuple(a.prelims_item or ["PRELIMS"]))
     if est is None:
         for p in problems:

@@ -229,7 +229,11 @@ def main(argv: list[str] | None = None) -> int:
     if Path(a.estimate).resolve() in outputs or len(set(outputs)) < len(outputs):
         print("an output path is the input file or used twice: inputs are never written", file=sys.stderr)
         return 2
-    est = load_json(a.estimate)
+    try:
+        est = load_json(a.estimate)
+    except (OSError, ValueError) as e:                  # ADR 0020: an input that cannot be read, exit 1
+        print(f"cannot read: {e}", file=sys.stderr)
+        return 1
     problems = check_estimate(est)
     if problems:
         for p in problems:

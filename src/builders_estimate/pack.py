@@ -257,8 +257,8 @@ def summary(est: dict, case: str, out: Path, names: list[str], bill: dict | None
         extra += "".join(f"  Our {part} (£{amount:,.2f}) written in {at}.\n" for part, at, amount in bill["added"])
         rest = bill["not added"]
         if rest:
-            names = " and ".join(p for p, _ in rest).replace(" and ", ", ", len(rest) - 2)
-            extra += (f"  Our {names} (£{sum(a for _, a in rest):,.2f}) are not in its totals: the estimator adds "
+            parts = " and ".join(p for p, _ in rest).replace(" and ", ", ", len(rest) - 2)
+            extra += (f"  Our {parts} (£{sum(a for _, a in rest):,.2f}) are not in its totals: the estimator adds "
                       f"them where the bill asks.\n")
         extra += "".join(f"  - not written: {s}\n" for s in bill["skipped"])
     return (f"DRAFT pack for {est['estimate']['request']} (case {case}): net £{Decimal(net):,.2f}; {n['priced']} "

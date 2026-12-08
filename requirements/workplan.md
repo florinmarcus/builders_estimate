@@ -42,3 +42,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.22 | Direction 2 blind: a fresh reader prices J-005 to J-009 in ERPNext choosing the items itself; quotations read back, recorded and scored by the runner (P44) | worker | done |
 | W2.23 | First real job runbook: one page from the firm's pack to scores, every command checked on mock data ([first real job](../architecture/design/first-real-job.md)) | worker | done |
 | W2.24 | Source documents to JSON: versioned prompts for Claude to transcribe a schedule (PDF, Word, email) into schedule.json and a non-workbook bill (PDF) into request.json, with plain-code checks that the transcript is faithful (counts, refs, quoted text, numbers) | worker | done |
+| W2.25 | Small fixes from the runbook: pack summary list (P78), score errors as plain messages (P82), one option name for pack and runner (P83), intake exit codes per ADR 0020 | worker | done |

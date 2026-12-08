@@ -28,10 +28,10 @@ import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from builders_estimate.engine import EngineError, dumps, not_priced_exit, price
+from builders_estimate.engine import EngineError, dumps, not_priced_exit, option_name, price
 from builders_estimate.schema import _duplicates, check_estimate, check_schedule, check_shape, load_json, load_schema
 
-OPTION = "d3 case C v1"
+OPTION = option_name("d3")
 NOT_PRICED = ("to measure", "unmapped", "provisional")
 NEEDS = {
     "priced": ("system", "confidence", "why", "qty", "qty_text"),

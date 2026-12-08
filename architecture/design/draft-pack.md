@@ -115,6 +115,12 @@ DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to mea
 - Nothing is ever priced at a guessed qty. The net total covers only what is priced: the summary says how many are
   not.
 
+## Option name
+
+`estimate.json` names the option `d3 v1` in every case, as the eval runner does
+(`src/builders_estimate/engine.py:option_name`; [naming rule](evals.md#runner)): the case is its own column on the
+score sheet, so a real job's score row lines up with the mock rows.
+
 ## Exit codes
 
 | Code | Means | Written |

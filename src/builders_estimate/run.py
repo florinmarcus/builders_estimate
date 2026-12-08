@@ -34,7 +34,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from builders_estimate.bill import price_with_mapping
-from builders_estimate.engine import EngineError, dumps, price
+from builders_estimate.engine import EngineError, dumps, option_name, price
 from builders_estimate.erpnext_read import quotation_to_estimate, schedule_request
 from builders_estimate.evals import check_job
 from builders_estimate.schedule import price_with_scope
@@ -45,7 +45,7 @@ from builders_estimate.sheet import NotRun, Row, csv_text, markdown
 ROOT = Path(__file__).resolve().parents[2]
 EVALS = ROOT / "evals"
 RUNS = ROOT / "runs"
-OPTIONS = {"d3": "d3 v1", "d2": "d2 erpnext v1"}
+OPTIONS = {key: option_name(key) for key in ("d3", "d2")}   # the one naming rule (engine.py)
 SPLIT = "mock"
 VERSIONED = re.compile(r"^(?P<stem>.+)\.v(?P<n>\d+)\.json$")
 

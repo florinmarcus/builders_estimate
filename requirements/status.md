@@ -32,7 +32,7 @@ Code in `src/builders_estimate/` unless a folder is named. Layers and diagrams: 
 | Source documents to JSON (W2.24) | Claude copies a schedule (PDF, Word, email) into `schedule.json` (`schedule.v2`) by `transcribe_schedule.v1`, or a bill that is not a workbook into `request.json` (`request.v2`) by `transcribe_bill.v1`: exact words, a page each, a source block; `transcribe.py` checks the copy against a text export (pdftotext; Word and email read by plain code): every clause word for word, in order, on its page, nothing left over; numbering gaps as questions | `test_transcribe.py`; blind: one made-up 2-page PDF, 15 of 15 clauses as the key, check passed first run, 8 planted changes each refused (P85: small); scans not checked (P84); [schedule](../architecture/design/schedule.md#transcript-the-source-file-into-schedulejson) |
 | Take-off bridge (W2.14) | Reads a builders-takeoff draft (`review.vN.json` or `review.xlsx`); Claude maps its lines by `map_takeoff.v1`; case A request, or case C "to measure" items filled | `test_takeoff.py`; made-up take-offs only, not blind (P56); [take-off bridge](../architecture/design/takeoff-bridge.md) |
 | Draft pack (W2.15, W2.17) | One command: a job folder of any case in; `estimate.xlsx`, `estimate.json`, `priced-bill.xlsx` (B), `questions.txt`, `quote.txt` out, all DRAFT; estimator how-to; exit 3 when items are not priced (ADR 0020) | `test_pack.py`; mock jobs; no estimator has used it (P61); [draft pack](../architecture/design/draft-pack.md) |
-| Job intake (W2.11) | A real pack from the private store into `evals/jobs.vN.json`: made-up ID, hashes, case, split by date; no names, no money | `test_intake.py`; made-up packs only; [intake](../architecture/design/intake.md) |
+| Job intake (W2.11, W2.25) | A real pack from the private store into `evals/jobs.vN.json`: made-up ID, hashes, case, split by date; no names, no money; exit 1 or 2 per ADR 0020 | `test_intake.py`; made-up packs only; [intake](../architecture/design/intake.md) |
 | Direction 2 read-back (W2.8, W2.22) | The ERPNext agent priced J-002 to J-004 as draft quotations; plain code reads them back into `estimate.json`. W2.22: a fresh blind reader chose the ERPNext items for J-005 to J-009 through a small tool | `test_erpnext_read.py`, `test_erpnext_tool.py`; live trial site, mock data; blind run 43 of 43 as the keys (P76, P77); [direction 2](../architecture/design/direction2.md#blind-run) |
 | ERP and tool trials (W1.1-W1.13) | ERPNext, Odoo, OpenConstructionERP, Bidwright on mock data; role guides; glossary | `trial/`, `knowledge/`; [trial results](trial-results.md); AWS server still up (P9) |
 | Repo tools, hooks, CI (W2.1, W2.16, W2.19) | Commit and push gates (fail closed: a commit message the gate cannot read is blocked), index and flow-map check, diagram check, `where.py` | `test_gates.py`, `test_tools.py` and others; [loop](../architecture/design/loop.md) |
@@ -118,6 +118,7 @@ In order. A suggestion for Florin, not a decision.
 | W2.22 Direction 2 blind: a fresh reader prices J-005 to J-009 in ERPNext | done: 43 of 43 as the keys; scored by the runner from `recorded/erpnext.mock.v2.json`; proposed ADR 0022 |
 | W2.23 First real job runbook | done: [first real job](../architecture/design/first-real-job.md): pack to % score per case, every command run on made-up data (8 Dec 2026); suggested store layout waits for Florin; gaps parked P78-P83 |
 | W2.24 Source documents to JSON: prompts `transcribe_schedule.v1`, `transcribe_bill.v1`; `schedule.v2`, `request.v2`; `transcribe.py` check against a text export | done on made-up files: blind made-up schedule PDF 15 of 15 clauses, passed first run; P53, P59 closed; proposed ADR 0023; shortcuts P84-P87 |
+| W2.25 Small fixes from the runbook | done: pack summary file list (P78); a missing input file is a plain message, exit 1, in every command (P82, reworded to the A and C sent check); option `d3 v1` in every case from one helper (P83); intake exits 1 or 2 per ADR 0020; scoreboard text unchanged |
 
 ## Per item
 
@@ -337,3 +338,13 @@ in the numbering, a clause across the page break, number words, m² and £), a f
 clauses, refs and pages as the key, the check passed first run; 8 changes planted in its copy afterwards (numbers,
 number words, a dropped clause, a swap, a summary, a page) each refused. Two faults found and fixed (an empty
 question ref; the prompt's return date rule). Proposed ADR 0023. P53 and P59 closed; shortcuts P84-P87.
+
+W2.25 (8 Dec 2026): small fixes from the first-real-job runbook. The pack summary reused a variable, so its file
+list read `-> OUT/p, r, e, l, i, m, s` when our prelims or OH&P were not placed in their bill (P78, fixed). `score`,
+`erpnext_read`, `xlsx` and `intake check` gave a traceback on a missing input file; now a plain `cannot read: ...`
+and exit 1 (ADR 0020: an input has a problem); `tests/test_commands.py` tries a missing file on every command. P82
+is reworded to its other half (no sent check against a schedule or take-off for cases A and C). One option name:
+`engine.option_name` gives `d3 v1` (or `d2 erpnext v1`) to the pack, bill, schedule, take-off, engine and runner, so
+a real job's row lines up with the mock rows; the case stays its own column (P83 closed; the runner's board text is
+the same). Intake now exits 2 when the command, an argument or a place is wrong and 1 when a file it reads has a
+problem, as ADR 0020 says ([intake](../architecture/design/intake.md#exit-codes)).

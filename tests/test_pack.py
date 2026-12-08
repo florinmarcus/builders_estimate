@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from test_takeoff import HEAD_A, MAP_A, MAP_C, case_a_review, j008_review, to_xlsx
 
-from builders_estimate import bill, pack, schedule, takeoff
+from builders_estimate import bill, pack, run, schedule, takeoff
 from builders_estimate.engine import dumps
 from builders_estimate.schema import load_json
 
@@ -137,6 +137,13 @@ def test_case_a_pack_equals_the_takeoff_price_command(tmp_path, capsys, xlsx):
 
 
 # ---- the case from the files ---------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("build", [job_b, job_c, lambda t: job_c(t, True), job_a])
+def test_option_name_is_the_runners_in_every_case(tmp_path, capsys, build):
+    """P83: a real job's row (from the pack) and the mock rows (from the runner) name the option the same way."""
+    assert _run(build(tmp_path), tmp_path / "out") in (0, 3)
+    assert load_json(tmp_path / "out" / "estimate.json")["estimate"]["option"] == run.OPTIONS["d3"] == "d3 v1"
+
 
 def test_find_case(tmp_path):
     assert pack.find_case(job_b(tmp_path))[0] == "B"

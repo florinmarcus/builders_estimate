@@ -37,6 +37,10 @@ from pathlib import Path
 from builders_estimate.schema import check_estimate, check_estimate_against_request, check_request, load_json
 
 PENNY = Decimal("0.01")
+# Option names (W2.25, P83; ADR 0015): one name per option and version, the same in every case and from every command
+# (pack, bill, schedule, takeoff, engine, runner). The case has its own column on the score sheet, so it is never in
+# the name: a real job's row lines up with the mock rows. A new version of an option changes its name here.
+OPTIONS = {"d3": "d3 v1", "d2": "d2 erpnext v1"}
 HUNDRED = Decimal(100)
 KINDS = ("material", "labour", "plant", "subcontract")
 UNITS = ("m", "m2", "m3", "nr", "item", "hour", "week", "kg", "t")
@@ -200,7 +204,12 @@ def _item_source(req: dict, item: dict) -> str:
     return where
 
 
-def price(request: dict, library: dict, prelims: dict | None = None, option: str = "engine v1",
+def option_name(key: str) -> str:
+    """The name an estimate and the score sheet give an option: d3 (our engine) or d2 (ERPNext), see OPTIONS."""
+    return OPTIONS[key]
+
+
+def price(request: dict, library: dict, prelims: dict | None = None, option: str = OPTIONS["d3"],
           version: int = 1) -> dict:
     """Price one checked request.json with a library into an estimate.json (a dict, numbers as Decimal).
     Raises EngineError if the request or library has problems, or no item can be priced."""
@@ -442,7 +451,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prelims", help="prelims.v1 file with lump sums per job")
     ap.add_argument("--xlsx", help="draft estimate .xlsx to write")
     ap.add_argument("--quote", help="draft quote text file to write")
-    ap.add_argument("--option", default="engine v1", help="option name in the estimate (default: engine v1)")
+    ap.add_argument("--option", default=option_name("d3"),
+                    help=f"option name in the estimate (default: {option_name('d3')})")
     ap.add_argument("--job", help="job id when REQUEST is a mock.vN.json file")
     a = ap.parse_args(argv)
     inputs = {Path(x).resolve() for x in (a.request, a.rates, a.prelims) if x}

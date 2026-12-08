@@ -45,8 +45,16 @@ SIDE_NOTE = ("PRIVATE: never copy into git. Maps made-up job IDs to the firm's f
              "Written by src/builders_estimate/intake.py.")
 
 
+INPUT, REFUSED = 1, 2                 # ADR 0020: 1 an input has a problem, 2 the command is wrong or refused
+
+
 class IntakeError(Exception):
-    """A refusal, in plain English. Nothing has been written when it is raised."""
+    """A refusal, in plain English. Nothing has been written when it is raised. code (ADR 0020): REFUSED (2) when
+    the command, an argument or a place is wrong; INPUT (1) when a file read has a problem."""
+
+    def __init__(self, message: str, code: int = REFUSED):
+        super().__init__(message)
+        self.code = code
 
 
 def inside_git(path: Path) -> Path | None:
@@ -86,7 +94,7 @@ def scan_pack(pack: Path) -> list[dict]:
         if any(part.startswith(".") for part in rel.parts) or path.name.lower() in SKIP:
             continue
         if path.is_symlink():
-            raise IntakeError("the pack holds a symbolic link; copy the real file in instead")
+            raise IntakeError("the pack holds a symbolic link; copy the real file in instead", INPUT)
         if path.is_file():
             data = path.read_bytes()
             out.append({"sha256": hashlib.sha256(data).hexdigest(), "kind": file_kind(path.name), "bytes": len(data)})
@@ -247,7 +255,7 @@ def write_manifest(evals: Path, doc: dict) -> Path:
     """Write jobs.vN.json once (never over an existing file) and add its sha256 to evals/MANIFEST.json."""
     problems = check_manifest(doc)
     if problems:
-        raise IntakeError("the new manifest fails its checks: " + "; ".join(problems))
+        raise IntakeError("the new manifest fails its checks: " + "; ".join(problems), INPUT)
     path = evals / f"jobs.v{doc['version']}.json"
     text = json.dumps(doc, indent=1) + "\n"
     try:
@@ -297,7 +305,7 @@ def _next_version(store: Path, side: dict, evals: Path, burn_ids: list[str], sha
         rec = side["jobs"][i]
         folder = store / rec["folder"]
         if not folder.is_dir() or pack_hash(scan_pack(folder)) != rec["pack_sha256"]:
-            raise IntakeError(f"{i}: its pack is missing or changed since it was taken in; take it in again")
+            raise IntakeError(f"{i}: its pack is missing or changed since it was taken in; take it in again", INPUT)
     missing = [j["id"] for j in (prior or {}).get("jobs", []) if j["id"] not in side["jobs"]]
     if missing:
         raise IntakeError(f"this store does not hold {', '.join(missing)} of the manifest: wrong store?")
@@ -308,7 +316,7 @@ def _next_version(store: Path, side: dict, evals: Path, burn_ids: list[str], sha
     doc = build_next(prior, prior_sha, new, burn_ids, {i: j["sent"] for i, j in side["jobs"].items()}, share, today)
     problems = (check_successor(prior, doc) if prior else []) + check_manifest(doc)
     if problems:
-        raise IntakeError("the new manifest fails its checks: " + "; ".join(problems))
+        raise IntakeError("the new manifest fails its checks: " + "; ".join(problems), INPUT)
     name = f"jobs.v{doc['version']}.json"
     lines = [f"{name}: {len(doc['jobs'])} job(s); {doc['change']}"]
     lines += [f"  {j['id']} case {j['case']} sent {j['sent']}: {j['split']}{' (burnt)' if j['burnt'] else ''}"
@@ -339,7 +347,7 @@ def add(pack: str | Path, *, store: str | None = None, case: str | None = None, 
             raise IntakeError(f"this folder was taken in already as {i}")
     files = scan_pack(folder)
     if not files:
-        raise IntakeError("the pack has no files")
+        raise IntakeError("the pack has no files", INPUT)
     ph = pack_hash(files)
     for i, j in side["jobs"].items():
         if j["pack_sha256"] == ph:
@@ -429,7 +437,10 @@ def main(argv: list[str] | None = None) -> int:
             lines = burn(args.ids, store=args.store, evals=args.evals, dry_run=args.dry_run)
     except IntakeError as e:
         print(f"refused: {e}", file=sys.stderr)
-        return 1
+        return e.code
+    except (OSError, ValueError) as e:               # a file that cannot be read, or is not JSON: never a traceback
+        print(f"cannot read: {e}", file=sys.stderr)
+        return INPUT
     print("\n".join(lines))
     return 0
 

@@ -87,6 +87,19 @@ python3 -m builders_estimate.intake check evals/jobs.v2.json
 `--dry-run` prints what it would do and writes nothing. `--evals DIR` writes elsewhere (tests).
 `--held-out-share 1/4` changes the share; it is kept in the manifest and carried to the next version.
 
+## Exit codes
+
+The same scheme as the estimating commands ([ADR 0020](../../decisions/0020-command-exit-codes.md); W2.25). A
+refusal prints `refused: <reason>`; nothing is written.
+
+| Code | Means | Examples |
+|---|---|---|
+| 0 | done (or, with `--dry-run`, what would be done) | `J-101: 3 file(s) ...`; `check` finds no problem |
+| 1 | a file it reads has a problem | a pack missing or changed since `add`; a pack with no files or a symbolic link; a new manifest that fails its checks; `check` finds problems; a manifest or `intake-private.json` that is missing or not JSON (`cannot read: ...`, never a traceback) |
+| 2 | the command, an argument or a place is wrong, or the step is refused | no store, store not a folder, inside this repo or a git work tree; the pack not a folder inside the store; `--case` missing; a bad date or share; sent before received or in the future; a folder or files taken in already; nothing to write; a burn of a job not held-out or not in the manifest; a manifest version that exists; a store that does not hold the manifest's jobs; no free ID |
+
+`src/builders_estimate/intake.py:IntakeError` carries the code (`INPUT` 1, `REFUSED` 2, the default).
+
 ## Where in the code
 
 - Store and pack: `src/builders_estimate/intake.py:store_path`, `src/builders_estimate/intake.py:inside_git`,

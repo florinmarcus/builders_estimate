@@ -36,13 +36,13 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from builders_estimate.bill import apply_mapping, check_mapping
-from builders_estimate.engine import EngineError, dumps, not_priced_exit, price
+from builders_estimate.engine import EngineError, dumps, not_priced_exit, option_name, price
 from builders_estimate.schedule import check_scope, load_schedule, price_with_scope
 from builders_estimate.schedule import to_request as scope_request
 from builders_estimate.schema import check_estimate, check_schedule, load_json
 
 READS = ("review.v0",)       # the builders-takeoff review schema versions this reader knows
-OPTION_A = "d3 case A v1"
+OPTION_A = option_name("d3")
 UNITS = ("m", "m2", "m3", "nr", "item", "t")   # review.v0 units; all are request.v1 units too
 BASIS_WORD = {"dimensioned": "written on drawing", "scaled": "scaled from drawing", "counted": "counted",
               "assumed": "GUESS", "provisional": "provisional sum", "builder": "builder"}

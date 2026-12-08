@@ -204,7 +204,10 @@ flowchart LR
     d3 & d2 -- "input missing,<br/>problems" --> nr["not run row<br/>+ reason"] --> sh
 ```
 
-- **Option**: one way to make the draft, named on the sheet. `d3 v1` = our engine (direction 3): cases A and C with
+- **Option**: one way to make the draft, named on the sheet. **Naming rule** (W2.25): `<option> v<N>`, the same in
+  every case and from every command (`src/builders_estimate/engine.py:option_name`): the pack, `bill.py`,
+  `schedule.py`, `takeoff.py`, the engine and the runner all write `d3 v1`; the case has its own column, never in the
+  name, so a real job's row lines up with the mock rows. `d3 v1` = our engine (direction 3): cases A and C with
   the request's own mapping; case B through `bill.py` with the job's mapping file `mappings/<job>.<tag>.vN.json`
   (highest N; two tags at the same N is a problem), else the request's own mapping; a case C job holding a schedule
   (mock.v3) through `schedule.py` with its scope file `scopes/<job>.<tag>.vN.json` (none: not run). `d2 erpnext v1` = ERPNext
@@ -241,7 +244,7 @@ python3 -m builders_estimate.run [--option d3|d2|all] [--evals DIR] [--out DIR] 
 
 **Mock jobs: tests the harness, not the options (P16).** Made-up data on both sides. J-002 to J-004: d3 and d2 use
 the request's own mapping. J-005 to J-009: each option's own blind reader (d3: W2.10, W2.13; d2: W2.22). Output of
-`python3 -m builders_estimate.run`, 16 scored, 0 not run:
+`python3 -m builders_estimate.run`, 16 scored, 0 not run (re-run after W2.25's one naming rule: the same text):
 
 | Option | Job | Case | Split | Price delta | Missed (n, % value) | Extra (n, % value) | Rate delta | Qty delta | Notes |
 |---|---|---|---|---|---|---|---|---|---|
@@ -294,9 +297,11 @@ the request's own mapping. J-005 to J-009: each option's own blind reader (d3: W
   `src/builders_estimate/run.py:run_d2`, `src/builders_estimate/run.py:Inputs`,
   `src/builders_estimate/run.py:mapping_file`, `src/builders_estimate/run.py:versions`,
   `src/builders_estimate/run.py:latest`, `src/builders_estimate/run.py:score_record`,
-  `src/builders_estimate/run.py:write`, `src/builders_estimate/run.py:main`; recorded read-backs in
+  `src/builders_estimate/run.py:write`, `src/builders_estimate/run.py:main`; option names from
+  `src/builders_estimate/engine.py:option_name`; recorded read-backs in
   `evals/recorded/erpnext.mock.v1.json`.
-- Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`, `tests/test_eval_mock.py`, `tests/test_run.py`;
+- Tests: `tests/test_eval_schema.py`, `tests/test_eval_score.py`, `tests/test_eval_mock.py`, `tests/test_run.py`,
+  `tests/test_commands.py` (a missing input file: a plain message, exit 1, in every command);
   made-up fixtures in `tests/eval_fixtures.py`.
 
 ## Open points
