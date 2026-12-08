@@ -13,8 +13,11 @@ every question, exclusion and assumption into the draft estimate. It never edits
       [--prelims P.json] [-o EST.json] [--xlsx DRAFT.xlsx] [--quote QUOTE.txt] [--job J-008]
 
 SCHEDULE.json is a schedule.v1 file, or a mock.vN.json file with --job (then the score against the job's sent
-estimate is printed, percentages only). --check: check the scope file and stop. Design:
-architecture/design/schedule.md.
+estimate is printed, percentages only). --check: check the scope file and stop.
+
+Exit codes (ADR 0020): 0 written, every item priced; 1 an input has a problem (nothing written); 2 the command is
+wrong (nothing written); 3 written, but some items are not priced (to measure, unmapped, provisional, or mapped but
+not priceable; a NOT PRICED line each; excluded items are not counted). Design: architecture/design/schedule.md.
 """
 from __future__ import annotations
 
@@ -25,7 +28,7 @@ import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from builders_estimate.engine import EngineError, dumps, price
+from builders_estimate.engine import EngineError, dumps, not_priced_exit, price
 from builders_estimate.schema import _duplicates, check_estimate, check_schedule, check_shape, load_json, load_schema
 
 OPTION = "d3 case C v1"
@@ -443,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
         from builders_estimate.score import score
         from builders_estimate.sheet import Row, markdown
         print(markdown([Row(score(est, job["sent"], job.get("matches") or None), "mock")]), end="")
-    return 0
+    return not_priced_exit(est)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 8 Dec 2026. Direction 3 (our own: Claude reads, plain code prices) runs end to end on made-up data for all three
 cases: one command turns a job folder into the estimator's draft pack. Direction 2 (ERPNext) ran on three mock jobs.
 **No real job yet** (Q7): every score below is mock only and tests the harness, not the options (P16). All ADRs from
-0003 wait for Florin's review ([list](../decisions/README.md#for-florins-review)). 407 tests pass.
+0003 wait for Florin's review ([list](../decisions/README.md#for-florins-review)). 470 tests pass.
 
 ```mermaid
 flowchart LR
@@ -25,9 +25,9 @@ Code in `src/builders_estimate/` unless a folder is named. Layers and diagrams: 
 | Eval harness (W2.3) | Checks `request.json` and `estimate.json` against the v1 schemas; scores ours vs sent (price delta, missed and extra lines, rate and qty delta); writes a % sheet, never £ | `test_eval_schema.py`, `test_eval_score.py`; [evals](../architecture/design/evals.md#harness) |
 | Mock eval jobs (W2.4, W2.10, W2.13) | 8 made-up jobs: J-002 (B), J-003 (A), J-004 (C) in full; J-005 to J-007 bills and J-008, J-009 schedules for blind tests, with answer keys | `test_eval_mock.py`, `test_evals_manifest.py`; [evals/README](../evals/README.md) |
 | Eval runner (W2.12) | One command: every option over every mock job, one % sheet; runs (with £) in git-ignored `runs/` | `test_run.py`; scoreboard below |
-| Build-up engine, xlsx, quote (W2.6, W2.16) | Prices a request with a rate library (Decimal, waste, packs, prelims, OH&P, trace); writes the draft xlsx and quote text; a mapped item it cannot price is "not priced", exit 3 | `test_engine.py`, `test_xlsx.py`; J-002 net £36,437.54 (mock), same as the trial model; [engine](../architecture/design/engine.md) |
+| Build-up engine, xlsx, quote (W2.6, W2.16, W2.20) | Prices a request with a rate library (Decimal, waste, packs, prelims, OH&P, trace); writes the draft xlsx and quote text; any item not priced: a `NOT PRICED` line, exit 3 (ADR 0020; `bill.py`, `schedule.py`, `takeoff.py` the same) | `test_engine.py`, `test_xlsx.py`; J-002 net £36,437.54 (mock), same as the trial model; [engine](../architecture/design/engine.md) |
 | Case B mapping and priced bill (W2.7, W2.10) | Claude maps bill items to systems by prompt `map_bill.v1`; `bill.py` checks, prices, writes a priced bill | `test_bill.py`; blind test 23 of 23 as the key, all 7 traps caught (P46: small, one model); [priced bill](../architecture/design/priced-bill.md) |
-| Case B bill workbook (W2.17, W2.19) | Claude writes `layout.json` by `read_bill_layout.v1`; `bill_xlsx.py` reads the items from their `.xlsx` and writes our rates into a copy of it, only rate, total and note cells changed; never over their own total, a formula rate or a given rate | `test_bill_xlsx.py`; made-up workbooks only, no real bill seen (P35, Q9); [bill workbook](../architecture/design/bill-workbook.md) |
+| Case B bill workbook (W2.17, W2.19, W2.20) | Claude writes `layout.json` by `read_bill_layout.v2`; `bill_xlsx.py` reads the items from their `.xlsx` and writes our rates into a copy of it, only rate, total and note cells changed; never over their own total, a formula rate or a given rate; our prelims, overheads and profit into the item or cell the layout names (ADR 0021) | `test_bill_xlsx.py`; made-up workbooks only, no real bill seen (P35, Q9); [bill workbook](../architecture/design/bill-workbook.md) |
 | Case C schedule (W2.13, W2.16, W2.19) | Claude reads a schedule of works into `scope.json` by `read_schedule.v1`; `schedule.py` checks each qty against the clause's own words, prices what has a qty, lists the rest as questions | `test_schedule.py`; blind test 20 of 20 as the key, 16 of 16 traps (P55: small, one model); [schedule](../architecture/design/schedule.md) |
 | Take-off bridge (W2.14) | Reads a builders-takeoff draft (`review.vN.json` or `review.xlsx`); Claude maps its lines by `map_takeoff.v1`; case A request, or case C "to measure" items filled | `test_takeoff.py`; made-up take-offs only, not blind (P56); [take-off bridge](../architecture/design/takeoff-bridge.md) |
 | Draft pack (W2.15, W2.17) | One command: a job folder of any case in; `estimate.xlsx`, `estimate.json`, `priced-bill.xlsx` (B), `questions.txt`, `quote.txt` out, all DRAFT; estimator how-to; exit 3 when items are not priced (ADR 0020) | `test_pack.py`; mock jobs; no estimator has used it (P61); [draft pack](../architecture/design/draft-pack.md) |
@@ -111,6 +111,8 @@ In order. A suggestion for Florin, not a decision.
 | W2.16 Fixes from a read-only code review (10 findings) | done: case C qty must be whole words of its clause with the clause's unit; a mapped item the engine cannot price is a "not priced" entry in the quote, engine exits 3; xlsx and priced-bill formulas ROUND to the penny; flow map has a row per code file; the push and commit hook finds git anywhere in a command and reads heredoc messages; output-over-input guards; NaN refused; no email in ERPNext read-back; duplicate mock job ids refused; blind scope files still pass; shortcuts P62-P65 |
 | W2.17 Case B bill workbook: `bill_xlsx.py` reads `bill.xlsx` by `layout.json` (`bill_layout.v1`, prompt `read_bill_layout.v1`), writes rates into a copy of it; the pack takes `bill.xlsx` + `layout.json` + `mapping.json` | done on made-up workbooks only: the J-002-like bill gives net £36,437.54, as the typed request; the copy changes only target cells (every other zip entry byte for byte), formulas and styles kept, calcChain dropped, fullCalcOnLoad set; no real bill seen (P35, Q9); ADR 0019 waits for Florin's review |
 | W2.19 Fixes from a second read-only review (13 findings) | done: gate holes closed (backslash-newline, here-document markers in quotes or comments, bodies fed to a shell, an empty -m, -F, -C, editor commits, a hook crash exits 2), a backstop for git and the word left unexplained; bill copy never writes over their total or a formula rate's row, qty commas only between groups of three, float drift rounded; case C qty: "12," and a second occurrence pass, clause numbers, products, drawing refs and "1 250" refused; pack exits 3 when items are not priced; proposed ADR 0020; shortcuts P71-P73 |
+| W2.20 Exit codes per ADR 0020 in the bill, schedule and take-off commands (P72); our prelims, overheads and profit into their bill where the layout names a place (P67) | done: `bill.py`, `schedule.py`, `takeoff.py price/fill`, `bill_xlsx write` and the engine exit 3 with a `NOT PRICED` line per item not priced (the engine also for items the request leaves unpriced); the eval runner keeps 0 when it ran (P74); `bill_layout.v2` (prompt `read_bill_layout.v2`) names an item or cell per part, written by the rate rules, made-up workbooks only; proposed ADR 0021; shortcuts P74, P75 |
+| W2.21 Options updated with evidence from W2.10-W2.19 | done: options.md has a diagram by evidence level, evidence per direction and case, what direction 3 cannot do yet, and a provisional lean (mock only, not a decision; Florin decides after held-out real-job scores) |
 
 ## Per item
 
@@ -293,3 +295,14 @@ only between groups of three; number cells rounded to 6 places. Case C: a comma 
 occurrence of qty_text may pass, clause numbers (1.5.2), products (2 x 30), drawing refs (A-10) and "1 250" refused.
 Exit codes: one scheme for the estimating commands, the pack exits 3 when items are not priced (proposed ADR 0020).
 Shortcuts P71-P73; P63 updated.
+
+W2.20 (8 Dec 2026): exit codes and our additions in their bill. ADR 0020 now holds for `bill.py`, `schedule.py`,
+`takeoff.py price` and `fill`, and `bill_xlsx.py write`: the draft is written, and the exit is 3 with one
+`NOT PRICED: ref: why` line per item not priced
+(`src/builders_estimate/engine.py:not_priced_exit`). The engine command now also exits 3 for
+an item the request leaves unpriced, so the engine and the bill command give one answer on J-002 (a provisional sum).
+The eval runner keeps its own rule (0 when the run is written; P74). Case B: `bill_layout.v2` (v1 refuses unknown
+fields, so a new version; v1 still read) adds `additions`: `prelims`, `overheads`, `profit`, each an item ref (a lump
+sum of qty 1 or no qty) or a `Sheet!cell`; two parts at one place are summed. Written by the rate rules (never over
+their value, text or a formula cell); not written is reported and the pack exits 3; not named, the summary gives the
+amount as before. New prompt `read_bill_layout.v2`. Proposed ADR 0021. Shortcuts P74, P75; P67, P72 closed.

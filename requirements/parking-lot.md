@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P74
+Next free: P76
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -63,10 +63,10 @@ Next free: P74
 | P64 | Case C qty check: the label words (`LABELS` in schedule.py: Level 2, Room 4, Rev 3) before a number with no unit are our guess; a real schedule may need more or fewer | the first real schedule of works (Q14) |
 | P65 | The advisory doc check (`tools/doccheck.py:push_range`) still falls back to the last commit when there is no upstream, unlike the gate (`tools/gates.py:push_range`) | advisory only, never blocks; align it when doccheck is next changed |
 | P66 | Bill workbook copy: their page totals, collection and summary formulas keep old cached values; `fullCalcOnLoad` makes Excel recalculate on open, but LibreOffice (default settings) does not, so it shows the old totals (seen on the made-up bill, 8 Dec 2026) | compute the bill's own SUM cells in plain code, if an estimator opens bills in LibreOffice or a viewer |
-| P67 | Bill workbook copy holds our measured rates only: our prelims, overheads and profit (kept apart from line rates by the engine) are not in their bill's totals; the pack summary says how much and the estimator adds them by hand | where the firm puts them (a prelims section, an addendum line, spread into rates): the firm's own returned bills (Q9, P23) |
 | P68 | Bill workbook copy has no DRAFT line (their layout is kept); only note cells (when the layout names a note column), the file name in the pack and the pack's other files say DRAFT | an agreed place for a DRAFT mark (a document property, a cell the estimator clears) |
 | P69 | Bill workbook reader: one row per item; a description over several rows is read from the item row only (headings can be joined, "ditto" is not expanded); `.xls`, `.xlsm` macros, `.ods` and PDF bills are not read | the first real bill workbooks (Q9) |
 | P70 | Bill layout check: a column with a title in the header row but the wrong one (e.g. rate and total swapped) is caught only by Claude comparing `check`'s item list with the dump; no plain-code sense check of qty or unit words per column | a real bill, or a blind layout test like W2.10 |
 | P71 | Bill workbook copy: a rate, total or note cell inside a merged range (not its top-left cell) is written, but Excel shows only the top-left cell of a merge; no check | a check of `mergeCell` ranges in `plan_rates`, once a real bill has merged item cells (Q9) |
-| P72 | Exit codes (ADR 0020): `bill.py`, `schedule.py`, `takeoff.py` (price, fill) and `run.py` still exit 0 when items are not priced; only the engine and the pack exit 3 | move each to exit 3 when it is next changed, with its tests |
 | P73 | Case C qty check: readings still accepted as stated: a number after a word the `LABELS` list lacks ("Area 3 120 m2" reads 120 as a thousands group only with one space), a range ("10-12 doors" splits to 10 and 12), a qty after "approx." or in brackets | a blind test on a real schedule of works (Q14) |
+| P74 | Exit codes: the eval runner `run.py` keeps its own rule (0 run written, 1 no job read, 2 out inside evals), not ADR 0020's 3: a "not run" row or an item not priced is a score on the sheet, not a draft left incomplete. ADR 0020 named `run.py` among the commands to move (W2.20 chose not to; evals.md) | Florin's review of ADR 0020: confirm, or a new ADR if the runner should exit 3 too |
+| P75 | Bill workbook copy: our prelims, overheads and profit go only where a v2 layout names one item (qty 1 or none) or one cell per part (ADR 0021). Not placed: a bill that wants them spread into the rates, a percentage addition line ("add % for overheads and profit"), a preliminaries bill of many items (our prelims lump sums are not split across them). Our own estimate.json and quote.txt still list the item that holds our prelims as "not priced" (the pack summary and exit code do not) | the firm's own returned bills (Q9, P23) |

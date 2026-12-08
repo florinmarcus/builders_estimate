@@ -2,7 +2,7 @@
 standard library only, no model, no network.
 
 Claude (on the firm's plan, rule 6) has already read the tender pack into the job folder by the prompt for its case:
-case B request.json, or the main contractor's bill.xlsx + layout.json (read_bill_layout.v1), + mapping.json
+case B request.json, or the main contractor's bill.xlsx + layout.json (read_bill_layout.v2), + mapping.json
 (map_bill.v1); case C schedule.json + scope.json (read_schedule.v1), with a
 take-off and mapping.json (map_takeoff.v1) to fill "to measure" items; case A a builders-takeoff review.vN.json or
 review.xlsx + mapping.json (map_takeoff.v1) + job.json. This module finds the case from the files (or --case), checks
@@ -15,7 +15,8 @@ edits an input and never sends anything (rule 5).
 
 Exit codes (ADR 0020): 0 pack written, every item priced; 1 an input has a problem (nothing written); 2 the command
 or folder is wrong (nothing written); 3 pack written, but some items are not priced (or, case B with their own
-bill.xlsx, a rate of ours is not written in the copy): the summary names them. Design:
+bill.xlsx, a rate of ours, or a prelims, overheads or profit amount its layout places, is not written in the copy):
+the summary names them. Design:
 architecture/design/draft-pack.md.
 """
 from __future__ import annotations
@@ -75,7 +76,7 @@ def find_case(job: str | Path, case: str | None = None) -> tuple[str, dict[str, 
                             f"give --case")
         if not found:
             need = "; ".join(f"case {c}: {', '.join(n)}" for c, n in NEEDS.items())
-            hint = (" (bill.xlsx is here: follow read_bill_layout.v1 for its layout.json)" if "bill.xlsx" in has
+            hint = (" (bill.xlsx is here: follow read_bill_layout.v2 for its layout.json)" if "bill.xlsx" in has
                     else "")
             raise PackError(f"{job}: cannot tell the case from the files{hint}. A job folder holds {need}")
         case = found[0]
@@ -84,7 +85,7 @@ def find_case(job: str | Path, case: str | None = None) -> tuple[str, dict[str, 
     if case == "B":
         names = ["request.json", "mapping.json"]
     if case == "B" and "bill.xlsx" in has and "request.json" not in has and "layout.json" not in has:
-        raise PackError(f"{job}: case B has bill.xlsx but no layout.json: follow read_bill_layout.v1 to write it "
+        raise PackError(f"{job}: case B has bill.xlsx but no layout.json: follow read_bill_layout.v2 to write it "
                         f"(or type the items into request.json)")
     if case == "B" and "layout.json" in has:
         if "request.json" in has:
@@ -231,9 +232,11 @@ def write_pack(est: dict, out: Path, bill_req: dict | None = None, bill_book: tu
     return names + ["questions.txt", "quote.txt"]
 
 
-def counts(est: dict) -> dict[str, int]:
-    """priced (lines), not priced, to measure (still), excluded, questions."""
-    kinds = [a.get("kind") for a in est.get("assumptions", [])]
+def counts(est: dict, bill: dict | None = None) -> dict[str, int]:
+    """priced (lines), not priced, to measure (still), excluded, questions. bill: write_rates' report; an item of
+    their bill that holds our prelims, overheads or profit (its addition refs) is not counted as not priced."""
+    held = set((bill or {}).get("addition refs", []))
+    kinds = [a.get("kind") for a in est.get("assumptions", []) if a.get("item") not in held or not a.get("item")]
     qs = est.get("questions", [])
     return {"priced": len(est["lines"]), "not priced": kinds.count("not priced"),
             "to measure": sum(q["text"].startswith("to measure:") for q in qs),
@@ -243,16 +246,20 @@ def counts(est: dict) -> dict[str, int]:
 def summary(est: dict, case: str, out: Path, names: list[str], bill: dict | None = None) -> str:
     """The short plain summary the command prints. bill: write_rates' report, when priced-bill.xlsx is a copy of
     the main contractor's own workbook."""
-    n, t = counts(est), est["totals"]
+    n, t = counts(est, bill), est["totals"]
     net = t["net_total"]
     exc = f", {n['excluded']} excluded" if n["excluded"] else ""
     q = "question" if n["questions"] == 1 else "questions"
     extra = ""
     if bill:
-        rest = Decimal(net) - Decimal(t["lines"])
         extra = (f"  priced-bill.xlsx is a copy of their bill.xlsx: {bill['priced']} rates written, measured items "
-                 f"£{bill['measured']:,.2f}. Our prelims, overheads and profit (£{rest:,.2f}) are not in its totals: "
-                 f"the estimator adds them where the bill asks. It has no DRAFT line (their layout is kept).\n")
+                 f"£{bill['measured']:,.2f}. It has no DRAFT line (their layout is kept).\n")
+        extra += "".join(f"  Our {part} (£{amount:,.2f}) written in {at}.\n" for part, at, amount in bill["added"])
+        rest = bill["not added"]
+        if rest:
+            names = " and ".join(p for p, _ in rest).replace(" and ", ", ", len(rest) - 2)
+            extra += (f"  Our {names} (£{sum(a for _, a in rest):,.2f}) are not in its totals: the estimator adds "
+                      f"them where the bill asks.\n")
         extra += "".join(f"  - not written: {s}\n" for s in bill["skipped"])
     return (f"DRAFT pack for {est['estimate']['request']} (case {case}): net £{Decimal(net):,.2f}; {n['priced']} "
             f"priced, {n['not priced']} not priced ({n['to measure']} to measure){exc}; {n['questions']} {q}\n"
@@ -294,9 +301,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def exit_code(est: dict, bill: dict | None = None) -> int:
-    """0 when every item is priced (and, for a copy of their bill, every rate of ours is written in it); 3 when the
-    pack is written but something is not priced (ADR 0020: the same code as the engine)."""
-    missing = counts(est)["not priced"] or (bill is not None and bill["priced"] < len(est["lines"]))
+    """0 when every item is priced (and, for a copy of their bill, every rate of ours and every prelims, overheads
+    or profit amount its layout places is written in it); 3 when the pack is written but something is not priced or
+    not written (ADR 0020: the same code as the engine)."""
+    missing = counts(est, bill)["not priced"] or (bill is not None and (bill["priced"] < len(est["lines"])
+                                                                         or bill.get("additions refused", 0)))
     return 3 if missing else 0
 
 

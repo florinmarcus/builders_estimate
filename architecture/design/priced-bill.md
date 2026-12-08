@@ -189,6 +189,11 @@ python3 -m builders_estimate.bill evals/mock.v1.json --job J-002 --mapping M.jso
 With a mock file the score against the job's sent estimate is printed (percentages only). Outputs for real jobs go
 to the private store, not git.
 
+Exit codes ([ADR 0020](../../decisions/0020-command-exit-codes.md), W2.20): 0 written, every item priced; 1 an input
+has a problem (listed; nothing written); 2 the command is wrong or an output is an input (nothing written); 3 written,
+but some items are not priced (unmapped, or mapped but not priceable): a `NOT PRICED:` line each, the same code
+as the draft pack (`src/builders_estimate/engine.py:not_priced_exit`). `--check`: 0 when the mapping passes.
+
 ## Where in the code
 
 - Checks and apply: `src/builders_estimate/bill.py:check_mapping`, `src/builders_estimate/bill.py:apply_mapping`.

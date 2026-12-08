@@ -213,8 +213,9 @@ def test_cli_check_run_and_refuses_to_write_over_an_input(tmp_path, capsys):
     assert "ok, 4 priced, 3 to measure, 2 excluded, 1 provisional" in capsys.readouterr().out
     out = tmp_path / "e.json"
     assert sc.main(base + ["--prelims", str(PRELIMS3), "-o", str(out), "--xlsx", str(tmp_path / "d.xlsx"),
-                           "--quote", str(tmp_path / "q.txt")]) == 0
-    text = capsys.readouterr().out
+                           "--quote", str(tmp_path / "q.txt")]) == 3  # ADR 0020: to measure, provisional
+    text, err = capsys.readouterr()
+    assert "NOT PRICED: 2.3: " in err and "NOT PRICED: 5.1: " in err   # to measure, provisional (ADR 0020)
     assert "-45.1%" in text and "x 3.3" in text and "? 2.3 [estimator] to measure" in text
     assert check_file(out) == [] and "Exclusions" in (tmp_path / "q.txt").read_text()
     assert sc.main(base + ["-o", str(scope)]) == 2

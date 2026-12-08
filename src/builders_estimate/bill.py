@@ -10,7 +10,10 @@ edits an input file and never sends anything (rule 5).
       [--prelims P.json] [--xlsx DRAFT.xlsx] [--quote QUOTE.txt] [--job J-002] [--check]
 
 REQUEST.json is a request.v1 file, or a mock.vN.json file with --job (then the score against the job's sent
-estimate is printed, percentages only). --check: check the mapping and stop. Design:
+estimate is printed, percentages only). --check: check the mapping and stop.
+
+Exit codes (ADR 0020): 0 written, every item priced; 1 an input has a problem (nothing written); 2 the command is
+wrong (nothing written); 3 written, but some items are not priced (a NOT PRICED line each). Design:
 architecture/design/priced-bill.md.
 """
 from __future__ import annotations
@@ -23,7 +26,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from builders_estimate.engine import EngineError, dumps, load_request, price
+from builders_estimate.engine import EngineError, dumps, load_request, not_priced_exit, price
 from builders_estimate.schema import (_duplicates, check_estimate, check_request, check_shape, load_json,
                                       load_schema)
 from builders_estimate.xlsx import BOLD, DRAFT, MONEY, Cell, write_workbook
@@ -249,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         from builders_estimate.score import score
         from builders_estimate.sheet import Row, markdown
         print(markdown([Row(score(est, job["sent"], job.get("matches") or None), "mock")]), end="")
-    return 0
+    return not_priced_exit(est)
 
 
 if __name__ == "__main__":

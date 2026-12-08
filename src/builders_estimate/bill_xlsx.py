@@ -3,18 +3,21 @@ small layout file, and write our rates and totals into a copy of their own workb
 standard library only (zipfile and XML text), no model, no network.
 
 Claude (on the firm's plan, rule 6) looks at the workbook (the `dump` command prints its first rows) and writes
-layout.json (`bill_layout.v1`) by prompt prompts/read_bill_layout.v1.md: which sheets, the header row, the columns
-for ref, description, qty, unit, rate and total, and rows to skip (page totals, carried forward, collection lines).
-This module checks the layout, reads the items (units to our list, qty from numbers or text) and, after the engine
-has priced them, writes only the rate and total cells of priced items (and an optional note cell) into a copy. Every
-other zip entry is copied byte for byte; in an edited sheet only the target cells change. The input file is never
-written. Nothing is sent (rule 5).
+layout.json (`bill_layout.v2`) by prompt prompts/read_bill_layout.v2.md: which sheets, the header row, the columns
+for ref, description, qty, unit, rate and total, rows to skip (page totals, carried forward, collection lines) and,
+optional (v2, W2.20), where the bill asks for our prelims, overheads and profit (an item or a cell). v1 layouts are
+still read. This module checks the layout, reads the items (units to our list, qty from numbers or text) and, after
+the engine has priced them, writes only the rate and total cells of priced items (and an optional note cell), and
+our prelims, overheads and profit where the layout names them, into a copy. Every other zip entry is copied byte for
+byte; in an edited sheet only the target cells change. The input file is never written. Nothing is sent (rule 5).
 
   python3 -m builders_estimate.bill_xlsx dump BILL.xlsx [--rows 40] [--sheet NAME]
   python3 -m builders_estimate.bill_xlsx check BILL.xlsx LAYOUT.json
   python3 -m builders_estimate.bill_xlsx read BILL.xlsx LAYOUT.json [-o REQUEST.json]
   python3 -m builders_estimate.bill_xlsx write BILL.xlsx LAYOUT.json ESTIMATE.json -o PRICED.xlsx
 
+`write` exits 3 (ADR 0020) when the copy is written but an item is not priced, a rate of ours is not written, or a
+named addition is not written; 1 on a problem in the bill or layout; 2 when the output is an input.
 Design: architecture/design/bill-workbook.md.
 """
 from __future__ import annotations
@@ -36,6 +39,8 @@ from builders_estimate.takeoff import TakeoffError, read_workbook
 
 UNITS = ("m", "m2", "m3", "nr", "item", "hour", "week", "kg", "t")    # request.v1 units
 ROLES = ("ref", "description", "qty", "unit", "rate", "total")
+LAYOUTS = ("bill_layout.v1", "bill_layout.v2")
+PARTS = ("prelims", "overheads", "profit")            # estimate totals a v2 layout may place (additions)
 # Common bill unit words (after _unit_word: lower case, no spaces, dots or ^, superscripts as digits) -> our unit.
 ALIASES = {"m": "m", "lm": "m", "linm": "m", "rm": "m", "metre": "m", "metres": "m", "meter": "m", "meters": "m",
            "m2": "m2", "sqm": "m2", "sqmetre": "m2", "sqmetres": "m2",
@@ -98,7 +103,9 @@ def check_layout(layout: dict, book: dict[str, list[list]] | None = None, digest
     """All checks for one layout.json: shape, dates, unit words, columns. With the workbook (as read by
     takeoff.read_workbook) also: each sheet exists and each named column has a header; with its sha256, that the
     layout was read from this very file. Empty list = fine."""
-    out = check_shape(layout, load_schema("bill_layout.v1"))
+    if layout.get("schema") not in LAYOUTS:
+        return [f"schema: {layout.get('schema')!r} is not one of {', '.join(LAYOUTS)}"]
+    out = check_shape(layout, load_schema(layout["schema"]))
     if out:
         return out
     out += _date_ok(layout["job"]["return_by"], "job.return_by") + _date_ok(layout["made_on"], "made_on")
@@ -108,6 +115,12 @@ def check_layout(layout: dict, book: dict[str, list[list]] | None = None, digest
     if digest is not None and digest != layout["bill"]["sha256"]:
         out.append(f"bill.sha256: the layout was read from another file ({layout['bill']['sha256'][:12]}...), this "
                    f"workbook is {digest[:12]}...: a new revision? Read the layout again")
+    for part, place in layout.get("additions", {}).items():
+        if len(place) != 1:
+            out.append(f"additions.{part}: give exactly one of ref (an item of the bill) or cell (Sheet!F12)")
+        elif "cell" in place and book is not None and place["cell"].rsplit("!", 1)[0] not in book:
+            out.append(f"additions.{part}: no sheet {place['cell'].rsplit('!', 1)[0]!r}; the workbook has "
+                       f"{', '.join(map(repr, book))}")
     for i, b in enumerate(layout["blocks"]):
         at = f"blocks[{i}] (sheet {b['sheet']!r})"
         cols = b["columns"]
@@ -247,6 +260,9 @@ def read_bill(xlsx: str | Path, layout: dict) -> dict:
                         f"its own ref_prefix")
     if not items and not problems:
         problems.append("no items found: check first_row, last_row and the columns")
+    for part, place in layout.get("additions", {}).items():
+        if "ref" in place and place["ref"] not in places:
+            problems.append(f"additions.{part}: ref {place['ref']!r} is not an item read from the bill")
     res["problems"] = problems
     if not problems:
         res["items"], res["places"] = items, places
@@ -361,8 +377,9 @@ def plan_rates(xlsx_in: str | Path, layout: dict, est: dict) -> tuple[dict[str, 
     """The cells to write (sheet name -> ref -> (kind, value)) and a report. A priced item gets our rate and our
     total (a formula in the total cell is kept, its cached value set). Not written, with why, and not counted as
     priced or measured: a row whose rate cell holds a figure or a formula (neither cell), and the total of a row whose
-    total cell holds their own value or text such as "Incl" (the rate is still written, W2.19). Raises
-    BillXlsxError when the bill and the estimate do not belong together."""
+    total cell holds their own value or text such as "Incl" (the rate is still written, W2.19). Then our prelims,
+    overheads and profit where a v2 layout names a place (plan_additions). Raises BillXlsxError when the bill and the
+    estimate do not belong together."""
     request, places = load_bill(xlsx_in, layout)
     if est["estimate"]["request"] != layout["job"]["id"]:
         raise BillXlsxError(f"the estimate is for {est['estimate']['request']}, the layout for {layout['job']['id']}")
@@ -379,14 +396,37 @@ def plan_rates(xlsx_in: str | Path, layout: dict, est: dict) -> tuple[dict[str, 
     for b in layout["blocks"]:
         for r in range(b["first_row"], b.get("last_row", len(book[b["sheet"]])) + 1):
             block.setdefault((b["sheet"], r), b["columns"])
+    targets = {pl["ref"]: part for part, pl in layout.get("additions", {}).items() if "ref" in pl}
     cells: dict[str, dict] = {}
     report = {"priced": 0, "not priced": 0, "skipped": [], "measured": Decimal(0)}
+
+    def put_note(ref: str, note: str) -> None:
+        sheet, row = places[ref]
+        cols = block[(sheet, row)]
+        if "note" not in cols:
+            return
+        if _text(_cell(book[sheet], row, cols["note"])):
+            report["skipped"].append(f"{ref} ({sheet}!{cols['note']}{row}): note cell not empty; not written over")
+        else:
+            cells.setdefault(sheet, {})[f"{cols['note']}{row}"] = ("text", note)
+
+    def not_priced(ref: str) -> None:
+        report["not priced"] += 1
+        ask = asks.get(ref, "")
+        ask = ask[len("not priced: "):] if ask.startswith("not priced: ") else ask
+        put_note(ref, f"DRAFT: NOT PRICED: {ask or why.get(ref) or 'no estimate line'}")
+
     for it in request["items"]:
         sheet, row = places[it["ref"]]
         cols = block[(sheet, row)]
         mine = cells.setdefault(sheet, {})
         ln = lines.get(it["ref"])
         note = None
+        if it["ref"] in targets:
+            if ln is not None:
+                raise BillXlsxError(f"additions.{targets[it['ref']]}: the layout puts our {targets[it['ref']]} in "
+                                    f"item {it['ref']}, but the estimate prices it as a line: map it unmapped")
+            continue                                          # plan_additions writes it, or calls it not priced
         if ln is not None:
             given = _cell(book[sheet], row, cols["rate"])
             if _nonzero(given):
@@ -410,17 +450,91 @@ def plan_rates(xlsx_in: str | Path, layout: dict, est: dict) -> tuple[dict[str, 
             if ln.get("confidence", "sure") != "sure":
                 note = f"DRAFT: mapping {ln['confidence']}: estimator to check"
         else:
-            report["not priced"] += 1
-            ask = asks.get(it["ref"], "")
-            ask = ask[len("not priced: "):] if ask.startswith("not priced: ") else ask
-            note = f"DRAFT: NOT PRICED: {ask or why.get(it['ref']) or 'no estimate line'}"
-        if note and "note" in cols:
-            if _text(_cell(book[sheet], row, cols["note"])):
-                report["skipped"].append(f"{it['ref']} ({sheet}!{cols['note']}{row}): note cell not empty; not "
-                                         f"written over")
-            else:
-                mine[f"{cols['note']}{row}"] = ("text", note)
+            not_priced(it["ref"])
+        if note:
+            put_note(it["ref"], note)
+    qty = {it["ref"]: it["qty"] for it in request["items"]}
+    plan_additions(layout, est, book, formulas, places, block, qty, cells, report)
+    for ref in targets:
+        parts = [p for p in PARTS if layout["additions"].get(p, {}).get("ref") == ref]
+        if ref in report["addition refs"]:
+            put_note(ref, f"DRAFT: our {' and '.join(parts)}: estimator to check")
+        elif all(Decimal(est["totals"].get(p, 0)) == 0 for p in parts):
+            report["addition refs"].append(ref)
+            put_note(ref, f"DRAFT: our {' and '.join(parts)}: £0 here, in our rates")
+        else:
+            not_priced(ref)
     return cells, report
+
+
+def plan_additions(layout: dict, est: dict, book: dict, formulas: dict, places: dict, block: dict, qty: dict,
+                   cells: dict, report: dict) -> None:
+    """Our prelims, overheads and profit (the estimate's totals) into the places a v2 layout names (W2.20, P67).
+    Parts named at one place are summed there. A part of £0 (markups in our rates) is not written. Same rules as a
+    rate: never over their own value or text, never over a formula in a cell we set (a total's formula is kept, its
+    cached value set). Not written, with why: a cell that holds a formula or their value; an item whose qty is not 1
+    or empty, whose rate cell holds a figure or formula, whose total holds their value, or (no qty) whose total is a
+    formula. Adds to report: added [(parts, Sheet!cell, amount)], not added [(part, amount)] (refused or not named:
+    the estimator adds them), addition refs (items written), additions refused (named parts not written)."""
+    named = layout.get("additions", {})
+    amount = {p: Decimal(est["totals"].get(p, 0)) for p in PARTS}
+    report.update({"added": [], "not added": [], "addition refs": [], "additions refused": 0})
+    groups: dict[tuple[str, str], list[str]] = {}
+    for p in PARTS:
+        if amount[p] == 0:
+            continue
+        if p not in named:
+            report["not added"].append((p, amount[p]))
+            continue
+        kind = "ref" if "ref" in named[p] else "cell"
+        groups.setdefault((kind, named[p][kind]), []).append(p)
+    for (kind, where), parts in groups.items():
+        label, total, todo, why = " and ".join(parts), sum(amount[p] for p in parts), {}, None
+        if kind == "cell":
+            sheet, ref = where.rsplit("!", 1)
+            letters, row = re.match(r"([A-Z]+)(\d+)$", ref).groups()
+            v, at = _cell(book[sheet], int(row), letters), where
+            if ref in formulas.get(sheet, set()):
+                why = "the cell holds a formula"
+            elif _nonzero(v):
+                why = f"the cell holds their own value ({_text(v)})"
+            else:
+                todo[ref] = ("value", total)
+        else:
+            sheet, row = places[where]
+            cols, f, q = block[(sheet, row)], formulas.get(sheet, set()), qty[where]
+            rate_at, total_at = f"{cols['rate']}{row}", f"{cols['total']}{row}"
+            rate_v, total_v = _cell(book[sheet], row, cols["rate"]), _cell(book[sheet], row, cols["total"])
+            at = f"{sheet}!{total_at}"
+            if q is not None and q != 1:
+                why = f"item {where} has qty {_text(q)}: a lump sum goes in an item of qty 1 or no qty"
+            elif rate_at in f:
+                why = f"item {where}'s rate cell holds a formula"
+            elif _nonzero(rate_v):
+                why = f"item {where} already has a rate ({_text(rate_v)})"
+            elif total_at not in f and _nonzero(total_v):
+                why = f"item {where}'s total holds their value ({_text(total_v)})"
+            elif q is None and total_at in f:
+                why = f"item {where} has no qty and its total is a formula"
+            else:
+                if q is not None:
+                    todo[rate_at] = ("value", total)
+                todo[total_at] = ("keep_formula", total)
+        mine = cells.setdefault(sheet, {})
+        clash = sorted(set(todo) & set(mine))
+        if clash:
+            raise BillXlsxError(f"additions.{parts[0]}: {sheet}!{clash[0]} is also a cell we write for an item: "
+                                f"name another place")
+        if why is not None:
+            report["skipped"].append(f"our {label} £{total:,.2f} ({at}): not written: {why}")
+            report["additions refused"] += len(parts)
+            report["not added"] += [(p, amount[p]) for p in parts]
+            continue
+        mine.update(todo)
+        report["added"].append((label, at, total))
+        if kind == "ref":
+            report["addition refs"].append(where)
+    report["not added"].sort(key=lambda x: PARTS.index(x[0]))
 
 
 def write_rates(xlsx_in: str | Path, layout: dict, est: dict, xlsx_out: str | Path) -> dict:
@@ -467,6 +581,13 @@ def write_rates(xlsx_in: str | Path, layout: dict, est: dict, xlsx_out: str | Pa
         tmp.unlink(missing_ok=True)
         raise
     return report
+
+
+def write_exit(est: dict, report: dict) -> int:
+    """ADR 0020 for a written copy: 3 when an item is not priced, a rate of ours is not written, or a named addition
+    is not written; else 0."""
+    short = report["not priced"] or report["priced"] < len(est["lines"]) or report.get("additions refused", 0)
+    return 3 if short else 0
 
 
 # ---- command line -----------------------------------------------------------------------------------------------
@@ -521,8 +642,9 @@ def main(argv: list[str] | None = None) -> int:
             est = load_json(a.estimate)
             r = write_rates(a.bill, layout, est, a.out)
             print(f"DRAFT -> {a.out}: {r['priced']} priced, {r['not priced']} not priced, measured £{r['measured']:,.2f}"
+                  + "".join(f"\n- our {x[0]} £{x[2]:,.2f} written in {x[1]}" for x in r["added"])
                   + "".join(f"\n- not written: {s}" for s in r["skipped"]))
-            return 0
+            return write_exit(est, r)
         read = read_bill(a.bill, layout)
         if read["problems"]:
             for p in read["problems"]:

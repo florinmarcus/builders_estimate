@@ -79,6 +79,10 @@
   "decisions/0020-command-exit-codes.md": {
    "status": "Proposed (decided by Claude in W2.19, 8 Dec 2026); waiting for Florin's review",
    "title": "0020: Command exit codes"
+  },
+  "decisions/0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md": {
+   "status": "Proposed (decided by Claude in W2.20, 8 Dec 2026); waiting for Florin's review",
+   "title": "0021: Bill layout v2: our prelims, overheads and profit go into their bill where the layout names a place"
   }
  },
  "docs": {
@@ -221,17 +225,17 @@
     },
     {
      "level": 2,
-     "line": 120,
+     "line": 122,
      "text": "Status by layer"
     },
     {
      "level": 2,
-     "line": 145,
+     "line": 147,
      "text": "Design docs"
     },
     {
      "level": 2,
-     "line": 168,
+     "line": 170,
      "text": "Finding your way"
     }
    ],
@@ -246,7 +250,9 @@
   },
   "architecture/design/bill-workbook.md": {
    "adrs": [
-    "0019"
+    "0019",
+    "0020",
+    "0021"
    ],
    "headings": [
     {
@@ -256,42 +262,47 @@
     },
     {
      "level": 2,
-     "line": 43,
+     "line": 47,
      "text": "Steps"
     },
     {
      "level": 2,
-     "line": 54,
-     "text": "layout.json (`bill_layout.v1`)"
+     "line": 61,
+     "text": "layout.json (`bill_layout.v2`, or v1)"
     },
     {
      "level": 2,
-     "line": 70,
+     "line": 79,
      "text": "Reading (`read_bill`)"
     },
     {
      "level": 2,
-     "line": 97,
+     "line": 106,
      "text": "Writing into a copy (`write_rates`)"
     },
     {
+     "level": 3,
+     "line": 127,
+     "text": "Our prelims, overheads and profit (`plan_additions`, W2.20)"
+    },
+    {
      "level": 2,
-     "line": 123,
+     "line": 153,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 134,
+     "line": 166,
      "text": "Tests (made-up workbooks only)"
     },
     {
      "level": 2,
-     "line": 145,
+     "line": 181,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 163,
+     "line": 204,
      "text": "Open points"
     }
    ],
@@ -348,6 +359,10 @@
     ],
     [
      "src/builders_estimate/bill_xlsx.py",
+     "plan_additions"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
      "write_rates"
     ],
     [
@@ -357,6 +372,10 @@
     [
      "src/builders_estimate/bill_xlsx.py",
      "sheet_parts"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "write_exit"
     ],
     [
      "src/builders_estimate/bill_xlsx.py",
@@ -377,6 +396,14 @@
     [
      "src/builders_estimate/pack.py",
      "write_pack"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "summary"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "exit_code"
     ],
     [
      "tests/test_bill_xlsx.py",
@@ -401,6 +428,18 @@
     [
      "tests/test_bill_xlsx.py",
      "test_qty_commas_only_between_groups_of_three"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_prelims_into_an_item_and_overheads_and_profit_into_one_summary_cell"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_their_own_value_or_formula_is_never_written_over"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_not_named_keeps_the_old_behaviour"
     ]
    ],
    "title": "Case B: the main contractor's bill workbook, in and out"
@@ -682,22 +721,22 @@
     },
     {
      "level": 2,
-     "line": 162,
+     "line": 163,
      "text": "Command"
     },
     {
      "level": 2,
-     "line": 168,
+     "line": 169,
      "text": "Tests (mock and made up)"
     },
     {
      "level": 2,
-     "line": 185,
+     "line": 187,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 199,
+     "line": 201,
      "text": "Open points"
     }
    ],
@@ -843,37 +882,37 @@
     },
     {
      "level": 2,
-     "line": 61,
+     "line": 63,
      "text": "Rounding"
     },
     {
      "level": 2,
-     "line": 68,
+     "line": 70,
      "text": "Trace"
     },
     {
      "level": 2,
-     "line": 75,
+     "line": 77,
      "text": "xlsx and quote"
     },
     {
      "level": 2,
-     "line": 99,
+     "line": 101,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 112,
+     "line": 115,
      "text": "Results on the mock jobs (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 130,
+     "line": 133,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 146,
+     "line": 149,
      "text": "Open points"
     }
    ],
@@ -885,6 +924,10 @@
     "trial/estimate_model.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/engine.py",
+     "not_priced_exit"
+    ],
     [
      "src/builders_estimate/engine.py",
      "price"
@@ -975,7 +1018,8 @@
     "0005",
     "0007",
     "0010",
-    "0015"
+    "0015",
+    "0020"
    ],
    "headings": [
     {
@@ -1030,22 +1074,22 @@
     },
     {
      "level": 3,
-     "line": 234,
+     "line": 238,
      "text": "Scoreboard (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 266,
+     "line": 270,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 292,
+     "line": 296,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 296,
+     "line": 300,
      "text": "Decisions"
     }
    ],
@@ -1591,9 +1635,11 @@
   "architecture/design/options.md": {
    "adrs": [
     "0003",
+    "0005",
     "0008",
     "0012",
-    "0013"
+    "0013",
+    "0016"
    ],
    "headings": [
     {
@@ -1603,35 +1649,64 @@
     },
     {
      "level": 2,
-     "line": 25,
+     "line": 40,
+     "text": "What each direction has shown"
+    },
+    {
+     "level": 3,
+     "line": 45,
+     "text": "Direction 3: our own (Claude reads, plain code prices)"
+    },
+    {
+     "level": 3,
+     "line": 60,
+     "text": "Direction 2: open source, customised"
+    },
+    {
+     "level": 3,
+     "line": 90,
+     "text": "Direction 1: commercial tools"
+    },
+    {
+     "level": 2,
+     "line": 108,
+     "text": "What direction 3 cannot do yet"
+    },
+    {
+     "level": 2,
+     "line": 129,
      "text": "Candidates"
     },
     {
      "level": 2,
-     "line": 39,
+     "line": 142,
      "text": "Order of trials"
     },
     {
      "level": 2,
-     "line": 49,
+     "line": 151,
      "text": "Fair play"
     },
     {
      "level": 2,
-     "line": 57,
+     "line": 161,
+     "text": "Provisional lean (mock data only — not a decision)"
+    },
+    {
+     "level": 2,
+     "line": 185,
      "text": "Open points"
     }
    ],
-   "modules": [
-    "trial/estimate_model.py"
-   ],
+   "modules": [],
    "refs": [],
    "title": "Options: the three directions"
   },
   "architecture/design/priced-bill.md": {
    "adrs": [
     "0006",
-    "0012"
+    "0012",
+    "0020"
    ],
    "headings": [
     {
@@ -1681,23 +1756,28 @@
     },
     {
      "level": 2,
-     "line": 192,
+     "line": 197,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 209,
+     "line": 214,
      "text": "Open points"
     }
    ],
    "modules": [
     "src/builders_estimate/bill.py",
+    "src/builders_estimate/engine.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/xlsx.py",
     "tests/test_bill.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/engine.py",
+     "not_priced_exit"
+    ],
     [
      "src/builders_estimate/bill.py",
      "check_mapping"
@@ -1808,7 +1888,8 @@
   "architecture/design/schedule.md": {
    "adrs": [
     "0006",
-    "0016"
+    "0016",
+    "0020"
    ],
    "headings": [
     {
@@ -1843,12 +1924,12 @@
     },
     {
      "level": 2,
-     "line": 180,
+     "line": 186,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 192,
+     "line": 198,
      "text": "Open points"
     }
    ],
@@ -1876,6 +1957,10 @@
     [
      "src/builders_estimate/schedule.py",
      "read_qty"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "not_priced_exit"
     ],
     [
      "src/builders_estimate/schedule.py",
@@ -1926,7 +2011,8 @@
   },
   "architecture/design/takeoff-bridge.md": {
    "adrs": [
-    "0017"
+    "0017",
+    "0020"
    ],
    "headings": [
     {
@@ -1961,17 +2047,18 @@
     },
     {
      "level": 2,
-     "line": 141,
+     "line": 146,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 153,
+     "line": 158,
      "text": "Open points"
     }
    ],
    "modules": [
     "src/builders_estimate/bill.py",
+    "src/builders_estimate/engine.py",
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/takeoff.py",
     "tests/test_takeoff.py"
@@ -1980,6 +2067,10 @@
     [
      "src/builders_estimate/bill.py",
      "check_mapping"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "not_priced_exit"
     ],
     [
      "src/builders_estimate/takeoff.py",
@@ -3066,6 +3157,39 @@
    "refs": [],
    "title": "0020: Command exit codes"
   },
+  "decisions/0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0021: Bill layout v2: our prelims, overheads and profit go into their bill where the layout names a place"
+    },
+    {
+     "level": 2,
+     "line": 9,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 32,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 43,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0021: Bill layout v2: our prelims, overheads and profit go into their bill where the layout names a place"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -3076,7 +3200,7 @@
     },
     {
      "level": 2,
-     "line": 30,
+     "line": 31,
      "text": "For Florin's review"
     }
    ],
@@ -3987,7 +4111,7 @@
     },
     {
      "level": 2,
-     "line": 115,
+     "line": 117,
      "text": "Per item"
     }
    ],
@@ -3997,7 +4121,12 @@
     "src/builders_estimate/takeoff.py",
     "tools/gates.py"
    ],
-   "refs": [],
+   "refs": [
+    [
+     "src/builders_estimate/engine.py",
+     "not_priced_exit"
+    ]
+   ],
    "title": "Status"
   },
   "requirements/trial-results.md": {
@@ -4718,6 +4847,44 @@
    "refs": [],
    "title": "Prompt read_bill_layout.v1: say where the items are in a main contractor's bill workbook"
   },
+  "src/builders_estimate/prompts/read_bill_layout.v2.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Prompt read_bill_layout.v2: say where the items are in a main contractor's bill workbook, and where our prelims, overheads and profit go"
+    },
+    {
+     "level": 2,
+     "line": 8,
+     "text": "Your job"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "Steps"
+    },
+    {
+     "level": 2,
+     "line": 41,
+     "text": "What to look for"
+    },
+    {
+     "level": 2,
+     "line": 84,
+     "text": "Output: `layout.json`"
+    },
+    {
+     "level": 2,
+     "line": 105,
+     "text": "Rules"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Prompt read_bill_layout.v2: say where the items are in a main contractor's bill workbook, and where our prelims, overheads and profit go"
+  },
   "src/builders_estimate/prompts/read_schedule.v1.md": {
    "adrs": [],
    "headings": [
@@ -4764,7 +4931,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "69a7dbf187df2167",
+ "fingerprint": "4638d2b1231e2aac",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -4885,369 +5052,411 @@
    "defs": [
     {
      "doc": "All checks for one mapping.json against its request and library. Empty list = fine.",
-     "end": 73,
+     "end": 76,
      "kind": "def",
-     "line": 35,
+     "line": 38,
      "name": "check_mapping"
     },
     {
      "doc": "A copy of the request whose mapping and unpriced lists come from the (checked) mapping file. The req",
-     "end": 84,
+     "end": 87,
      "kind": "def",
-     "line": 76,
+     "line": 79,
      "name": "apply_mapping"
     },
     {
      "doc": "Check the mapping, apply it, price with the engine. Each unmapped item's question goes to whom the m",
-     "end": 104,
+     "end": 107,
      "kind": "def",
-     "line": 87,
+     "line": 90,
      "name": "price_with_mapping"
     },
     {
      "doc": "The priced bill copy: every bill item in the bill's order, our rate and total filled in where priced",
-     "end": 148,
+     "end": 151,
      "kind": "def",
-     "line": 107,
+     "line": 110,
      "name": "priced_bill_rows"
     },
     {
      "doc": "Write the priced bill copy as a new .xlsx. Same inputs, same bytes.",
-     "end": 153,
+     "end": 156,
      "kind": "def",
-     "line": 151,
+     "line": 154,
      "name": "write_priced_bill"
     },
     {
      "doc": "Price and write estimate.json, the priced bill and (optional) the draft xlsx and quote. Returns the ",
-     "end": 174,
+     "end": 177,
      "kind": "def",
-     "line": 156,
+     "line": 159,
      "name": "run"
     },
     {
      "doc": "Write every output to a temporary file beside it, then move them all into place. If any write fails,",
-     "end": 192,
+     "end": 195,
      "kind": "def",
-     "line": 177,
+     "line": 180,
      "name": "_write_all"
     },
     {
      "doc": "",
-     "end": 199,
+     "end": 202,
      "kind": "def",
-     "line": 195,
+     "line": 198,
      "name": "_mock_job"
     },
     {
      "doc": "",
-     "end": 252,
+     "end": 255,
      "kind": "def",
-     "line": 202,
+     "line": 205,
      "name": "main"
     }
    ],
    "doc": "Direction 3, case B: check Claude's mapping.json, price the bill with the engine, write a priced cop",
-   "lines": 256
+   "lines": 259
   },
   "src/builders_estimate/bill_xlsx.py": {
    "defs": [
     {
      "doc": "The bill workbook or its layout has a problem; the message lists every one.",
-     "end": 59,
+     "end": 64,
      "kind": "class",
-     "line": 58,
+     "line": 63,
      "name": "BillXlsxError"
     },
     {
      "doc": "layout.json as a dict (numbers as Decimal). Raises BillXlsxError when it cannot be read.",
-     "end": 72,
+     "end": 77,
      "kind": "def",
-     "line": 64,
+     "line": 69,
      "name": "read_layout"
     },
     {
      "doc": "1-based column number: A -> 1, AA -> 27.",
-     "end": 80,
+     "end": 85,
      "kind": "def",
-     "line": 75,
+     "line": 80,
      "name": "col_number"
     },
     {
      "doc": "",
-     "end": 86,
+     "end": 91,
      "kind": "def",
-     "line": 83,
+     "line": 88,
      "name": "_cell"
     },
     {
      "doc": "",
-     "end": 94,
+     "end": 99,
      "kind": "def",
-     "line": 89,
+     "line": 94,
      "name": "_text"
     },
     {
      "doc": "All checks for one layout.json: shape, dates, unit words, columns. With the workbook (as read by",
-     "end": 131,
+     "end": 144,
      "kind": "def",
-     "line": 97,
+     "line": 102,
      "name": "check_layout"
     },
     {
      "doc": "",
-     "end": 138,
+     "end": 151,
      "kind": "def",
-     "line": 136,
+     "line": 149,
      "name": "_unit_word"
     },
     {
      "doc": "Our unit for a bill's unit word, or None when not known. extra: the layout's own words (checked firs",
-     "end": 145,
+     "end": 158,
      "kind": "def",
-     "line": 141,
+     "line": 154,
      "name": "unit_of"
     },
     {
      "doc": "(qty, problem). Numbers as given, rounded to QTY_DP decimal places when they have more (a float stor",
-     "end": 165,
+     "end": 178,
      "kind": "def",
-     "line": 148,
+     "line": 161,
      "name": "_qty"
     },
     {
      "doc": "",
-     "end": 171,
+     "end": 184,
      "kind": "def",
-     "line": 168,
+     "line": 181,
      "name": "_nonzero"
     },
     {
      "doc": "",
-     "end": 175,
+     "end": 188,
      "kind": "def",
-     "line": 174,
+     "line": 187,
      "name": "digest_of"
     },
     {
      "doc": "The bill items of a main contractor's workbook, by its layout. Returns {items (request.v1 items, bil",
-     "end": 253,
+     "end": 269,
      "kind": "def",
-     "line": 178,
+     "line": 191,
      "name": "read_bill"
     },
     {
      "doc": "A request.v1 (case B, not yet mapped) from a clean read_bill result and its layout's job details.",
-     "end": 267,
+     "end": 283,
      "kind": "def",
-     "line": 256,
+     "line": 272,
      "name": "to_request"
     },
     {
      "doc": "(request, places) from the workbook and its layout. Raises BillXlsxError listing every problem.",
-     "end": 275,
+     "end": 291,
      "kind": "def",
-     "line": 270,
+     "line": 286,
      "name": "load_bill"
     },
     {
      "doc": "Sheet name -> its part in the zip (xl/worksheets/sheetN.xml), from workbook.xml and its rels.",
-     "end": 288,
+     "end": 304,
      "kind": "def",
-     "line": 280,
+     "line": 296,
      "name": "sheet_parts"
     },
     {
      "doc": "",
-     "end": 293,
+     "end": 309,
      "kind": "def",
-     "line": 291,
+     "line": 307,
      "name": "_prefix"
     },
     {
      "doc": "",
-     "end": 302,
+     "end": 318,
      "kind": "def",
-     "line": 296,
+     "line": 312,
      "name": "_new_cell"
     },
     {
      "doc": "Set cells in one worksheet's XML text, changing nothing else. cells: ref -> (kind, value), kind one ",
-     "end": 340,
+     "end": 356,
      "kind": "def",
-     "line": 305,
+     "line": 321,
      "name": "edit_sheet"
     },
     {
      "doc": "workbook.xml with calcPr fullCalcOnLoad=\"1\": Excel recalculates every formula when it opens the copy",
-     "end": 352,
+     "end": 368,
      "kind": "def",
-     "line": 343,
+     "line": 359,
      "name": "_full_calc"
     },
     {
      "doc": "The refs of a worksheet's cells that hold a formula (<f>, a shared formula child included).",
-     "end": 357,
+     "end": 373,
      "kind": "def",
-     "line": 355,
+     "line": 371,
      "name": "_formula_refs"
     },
     {
      "doc": "The cells to write (sheet name -> ref -> (kind, value)) and a report. A priced item gets our rate an",
-     "end": 423,
+     "end": 467,
      "kind": "def",
-     "line": 360,
+     "line": 376,
      "name": "plan_rates"
     },
     {
-     "doc": "Write our rates and totals into a copy of the main contractor's workbook. Only the rate and total ce",
-     "end": 469,
+     "doc": "",
+     "end": 411,
      "kind": "def",
-     "line": 426,
+     "line": 403,
+     "name": "put_note"
+    },
+    {
+     "doc": "",
+     "end": 417,
+     "kind": "def",
+     "line": 413,
+     "name": "not_priced"
+    },
+    {
+     "doc": "Our prelims, overheads and profit (the estimate's totals) into the places a v2 layout names (W2.20, ",
+     "end": 537,
+     "kind": "def",
+     "line": 470,
+     "name": "plan_additions"
+    },
+    {
+     "doc": "Write our rates and totals into a copy of the main contractor's workbook. Only the rate and total ce",
+     "end": 583,
+     "kind": "def",
+     "line": 540,
      "name": "write_rates"
     },
     {
-     "doc": "The workbook as text for Claude to read: its sha256, each sheet's merged ranges and first rows, one ",
-     "end": 492,
+     "doc": "ADR 0020 for a written copy: 3 when an item is not priced, a rate of ours is not written, or a named",
+     "end": 590,
      "kind": "def",
-     "line": 474,
+     "line": 586,
+     "name": "write_exit"
+    },
+    {
+     "doc": "The workbook as text for Claude to read: its sha256, each sheet's merged ranges and first rows, one ",
+     "end": 613,
+     "kind": "def",
+     "line": 595,
      "name": "dump"
     },
     {
      "doc": "",
-     "end": 547,
+     "end": 669,
      "kind": "def",
-     "line": 495,
+     "line": 616,
      "name": "main"
     }
    ],
    "doc": "Case B bill workbook in and out (W2.17, ADR 0019): read a main contractor's bill .xlsx into request ",
-   "lines": 551
+   "lines": 673
   },
   "src/builders_estimate/engine.py": {
    "defs": [
     {
      "doc": "The request, library or prelims cannot be priced; the message lists every problem.",
-     "end": 47,
+     "end": 48,
      "kind": "class",
-     "line": 46,
+     "line": 47,
      "name": "EngineError"
     },
     {
      "doc": "A number as Decimal; floats through their text, so 0.1 stays 0.1.",
-     "end": 56,
+     "end": 57,
      "kind": "def",
-     "line": 50,
+     "line": 51,
      "name": "D"
     },
     {
      "doc": "Round half up to the penny.",
-     "end": 61,
+     "end": 62,
      "kind": "def",
-     "line": 59,
+     "line": 60,
      "name": "money"
     },
     {
      "doc": "Round a quantity half up (default 3 places).",
-     "end": 66,
+     "end": 67,
      "kind": "def",
-     "line": 64,
+     "line": 65,
      "name": "qround"
     },
     {
      "doc": "Whole packs to buy for a need: the need divided by the pack size, rounded up. 0 need is 0 packs.",
-     "end": 73,
+     "end": 74,
      "kind": "def",
-     "line": 69,
+     "line": 70,
      "name": "packs_needed"
     },
     {
      "doc": "Plain text of a number for formulas: no exponent, no trailing zeros past the point.",
-     "end": 80,
+     "end": 81,
      "kind": "def",
-     "line": 76,
+     "line": 77,
      "name": "_num"
     },
     {
      "doc": "",
-     "end": 84,
+     "end": 85,
      "kind": "def",
-     "line": 83,
+     "line": 84,
      "name": "_gbp"
     },
     {
      "doc": "Plain checks for a rates.v1 library: header, unique codes, kinds and units known, numbers not negati",
-     "end": 147,
+     "end": 148,
      "kind": "def",
-     "line": 89,
+     "line": 90,
      "name": "check_library"
     },
     {
      "doc": "The lump sums for one job from a prelims.v1 file, or None if the file or the job is not there.",
-     "end": 163,
+     "end": 164,
      "kind": "def",
-     "line": 150,
+     "line": 151,
      "name": "job_prelims"
     },
     {
      "doc": "Cost of one unit of a system, unrounded, with one trace formula per line. Returns materials, labour,",
-     "end": 192,
+     "end": 193,
      "kind": "def",
-     "line": 168,
+     "line": 169,
      "name": "build_up"
     },
     {
      "doc": "",
-     "end": 199,
+     "end": 200,
      "kind": "def",
-     "line": 195,
+     "line": 196,
      "name": "_item_source"
     },
     {
      "doc": "Price one checked request.json with a library into an estimate.json (a dict, numbers as Decimal).",
-     "end": 383,
+     "end": 384,
      "kind": "def",
-     "line": 202,
+     "line": 203,
      "name": "price"
     },
     {
      "doc": "",
-     "end": 222,
+     "end": 223,
      "kind": "def",
-     "line": 221,
+     "line": 222,
      "name": "tr"
     },
     {
      "doc": "JSON text with Decimal written exactly as a number (never through float).",
-     "end": 404,
+     "end": 405,
      "kind": "def",
-     "line": 388,
+     "line": 389,
      "name": "dumps"
     },
     {
      "doc": "",
-     "end": 401,
+     "end": 402,
      "kind": "def",
-     "line": 392,
+     "line": 393,
      "name": "walk"
     },
     {
-     "doc": "A request.v1 file, or the request of one job in a mock.vN.json file.",
-     "end": 417,
+     "doc": "The items a draft does not price (its \"not priced\" entries), one \"ref: why\" each, in the draft's ord",
+     "end": 410,
      "kind": "def",
-     "line": 407,
+     "line": 408,
+     "name": "not_priced"
+    },
+    {
+     "doc": "Print one NOT PRICED line (stderr) per item the draft does not price. 3 when there is any, else 0 (A",
+     "end": 419,
+     "kind": "def",
+     "line": 413,
+     "name": "not_priced_exit"
+    },
+    {
+     "doc": "A request.v1 file, or the request of one job in a mock.vN.json file.",
+     "end": 432,
+     "kind": "def",
+     "line": 422,
      "name": "load_request"
     },
     {
      "doc": "",
-     "end": 459,
+     "end": 476,
      "kind": "def",
-     "line": 420,
+     "line": 435,
      "name": "main"
     }
    ],
    "doc": "Build-up engine: price a request.json with a rate library into an estimate.json (W2.6, ADR 0008, 001",
-   "lines": 463
+   "lines": 480
   },
   "src/builders_estimate/erpnext_read.py": {
    "defs": [
@@ -5530,487 +5739,487 @@
    "defs": [
     {
      "doc": "The job folder or the command is wrong (exit 2), or an input has a problem (exit 1).",
-     "end": 52,
+     "end": 53,
      "kind": "class",
-     "line": 47,
+     "line": 48,
      "name": "PackError"
     },
     {
      "doc": "",
-     "end": 52,
+     "end": 53,
      "kind": "def",
-     "line": 50,
+     "line": 51,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 56,
+     "end": 57,
      "kind": "def",
-     "line": 55,
+     "line": 56,
      "name": "_takeoff_files"
     },
     {
      "doc": "The case (A, B or C) and the input files it uses, from the files in the job folder; or the case name",
-     "end": 110,
+     "end": 111,
      "kind": "def",
-     "line": 59,
+     "line": 60,
      "name": "find_case"
     },
     {
      "doc": "Read the case's input files. Raises PackError (exit 1) when one cannot be read or does not pass its ",
-     "end": 142,
+     "end": 143,
      "kind": "def",
-     "line": 113,
+     "line": 114,
      "name": "load_job"
     },
     {
      "doc": "Price through the case's own code. Returns (estimate as written, the mapped request for the priced b",
-     "end": 165,
+     "end": 166,
      "kind": "def",
-     "line": 145,
+     "line": 146,
      "name": "price_job"
     },
     {
      "doc": "The out folder, made safe: not the job folder, not inside this repo's evals/ or src/, no output over",
-     "end": 188,
+     "end": 189,
      "kind": "def",
-     "line": 168,
+     "line": 169,
      "name": "check_out"
     },
     {
      "doc": "The question list: tender queries for the main contractor, then questions for the estimator; in each",
-     "end": 204,
+     "end": 205,
      "kind": "def",
-     "line": 191,
+     "line": 192,
      "name": "questions_text"
     },
     {
      "doc": "Write the pack files into out (made if needed). Returns the names written. Case B: bill_book (the bi",
-     "end": 231,
+     "end": 232,
      "kind": "def",
-     "line": 207,
+     "line": 208,
      "name": "write_pack"
     },
     {
-     "doc": "priced (lines), not priced, to measure (still), excluded, questions.",
-     "end": 240,
+     "doc": "priced (lines), not priced, to measure (still), excluded, questions. bill: write_rates' report; an i",
+     "end": 243,
      "kind": "def",
-     "line": 234,
+     "line": 235,
      "name": "counts"
     },
     {
      "doc": "The short plain summary the command prints. bill: write_rates' report, when priced-bill.xlsx is a co",
-     "end": 260,
+     "end": 267,
      "kind": "def",
-     "line": 243,
+     "line": 246,
      "name": "summary"
     },
     {
      "doc": "",
-     "end": 293,
+     "end": 300,
      "kind": "def",
-     "line": 263,
+     "line": 270,
      "name": "main"
     },
     {
-     "doc": "0 when every item is priced (and, for a copy of their bill, every rate of ours is written in it); 3 ",
-     "end": 300,
+     "doc": "0 when every item is priced (and, for a copy of their bill, every rate of ours and every prelims, ov",
+     "end": 309,
      "kind": "def",
-     "line": 296,
+     "line": 303,
      "name": "exit_code"
     }
    ],
    "doc": "Draft pack: one command takes a job folder and writes the estimator's draft pack (W2.15, ADR 0018). ",
-   "lines": 304
+   "lines": 313
   },
   "src/builders_estimate/run.py": {
    "defs": [
     {
      "doc": "Files <stem>.vN.json in folder, oldest first (by N, not by name: v10 after v9).",
-     "end": 54,
+     "end": 58,
      "kind": "def",
-     "line": 47,
+     "line": 51,
      "name": "versions"
     },
     {
      "doc": "",
-     "end": 59,
+     "end": 63,
      "kind": "def",
-     "line": 57,
+     "line": 61,
      "name": "latest"
     },
     {
      "doc": "The mapping file for a job: <job>.<tag>.vN.json with the highest N. Returns (path, \"\") or (None, rea",
-     "end": 75,
+     "end": 79,
      "kind": "def",
-     "line": 62,
+     "line": 66,
      "name": "mapping_file"
     },
     {
      "doc": "",
-     "end": 79,
+     "end": 83,
      "kind": "def",
-     "line": 78,
+     "line": 82,
      "name": "sha256"
     },
     {
      "doc": "The eval files one run reads, and their sha256 (relative to the evals folder).",
-     "end": 143,
+     "end": 147,
      "kind": "class",
-     "line": 82,
+     "line": 86,
      "name": "Inputs"
     },
     {
      "doc": "",
-     "end": 100,
+     "end": 104,
      "kind": "def",
-     "line": 85,
+     "line": 89,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 103,
+     "end": 107,
      "kind": "def",
-     "line": 102,
+     "line": 106,
      "name": "_rel"
     },
     {
      "doc": "",
-     "end": 113,
+     "end": 117,
      "kind": "def",
-     "line": 105,
+     "line": 109,
      "name": "_load"
     },
     {
      "doc": "",
-     "end": 135,
+     "end": 139,
      "kind": "def",
-     "line": 115,
+     "line": 119,
      "name": "_load_mock"
     },
     {
      "doc": "(mapping, its file, \"\") or (None, \"\", reason); (None, \"\", \"\") when the job has no mapping file. fold",
-     "end": 143,
+     "end": 147,
      "kind": "def",
-     "line": 137,
+     "line": 141,
      "name": "mapping"
     },
     {
      "doc": "Round-trip through JSON text (as written to disk) and check the estimate.",
-     "end": 150,
+     "end": 154,
      "kind": "def",
-     "line": 146,
+     "line": 150,
      "name": "_checked"
     },
     {
      "doc": "Price one job with the engine. Returns (estimate, how, []) or (None, short reason, problems).",
-     "end": 181,
+     "end": 185,
      "kind": "def",
-     "line": 153,
+     "line": 157,
      "name": "run_d3"
     },
     {
      "doc": "A case C job with a schedule: price through its scope file, or not run if it has none.",
-     "end": 196,
+     "end": 200,
      "kind": "def",
-     "line": 184,
+     "line": 188,
      "name": "_run_d3_schedule"
     },
     {
      "doc": "Read one job's recorded ERPNext quotation back into estimate.json.",
-     "end": 217,
+     "end": 221,
      "kind": "def",
-     "line": 199,
+     "line": 203,
      "name": "run_d2"
     },
     {
      "doc": "A JobScore as % to two places and counts (the sheet shows one place): for run.json and tests.",
-     "end": 231,
+     "end": 235,
      "kind": "def",
-     "line": 224,
+     "line": 228,
      "name": "score_record"
     },
     {
      "doc": "",
-     "end": 227,
+     "end": 231,
      "kind": "def",
-     "line": 226,
+     "line": 230,
      "name": "p"
     },
     {
      "doc": "Run the options over every mock job. Returns (sheet rows, per-job log, {(option, job): estimate}, in",
-     "end": 261,
+     "end": 265,
      "kind": "def",
-     "line": 234,
+     "line": 238,
      "name": "run"
     },
     {
      "doc": "Write the run folder: estimates (pounds), run.json, the sheet. Same inputs, same bytes.",
-     "end": 273,
+     "end": 277,
      "kind": "def",
-     "line": 264,
+     "line": 268,
      "name": "write"
     },
     {
      "doc": "",
-     "end": 298,
+     "end": 302,
      "kind": "def",
-     "line": 276,
+     "line": 280,
      "name": "main"
     }
    ],
    "doc": "Eval runner: run each option over every mock job, score each against the mock sent estimate, write o",
-   "lines": 302
+   "lines": 306
   },
   "src/builders_estimate/schedule.py": {
    "defs": [
     {
      "doc": "Lower case, one space between words, plain hyphens and quotes: the form two texts are compared in.",
-     "end": 72,
+     "end": 75,
      "kind": "def",
-     "line": 69,
+     "line": 72,
      "name": "norm"
     },
     {
      "doc": "A number written in words at the start of words (e.g. one hundred and twelve). Returns (value, words",
-     "end": 93,
+     "end": 96,
      "kind": "def",
-     "line": 75,
+     "line": 78,
      "name": "_words_number"
     },
     {
      "doc": "The words and numbers of text, in the form read_qty and the qty check compare: a number keeps its de",
-     "end": 102,
+     "end": 105,
      "kind": "def",
-     "line": 96,
+     "line": 99,
      "name": "tokens"
     },
     {
      "doc": "tokens(text), each with whether only one space parts it from a number before it (\"1 250\": a thousand",
-     "end": 117,
+     "end": 120,
      "kind": "def",
-     "line": 105,
+     "line": 108,
      "name": "_spaced"
     },
     {
      "doc": "The number starting at toks[i] (digits or plain words) and how many tokens it uses. (None, 0) if non",
-     "end": 129,
+     "end": 132,
      "kind": "def",
-     "line": 120,
+     "line": 123,
      "name": "_number_at"
     },
     {
      "doc": "The unit named by the words at toks[i:], if any.",
-     "end": 138,
+     "end": 141,
      "kind": "def",
-     "line": 132,
+     "line": 135,
      "name": "_unit_at"
     },
     {
      "doc": "The first number in text (digits like 1,250 or 42.5, or plain words like forty-two) and the unit rig",
-     "end": 149,
+     "end": 152,
      "kind": "def",
-     "line": 141,
+     "line": 144,
      "name": "read_qty"
     },
     {
      "doc": "The clause a scope ref belongs to: 3.2/a -> 3.2.",
-     "end": 156,
+     "end": 159,
      "kind": "def",
-     "line": 154,
+     "line": 157,
      "name": "clause_of"
     },
     {
      "doc": "All checks for one scope.json against its schedule and library. Empty list = fine.",
-     "end": 201,
+     "end": 204,
      "kind": "def",
-     "line": 159,
+     "line": 162,
      "name": "check_scope"
     },
     {
      "doc": "Every place needle starts in hay, as whole tokens.",
-     "end": 207,
+     "end": 210,
      "kind": "def",
-     "line": 204,
+     "line": 207,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 211,
+     "end": 214,
      "kind": "def",
-     "line": 210,
+     "line": 213,
      "name": "_number_word"
     },
     {
      "doc": "A priced qty must be stated in its clause: qty_text is in the clause as whole words, word for word; ",
-     "end": 235,
+     "end": 238,
      "kind": "def",
-     "line": 214,
+     "line": 217,
      "name": "_check_qty"
     },
     {
      "doc": "The qty rules (_check_qty) for the number at clause[p]; one_space: only a space parts it from the nu",
-     "end": 264,
+     "end": 267,
      "kind": "def",
-     "line": 238,
+     "line": 241,
      "name": "_qty_at"
     },
     {
      "doc": "A request.v1 (case C) from a checked scope file: every item except the excluded ones; priced items m",
-     "end": 292,
+     "end": 295,
      "kind": "def",
-     "line": 269,
+     "line": 272,
      "name": "to_request"
     },
     {
      "doc": "Check the scope file, make the request, price with the engine, then put each item's own question (to",
-     "end": 325,
+     "end": 328,
      "kind": "def",
-     "line": 295,
+     "line": 298,
      "name": "price_with_scope"
     },
     {
      "doc": "Scope refs by status, in schedule order: what is priced, what waits to be measured, what is excluded",
-     "end": 333,
+     "end": 336,
      "kind": "def",
-     "line": 328,
+     "line": 331,
      "name": "summary"
     },
     {
      "doc": "A scope.v1 against the setter's answer key for one job (W2.13). Each key entry: item (ref), expect (",
-     "end": 367,
+     "end": 370,
      "kind": "def",
-     "line": 336,
+     "line": 339,
      "name": "compare_to_key"
     },
     {
      "doc": "",
-     "end": 350,
+     "end": 353,
      "kind": "def",
-     "line": 345,
+     "line": 348,
      "name": "fits"
     },
     {
      "doc": "(schedule, mock job or None) from a schedule.v1 file, or a mock.vN.json file with --job.",
-     "end": 380,
+     "end": 383,
      "kind": "def",
-     "line": 372,
+     "line": 375,
      "name": "load_schedule"
     },
     {
      "doc": "",
-     "end": 446,
+     "end": 449,
      "kind": "def",
-     "line": 383,
+     "line": 386,
      "name": "main"
     }
    ],
    "doc": "Direction 3, case C: check Claude's scope.json against the schedule of works, turn it into a request",
-   "lines": 450
+   "lines": 453
   },
   "src/builders_estimate/schema.py": {
    "defs": [
     {
      "doc": "Read a JSON file with every non-integer number as Decimal (never float). NaN, Infinity and -Infinity",
-     "end": 35,
+     "end": 36,
      "kind": "def",
-     "line": 30,
+     "line": 31,
      "name": "load_json"
     },
     {
      "doc": "",
-     "end": 34,
+     "end": 35,
      "kind": "def",
-     "line": 33,
+     "line": 34,
      "name": "refuse"
     },
     {
      "doc": "One of NAMES, from schemas/<name>.json.",
-     "end": 42,
+     "end": 43,
      "kind": "def",
-     "line": 38,
+     "line": 39,
      "name": "load_schema"
     },
     {
      "doc": "",
-     "end": 52,
+     "end": 53,
      "kind": "def",
-     "line": 45,
+     "line": 46,
      "name": "_is_type"
     },
     {
      "doc": "Check one value against a schema (the KEYWORDS subset). Problems name the field path, e.g. lines[2].",
-     "end": 92,
+     "end": 93,
      "kind": "def",
-     "line": 55,
+     "line": 56,
      "name": "check_shape"
     },
     {
      "doc": "",
-     "end": 101,
+     "end": 102,
      "kind": "def",
-     "line": 95,
+     "line": 96,
      "name": "_duplicates"
     },
     {
      "doc": "",
-     "end": 109,
+     "end": 110,
      "kind": "def",
-     "line": 104,
+     "line": 105,
      "name": "_date_ok"
     },
     {
      "doc": "All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpric",
-     "end": 140,
+     "end": 141,
      "kind": "def",
-     "line": 112,
+     "line": 113,
      "name": "check_request"
     },
     {
      "doc": "",
-     "end": 144,
+     "end": 145,
      "kind": "def",
-     "line": 143,
+     "line": 144,
      "name": "_near"
     },
     {
      "doc": "All checks for one estimate.json: shape, then line refs unique, each sum within a penny.",
-     "end": 171,
+     "end": 172,
      "kind": "def",
-     "line": 147,
+     "line": 148,
      "name": "check_estimate"
     },
     {
      "doc": "Cross check: same job and case; every line prices a request item; every mapped item has a line.",
-     "end": 185,
+     "end": 186,
      "kind": "def",
-     "line": 174,
+     "line": 175,
      "name": "check_estimate_against_request"
     },
     {
      "doc": "One schedule.json (case C input): shape, a real return date, clause refs and document names unique.",
-     "end": 196,
+     "end": 197,
      "kind": "def",
-     "line": 188,
+     "line": 189,
      "name": "check_schedule"
     },
     {
      "doc": "Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v",
-     "end": 223,
+     "end": 224,
      "kind": "def",
-     "line": 199,
+     "line": 200,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 238,
+     "end": 239,
      "kind": "def",
-     "line": 226,
+     "line": 227,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 242
+   "lines": 243
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -6161,140 +6370,140 @@
    "defs": [
     {
      "doc": "A take-off file cannot be read.",
-     "end": 56,
+     "end": 59,
      "kind": "class",
-     "line": 55,
+     "line": 58,
      "name": "TakeoffError"
     },
     {
      "doc": "",
-     "end": 60,
+     "end": 63,
      "kind": "def",
-     "line": 59,
+     "line": 62,
      "name": "D"
     },
     {
      "doc": "The line after the builder's changes (step 2), with 'removed' set: the same rule as builders-takeoff",
-     "end": 75,
+     "end": 78,
      "kind": "def",
-     "line": 65,
+     "line": 68,
      "name": "_effective"
     },
     {
      "doc": "Drawing number (rev) and page for the main drawing and any others, '; ' between; the basis word if n",
-     "end": 87,
+     "end": 90,
      "kind": "def",
-     "line": 78,
+     "line": 81,
      "name": "_source_text"
     },
     {
      "doc": "A review.v0 dict (builders-takeoff's review file) as a take-off: job, version, documents (drawings a",
-     "end": 126,
+     "end": 129,
      "kind": "def",
-     "line": 90,
+     "line": 93,
      "name": "read_review"
     },
     {
      "doc": "Every sheet of an .xlsx as rows of values, in tab order: text as str, numbers as Decimal, empty as N",
-     "end": 152,
+     "end": 155,
      "kind": "def",
-     "line": 131,
+     "line": 134,
      "name": "read_workbook"
     },
     {
      "doc": "",
-     "end": 159,
+     "end": 162,
      "kind": "def",
-     "line": 155,
+     "line": 158,
      "name": "_col_index"
     },
     {
      "doc": "",
-     "end": 187,
+     "end": 190,
      "kind": "def",
-     "line": 162,
+     "line": 165,
      "name": "_sheet_rows"
     },
     {
      "doc": "",
-     "end": 191,
+     "end": 194,
      "kind": "def",
-     "line": 190,
+     "line": 193,
      "name": "_text"
     },
     {
      "doc": "A builders-takeoff review.xlsx as a take-off. Section tabs are the tabs whose first row holds Ref, Q",
-     "end": 248,
+     "end": 251,
      "kind": "def",
-     "line": 194,
+     "line": 197,
      "name": "read_xlsx"
     },
     {
      "doc": "A take-off from a review.vN.json, a review.xlsx, or a folder (its highest review.vN.json). Refs must",
-     "end": 272,
+     "end": 275,
      "kind": "def",
-     "line": 251,
+     "line": 254,
      "name": "read_takeoff"
     },
     {
      "doc": "A request.v1 (case A) from take-off lines, not mapped yet: one item per line, ref = the take-off's o",
-     "end": 302,
+     "end": 305,
      "kind": "def",
-     "line": 277,
+     "line": 280,
      "name": "to_request"
     },
     {
      "doc": "Put the take-off's own working, open questions and guesses into the estimate: a trace line per used ",
-     "end": 327,
+     "end": 330,
      "kind": "def",
-     "line": 305,
+     "line": 308,
      "name": "_carry"
     },
     {
      "doc": "Case A: request from the take-off, check the mapping (bill.py's checks), price with the engine; each",
-     "end": 350,
+     "end": 353,
      "kind": "def",
-     "line": 330,
+     "line": 333,
      "name": "price_case_a"
     },
     {
      "doc": "",
-     "end": 356,
+     "end": 359,
      "kind": "def",
-     "line": 355,
+     "line": 358,
      "name": "_lower"
     },
     {
      "doc": "Case C: the request from the scope file (schedule.py), with each \"to measure\" item filled from the t",
-     "end": 415,
+     "end": 418,
      "kind": "def",
-     "line": 359,
+     "line": 362,
      "name": "fill_scope"
     },
     {
      "doc": "Case C with a take-off: fill the \"to measure\" items (fill_scope), price through schedule.py (its",
-     "end": 439,
+     "end": 442,
      "kind": "def",
-     "line": 418,
+     "line": 421,
      "name": "price_case_c"
     },
     {
      "doc": "",
-     "end": 456,
+     "end": 459,
      "kind": "def",
-     "line": 444,
+     "line": 447,
      "name": "_write"
     },
     {
      "doc": "",
-     "end": 530,
+     "end": 533,
      "kind": "def",
-     "line": 459,
+     "line": 462,
      "name": "main"
     }
    ],
    "doc": "Take-off bridge: read a builders-takeoff draft into take-off lines, make a case A request from them,",
-   "lines": 534
+   "lines": 537
   },
   "src/builders_estimate/xlsx.py": {
    "defs": [
@@ -8591,66 +8800,73 @@
      "name": "test_j002_end_to_end_reproduces_the_sent_net"
     },
     {
-     "doc": "",
-     "end": 174,
+     "doc": "ADR 0020 (W2.20, P72): the draft is written either way; 3 tells Claude some items are not priced.",
+     "end": 182,
      "kind": "def",
      "line": 165,
+     "name": "test_cli_exits_3_naming_items_not_priced_and_0_when_all_are"
+    },
+    {
+     "doc": "",
+     "end": 194,
+     "kind": "def",
+     "line": 185,
      "name": "test_cli_check_and_refuses_to_write_over_an_input"
     },
     {
      "doc": "",
-     "end": 180,
+     "end": 200,
      "kind": "def",
-     "line": 177,
+     "line": 197,
      "name": "test_same_inputs_same_bill_bytes"
     },
     {
      "doc": "Rules 5 and 6: no mail, network, HTTP or model client imported; no send function.",
-     "end": 191,
+     "end": 211,
      "kind": "def",
-     "line": 183,
+     "line": 203,
      "name": "test_bill_has_no_way_to_send"
     },
     {
      "doc": "",
-     "end": 213,
+     "end": 233,
      "kind": "def",
-     "line": 210,
+     "line": 230,
      "name": "test_mock_v2_checks_clean_and_ids_are_new"
     },
     {
      "doc": "",
-     "end": 221,
+     "end": 241,
      "kind": "def",
-     "line": 216,
+     "line": 236,
      "name": "test_blind_bills_carry_no_answer"
     },
     {
      "doc": "",
-     "end": 230,
+     "end": 250,
      "kind": "def",
-     "line": 224,
+     "line": 244,
      "name": "test_answer_key_covers_every_bill_item"
     },
     {
      "doc": "",
-     "end": 247,
+     "end": 267,
      "kind": "def",
-     "line": 234,
+     "line": 254,
      "name": "test_blind_mapping_passes_checks_and_scores_reproduce"
     },
     {
      "doc": "",
-     "end": 260,
+     "end": 280,
      "kind": "def",
-     "line": 250,
+     "line": 270,
      "name": "test_compare_to_key_counts_wrong_and_wrongly_unmapped"
     },
     {
      "doc": "W2.16: bill.run wrote estimate.json, then failed on the priced bill: a half set of outputs. Now ever",
-     "end": 272,
+     "end": 292,
      "kind": "def",
-     "line": 263,
+     "line": 283,
      "name": "test_a_failed_write_leaves_no_output"
     }
    ],
@@ -8666,136 +8882,192 @@
    "tests": [
     {
      "doc": "",
-     "end": 276,
+     "end": 279,
      "kind": "def",
-     "line": 267,
+     "line": 270,
      "name": "test_simple_bill_reads_the_items"
     },
     {
      "doc": "",
-     "end": 297,
+     "end": 300,
      "kind": "def",
-     "line": 279,
+     "line": 282,
      "name": "test_full_bill_reads_shared_strings_text_qty_units_headings_and_skips"
     },
     {
      "doc": "",
-     "end": 310,
+     "end": 313,
      "kind": "def",
-     "line": 300,
+     "line": 303,
      "name": "test_unknown_unit_is_a_problem_unless_the_layout_names_it"
     },
     {
      "doc": "",
-     "end": 337,
+     "end": 340,
      "kind": "def",
-     "line": 331,
+     "line": 334,
      "name": "test_layout_problems_are_found"
     },
     {
      "doc": "",
-     "end": 347,
+     "end": 350,
      "kind": "def",
-     "line": 340,
+     "line": 343,
      "name": "test_layout_from_another_file_and_bad_qty_are_problems"
     },
     {
      "doc": "",
-     "end": 357,
+     "end": 360,
      "kind": "def",
-     "line": 350,
+     "line": 353,
      "name": "test_layout_file_checks_by_its_schema_field"
     },
     {
      "doc": "",
-     "end": 411,
+     "end": 414,
      "kind": "def",
-     "line": 373,
+     "line": 376,
      "name": "test_write_changes_only_the_target_cells"
     },
     {
      "doc": "",
-     "end": 433,
+     "end": 436,
      "kind": "def",
-     "line": 414,
+     "line": 417,
      "name": "test_written_rates_totals_formulas_styles_and_notes"
     },
     {
      "doc": "",
-     "end": 442,
+     "end": 445,
      "kind": "def",
-     "line": 436,
+     "line": 439,
      "name": "test_write_without_calc_chain_keeps_types_and_rels"
     },
     {
      "doc": "",
-     "end": 465,
+     "end": 468,
      "kind": "def",
-     "line": 445,
+     "line": 448,
      "name": "test_write_refuses_its_input_a_given_rate_and_a_formula_rate"
     },
     {
      "doc": "W2.19: the total cell was always planned as keep_formula, so a plain 5000 or \"Incl\" became our total",
-     "end": 489,
+     "end": 492,
      "kind": "def",
-     "line": 482,
+     "line": 485,
      "name": "test_their_total_value_or_text_is_never_written_over"
     },
     {
      "doc": "W2.19: the rate was refused (it holds a formula) but its total was still written and counted.",
-     "end": 498,
+     "end": 501,
      "kind": "def",
-     "line": 492,
+     "line": 495,
      "name": "test_a_formula_rate_refuses_the_whole_row"
     },
     {
      "doc": "W2.19: every comma was dropped: \"12,5\" read as 125, \"1.250,5\" as 1.2505, \"1,2,3\" as 123.",
-     "end": 507,
+     "end": 510,
      "kind": "def",
-     "line": 504,
+     "line": 507,
      "name": "test_qty_commas_only_between_groups_of_three"
     },
     {
      "doc": "W2.19: <v>12.300000000000001</v> went to the estimate as is.",
-     "end": 514,
+     "end": 517,
      "kind": "def",
-     "line": 510,
+     "line": 513,
      "name": "test_number_cells_lose_float_drift"
     },
     {
      "doc": "",
-     "end": 525,
+     "end": 528,
      "kind": "def",
-     "line": 517,
+     "line": 520,
      "name": "test_edit_sheet_inserts_cells_in_column_order_and_fills_empty_rows"
     },
     {
      "doc": "",
-     "end": 567,
+     "end": 570,
      "kind": "def",
-     "line": 542,
+     "line": 545,
      "name": "test_pack_from_the_bill_workbook_equals_the_typed_request"
     },
     {
      "doc": "",
-     "end": 588,
+     "end": 591,
      "kind": "def",
-     "line": 570,
+     "line": 573,
      "name": "test_pack_bill_workbook_folder_problems"
     },
     {
      "doc": "",
-     "end": 609,
+     "end": 612,
      "kind": "def",
-     "line": 593,
+     "line": 596,
      "name": "test_commands_dump_check_read_write"
     },
     {
      "doc": "",
-     "end": 615,
+     "end": 622,
      "kind": "def",
-     "line": 612,
+     "line": 615,
      "name": "test_prompt_exists_and_names_the_commands"
+    },
+    {
+     "doc": "",
+     "end": 689,
+     "kind": "def",
+     "line": 671,
+     "name": "test_prelims_into_an_item_and_overheads_and_profit_into_one_summary_cell"
+    },
+    {
+     "doc": "",
+     "end": 703,
+     "kind": "def",
+     "line": 692,
+     "name": "test_an_item_of_qty_1_gets_rate_and_total_its_formula_kept"
+    },
+    {
+     "doc": "",
+     "end": 722,
+     "kind": "def",
+     "line": 713,
+     "name": "test_their_own_value_or_formula_is_never_written_over"
+    },
+    {
+     "doc": "A v1 layout (no additions): only rates are written; the summary gives our prelims, overheads and pro",
+     "end": 734,
+     "kind": "def",
+     "line": 725,
+     "name": "test_not_named_keeps_the_old_behaviour"
+    },
+    {
+     "doc": "Markups 'in rates' (the mock library): overheads and profit are £0, so nothing goes in 1/B; it gets ",
+     "end": 748,
+     "kind": "def",
+     "line": 737,
+     "name": "test_overheads_and_profit_in_our_rates_are_not_written_and_not_missing"
+    },
+    {
+     "doc": "",
+     "end": 765,
+     "kind": "def",
+     "line": 751,
+     "name": "test_additions_layout_problems"
+    },
+    {
+     "doc": "",
+     "end": 774,
+     "kind": "def",
+     "line": 768,
+     "name": "test_an_addition_item_the_estimate_prices_is_refused"
+    },
+    {
+     "doc": "",
+     "end": 793,
+     "kind": "def",
+     "line": 777,
+     "name": "test_pack_writes_our_prelims_into_their_bill"
     }
    ],
    "uses": [
@@ -8977,30 +9249,37 @@
     },
     {
      "doc": "",
-     "end": 269,
+     "end": 270,
      "kind": "def",
      "line": 262,
      "name": "test_cli_writes_json_xlsx_and_quote"
     },
     {
-     "doc": "",
-     "end": 275,
+     "doc": "ADR 0020: 0 only when nothing is left not priced (J-002 without its unpriced provisional sum).",
+     "end": 283,
      "kind": "def",
-     "line": 272,
+     "line": 273,
+     "name": "test_cli_exits_0_when_every_item_is_priced"
+    },
+    {
+     "doc": "",
+     "end": 289,
+     "kind": "def",
+     "line": 286,
      "name": "test_dumps_writes_decimals_exactly"
     },
     {
      "doc": "W2.16: J-002 with mapping[0] on a system the library lacks: no line, but a 'not priced' entry the qu",
-     "end": 296,
+     "end": 311,
      "kind": "def",
-     "line": 278,
+     "line": 292,
      "name": "test_cli_lists_a_mapped_item_it_cannot_price_in_the_quote_and_exits_3"
     },
     {
      "doc": "W2.16: engine REQ.json -o REQ.json overwrote the request.",
-     "end": 306,
+     "end": 321,
      "kind": "def",
-     "line": 299,
+     "line": 314,
      "name": "test_cli_refuses_to_write_over_its_input"
     }
    ],
@@ -9368,16 +9647,16 @@
     },
     {
      "doc": "",
-     "end": 150,
+     "end": 151,
      "kind": "def",
      "line": 141,
      "name": "test_check_file_and_cli"
     },
     {
      "doc": "W2.16: NaN passed load_json and crashed check_estimate's penny check with decimal.InvalidOperation.",
-     "end": 160,
+     "end": 161,
      "kind": "def",
-     "line": 154,
+     "line": 155,
      "name": "test_nan_and_infinity_are_refused_at_load"
     }
    ],
@@ -10108,17 +10387,24 @@
      "name": "test_out_inside_evals_is_refused"
     },
     {
-     "doc": "",
+     "doc": "The runner's own rule (evals.md, W2.20): 0 when it ran and wrote the sheet, even with \"not run\" rows",
      "end": 184,
      "kind": "def",
      "line": 178,
+     "name": "test_exit_codes_scores_written_0_no_jobs_1"
+    },
+    {
+     "doc": "",
+     "end": 193,
+     "kind": "def",
+     "line": 187,
      "name": "test_command_line_runs_one_option"
     },
     {
      "doc": "W2.16: a job id in mock.v1 and mock.v2 gave two rows and one estimate file written over the other.",
-     "end": 200,
+     "end": 209,
      "kind": "def",
-     "line": 187,
+     "line": 196,
      "name": "test_a_job_id_in_two_mock_files_is_refused_not_overwritten"
     }
    ],
@@ -10208,51 +10494,51 @@
     },
     {
      "doc": "",
-     "end": 221,
+     "end": 222,
      "kind": "def",
      "line": 209,
      "name": "test_cli_check_run_and_refuses_to_write_over_an_input"
     },
     {
      "doc": "Rules 5 and 6: no mail, network, HTTP or model client imported; no send function.",
-     "end": 232,
+     "end": 233,
      "kind": "def",
-     "line": 224,
+     "line": 225,
      "name": "test_schedule_has_no_way_to_send"
     },
     {
      "doc": "W2.16: a substring match let '12', '20 m' and '2' through on a clause that says 120 m2.",
-     "end": 249,
+     "end": 250,
      "kind": "def",
-     "line": 245,
+     "line": 246,
      "name": "test_qty_text_must_be_whole_words_and_the_clause_unit_must_agree"
     },
     {
      "doc": "",
-     "end": 259,
+     "end": 260,
      "kind": "def",
-     "line": 258,
+     "line": 259,
      "name": "test_qty_text_stated_in_the_clause_passes"
     },
     {
      "doc": "W2.19: \"12,\" was one token, so \"12\" in \"Doors: 12, all FD30\" was refused; only the first \"3\" was che",
-     "end": 271,
+     "end": 272,
      "kind": "def",
-     "line": 269,
+     "line": 270,
      "name": "test_w219_qty_regressions_pass"
     },
     {
      "doc": "",
-     "end": 282,
+     "end": 283,
      "kind": "def",
-     "line": 281,
+     "line": 282,
      "name": "test_w219_wrong_qty_is_refused"
     },
     {
      "doc": "",
-     "end": 293,
+     "end": 294,
      "kind": "def",
-     "line": 289,
+     "line": 290,
      "name": "test_number_words_inside_a_bigger_number_are_refused"
     }
    ],
@@ -10367,16 +10653,16 @@
     },
     {
      "doc": "",
-     "end": 475,
+     "end": 476,
      "kind": "def",
      "line": 453,
      "name": "test_command_line_lines_check_price_fill"
     },
     {
      "doc": "",
-     "end": 481,
+     "end": 482,
      "kind": "def",
-     "line": 478,
+     "line": 479,
      "name": "test_prompt_names_its_output_and_check"
     }
    ],

@@ -263,10 +263,24 @@ def test_cli_writes_json_xlsx_and_quote(tmp_path, capsys):
     out, x, q = tmp_path / "e.json", tmp_path / "e.xlsx", tmp_path / "q.txt"
     rc = en.main([str(ROOT / "evals" / "mock.v1.json"), "--job", "J-002", "--rates", str(RATES),
                   "--prelims", str(PRELIMS), "-o", str(out), "--xlsx", str(x), "--quote", str(q)])
-    assert rc == 0
-    assert "36,437.54" in capsys.readouterr().out
+    assert rc == 3                                       # ADR 0020 (W2.20): 2/B/6 is unpriced in the request
+    out_text, err = capsys.readouterr()
+    assert "36,437.54" in out_text and err.count("NOT PRICED: ") == 1 and "NOT PRICED: 2/B/6: " in err
     assert check_estimate(load_json(out)) == []
     assert x.stat().st_size > 0 and "DRAFT" in q.read_text()
+
+
+def test_cli_exits_0_when_every_item_is_priced(tmp_path, capsys):
+    """ADR 0020: 0 only when nothing is left not priced (J-002 without its unpriced provisional sum)."""
+    doc = load_json(ROOT / "evals" / "mock.v1.json")
+    req = next(j for j in doc["jobs"] if j["id"] == "J-002")["request"]
+    gone = {u["item"] for u in req["unpriced"]}
+    req["items"] = [it for it in req["items"] if it["ref"] not in gone]
+    req["unpriced"] = []
+    src = tmp_path / "req.json"
+    src.write_text(en.dumps(req))
+    assert en.main([str(src), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(tmp_path / "e.json")]) == 0
+    assert "NOT PRICED" not in capsys.readouterr().err
 
 
 def test_dumps_writes_decimals_exactly():
@@ -286,7 +300,8 @@ def test_cli_lists_a_mapped_item_it_cannot_price_in_the_quote_and_exits_3(tmp_pa
     src.write_text(en.dumps(req))
     rc = en.main([str(src), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(out), "--quote", str(q)])
     assert rc == 3
-    assert f"NOT PRICED: items {ref}: mapped but has no estimate line" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert f"NOT PRICED: {ref}: " in err and "EST-NOPE" in err and "has no estimate line" not in err  # once each
     est = load_json(out)
     assert check_estimate(est) == [] and ref not in {ln["ref"] for ln in est["lines"]}
     assert any(a.get("item") == ref and a["kind"] == "not priced" and "EST-NOPE" in a["text"]

@@ -18,8 +18,9 @@ trial/estimate_model.py, in Decimal):
     materials to order: summed over the job first, then rounded up to whole packs (not per line)
 
 A mapped item that cannot be priced (its system is not in the library, or the units differ) is never dropped: it
-gets a "not priced" assumption (so the quote lists it) and a question; the command still writes the draft, prints
-NOT PRICED lines and exits 3. An output path that is an input, or used twice, is refused (exit 2).
+gets a "not priced" assumption (so the quote lists it) and a question. The command still writes the draft, prints a
+NOT PRICED line per item not priced (that one, or an item the request leaves unpriced) and exits 3 (ADR 0020).
+An output path that is an input, or used twice, is refused (exit 2).
 
 Money is Decimal, rounded half up to the penny. Every number in the output has a trace entry saying where it came
 from. The output is a draft for an estimator to check (rule 5). Design: architecture/design/engine.md.
@@ -404,6 +405,20 @@ def dumps(doc) -> str:
     return re.sub(r'"\\u0000D\d+\\u0000"', lambda m: marks[json.loads(m.group(0))], text) + "\n"
 
 
+def not_priced(est: dict) -> list[str]:
+    """The items a draft does not price (its "not priced" entries), one "ref: why" each, in the draft's order."""
+    return [f"{a.get('item') or '-'}: {a['text']}" for a in est.get("assumptions", []) if a.get("kind") == "not priced"]
+
+
+def not_priced_exit(est: dict) -> int:
+    """Print one NOT PRICED line (stderr) per item the draft does not price. 3 when there is any, else 0 (ADR 0020:
+    the draft is written, the estimator must see what is missing). Used by bill.py, schedule.py and takeoff.py."""
+    items = not_priced(est)
+    for p in items:
+        print(f"NOT PRICED: {p}", file=sys.stderr)
+    return 3 if items else 0
+
+
 def load_request(path: str | Path, job: str | None = None) -> dict:
     """A request.v1 file, or the request of one job in a mock.vN.json file."""
     doc = load_json(path)
@@ -453,10 +468,12 @@ def main(argv: list[str] | None = None) -> int:
         Path(a.quote).write_text(quote_text(est))
     t = est["totals"]
     print(f"{est['estimate']['request']}: {len(est['lines'])} lines, net {_gbp(t['net_total'])} (DRAFT) -> {a.out}")
-    lost = check_estimate_against_request(est, req)
-    for p in lost:
-        print(f"NOT PRICED: {p} (a 'not priced' entry and a question are in the draft)", file=sys.stderr)
-    return 3 if lost else 0
+    code = not_priced_exit(est)  # every item not priced: mapped but not priceable, or unpriced in the request (W2.20)
+    named = {a.get("item") for a in est["assumptions"] if a.get("kind") == "not priced"}
+    lost = [p for p in check_estimate_against_request(est, req) if p.split(":")[0].removeprefix("items ") not in named]
+    for p in lost:  # a cross-check failure with no "not priced" entry: never expected, still never silent
+        print(f"NOT PRICED: {p}", file=sys.stderr)
+    return 3 if lost else code
 
 
 if __name__ == "__main__":

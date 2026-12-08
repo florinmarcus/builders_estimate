@@ -138,6 +138,11 @@ python3 -m builders_estimate.takeoff fill TAKEOFF --schedule evals/mock.v3.json 
 TAKEOFF is a `review.vN.json`, its folder (the highest version) or a `review.xlsx`. Real take-offs and their
 outputs stay in the firm's storage or the private store, never git.
 
+Exit codes ([ADR 0020](../../decisions/0020-command-exit-codes.md), W2.20): 0 done (price and fill: every item priced); 1 an input
+has a problem (listed; nothing written); 2 the command is wrong or an output is an input (nothing written); 3 price or
+fill wrote the draft, but some items are not priced (unmapped lines, or "to measure" items the take-off did not
+fill): a `NOT PRICED:` line each (`src/builders_estimate/engine.py:not_priced_exit`).
+
 ## Where in the code
 
 - Reading: `src/builders_estimate/takeoff.py:read_takeoff`, `src/builders_estimate/takeoff.py:read_review`,

@@ -461,8 +461,9 @@ def test_command_line_lines_check_price_fill(tmp_path, capsys):
     assert "6 mapped, 2 unmapped" in capsys.readouterr().out
     out = tmp_path / "est.json"
     assert tko.main(["price", str(tk), "--job", "J-010", "--return-by", "2026-12-22", "--mapping", str(m),
-                     "--rates", str(RATES), "-o", str(out), "--xlsx", str(tmp_path / "d.xlsx")]) == 0
+                     "--rates", str(RATES), "-o", str(out), "--xlsx", str(tmp_path / "d.xlsx")]) == 3
     assert check_estimate(load_json(out)) == [] and (tmp_path / "d.xlsx").exists()
+    assert capsys.readouterr().err.count("NOT PRICED: ") == 2                  # the 2 unmapped lines (ADR 0020)
     assert tko.main(["price", str(tk), "--job", "J-010", "--mapping", str(m), "--rates", str(RATES)]) == 2
     assert tko.main(["price", str(tk), "--job", "J-010", "--return-by", "2026-12-22", "--mapping", str(m),
                      "--rates", str(RATES), "-o", str(m)]) == 2                      # never write an input
@@ -471,7 +472,7 @@ def test_command_line_lines_check_price_fill(tmp_path, capsys):
     mc.write_text(json.dumps(MAP_C))
     assert tko.main(["fill", str(tc), "--schedule", str(EVALS / "mock.v3.json"), "--job", "J-008",
                      "--scope", str(EVALS / "scopes" / "J-008.blind.v1.json"), "--mapping", str(mc),
-                     "--rates", str(RATES), "-o", str(tmp_path / "c.est.json")]) == 0
+                     "--rates", str(RATES), "-o", str(tmp_path / "c.est.json")]) == 3
     assert "2.3 filled: 140.0 from take-off lines 12.1, 12.2" in capsys.readouterr().out
 
 

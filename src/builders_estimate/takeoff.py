@@ -17,8 +17,11 @@ overwritten. Take-off questions and guesses go into the draft estimate. Nothing 
   python3 -m builders_estimate.takeoff fill TAKEOFF --schedule S.json [--job J-008] --scope SC.json --mapping M.json
       --rates R.json [--prelims P.json] -o EST.json [--xlsx DRAFT.xlsx] [--quote QUOTE.txt]
 
-TAKEOFF is a review.vN.json, a review.xlsx, or a folder (its highest review.vN.json). Design:
-architecture/design/takeoff-bridge.md.
+TAKEOFF is a review.vN.json, a review.xlsx, or a folder (its highest review.vN.json).
+
+Exit codes (ADR 0020): 0 done (price, fill: every item priced); 1 an input has a problem (nothing written); 2 the
+command is wrong (nothing written); 3 price or fill wrote the draft, but some items are not priced (a NOT PRICED
+line each). Design: architecture/design/takeoff-bridge.md.
 """
 from __future__ import annotations
 
@@ -33,7 +36,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from builders_estimate.bill import apply_mapping, check_mapping
-from builders_estimate.engine import EngineError, dumps, price
+from builders_estimate.engine import EngineError, dumps, not_priced_exit, price
 from builders_estimate.schedule import check_scope, load_schedule, price_with_scope
 from builders_estimate.schedule import to_request as scope_request
 from builders_estimate.schema import check_estimate, check_schedule, load_json
@@ -527,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {ref} not filled: {why}")
     for q in est["questions"]:
         print(f"  ? {q.get('item', '-')} [{q['to']}] {q['text']}")
-    return 0
+    return not_priced_exit(est)
 
 
 if __name__ == "__main__":

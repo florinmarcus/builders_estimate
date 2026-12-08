@@ -1,7 +1,7 @@
 """Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.
 
 The contract is in schemas/request.v1.json, schemas/estimate.v1.json, schemas/mapping.v1.json, schemas/jobs.v1.json,
-schemas/schedule.v1.json, schemas/scope.v1.json and schemas/bill_layout.v1.json (JSON Schema words). This file reads them with its own small checker, not a JSON Schema library: it knows only the keywords in
+schemas/schedule.v1.json, schemas/scope.v1.json and schemas/bill_layout.v1.json and .v2.json (JSON Schema words). This file reads them with its own small checker, not a JSON Schema library: it knows only the keywords in
 KEYWORDS, and a test fails if a schema uses another. Then plain-code checks the schema cannot say: unique refs, cross references, totals that add
 up within a penny. Every check returns a list of plain-English problems; an empty list means the file passed.
 
@@ -19,7 +19,8 @@ from decimal import Decimal
 from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
-NAMES = ("request.v1", "estimate.v1", "mapping.v1", "jobs.v1", "schedule.v1", "scope.v1", "bill_layout.v1")
+NAMES = ("request.v1", "estimate.v1", "mapping.v1", "jobs.v1", "schedule.v1", "scope.v1", "bill_layout.v1",
+         "bill_layout.v2")
 PENNY = Decimal("0.01")
 # The JSON Schema keywords this checker understands. Annotation-only words are accepted and do nothing.
 KEYWORDS = {"type", "required", "properties", "additionalProperties", "items", "enum", "minimum", "pattern",
@@ -199,7 +200,7 @@ def check_schedule(doc: dict) -> list[str]:
 def check_file(path: str | Path) -> list[str]:
     """Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v1 and
     scope.v1 by shape only (their checks against a request or schedule and a library are bill.py:check_mapping and
-    schedule.py:check_scope); jobs.v1 in full by intake.py:check_manifest; bill_layout.v1 without its workbook by
+    schedule.py:check_scope); jobs.v1 in full by intake.py:check_manifest; bill_layout.v1 and v2 without the workbook by
     bill_xlsx.py:check_layout."""
     try:
         doc = load_json(path)
@@ -214,7 +215,7 @@ def check_file(path: str | Path) -> list[str]:
         return check_shape(doc, load_schema(kind))
     if kind == "schedule.v1":
         return check_schedule(doc)
-    if kind == "bill_layout.v1":
+    if kind in ("bill_layout.v1", "bill_layout.v2"):
         from builders_estimate.bill_xlsx import check_layout  # here: bill_xlsx imports this module
         return check_layout(doc)
     if kind == "jobs.v1":

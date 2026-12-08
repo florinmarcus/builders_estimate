@@ -26,6 +26,7 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0018](0018-draft-pack-job-folder-and-one-command.md) | Draft pack: a job folder with fixed file names; one plain-code command finds the case and writes the pack | proposed (W2.15), waiting for Florin's review | |
 | [0019](0019-case-b-bill-workbook-layout-file-and-cell-edits.md) | Case B bill workbook: Claude writes a layout file; plain code reads the items and writes our rates into a copy of their workbook, cell by cell | proposed (W2.17), waiting for Florin's review | |
 | [0020](0020-command-exit-codes.md) | Command exit codes: 0 done, 1 input problem, 2 command wrong or refused, 3 draft written with items not priced | proposed (W2.19), waiting for Florin's review | |
+| [0021](0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md) | Bill layout v2: our prelims, overheads and profit go into their bill where the layout names an item or a cell | proposed (W2.20), waiting for Florin's review | |
 
 ## For Florin's review
 
@@ -51,8 +52,9 @@ change is a new ADR; the proposed text is not rewritten. Read in this order: eac
 | [0016](0016-case-c-scope-file-by-a-versioned-prompt.md) | Case C: Claude reads the schedule into `scope.json` by `read_schedule.v1`; a priced qty must be the clause's own words; else a question | Price only qtys the clause states: yes? |
 | [0017](0017-take-off-bridge-reads-the-review-file.md) | Take-off bridge: plain code reads builders-takeoff's review file; Claude maps lines by `map_takeoff.v1`; case C fills only an unshared "to measure" item, never a stated qty | Map NRM 1 take-off lines by Claude's judgement before the firm answers Q5, Q6 (P8)? |
 | [0018](0018-draft-pack-job-folder-and-one-command.md) | Draft pack: a job folder with fixed file names per case; one plain-code command finds the case and writes the pack; exit 0, 1, 2 | Fixed file names, untried by an estimator (P61): yes? |
-| [0019](0019-case-b-bill-workbook-layout-file-and-cell-edits.md) | Case B workbook: Claude writes `layout.json`; plain code reads the items and writes our rates into a copy of their workbook, cell by cell | Return their own workbook with our rates, with our prelims and OH&P outside their totals (P67)? |
-| [0020](0020-command-exit-codes.md) | One exit-code scheme for the estimating commands; the pack now exits 3, as the engine, when items are not priced; `tools/` keep their own | Exit 3 = "draft written, items not priced": yes? |
+| [0019](0019-case-b-bill-workbook-layout-file-and-cell-edits.md) | Case B workbook: Claude writes `layout.json`; plain code reads the items and writes our rates into a copy of their workbook, cell by cell | Return their own workbook with our rates, with our prelims and OH&P outside their totals unless the layout places them (ADR 0021)? |
+| [0020](0020-command-exit-codes.md) | One exit-code scheme for the estimating commands; the pack now exits 3, as the engine, when items are not priced; `tools/` keep their own | Exit 3 = "draft written, items not priced": yes? (W2.20: bill, schedule, take-off and bill_xlsx write follow it; the eval runner keeps 0 when it ran, P74) |
+| [0021](0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md) | Layout v2 may name an item or cell for our prelims, overheads and profit; written by the rate rules; not named, as before (closes P67) | Write them into their bill where the layout says, never over their figures: yes? |
 
 Two choices made in W2.16 (fixes from a code review) with no ADR of their own, to confirm:
 

@@ -175,6 +175,15 @@ def test_out_inside_evals_is_refused():
     assert not (EVALS / "x").exists()
 
 
+def test_exit_codes_scores_written_0_no_jobs_1(tmp_path, capsys):
+    """The runner's own rule (evals.md, W2.20): 0 when it ran and wrote the sheet, even with "not run" rows or
+    items not priced (they are scores, not a failure); 1 when no job could be read, nothing written."""
+    empty = tmp_path / "evals"
+    empty.mkdir()
+    assert runner.main(["--evals", str(empty), "--out", str(tmp_path / "out")]) == 1
+    assert "no mock.vN.json" in capsys.readouterr().err and not (tmp_path / "out").exists()
+
+
 def test_command_line_runs_one_option(tmp_path):
     p = subprocess.run([sys.executable, "-m", "builders_estimate.run", "--option", "d2", "--out", str(tmp_path)],
                        capture_output=True, text=True, cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"),

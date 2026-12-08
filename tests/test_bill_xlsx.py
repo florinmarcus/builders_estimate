@@ -165,7 +165,11 @@ MONEY = 1
 
 def simple_bill():
     """J-002's six items as a plain one-sheet bill, inline strings, no calcChain (a J-002-like bill)."""
-    rows = [["Item", "Description", "Qty", "Unit", "Rate £", "Total £"],
+    return make_book([("Bill", simple_rows(), [])], shared=False, calc_chain=False)
+
+
+def simple_rows():
+    return [["Item", "Description", "Qty", "Unit", "Rate £", "Total £"],
             ["2/B/1", "MF suspended plasterboard ceiling, one layer 12.5 mm board (mock)", 180, "m2"],
             ["2/B/2", "Wall lining, 12.5 mm board on dabs to blockwork (mock)", 150, "m2"],
             ["2/B/3", "Skim coat and two coats emulsion to board (mock)", 570, "m2"],
@@ -173,7 +177,6 @@ def simple_bill():
              "m2"],
             ["2/B/5", "Door set FD30, frame, leaf and ironmongery, supply and fix (mock)", 8, "nr"],
             ["2/B/6", "Provisional sum: builders work in connection with services (mock)", None, "item", None, 2500]]
-    return make_book([("Bill", rows, [])], shared=False, calc_chain=False)
 
 
 def bill_2_rows():
@@ -575,7 +578,7 @@ def test_pack_bill_workbook_folder_problems(tmp_path, capsys):
     no_layout.mkdir()
     (no_layout / "bill.xlsx").write_bytes(simple_bill())
     assert pack.main([str(no_layout), "--rates", str(RATES), "-o", str(tmp_path / "o2")]) == 2
-    assert "bill.xlsx is here: follow read_bill_layout.v1" in capsys.readouterr().err
+    assert "bill.xlsx is here: follow read_bill_layout.v2" in capsys.readouterr().err
     assert pack.main([str(no_layout), "--rates", str(RATES), "-o", str(tmp_path / "o3"), "--case", "B"]) == 2
     assert "has bill.xlsx but no layout.json" in capsys.readouterr().err
     changed = tmp_path / "ch"
@@ -603,7 +606,7 @@ def test_commands_dump_check_read_write(tmp_path, capsys):
     assert schema.check_request(load_json(tmp_path / "req.json"), mapped=False) == []
     assert bx.main(["read", str(path), str(lay), "-o", str(path)]) == 2
     estp = _save(tmp_path, dumps(est).encode(), "est.json")
-    assert bx.main(["write", str(path), str(lay), str(estp), "-o", str(tmp_path / "w.xlsx")]) == 0
+    assert bx.main(["write", str(path), str(lay), str(estp), "-o", str(tmp_path / "w.xlsx")]) == 3  # ADR 0020
     assert "5 priced, 3 not priced" in capsys.readouterr().out
     bad = layout_for(path.read_bytes(), [dict(FULL_BLOCKS[0], sheet="Nope")])
     assert bx.main(["check", str(path), str(_save(tmp_path, dumps(bad).encode(), "bad.json"))]) == 1
@@ -613,3 +616,178 @@ def test_prompt_exists_and_names_the_commands():
     text = PROMPT.read_text()
     assert "bill_xlsx dump" in text and "bill_xlsx check" in text and "bill_layout.v1" in text
     assert "Never edit this file" in text
+    v2 = PROMPT.with_name("read_bill_layout.v2.md").read_text()
+    for must in ("bill_xlsx dump", "bill_xlsx check", '"schema": "bill_layout.v2"', '"prompt": "read_bill_layout.v2"',
+                 '"additions"', "Never edit this file", "unmapped"):
+        assert must in v2, must
+
+
+# ---- our prelims, overheads and profit into their bill (layout v2 additions, W2.20, P67) ----------------------------
+
+def additions_bill(summary_f5=None, prelims_qty=None, prelims_total=None):
+    """A made-up bill: a preliminaries bill (1/A a lump sum, 1/B 'overheads and profit' qty 1 with a formula
+    total), J-002's six items, and a summary page with blank cells for our prelims and our overheads and profit."""
+    money = S(None, MONEY)
+    prelims = [HEAD,
+               ["A", "Preliminaries: site set-up and management (made up)", prelims_qty, "item", money,
+                S(prelims_total, MONEY)],
+               ["B", "Overheads and profit (made up)", 1, "item", money, S(F("C3*E3"), MONEY)]]
+    items = simple_rows()
+    summary = [["Summary (made up)"],
+               ["Measured work", None, None, None, None, F("SUM(Bill!F2:F7)")],
+               ["Preliminaries", None, None, None, None, F("SUM('Bill 1'!F2:F3)")],
+               ["Our prelims", None, None, None, None, S(None, MONEY)],
+               ["Our overheads and profit", None, None, None, None, S(summary_f5, MONEY)],
+               ["A formula line", None, None, None, None, F("F2*0")]]
+    return make_book([("Bill 1", prelims, []), ("Bill", items, []), ("Summary", summary, [])])
+
+
+ADD_BLOCKS = [{"sheet": "Bill 1", "header_row": 1, "first_row": 2, "ref_prefix": "1/", "columns": COLS},
+              {"sheet": "Bill", "header_row": 1, "first_row": 2, "columns": COLS}]
+
+
+def additions_case(tmp, additions, apart=True, **bill):
+    """(bill path, v2 layout, estimate) for J-002 priced with markups apart (so overheads and profit are totals)."""
+    data = additions_bill(**bill)
+    path = _save(tmp, data)
+    layout = layout_for(data, ADD_BLOCKS) | {"schema": "bill_layout.v2", "prompt": "read_bill_layout.v2"}
+    if additions is not None:
+        layout["additions"] = additions
+    else:
+        layout |= {"schema": "bill_layout.v1", "prompt": "read_bill_layout.v1"}
+    assert bx.check_layout(layout) == []
+    mapping = load_json(EVALS / "mappings" / "J-002.mock.v1.json")
+    mapping["items"] += [{"item": r, "status": "unmapped", "unit": "item", "reason": "our prelims, overheads and "
+                          "profit go here (layout additions)", "question": "-", "to": "estimator"}
+                         for r in ("1/A", "1/B")]
+    lib = load_json(RATES)
+    if apart:
+        lib["markups"]["show"] = "apart"
+    req, _ = bx.load_bill(path, layout)
+    est = load_json(_save(tmp, dumps(price_with_mapping(req, mapping, lib, load_json(PRELIMS))).encode(), "e.json"))
+    return path, layout, est
+
+
+def test_prelims_into_an_item_and_overheads_and_profit_into_one_summary_cell(tmp_path):
+    path, layout, est = additions_case(tmp_path, {"prelims": {"ref": "1/A"}, "overheads": {"cell": "Summary!F5"},
+                                                  "profit": {"cell": "Summary!F5"}})
+    t = {k: D(est["totals"][k]) for k in ("prelims", "overheads", "profit")}
+    assert all(v > 0 for v in t.values())
+    out = tmp_path / "priced.xlsx"
+    r = bx.write_rates(path, layout, est, out)
+    book = read_workbook(out)
+    assert book["Bill 1"][1][4] is None and book["Bill 1"][1][5] == t["prelims"]  # no qty: the total only
+    assert book["Summary"][4][5] == t["overheads"] + t["profit"]                  # two parts, one cell: summed
+    assert book["Summary"][3][5] is None                                          # not named: not written
+    assert r["added"] == [("prelims", "Bill 1!F2", t["prelims"]), ("overheads and profit", "Summary!F5",
+                                                                    t["overheads"] + t["profit"])]
+    assert r["not added"] == [] and r["additions refused"] == 0 and r["addition refs"] == ["1/A"]
+    assert r["not priced"] == 2                                                   # 2/B/6 and 1/B (nothing for it)
+    assert bx.write_exit(est, r) == 3
+    text = pack.summary(est, "B", tmp_path, ["priced-bill.xlsx"], r)
+    assert f"Our prelims (£{t['prelims']:,.2f}) written in Bill 1!F2." in text
+    assert "not in its totals" not in text and "2 not priced" in text            # 1/A holds our prelims: not one
+
+
+def test_an_item_of_qty_1_gets_rate_and_total_its_formula_kept(tmp_path):
+    path, layout, est = additions_case(tmp_path, {"prelims": {"cell": "Summary!F4"}, "overheads": {"ref": "1/B"},
+                                                  "profit": {"ref": "1/B"}})
+    out = tmp_path / "priced.xlsx"
+    r = bx.write_rates(path, layout, est, out)
+    oh_p = D(est["totals"]["overheads"]) + D(est["totals"]["profit"])
+    row = read_workbook(out)["Bill 1"][2]
+    assert row[4] == oh_p and row[5] == oh_p
+    xml = _entries(out)["xl/worksheets/sheet1.xml"].decode()
+    assert re.search(r'<c r="F3" s="1"><f>C3\*E3</f><v>[\d.]+</v></c>', xml)       # their formula kept
+    assert read_workbook(out)["Summary"][3][5] == D(est["totals"]["prelims"])
+    assert r["addition refs"] == ["1/B"] and r["not priced"] == 2                  # 2/B/6, 1/A
+
+
+@pytest.mark.parametrize("bill, additions, why", [
+    ({"summary_f5": 999}, {"profit": {"cell": "Summary!F5"}}, "the cell holds their own value (999)"),
+    ({"summary_f5": "Incl"}, {"profit": {"cell": "Summary!F5"}}, "the cell holds their own value (Incl)"),
+    ({}, {"profit": {"cell": "Summary!F6"}}, "the cell holds a formula"),
+    ({"prelims_qty": 2}, {"prelims": {"ref": "1/A"}}, "item 1/A has qty 2"),
+    ({"prelims_total": 4000}, {"prelims": {"ref": "1/A"}}, "item 1/A's total holds their value (4000)"),
+])
+def test_their_own_value_or_formula_is_never_written_over(tmp_path, bill, additions, why):
+    path, layout, est = additions_case(tmp_path, additions, **bill)
+    out = tmp_path / "priced.xlsx"
+    r = bx.write_rates(path, layout, est, out)
+    assert r["added"] == [] and r["additions refused"] == 1 and any(why in s for s in r["skipped"])
+    assert bx.write_exit(est, r) == 3
+    old, new = read_workbook(path), read_workbook(out)
+    assert new["Summary"] == old["Summary"] and new["Bill 1"][1] == old["Bill 1"][1]
+    names = pack.summary(est, "B", tmp_path, ["priced-bill.xlsx"], r)
+    assert "Our prelims, overheads and profit (£" in names and "are not in its totals" in names
+
+
+def test_not_named_keeps_the_old_behaviour(tmp_path):
+    """A v1 layout (no additions): only rates are written; the summary gives our prelims, overheads and profit for
+    the estimator to add, as before W2.20."""
+    path, layout, est = additions_case(tmp_path, None)
+    r = bx.write_rates(path, layout, est, tmp_path / "priced.xlsx")
+    parts = {p: D(est["totals"][p]) for p in ("prelims", "overheads", "profit")}
+    assert r["added"] == [] and r["not added"] == list(parts.items()) and r["additions refused"] == 0
+    assert read_workbook(tmp_path / "priced.xlsx")["Summary"] == read_workbook(path)["Summary"]
+    text = pack.summary(est, "B", tmp_path, ["priced-bill.xlsx"], r)
+    assert f"Our prelims, overheads and profit (£{sum(parts.values()):,.2f}) are not in its totals" in text
+
+
+def test_overheads_and_profit_in_our_rates_are_not_written_and_not_missing(tmp_path):
+    """Markups 'in rates' (the mock library): overheads and profit are £0, so nothing goes in 1/B; it gets a note,
+    is not counted as not priced, and no part is refused."""
+    path, layout, est = additions_case(tmp_path, {"overheads": {"ref": "1/B"}, "profit": {"ref": "1/B"}},
+                                       apart=False)
+    layout["blocks"] = [dict(b, columns=COLS | {"note": "G"}) for b in layout["blocks"]]
+    r = bx.write_rates(path, layout, est, tmp_path / "priced.xlsx")
+    assert r["added"] == [] and r["additions refused"] == 0 and r["addition refs"] == ["1/B"]
+    assert r["not added"] == [("prelims", D(est["totals"]["prelims"]))]
+    assert read_workbook(tmp_path / "priced.xlsx")["Bill 1"][2][6] == "DRAFT: our overheads and profit: £0 here, in " \
+                                                                       "our rates"
+    assert pack.counts(est, r)["not priced"] == 2                                 # 2/B/6 and 1/A, not 1/B
+
+
+def test_additions_layout_problems(tmp_path):
+    data = additions_bill()
+    base = layout_for(data, ADD_BLOCKS) | {"schema": "bill_layout.v2", "prompt": "read_bill_layout.v2"}
+    both = base | {"additions": {"prelims": {"ref": "1/A", "cell": "Summary!F4"}}}
+    assert bx.check_layout(both) == ["additions.prelims: give exactly one of ref (an item of the bill) or cell "
+                                     "(Sheet!F12)"]
+    assert "does not match" in bx.check_layout(base | {"additions": {"profit": {"cell": "F5"}}})[0]
+    book = read_workbook(_save(tmp_path, data))
+    assert "no sheet 'Nope'" in bx.check_layout(base | {"additions": {"profit": {"cell": "Nope!F5"}}}, book)[0]
+    read = bx.read_bill(tmp_path / "bill.xlsx", base | {"additions": {"prelims": {"ref": "9/Z"}}})
+    assert read["problems"] == ["additions.prelims: ref '9/Z' is not an item read from the bill"]
+    v1 = layout_for(data, ADD_BLOCKS) | {"additions": {"prelims": {"ref": "1/A"}}}
+    assert bx.check_layout(v1) == ["(top): unknown field 'additions'"]                # v1 is never widened
+    assert "is not one of bill_layout.v1, bill_layout.v2" in bx.check_layout(base | {"schema": "bill_layout.v9"})[0]
+    assert schema.check_file(_save(tmp_path, dumps(both).encode(), "l.json"))[0].startswith("additions.prelims")
+
+
+def test_an_addition_item_the_estimate_prices_is_refused(tmp_path):
+    path, layout, est = additions_case(tmp_path, {"prelims": {"ref": "2/B/1"}})
+    with pytest.raises(bx.BillXlsxError, match="puts our prelims in item 2/B/1, but the estimate prices it"):
+        bx.write_rates(path, layout, est, tmp_path / "o.xlsx")
+    path, layout, est = additions_case(tmp_path, {"prelims": {"cell": "Bill!F2"}})
+    with pytest.raises(bx.BillXlsxError, match="Bill!F2 is also a cell we write for an item"):
+        bx.write_rates(path, layout, est, tmp_path / "o.xlsx")
+
+
+def test_pack_writes_our_prelims_into_their_bill(tmp_path, capsys):
+    job = tmp_path / "job"
+    job.mkdir()
+    path, layout, _ = additions_case(job, {"prelims": {"ref": "1/A"}}, apart=False)
+    (job / "e.json").unlink()                                                     # only the job's own files
+    (job / "layout.json").write_text(dumps(layout))
+    mapping = load_json(EVALS / "mappings" / "J-002.mock.v1.json")
+    mapping["items"] += [{"item": r, "status": "unmapped", "unit": "item", "reason": "layout additions",
+                          "question": "-", "to": "estimator"} for r in ("1/A", "1/B")]
+    (job / "mapping.json").write_text(dumps(mapping))
+    out = tmp_path / "pack"
+    assert pack.main([str(job), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(out)]) == 3  # 2/B/6, 1/B
+    text = capsys.readouterr().out
+    est = load_json(out / "estimate.json")
+    assert f"Our prelims (£{D(est['totals']['prelims']):,.2f}) written in Bill 1!F2." in text
+    assert "5 priced, 2 not priced" in text and "not in its totals" not in text   # overheads, profit: £0 (in rates)
+    assert read_workbook(out / "priced-bill.xlsx")["Bill 1"][1][5] == D(est["totals"]["prelims"])

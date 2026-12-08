@@ -15,7 +15,7 @@ flowchart LR
         fa[("A: review.vN.json or review.xlsx<br/>+ mapping.json + job.json")]
     end
     subgraph cl["Claude, firm's plan (rule 6)"]
-        pb["read_bill_layout.v1<br/>map_bill.v1"]
+        pb["read_bill_layout.v2<br/>map_bill.v1"]
         pc["read_schedule.v1<br/>(+ map_takeoff.v1)"]
         pa["map_takeoff.v1"]
     end
@@ -34,7 +34,7 @@ flowchart LR
     subgraph out["draft pack folder (-o)"]
         x[("estimate.xlsx")]
         j[("estimate.json")]
-        bq[("priced-bill.xlsx (case B):<br/>their bill + our rates,<br/>or our layout")]
+        bq[("priced-bill.xlsx (case B):<br/>their bill + our rates<br/>(+ prelims, OH&P where named),<br/>or our layout")]
         q[("questions.txt")]
         qt[("quote.txt<br/>DRAFT")]
     end
@@ -54,7 +54,7 @@ Fixed file names, so one command needs no flags per case. Inputs are only read, 
 
 | Case | Files | Who makes them |
 |---|---|---|
-| B: a bill workbook | `bill.xlsx` (the main contractor's own, as sent), `layout.json` (`bill_layout.v1`: where the items are) and `mapping.json` (`mapping.v1`) | Claude follows `read_bill_layout.v1` for `layout.json` ([bill workbook](bill-workbook.md)), then `map_bill.v1` for `mapping.json` |
+| B: a bill workbook | `bill.xlsx` (the main contractor's own, as sent), `layout.json` (`bill_layout.v2`: where the items are, and where our prelims, overheads and profit go; v1 still read) and `mapping.json` (`mapping.v1`) | Claude follows `read_bill_layout.v2` for `layout.json` ([bill workbook](bill-workbook.md)), then `map_bill.v1` for `mapping.json` |
 | B: a bill in another form (PDF, typed) | `request.json` (`request.v1`: the bill items, ref, description, qty, unit as the bill gives them) and `mapping.json` | Claude types the bill items into `request.json` (no prompt yet, P59), then follows `map_bill.v1` for `mapping.json` |
 | C: a schedule of works | `schedule.json` (`schedule.v1`: the clauses as sent) and `scope.json` (`scope.v1`) | Claude types the clauses into `schedule.json` (P59), then follows `read_schedule.v1` for `scope.json` |
 | C with a take-off | as C, plus `review.vN.json` (or `review.xlsx`) and `mapping.json` | builders-takeoff writes the take-off; Claude follows `map_takeoff.v1` for `mapping.json` (its lines, not the scope's) |
@@ -78,7 +78,7 @@ How the case is found:
 | `request.json` and `layout.json` both | refused: keep one |
 | a take-off, no `schedule.json`, no `request.json` | A |
 | `schedule.json` and `request.json` or `layout.json` | refused: give `--case` |
-| none of these | refused: the message lists the files each case needs (and names `read_bill_layout.v1` when `bill.xlsx` is there) |
+| none of these | refused: the message lists the files each case needs (and names `read_bill_layout.v2` when `bill.xlsx` is there) |
 
 `--case A|B|C` names the case; then only that case's files are read. A file a case needs that is missing, or a file
 that makes no sense for it (`mapping.json` in case C with no take-off), is refused with a message saying which.
@@ -89,7 +89,7 @@ that makes no sense for it (`mapping.json` in case C with no take-off), is refus
 |---|---|---|
 | `estimate.xlsx` | the draft estimate: Summary, Lines, Build-ups, Materials, Labour, Assumptions, Questions, Trace, Quote draft; every sheet starts with DRAFT | `src/builders_estimate/xlsx.py:write_xlsx` |
 | `estimate.json` | its JSON twin, `estimate.v1`, checked before anything is written | `src/builders_estimate/engine.py:dumps`, `src/builders_estimate/schema.py:check_estimate` |
-| `priced-bill.xlsx` | case B only. From `bill.xlsx`: a copy of the main contractor's workbook, our rate and total in their cells, every other cell kept; written first, so a refusal leaves no pack. From `request.json`: our own layout, every bill item in bill order, NOT PRICED rows with the reason | `src/builders_estimate/bill_xlsx.py:write_rates`, `src/builders_estimate/bill.py:write_priced_bill` |
+| `priced-bill.xlsx` | case B only. From `bill.xlsx`: a copy of the main contractor's workbook, our rate and total in their cells, our prelims, overheads and profit where `layout.json` names a place (W2.20), every other cell kept; written first, so a refusal leaves no pack. From `request.json`: our own layout, every bill item in bill order, NOT PRICED rows with the reason | `src/builders_estimate/bill_xlsx.py:write_rates`, `src/builders_estimate/bill.py:write_priced_bill` |
 | `questions.txt` | every question, grouped: tender queries for the main contractor, then for the estimator; items to measure first in their group | `src/builders_estimate/pack.py:questions_text` |
 | `quote.txt` | the draft quote: price, inclusions, exclusions, qualifications, tender queries, validity; starts "DRAFT QUOTE - NOT SENT" | `src/builders_estimate/xlsx.py:quote_text` |
 
@@ -122,7 +122,7 @@ DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to mea
 | 0 | the draft pack is written, every item priced | the pack |
 | 1 | an input has a problem: cannot read it, the mapping or scope check fails, nothing could be priced. The message lists every problem; Claude fixes its file and runs again | nothing |
 | 2 | the command or folder is wrong: no folder, case not found or two cases, a needed file missing, the out folder is the job folder or inside `evals/` or `src/` of this repo, an output would overwrite an input, or the pack files already exist (give `--replace`) | nothing |
-| 3 | the draft pack is written, but some items are not priced (or, with their own bill.xlsx, a rate of ours is not written in the copy: their cell holds a rate, a formula or their own total); the summary names them (ADR 0020, W2.19; the engine command uses 3 the same way) | the pack |
+| 3 | the draft pack is written, but some items are not priced (or, with their own bill.xlsx, a rate of ours is not written in the copy: their cell holds a rate, a formula or their own total); the summary names them (ADR 0020, W2.19; the engine, bill, schedule and take-off commands use 3 the same way, W2.20) | the pack |
 
 - The out folder may not exist yet; it is made. It must not be the job folder, so drafts and inputs stay apart.
 - Real jobs: the job folder and the pack stay in the firm's storage or the private store, never git (rule 1).
@@ -132,7 +132,7 @@ DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to mea
 1. Make a folder for the job. Put the main contractor's files in it.
 2. Open Claude (the firm's own plan) in that folder and ask, by what came in:
    - **A bill of quantities as a spreadsheet (case B).** Save it in the folder as `bill.xlsx`. "Follow the prompt
-     `read_bill_layout.v1` to write `layout.json`, then `map_bill.v1` to write `mapping.json`." Claude runs both
+     `read_bill_layout.v2` to write `layout.json`, then `map_bill.v1` to write `mapping.json`." Claude runs both
      checks until they pass.
    - **A bill in another form (PDF).** "Type the bill items into `request.json`, then follow the prompt
      `map_bill.v1` to write `mapping.json`." Claude runs the mapping check until it passes.
@@ -153,8 +153,9 @@ DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to mea
 4. Open `estimate.xlsx` and `questions.txt` in the pack folder. Check every line, above all "likely" and "guess"
    mappings, items not priced and items to measure. Change what is wrong. Ask the main contractor the tender queries
    you agree with.
-5. Case B: from `bill.xlsx`, `priced-bill.xlsx` is their own bill with our rates: check it, add our prelims,
-   overheads and profit where the bill asks (the summary says how much), and return it. From `request.json`, copy
+5. Case B: from `bill.xlsx`, `priced-bill.xlsx` is their own bill with our rates, and our prelims, overheads and
+   profit where the layout names a place (the summary says where). Check it, add what the summary says was not
+   written, and return it. From `request.json`, copy
    its rates into the main contractor's own bill.
 6. Edit `quote.txt` into your own quote: name, address, exclusions, validity. Send it yourself. The pack is a draft:
    nothing in it is sent by this tool.
@@ -172,7 +173,8 @@ mapping, case C mock J-008 with its blind scope (and with a made-up take-off), c
 `tests/test_takeoff.py`. Each pack's files exist, the xlsx and quote say DRAFT, and the net equals the one the case's
 own command writes. Bad folders give a clear message and exit 1 or 2, with nothing written.
 `tests/test_bill_xlsx.py` runs the pack on a made-up J-002-like `bill.xlsx` + `layout.json`: the same totals as
-the typed `request.json`, and `priced-bill.xlsx` is their workbook with our rates.
+the typed `request.json`, and `priced-bill.xlsx` is their workbook with our rates; and on a made-up bill with a
+preliminaries bill, our prelims written into its lump-sum item and named in the summary (W2.20).
 
 | Job folder | Summary (mock £, 8 Dec 2026) | Equals |
 |---|---|---|

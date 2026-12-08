@@ -215,6 +215,10 @@ flowchart LR
   mock files is an input problem and that job is not run (its estimate files would overwrite each other; W2.16).
 - **Not run**: a job an option cannot price, read back or score gets a row with a short reason (no file, no
   mapping, problems: see run.json). Never dropped. Summary rows leave it out.
+- **Exit codes**: 0 the run is written; 1 no job could be read (nothing written); 2 `--out` is inside the eval
+  files. The runner does not use [ADR 0020](../../decisions/0020-command-exit-codes.md)'s 3: it scores drafts, it
+  does not make one for an estimator, so a "not run" row or an item not priced is a result on the sheet, not a
+  draft left incomplete (W2.20; for Florin's review with ADR 0020, P74).
 - **Where runs go**: `--out`, default `runs/` at the repo root, **git-ignored**, also for mock jobs. A run folder
   holds `d3/<job>.estimate.json` and `d2/<job>.estimate.json` (£), `run.json` (every input with its sha256, each
   job's status, full problems, scores to 0.01%) and `sheet.md` or `sheet.csv`. Why out of git: the estimates hold £

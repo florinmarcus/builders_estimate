@@ -87,7 +87,7 @@ def test_case_b_pack_equals_the_bill_command(tmp_path, capsys):
     assert _hashes(job) == before                                                # inputs never written
     assert bill.main([str(job / "request.json"), "--mapping", str(job / "mapping.json"), "--rates", str(RATES),
                       "--prelims", str(PRELIMS1), "-o", str(tmp_path / "b.json"), "--bill",
-                      str(tmp_path / "b.xlsx")]) == 0
+                      str(tmp_path / "b.xlsx")]) == 3  # same code as the pack
     assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "b.json") == D("36437.54")
     assert printed.startswith("DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced "
                               "(0 to measure); 1 question")
@@ -102,7 +102,7 @@ def test_case_c_pack_equals_the_schedule_command(tmp_path, capsys):
     printed = capsys.readouterr().out
     _assert_pack(tmp_path / "out")
     assert schedule.main([str(job / "schedule.json"), "--scope", str(job / "scope.json"), "--rates", str(RATES),
-                          "--prelims", str(PRELIMS3), "-o", str(tmp_path / "c.json")]) == 0
+                          "--prelims", str(PRELIMS3), "-o", str(tmp_path / "c.json")]) == 3
     assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "c.json")
     assert "(case C)" in printed and "(3 to measure), 3 excluded" in printed
     qs = (tmp_path / "out" / "questions.txt").read_text()
@@ -117,7 +117,7 @@ def test_case_c_with_a_takeoff_equals_the_takeoff_fill_command(tmp_path, capsys)
     _assert_pack(tmp_path / "out")
     assert takeoff.main(["fill", str(job / "review.v1.json"), "--schedule", str(job / "schedule.json"), "--scope",
                          str(job / "scope.json"), "--mapping", str(job / "mapping.json"), "--rates", str(RATES),
-                         "--prelims", str(PRELIMS3), "-o", str(tmp_path / "t.json")]) == 0
+                         "--prelims", str(PRELIMS3), "-o", str(tmp_path / "t.json")]) == 3
     assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "t.json")
     assert "(0 to measure)" in printed                                           # 2.3, 3.2, 4.2 filled
 
@@ -131,7 +131,7 @@ def test_case_a_pack_equals_the_takeoff_price_command(tmp_path, capsys, xlsx):
     tk = job / ("review.xlsx" if xlsx else "review.v2.json")
     assert takeoff.main(["price", str(tk), "--job", "J-010", "--return-by", "2026-12-22", "--vat",
                          "domestic reverse charge", "--mapping", str(job / "mapping.json"), "--rates", str(RATES),
-                         "-o", str(tmp_path / "a.json")]) == 0
+                         "-o", str(tmp_path / "a.json")]) == 3
     assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "a.json") == D("19519.37")
     assert printed.startswith("DRAFT pack for J-010 (case A): net £19,519.37; 6 priced, 2 not priced")
 

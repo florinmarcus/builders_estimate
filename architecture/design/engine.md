@@ -13,7 +13,7 @@ flowchart LR
     lib[("rate library<br/>resources, systems<br/>rates.mock.v1.json")] --> eng
     pre[("prelims per job<br/>prelims.mock.v1.json")] -. "optional" .-> eng
     eng --> est[("estimate.json<br/>+ trace for every number")]
-    eng -. "mapped but no system<br/>or unit differs" .-> np["not priced entry<br/>+ question; exit 3"]
+    eng -. "mapped but no system<br/>or unit differs;<br/>unpriced in the request" .-> np["not priced entry<br/>+ question; exit 3"]
     np --> est
     est --> chk["schema checks"]
     est --> xw["xlsx writer"]
@@ -54,9 +54,11 @@ mock jobs use: EST-PAR92D, EST-BLKHD, EST-CEIGR, EST-MKGD. A firm's real library
   to the estimator. The command still writes the draft, prints a `NOT PRICED:` line per such item and exits 3
   (W2.16; before, the item was in neither the inclusions nor the exclusions and the exit was 0). Exit codes for
   all estimating commands: [ADR 0020](../../decisions/0020-command-exit-codes.md) (0 done, 1 input problem,
-  2 command wrong or refused, 3 draft written with items not priced).
+  2 command wrong or refused, 3 draft written with items not priced); `bill.py`, `schedule.py` and `takeoff.py`
+  print the same `NOT PRICED:` lines through `src/builders_estimate/engine.py:not_priced_exit` (W2.20).
 - Unpriced items in the request: no line; a "not priced" assumption and a question (to the main contractor when the
-  reason says "ask" or "main contractor").
+  reason says "ask" or "main contractor"). The command prints a `NOT PRICED:` line for each and exits 3 too (W2.20;
+  before, only a mapped item it could not price gave 3).
 
 ## Rounding
 
@@ -106,7 +108,8 @@ python3 -m builders_estimate.xlsx ESTIMATE.json -o OUT.xlsx [--quote OUT.txt]
 
 `REQUEST.json` may be a plain `request.v1` file (then no `--job`). Exit 0: written; 1: not priced (problems
 listed); 2: an output path is an input file or is used twice (nothing written; the same guard for the xlsx command);
-3: written, but a mapped item could not be priced (see above). Outputs for real jobs go to the private store,
+3: written, but some items are not priced (a mapped item it could not price, or an item the request leaves
+unpriced; see above). Outputs for real jobs go to the private store,
 not git.
 
 ## Results on the mock jobs (8 Dec 2026)

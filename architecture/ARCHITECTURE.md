@@ -75,7 +75,7 @@ flowchart LR
     c["C: schedule of works<br/>(typed as clauses)"]
     subgraph cl["Claude, firm's plan: versioned prompts"]
         pa["map_takeoff.v1<br/>-> mapping.json"]
-        pb["read_bill_layout.v1 -> layout.json<br/>map_bill.v1 -> mapping.json"]
+        pb["read_bill_layout.v2 -> layout.json<br/>map_bill.v1 -> mapping.json"]
         pc["read_schedule.v1<br/>-> scope.json"]
     end
     subgraph code["plain code: pack.py, no model"]
@@ -116,6 +116,8 @@ flowchart LR
 - Set up on tuning jobs, freeze, run once on held-out jobs ([ADR 0003](../decisions/0003-evaluation-first.md),
   [0005](../decisions/0005-tuning-and-held-out-split.md)). Candidates: [options](design/options.md). Scores:
   [evals](design/evals.md). Today's scoreboard is mock only (P16): [status](../requirements/status.md#scoreboard).
+- Evidence per direction and case, and a provisional lean (mock only, not a decision):
+  [options](design/options.md#provisional-lean-mock-data-only--not-a-decision).
 
 ## Status by layer
 
@@ -128,10 +130,10 @@ Built = code and tests in git. Mock-tested = run on made-up data only. Real = wa
 | Repo tools, hooks, CI | `tools/`, `.claude/settings.json`, `.github/workflows/ci.yml` | built (W2.1, W2.16) |
 | Eval harness: checks, scorer, % sheet | `schema.py`, `score.py`, `sheet.py`, `evals.py`, `schemas/` | built, mock-tested (W2.3); real: waits |
 | Mock eval jobs J-002 to J-009 | `evals/mock.v1.json`, `mock.v2.json`, `mock.v3.json` | 8 made-up jobs: 3 case B blind, 2 case C blind (W2.4, W2.10, W2.13) |
-| Eval runner | `run.py` | built, mock-tested: 11 scored, 5 not run (W2.12) |
+| Eval runner | `run.py` | built, mock-tested: 11 scored, 5 not run (W2.12, W2.13) |
 | Build-up engine, xlsx, quote | `engine.py`, `xlsx.py` | built, mock-tested (W2.6, W2.16) |
 | Case B: mapping, priced bill | `bill.py`, `prompts/map_bill.v1.md` | built, blind mock test 23 of 23 (W2.7, W2.10) |
-| Case B: bill workbook in and out | `bill_xlsx.py`, `prompts/read_bill_layout.v1.md` | built on made-up workbooks; no real bill seen (W2.17) |
+| Case B: bill workbook in and out | `bill_xlsx.py`, `prompts/read_bill_layout.v2.md` | built on made-up workbooks; no real bill seen (W2.17; prelims, overheads and profit placed by the layout, W2.20) |
 | Case C: schedule to scope | `schedule.py`, `prompts/read_schedule.v1.md` | built, blind mock test 20 of 20 (W2.13) |
 | Take-off bridge (case A, case C to measure) | `takeoff.py`, `prompts/map_takeoff.v1.md` | built on made-up take-offs, not blind (W2.14, P56) |
 | Draft pack: one command | `pack.py` | built, mock-tested; no estimator has used it (W2.15, P61) |

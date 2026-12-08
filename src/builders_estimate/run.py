@@ -15,7 +15,11 @@ Inputs are the eval files: every evals/mock.vN.json, and the highest version of 
 recorded/erpnext.mock. A job an option cannot run or score is a "not run" row with a short reason, never dropped.
 Outputs go to --out (default runs/, git-ignored): <option>/<job>.estimate.json (pounds), run.json (inputs with
 sha256, every job's status and full problems) and sheet.md or sheet.csv (% only, the same text as printed).
-Same inputs, same bytes. Design: architecture/design/evals.md#runner.
+Same inputs, same bytes.
+
+Exit codes: 0 the run is written (scores, and "not run" rows, are results, not failures: the runner does not use
+ADR 0020's 3); 1 no job could be read (nothing written); 2 --out is inside the eval files. Design:
+architecture/design/evals.md#runner.
 """
 from __future__ import annotations
 

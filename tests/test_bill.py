@@ -151,7 +151,7 @@ def test_j002_end_to_end_reproduces_the_sent_net(j002, tmp_path):
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in (MOCK, MAPPING, RATES, PRELIMS)}
     assert bl.main([str(MOCK), "--job", "J-002", "--mapping", str(MAPPING), "--rates", str(RATES),
                     "--prelims", str(PRELIMS), "-o", str(out), "--bill", str(tmp_path / "b.xlsx"),
-                    "--xlsx", str(tmp_path / "d.xlsx"), "--quote", str(tmp_path / "q.txt")]) == 0
+                    "--xlsx", str(tmp_path / "d.xlsx"), "--quote", str(tmp_path / "q.txt")]) == 3  # 2/B/6 not priced
     est = load_json(out)
     assert check_file(out) == []
     assert est["totals"]["net_total"] == D("36437.54") == j002["sent"]["totals"]["net_total"]
@@ -160,6 +160,26 @@ def test_j002_end_to_end_reproduces_the_sent_net(j002, tmp_path):
     s = score(est, j002["sent"])
     assert (s.price_delta_pct, s.matched, s.missed, s.extra, s.rate_delta_pct) == (0, 5, 0, 0, 0)
     assert {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in before} == before  # inputs never edited
+
+
+def test_cli_exits_3_naming_items_not_priced_and_0_when_all_are(req, mp, tmp_path, capsys):
+    """ADR 0020 (W2.20, P72): the draft is written either way; 3 tells Claude some items are not priced."""
+    r, m = tmp_path / "r.json", tmp_path / "m.json"
+    r.write_text(json.dumps(req))
+    m.write_text(json.dumps(mp))
+    args = ["--mapping", str(m), "--rates", str(RATES), "-o", str(tmp_path / "e.json"),
+            "--bill", str(tmp_path / "b.xlsx")]
+    assert bl.main([str(r)] + args) == 3
+    assert (tmp_path / "e.json").exists()
+    assert "NOT PRICED: 2/B/6: " in capsys.readouterr().err
+    req["items"] = [it for it in req["items"] if it["ref"] != "2/B/6"]
+    for k in ("mapping", "unpriced"):
+        req[k] = [x for x in req.get(k, []) if x["item"] != "2/B/6"]
+    _drop(mp, "2/B/6")
+    r.write_text(json.dumps(req))
+    m.write_text(json.dumps(mp))
+    assert bl.main([str(r)] + args + ["--prelims", str(PRELIMS)]) == 0
+    assert "NOT PRICED" not in capsys.readouterr().err
 
 
 def test_cli_check_and_refuses_to_write_over_an_input(tmp_path, capsys):
