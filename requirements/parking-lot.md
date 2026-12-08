@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P59
+Next free: P62
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -56,3 +56,6 @@ Next free: P59
 | P56 | Take-off bridge tested only on made-up take-offs written in this repo: the case C one (mock J-008) was written after seeing J-008's sent estimate, so not blind; no mapping by a fresh reader following `map_takeoff.v1`; no real builders-takeoff run on a fit-out drawing | a builders-takeoff run on a public or mock fit-out drawing, mapped blind; then a real job (Q7) |
 | P57 | Case C fill: a system used by two scope items (or a priced and a to-measure item) is not split between them; the to-measure item stays a question. The take-off does not say which scope item a line belongs to | a mapping that names the scope item (mapping v2), if real jobs need it |
 | P58 | Take-off bridge is not in the eval runner (no mock take-off eval file); it reads `review.v0` only and pins no builders-takeoff version (checked at sibling commit c4d57f7); the sibling's review.xlsx layout is read by column name, so a new column is fine but a renamed one fails | a mock take-off eval file (mock.v4) and runner wiring; the sibling's public API (`takeoff.api`) if the format moves |
+| P59 | Draft pack inputs: the bill (case B) and the schedule (case C) are typed into `request.json` and `schedule.json` by Claude with no versioned prompt; only shape checks (`check_request`, `check_schedule`) catch a mistyped item, qty or clause | a prompt (`read_bill.v1`, `read_schedule_text.v1`) and a check against the source file, once a real bill or schedule file is seen (Q9, Q14) |
+| P60 | Draft pack refuses an out folder in this repo's `evals/` or `src/` only; elsewhere in the repo (e.g. `runs/`, `docs/`) it writes, and a pack outside `runs/` would show as untracked in git | a check that the out folder is outside any git work tree, once real jobs run (P22) |
+| P61 | Draft pack layout (fixed file names, `job.json` for case A, `questions.txt` as plain text, one pack per folder) is our guess; no estimator has used it | the estimator's first run on a real job (Q7); the firm's own sheet and quote layout (P23) |

@@ -32,3 +32,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.12 | Eval runner: one command runs each option over every mock job and writes one score sheet (% only), per option and case | worker | done |
 | W2.13 | Direction 3, case C: Claude turns a schedule of works into request items (scope, qty given or to measure, exclusions), mapped to systems; blind test on new mock schedules; scored | worker | done |
 | W2.14 | Take-off bridge: read a builders-takeoff draft (its xlsx or JSON) into our request items for case A and for case C "to measure" items; map NRM 1 elements to the firm's systems by a versioned prompt; tested on made-up take-offs | worker | done |
+| W2.15 | Draft pack: one command takes a job folder (request or bill + mapping, or schedule + scope, or take-off + mapping) and writes the estimator's draft pack: estimate xlsx, JSON twin, priced bill copy (case B), question list and DRAFT quote text; plus an estimator how-to | worker | done |

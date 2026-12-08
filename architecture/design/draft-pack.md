@@ -1,0 +1,188 @@
+# Draft pack: one job folder in, the estimator's draft pack out
+
+One command turns a job folder into everything the estimator checks: the draft estimate (xlsx and its JSON twin), a
+priced bill copy (case B), the question list and the draft quote text. Claude does the reading first, on the firm's
+plan, by the prompt for the case. The command is plain code: it finds the case from the files, checks them, calls the
+existing case code and writes the pack. The estimator checks, changes and sends himself. We never send. Built in
+W2.15 on mock jobs ([ADR 0018](../../decisions/0018-draft-pack-job-folder-and-one-command.md)).
+
+```mermaid
+flowchart LR
+    mc(["main contractor's<br/>tender pack"]) --> jf
+    subgraph jf["job folder (firm's storage)"]
+        fb[("B: request.json<br/>+ mapping.json")]
+        fc[("C: schedule.json<br/>+ scope.json<br/>(+ take-off + mapping.json)")]
+        fa[("A: review.vN.json or review.xlsx<br/>+ mapping.json + job.json")]
+    end
+    subgraph cl["Claude, firm's plan (rule 6)"]
+        pb["map_bill.v1"]
+        pc["read_schedule.v1<br/>(+ map_takeoff.v1)"]
+        pa["map_takeoff.v1"]
+    end
+    tko["builders-takeoff<br/>draft take-off"] --> fa & fc
+    pb --> fb
+    pc --> fc
+    pa --> fa
+    subgraph code["plain code: python3 -m builders_estimate.pack"]
+        det{"which case?<br/>(files, or --case)"}
+        chk{"checks<br/>(bill.py, schedule.py,<br/>takeoff.py)"}
+        pr["price: engine"]
+    end
+    fa & fb & fc --> det --> chk
+    chk -- "problems: exit 1,<br/>nothing written" --> cl
+    chk -- "ok" --> pr --> out
+    subgraph out["draft pack folder (-o)"]
+        x[("estimate.xlsx")]
+        j[("estimate.json")]
+        bq[("priced-bill.xlsx<br/>(case B)")]
+        q[("questions.txt")]
+        qt[("quote.txt<br/>DRAFT")]
+    end
+    out --> e(["estimator checks, changes,<br/>sends himself"])
+    e -.-> mc
+    classDef human fill:#d6f5d6,stroke:#060,color:#111
+    class e,mc human
+```
+
+- Claude reads; plain code checks, prices and writes; the estimator decides and sends. Nothing is sent by us
+  (rule 5). No model runs in the command (rule 6).
+- No new pricing logic: the command calls `bill.py`, `schedule.py`, `takeoff.py`, `engine.py` and `xlsx.py`.
+
+## Job folder: the files per case
+
+Fixed file names, so one command needs no flags per case. Inputs are only read, never written.
+
+| Case | Files | Who makes them |
+|---|---|---|
+| B: a bill of quantities | `request.json` (`request.v1`: the bill items, ref, description, qty, unit as the bill gives them) and `mapping.json` (`mapping.v1`) | Claude types the bill items into `request.json` (no prompt yet, P59), then follows `map_bill.v1` for `mapping.json` |
+| C: a schedule of works | `schedule.json` (`schedule.v1`: the clauses as sent) and `scope.json` (`scope.v1`) | Claude types the clauses into `schedule.json` (P59), then follows `read_schedule.v1` for `scope.json` |
+| C with a take-off | as C, plus `review.vN.json` (or `review.xlsx`) and `mapping.json` | builders-takeoff writes the take-off; Claude follows `map_takeoff.v1` for `mapping.json` (its lines, not the scope's) |
+| A: drawings only | `review.vN.json` (highest N), or `review.xlsx`, plus `mapping.json` and `job.json` | builders-takeoff writes the take-off; Claude follows `map_takeoff.v1`; the estimator or Claude writes `job.json` |
+
+`job.json` (case A only; the take-off does not hold our job details):
+
+```
+{"id": "J-010", "return_by": "2026-12-22", "vat_treatment": "domestic reverse charge"}
+```
+
+`form_of_contract` may be added. Other files in the folder (the drawings, the bill PDF, notes) are left alone.
+
+How the case is found:
+
+| Files present | Case |
+|---|---|
+| `schedule.json` | C (with a take-off when one is there) |
+| `request.json`, no `schedule.json` | B |
+| a take-off, no `schedule.json`, no `request.json` | A |
+| `schedule.json` and `request.json` both | refused: give `--case` |
+| none of these | refused: the message lists the files each case needs |
+
+`--case A|B|C` names the case; then only that case's files are read. A file a case needs that is missing, or a file
+that makes no sense for it (`mapping.json` in case C with no take-off), is refused with a message saying which.
+
+## The draft pack
+
+| File | What | Made by |
+|---|---|---|
+| `estimate.xlsx` | the draft estimate: Summary, Lines, Build-ups, Materials, Labour, Assumptions, Questions, Trace, Quote draft; every sheet starts with DRAFT | `src/builders_estimate/xlsx.py:write_xlsx` |
+| `estimate.json` | its JSON twin, `estimate.v1`, checked before anything is written | `src/builders_estimate/engine.py:dumps`, `src/builders_estimate/schema.py:check_estimate` |
+| `priced-bill.xlsx` | case B only: every bill item in bill order, our rate and total, NOT PRICED rows with the reason | `src/builders_estimate/bill.py:write_priced_bill` |
+| `questions.txt` | every question, grouped: tender queries for the main contractor, then for the estimator; items to measure first in their group | `src/builders_estimate/pack.py:questions_text` |
+| `quote.txt` | the draft quote: price, inclusions, exclusions, qualifications, tender queries, validity; starts "DRAFT QUOTE - NOT SENT" | `src/builders_estimate/xlsx.py:quote_text` |
+
+The command prints a short summary, for example (mock J-002):
+
+```
+DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to measure); 1 question
+  -> OUT/estimate.xlsx, estimate.json, priced-bill.xlsx, questions.txt, quote.txt
+  Nothing is sent. An estimator checks every line, question and the quote text, and sends it himself.
+```
+
+## Unmapped and to-measure items
+
+- **Unmapped** (no system fits, units differ, a provisional sum, dayworks): not priced. Each is a row in
+  `questions.txt` with the reason and the question Claude wrote, to the main contractor or the estimator, and an
+  "Exclusions and items not priced" line in the quote for the estimator to decide. In case B its bill row says
+  NOT PRICED.
+- **To measure** (case C, a clause with work but no qty): not priced, unless a take-off in the folder fills it
+  (`src/builders_estimate/takeoff.py:fill_scope`: only when no other scope item uses the system; a stated qty is never changed). What is
+  still to measure is listed first in `questions.txt` and counted in the summary.
+- **Excluded** (case C, by others): an exclusion line in the quote; not priced; not a question unless Claude asked
+  one.
+- Nothing is ever priced at a guessed qty. The net total covers only what is priced: the summary says how many are
+  not.
+
+## Exit codes
+
+| Code | Means | Written |
+|---|---|---|
+| 0 | the draft pack is written | the pack |
+| 1 | an input has a problem: cannot read it, the mapping or scope check fails, nothing could be priced. The message lists every problem; Claude fixes its file and runs again | nothing |
+| 2 | the command or folder is wrong: no folder, case not found or two cases, a needed file missing, the out folder is the job folder or inside `evals/` or `src/` of this repo, an output would overwrite an input, or the pack files already exist (give `--replace`) | nothing |
+
+- The out folder may not exist yet; it is made. It must not be the job folder, so drafts and inputs stay apart.
+- Real jobs: the job folder and the pack stay in the firm's storage or the private store, never git (rule 1).
+
+## How an estimator uses it
+
+1. Make a folder for the job. Put the main contractor's files in it.
+2. Open Claude (the firm's own plan) in that folder and ask, by what came in:
+   - **A bill of quantities (case B).** "Type the bill items into `request.json`, then follow the prompt
+     `map_bill.v1` to write `mapping.json`." Claude runs the mapping check until it passes.
+   - **A schedule of works or a scope letter (case C).** "Type the clauses into `schedule.json`, then follow
+     `read_schedule.v1` to write `scope.json`." If you also have a take-off of the drawings, put it in the folder and
+     ask Claude to follow `map_takeoff.v1` for `mapping.json`: the items to measure are then filled from it.
+   - **Drawings only (case A).** Run builders-takeoff on the drawings first (it writes `review.v1.json` and
+     `review.xlsx`; check and change it there). Then ask Claude to follow `map_takeoff.v1` for `mapping.json`, and
+     write `job.json` with the job number, return date and VAT treatment.
+3. Run the one command (Claude can run it for you):
+
+   ```
+   python3 -m builders_estimate.pack JOB_FOLDER --rates RATES.json --prelims PRELIMS.json -o PACK_FOLDER
+   ```
+
+   It says which case it found, the net total, how many items are priced, not priced and to measure, and how many
+   questions. If it stops with a problem, Claude fixes its file and you run it again.
+4. Open `estimate.xlsx` and `questions.txt` in the pack folder. Check every line, above all "likely" and "guess"
+   mappings, items not priced and items to measure. Change what is wrong. Ask the main contractor the tender queries
+   you agree with.
+5. Case B: return `priced-bill.xlsx` (or copy its rates into the main contractor's own bill).
+6. Edit `quote.txt` into your own quote: name, address, exclusions, validity. Send it yourself. The pack is a draft:
+   nothing in it is sent by this tool.
+
+## Command
+
+```
+python3 -m builders_estimate.pack JOB_DIR --rates R.json [--prelims P.json] -o OUT_DIR [--case A|B|C] [--replace]
+```
+
+## Tests (mock and made up)
+
+`tests/test_pack.py` builds job folders in a temporary folder from the mock eval files: case B mock J-002 with its
+mapping, case C mock J-008 with its blind scope (and with a made-up take-off), case A the made-up take-off of
+`tests/test_takeoff.py`. Each pack's files exist, the xlsx and quote say DRAFT, and the net equals the one the case's
+own command writes. Bad folders give a clear message and exit 1 or 2, with nothing written.
+
+| Job folder | Summary (mock £, 8 Dec 2026) | Equals |
+|---|---|---|
+| B: mock J-002, `mappings/J-002.mock.v1.json` | net £36,437.54; 5 priced, 1 not priced (0 to measure); 1 question | `bill` command |
+| C: mock J-008, `scopes/J-008.blind.v1.json` | net £18,344.62; 4 priced, 4 not priced (3 to measure), 3 excluded; 5 questions | `schedule` command |
+| C with the made-up take-off of J-008 | net £31,616.28; 7 priced, 1 not priced (0 to measure), 3 excluded; 4 questions | `takeoff fill` |
+| A: made-up office take-off (JSON, and its xlsx) | net £19,519.37; 6 priced, 2 not priced (0 to measure); 5 questions | `takeoff price` |
+
+## Where in the code
+
+- Case found and files read: `src/builders_estimate/pack.py:find_case`, `src/builders_estimate/pack.py:load_job`.
+- Priced through the case code: `src/builders_estimate/pack.py:price_job`, which calls
+  `src/builders_estimate/bill.py:price_with_mapping`, `src/builders_estimate/schedule.py:price_with_scope`,
+  `src/builders_estimate/takeoff.py:price_case_a`, `src/builders_estimate/takeoff.py:price_case_c`.
+- Written: `src/builders_estimate/pack.py:write_pack`, `src/builders_estimate/pack.py:check_out`,
+  `src/builders_estimate/pack.py:questions_text`, `src/builders_estimate/xlsx.py:write_xlsx`,
+  `src/builders_estimate/xlsx.py:quote_text`, `src/builders_estimate/bill.py:write_priced_bill`.
+- Summary and command line: `src/builders_estimate/pack.py:summary`, `src/builders_estimate/pack.py:main`.
+- Tests: `tests/test_pack.py`.
+
+## Open points
+
+P59 (bill and schedule typed into JSON with no prompt), P60 (pack checks only the repo's `evals/` and `src/`), P61
+(layout and file names not yet tried by an estimator).

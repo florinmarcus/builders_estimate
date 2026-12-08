@@ -67,6 +67,10 @@
   "decisions/0017-take-off-bridge-reads-the-review-file.md": {
    "status": "Proposed (decided by Claude in W2.14, 8 Dec 2026); waiting for Florin's review",
    "title": "0017: Take-off bridge: plain code reads builders-takeoff's review file; Claude maps its lines as a mapping.v1 file; case C fills only an unshared \"to measure\" item"
+  },
+  "decisions/0018-draft-pack-job-folder-and-one-command.md": {
+   "status": "Proposed (decided by Claude in W2.15, 8 Dec 2026); waiting for Florin's review",
+   "title": "0018: Draft pack: a job folder with fixed file names; one plain-code command finds the case and writes the pack"
   }
  },
  "docs": {
@@ -145,7 +149,7 @@
     },
     {
      "level": 2,
-     "line": 53,
+     "line": 54,
      "text": "`trial/`"
     }
    ],
@@ -198,12 +202,12 @@
     },
     {
      "level": 2,
-     "line": 82,
+     "line": 83,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 96,
+     "line": 97,
      "text": "Flows"
     }
    ],
@@ -211,6 +215,7 @@
     "src/builders_estimate/bill.py",
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/intake.py",
+    "src/builders_estimate/pack.py",
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/takeoff.py",
     "tools/index.py",
@@ -460,6 +465,165 @@
     ]
    ],
    "title": "Direction 2: ERPNext agent prices the mock jobs (W2.8)"
+  },
+  "architecture/design/draft-pack.md": {
+   "adrs": [
+    "0018"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Draft pack: one job folder in, the estimator's draft pack out"
+    },
+    {
+     "level": 2,
+     "line": 51,
+     "text": "Job folder: the files per case"
+    },
+    {
+     "level": 2,
+     "line": 83,
+     "text": "The draft pack"
+    },
+    {
+     "level": 2,
+     "line": 101,
+     "text": "Unmapped and to-measure items"
+    },
+    {
+     "level": 2,
+     "line": 115,
+     "text": "Exit codes"
+    },
+    {
+     "level": 2,
+     "line": 126,
+     "text": "How an estimator uses it"
+    },
+    {
+     "level": 2,
+     "line": 153,
+     "text": "Command"
+    },
+    {
+     "level": 2,
+     "line": 159,
+     "text": "Tests (mock and made up)"
+    },
+    {
+     "level": 2,
+     "line": 173,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 185,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/pack.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/takeoff.py",
+    "src/builders_estimate/xlsx.py",
+    "tests/test_pack.py",
+    "tests/test_takeoff.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/xlsx.py",
+     "write_xlsx"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "dumps"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_estimate"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "write_priced_bill"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "questions_text"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "quote_text"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "fill_scope"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "find_case"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "load_job"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "price_job"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "price_with_mapping"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "price_with_scope"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "price_case_a"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "price_case_c"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "write_pack"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "check_out"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "questions_text"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "write_xlsx"
+    ],
+    [
+     "src/builders_estimate/xlsx.py",
+     "quote_text"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "write_priced_bill"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "summary"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "main"
+    ]
+   ],
+   "title": "Draft pack: one job folder in, the estimator's draft pack out"
   },
   "architecture/design/engine.md": {
    "adrs": [
@@ -1931,6 +2095,7 @@
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/intake.py",
+    "src/builders_estimate/pack.py",
     "src/builders_estimate/run.py",
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
@@ -2531,6 +2696,39 @@
    ],
    "refs": [],
    "title": "0017: Take-off bridge: plain code reads builders-takeoff's review file; Claude maps its lines as a mapping.v1 file; case C fills only an unshared \"to measure\" item"
+  },
+  "decisions/0018-draft-pack-job-folder-and-one-command.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0018: Draft pack: a job folder with fixed file names; one plain-code command finds the case and writes the pack"
+    },
+    {
+     "level": 2,
+     "line": 11,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 20,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 34,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 43,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0018: Draft pack: a job folder with fixed file names; one plain-code command finds the case and writes the pack"
   },
   "decisions/README.md": {
    "adrs": [],
@@ -4144,7 +4342,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "196fd1361eb87ca8",
+ "fingerprint": "be2b6b8fc0ac25e9",
  "flows": [
   {
    "code": "tools/",
@@ -4193,6 +4391,10 @@
   {
    "code": "src/builders_estimate/takeoff.py",
    "doc": "architecture/design/takeoff-bridge.md"
+  },
+  {
+   "code": "src/builders_estimate/pack.py",
+   "doc": "architecture/design/draft-pack.md"
   },
   {
    "code": "src/builders_estimate/erpnext_read.py",
@@ -4684,6 +4886,96 @@
    ],
    "doc": "Job intake: take a real past job into the evals without putting it in git (W2.11, code part of W2.5)",
    "lines": 438
+  },
+  "src/builders_estimate/pack.py": {
+   "defs": [
+    {
+     "doc": "The job folder or the command is wrong (exit 2), or an input has a problem (exit 1).",
+     "end": 47,
+     "kind": "class",
+     "line": 42,
+     "name": "PackError"
+    },
+    {
+     "doc": "",
+     "end": 47,
+     "kind": "def",
+     "line": 45,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 51,
+     "kind": "def",
+     "line": 50,
+     "name": "_takeoff_files"
+    },
+    {
+     "doc": "The case (A, B or C) and the input files it uses, from the files in the job folder; or the case name",
+     "end": 91,
+     "kind": "def",
+     "line": 54,
+     "name": "find_case"
+    },
+    {
+     "doc": "Read the case's input files. Raises PackError (exit 1) when one cannot be read or does not pass its ",
+     "end": 117,
+     "kind": "def",
+     "line": 94,
+     "name": "load_job"
+    },
+    {
+     "doc": "Price through the case's own code. Returns (estimate as written, the mapped request for the priced b",
+     "end": 140,
+     "kind": "def",
+     "line": 120,
+     "name": "price_job"
+    },
+    {
+     "doc": "The out folder, made safe: not the job folder, not inside this repo's evals/ or src/, no output over",
+     "end": 163,
+     "kind": "def",
+     "line": 143,
+     "name": "check_out"
+    },
+    {
+     "doc": "The question list: tender queries for the main contractor, then questions for the estimator; in each",
+     "end": 179,
+     "kind": "def",
+     "line": 166,
+     "name": "questions_text"
+    },
+    {
+     "doc": "Write the pack files into out (made if needed). Returns the names written.",
+     "end": 193,
+     "kind": "def",
+     "line": 182,
+     "name": "write_pack"
+    },
+    {
+     "doc": "priced (lines), not priced, to measure (still), excluded, questions.",
+     "end": 202,
+     "kind": "def",
+     "line": 196,
+     "name": "counts"
+    },
+    {
+     "doc": "The short plain summary the command prints.",
+     "end": 213,
+     "kind": "def",
+     "line": 205,
+     "name": "summary"
+    },
+    {
+     "doc": "",
+     "end": 244,
+     "kind": "def",
+     "line": 216,
+     "name": "main"
+    }
+   ],
+   "doc": "Draft pack: one command takes a job folder and writes the estimator's draft pack (W2.15, ADR 0018). ",
+   "lines": 248
   },
   "src/builders_estimate/run.py": {
    "defs": [
@@ -8527,6 +8819,88 @@
    ],
    "uses": [
     "trial/oce_users.py"
+   ]
+  },
+  "tests/test_pack.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 96,
+     "kind": "def",
+     "line": 81,
+     "name": "test_case_b_pack_equals_the_bill_command"
+    },
+    {
+     "doc": "",
+     "end": 110,
+     "kind": "def",
+     "line": 99,
+     "name": "test_case_c_pack_equals_the_schedule_command"
+    },
+    {
+     "doc": "",
+     "end": 122,
+     "kind": "def",
+     "line": 113,
+     "name": "test_case_c_with_a_takeoff_equals_the_takeoff_fill_command"
+    },
+    {
+     "doc": "",
+     "end": 136,
+     "kind": "def",
+     "line": 126,
+     "name": "test_case_a_pack_equals_the_takeoff_price_command"
+    },
+    {
+     "doc": "",
+     "end": 154,
+     "kind": "def",
+     "line": 141,
+     "name": "test_find_case"
+    },
+    {
+     "doc": "",
+     "end": 170,
+     "kind": "def",
+     "line": 167,
+     "name": "test_bad_folder_exit_2_and_nothing_written"
+    },
+    {
+     "doc": "",
+     "end": 185,
+     "kind": "def",
+     "line": 179,
+     "name": "test_bad_input_exit_1_and_nothing_written"
+    },
+    {
+     "doc": "",
+     "end": 195,
+     "kind": "def",
+     "line": 188,
+     "name": "test_bad_job_json_exit_1"
+    },
+    {
+     "doc": "",
+     "end": 218,
+     "kind": "def",
+     "line": 200,
+     "name": "test_out_folder_rules"
+    },
+    {
+     "doc": "",
+     "end": 230,
+     "kind": "def",
+     "line": 221,
+     "name": "test_questions_text_groups_main_contractor_first"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/pack.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/takeoff.py"
    ]
   },
   "tests/test_render_diagrams.py": {
