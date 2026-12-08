@@ -39,6 +39,8 @@ flowchart LR
 - **Real jobs never go in git** (rules 1-2): no packs, no prices, no firm or client names. The manifest holds a
   made-up job ID, the case, the split, the return month, and a sha256 per file, so a run can prove which files it
   read. Real files live in a private store (where: P22, Q15).
+- **Intake** is coded (W2.11, [intake](intake.md)): `python3 -m builders_estimate.intake add PACK --case B ...`
+  writes the next `evals/jobs.vN.json`. No real job yet.
 - **Split at intake, by date** ([ADR 0005](../../decisions/0005-tuning-and-held-out-split.md)): per case, the
   newest third of jobs is held out (at least one once a case has 2 jobs); the rest is tuning. Whole jobs only.
   A single job is tuning only: no held-out score.

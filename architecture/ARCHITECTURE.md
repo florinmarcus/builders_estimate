@@ -48,7 +48,7 @@ flowchart TB
     trial["trial server (AWS, mock only):<br/>ERPNext, OCE, Bidwright"] -. "direction 2 runs" .-> harness
 ```
 
-- Where the private store lives: P22. The trial server is described in [trial](design/trial.md).
+- Intake: [intake](design/intake.md). Where the private store lives: P22. The trial server is described in [trial](design/trial.md).
 
 ## 3. Layers (planned)
 
@@ -74,6 +74,7 @@ flowchart TB
 | Mock eval jobs | `evals/mock.vN.json` | proposed (W2.4) |
 | Build-up engine, xlsx and quote writer | `src/builders_estimate/` (engine, xlsx), `evals/rates.mock.v1.json`, `evals/prelims.mock.v1.json` | built on mock data (W2.6): [engine](design/engine.md) |
 | Direction 3, case B: mapping checks, priced bill copy | `src/builders_estimate/bill.py`, `prompts/map_bill.v1.md`, `evals/mappings/` | built on mock J-002 (W2.7): [priced bill](design/priced-bill.md) |
+| Job intake: made-up IDs, hashes, split, manifest `evals/jobs.vN.json` | `src/builders_estimate/intake.py`, `schemas/jobs.v1.json` | built on made-up packs (W2.11): [intake](design/intake.md); waits for the first real job and the store (W2.5) |
 | Direction 2: ERPNext agent, quotation read back | `trial/erpnext_direction2.py`, `src/builders_estimate/erpnext_read.py` | run live on mock J-002, J-003, J-004 (W2.8): [direction 2](design/direction2.md) |
 
 ## Finding your way
@@ -98,6 +99,7 @@ flowchart LR
 | Inputs (cases A, B, C) and outputs | [inputs-outputs.md](design/inputs-outputs.md) |
 | Data model | [data-model.md](design/data-model.md) |
 | Evals: datasets, phases, scores, sheet | [evals.md](design/evals.md) |
+| Job intake: private store, made-up IDs, hashes, split, `evals/jobs.vN.json` | [intake.md](design/intake.md) |
 | Build-up engine, draft xlsx and quote | [engine.md](design/engine.md) |
 | Direction 3, case B: Claude maps the bill, plain code checks, prices, writes a priced copy | [priced-bill.md](design/priced-bill.md) |
 | Direction 2: ERPNext agent prices, plain code reads the quotation back | [direction2.md](design/direction2.md) |

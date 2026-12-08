@@ -20,7 +20,8 @@ trial/                 ERP and estimating-tool trial scripts (mock data only); o
 src/builders_estimate/ the product code: eval harness (schema.py checks request.json and estimate.json against
                        schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet;
                        evals.py checks the mock jobs file); engine.py prices request.json with a rate library
-                       into estimate.json (build-ups, waste, packs, trace); xlsx.py writes the draft xlsx and quote
+                       into estimate.json (build-ups, waste, packs, trace); xlsx.py writes the draft xlsx and quote;
+                       intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes)
 tests/                 pytest: the repo tools, the trial scripts, later the product
 evals/                 labelled cases (mock or public only), versioned name.vN.json (mock.v1.json: 3 made-up jobs; rates.mock.v1.json,
                        prelims.mock.v1.json: made-up library and prelims), MANIFEST.json

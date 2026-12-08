@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P47
+Next free: P50
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -46,3 +46,6 @@ Next free: P47
 | P44 | Direction 2 run is Claude's REST calls written as a re-runnable script (`trial/erpnext_direction2.py`), not a free run through ERPNext's MCP server; it used the request's own mapping, so not blind (direction 3 had a blind run in W2.10) | a blind mock job, a fresh session, ERPNext MCP |
 | P45 | Direction 2 BOMs are drafts, not default, one per system for all jobs (no per-job snapshot, G05); VAT is text in the quotation terms, no tax template; the quotations were not opened in the desk UI | if direction 2 is chosen for a real build |
 | P46 | The W2.10 blind case B test is small and one-model: 23 items on a 9-system library, clean text bills, setter and reader both Claude (same model); 23 of 23 mapped as the key, so it may be too easy; the bills are now in git, so not blind for a later run in this repo | new bills (mock.v3) by someone else, a real bill file, a bigger library; the estimator's checks on a real job (P42) |
+| P47 | Intake guesses the case only from file kinds (a spreadsheet: B, else A; C never) and the kind only from the extension; a zip in a pack is hashed as one "other" file, not opened | a person gives the case anyway; revisit with the first real packs (W2.5) |
+| P48 | Intake split depends on intake order across separate runs: a newest job already tuning leaves held-out short, and a held-out job pushed out by newer jobs moves to tuning; months only in git, so the split is re-checked only with the store | take the first past jobs in one batch (`add --queue`, then `write`); revisit if it bites (ADR 0014) |
+| P49 | Intake's private side file (`intake-private.json`) is the only ID-to-folder map: no backup, no lock for two people at once; file counts, kinds and sizes are in git | store place, access, backup and deletion (P22, Q15) |

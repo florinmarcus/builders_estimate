@@ -51,6 +51,10 @@
   "decisions/0013-direction-2-erpnext-quotation-read-back.md": {
    "status": "Proposed (decided by Claude in W2.8, 8 Dec 2026); waiting for Florin's review",
    "title": "0013: Direction 2: the ERPNext agent writes a draft quotation; plain code reads it back into estimate.json"
+  },
+  "decisions/0014-job-intake-id-range-and-manifest-contents.md": {
+   "status": "Proposed (decided by Claude in W2.11, 8 Dec 2026); waiting for Florin's review",
+   "title": "0014: Job intake: real-job IDs J-101 to J-899; what the manifest may hold; sticky split rules"
   }
  },
  "docs": {
@@ -129,7 +133,7 @@
     },
     {
      "level": 2,
-     "line": 45,
+     "line": 46,
      "text": "`trial/`"
     }
    ],
@@ -182,18 +186,19 @@
     },
     {
      "level": 2,
-     "line": 79,
+     "line": 80,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 93,
+     "line": 94,
      "text": "Flows"
     }
    ],
    "modules": [
     "src/builders_estimate/bill.py",
     "src/builders_estimate/erpnext_read.py",
+    "src/builders_estimate/intake.py",
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py",
@@ -612,52 +617,52 @@
     },
     {
      "level": 2,
-     "line": 50,
+     "line": 52,
      "text": "Two phases per option"
     },
     {
      "level": 2,
-     "line": 57,
+     "line": 59,
      "text": "Scores per job"
     },
     {
      "level": 2,
-     "line": 81,
+     "line": 83,
      "text": "Commercial tools, scored by hand"
     },
     {
      "level": 2,
-     "line": 96,
+     "line": 98,
      "text": "Few jobs: comparison, not statistics"
     },
     {
      "level": 2,
-     "line": 103,
+     "line": 105,
      "text": "Score sheet"
     },
     {
      "level": 2,
-     "line": 117,
+     "line": 119,
      "text": "Harness"
     },
     {
      "level": 2,
-     "line": 146,
+     "line": 148,
      "text": "Mock jobs"
     },
     {
      "level": 2,
-     "line": 174,
+     "line": 176,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 190,
+     "line": 192,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 194,
+     "line": 196,
      "text": "Decisions"
     }
    ],
@@ -806,6 +811,117 @@
    "modules": [],
    "refs": [],
    "title": "Inputs and outputs"
+  },
+  "architecture/design/intake.md": {
+   "adrs": [
+    "0005",
+    "0014"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Job intake"
+    },
+    {
+     "level": 2,
+     "line": 48,
+     "text": "Split"
+    },
+    {
+     "level": 2,
+     "line": 67,
+     "text": "Versions"
+    },
+    {
+     "level": 2,
+     "line": 75,
+     "text": "Run"
+    },
+    {
+     "level": 2,
+     "line": 90,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 105,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/intake.py",
+    "src/builders_estimate/schema.py",
+    "tests/test_evals_manifest.py",
+    "tests/test_intake.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/intake.py",
+     "store_path"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "inside_git"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "scan_pack"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "file_kind"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "guess_case"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "next_id"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "assign_split"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "build_next"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "check_successor"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "write_manifest"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "check_manifest"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_file"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "add"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "write"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "burn"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "main"
+    ]
+   ],
+   "title": "Job intake"
   },
   "architecture/design/loop.md": {
    "adrs": [],
@@ -1500,6 +1616,7 @@
     "src/builders_estimate/engine.py",
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/evals.py",
+    "src/builders_estimate/intake.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
@@ -1947,6 +2064,39 @@
    "modules": [],
    "refs": [],
    "title": "0013: Direction 2: the ERPNext agent writes a draft quotation; plain code reads it back into estimate.json"
+  },
+  "decisions/0014-job-intake-id-range-and-manifest-contents.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0014: Job intake: real-job IDs J-101 to J-899; what the manifest may hold; sticky split rules"
+    },
+    {
+     "level": 2,
+     "line": 8,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 16,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 39,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 48,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0014: Job intake: real-job IDs J-101 to J-899; what the manifest may hold; sticky split rules"
   },
   "decisions/README.md": {
    "adrs": [],
@@ -3479,7 +3629,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "3e9dd5295d566a09",
+ "fingerprint": "36631a84e416dbd4",
  "flows": [
   {
    "code": "tools/",
@@ -3524,6 +3674,10 @@
   {
    "code": "src/builders_estimate/erpnext_read.py",
    "doc": "architecture/design/direction2.md"
+  },
+  {
+   "code": "src/builders_estimate/intake.py",
+   "doc": "architecture/design/intake.md"
   },
   {
    "code": "trial/erpnext_direction2.py",
@@ -3809,6 +3963,194 @@
    "doc": "Load and check the mock eval jobs, evals/mock.vN.json (W2.4). Plain code, standard library only, no ",
    "lines": 113
   },
+  "src/builders_estimate/intake.py": {
+   "defs": [
+    {
+     "doc": "A refusal, in plain English. Nothing has been written when it is raised.",
+     "end": 49,
+     "kind": "class",
+     "line": 48,
+     "name": "IntakeError"
+    },
+    {
+     "doc": "The nearest folder at or above path that holds a .git (a git work tree), or None.",
+     "end": 57,
+     "kind": "def",
+     "line": 52,
+     "name": "inside_git"
+    },
+    {
+     "doc": "The private store: --store, else BE_JOB_STORE. Refused inside this repo or any git work tree.",
+     "end": 72,
+     "kind": "def",
+     "line": 60,
+     "name": "store_path"
+    },
+    {
+     "doc": "pdf, cad, sheet, word, email or other, by the file's extension.",
+     "end": 77,
+     "kind": "def",
+     "line": 75,
+     "name": "file_kind"
+    },
+    {
+     "doc": "Every file in the pack folder (sub-folders too): sha256, kind, bytes. Sorted by hash, so the order s",
+     "end": 93,
+     "kind": "def",
+     "line": 80,
+     "name": "scan_pack"
+    },
+    {
+     "doc": "One sha256 for the whole pack: of the sorted `sha256:bytes` lines.",
+     "end": 99,
+     "kind": "def",
+     "line": 96,
+     "name": "pack_hash"
+    },
+    {
+     "doc": "B if the pack has a spreadsheet (likely a bill), else A. C cannot be told from kinds: a person decid",
+     "end": 104,
+     "kind": "def",
+     "line": 102,
+     "name": "guess_case"
+    },
+    {
+     "doc": "The next free made-up real-job ID: one above the highest J-101..J-899 taken, J-101 if none.",
+     "end": 113,
+     "kind": "def",
+     "line": 107,
+     "name": "next_id"
+    },
+    {
+     "doc": "A held-out share such as 1/3 or 0.25, between 0 and 1.",
+     "end": 124,
+     "kind": "def",
+     "line": 116,
+     "name": "parse_share"
+    },
+    {
+     "doc": "How many of a case's n jobs to hold out: none below 2 jobs, else floor(n x share), at least 1.",
+     "end": 129,
+     "kind": "def",
+     "line": 127,
+     "name": "held_out_count"
+    },
+    {
+     "doc": "Per case, the newest k jobs by exact sent date (then ID) are held out, but only if new in this versi",
+     "end": 143,
+     "kind": "def",
+     "line": 132,
+     "name": "assign_split"
+    },
+    {
+     "doc": "All checks for one jobs.vN.json: shape, then IDs and packs unique, burnt is tuning, dates in order.",
+     "end": 171,
+     "kind": "def",
+     "line": 146,
+     "name": "check_manifest"
+    },
+    {
+     "doc": "A new version keeps every job as it was (case, dates, files), never unburns, never moves tuning to h",
+     "end": 195,
+     "kind": "def",
+     "line": 174,
+     "name": "check_successor"
+    },
+    {
+     "doc": "The next manifest: every prior job copied, new jobs added, burn_ids burnt, the split worked out agai",
+     "end": 228,
+     "kind": "def",
+     "line": 198,
+     "name": "build_next"
+    },
+    {
+     "doc": "Every jobs.vN.json in the evals folder, oldest first.",
+     "end": 234,
+     "kind": "def",
+     "line": 231,
+     "name": "manifests"
+    },
+    {
+     "doc": "The newest manifest and its sha256, or (None, None).",
+     "end": 243,
+     "kind": "def",
+     "line": 237,
+     "name": "latest"
+    },
+    {
+     "doc": "Write jobs.vN.json once (never over an existing file) and add its sha256 to evals/MANIFEST.json.",
+     "end": 263,
+     "kind": "def",
+     "line": 246,
+     "name": "write_manifest"
+    },
+    {
+     "doc": "The private side file in the store: {\"note\", \"jobs\": {ID: {folder, received, sent, ...}}}.",
+     "end": 269,
+     "kind": "def",
+     "line": 266,
+     "name": "load_side"
+    },
+    {
+     "doc": "",
+     "end": 275,
+     "kind": "def",
+     "line": 272,
+     "name": "save_side"
+    },
+    {
+     "doc": "",
+     "end": 282,
+     "kind": "def",
+     "line": 278,
+     "name": "_date"
+    },
+    {
+     "doc": "",
+     "end": 286,
+     "kind": "def",
+     "line": 285,
+     "name": "_kinds"
+    },
+    {
+     "doc": "Build, check and (unless dry_run) write the next manifest from the prior one, the queued jobs and bu",
+     "end": 321,
+     "kind": "def",
+     "line": 289,
+     "name": "_next_version"
+    },
+    {
+     "doc": "Take one pack in: ID, hashes, case, dates; then write the next manifest (or only queue it).",
+     "end": 373,
+     "kind": "def",
+     "line": 324,
+     "name": "add"
+    },
+    {
+     "doc": "Write every queued job as the next manifest version.",
+     "end": 382,
+     "kind": "def",
+     "line": 376,
+     "name": "write"
+    },
+    {
+     "doc": "Held-out jobs looked at after a change (ADR 0005): a new version where they are tuning and burnt.",
+     "end": 392,
+     "kind": "def",
+     "line": 385,
+     "name": "burn"
+    },
+    {
+     "doc": "",
+     "end": 434,
+     "kind": "def",
+     "line": 395,
+     "name": "main"
+    }
+   ],
+   "doc": "Job intake: take a real past job into the evals without putting it in git (W2.11, code part of W2.5)",
+   "lines": 438
+  },
   "src/builders_estimate/schema.py": {
    "defs": [
     {
@@ -3883,21 +4225,21 @@
     },
     {
      "doc": "Check one file by its own `schema` field. request.v1 and estimate.v1 in full; mapping.v1 by shape on",
-     "end": 199,
+     "end": 202,
      "kind": "def",
      "line": 185,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 214,
+     "end": 217,
      "kind": "def",
-     "line": 202,
+     "line": 205,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 218
+   "lines": 221
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -7068,6 +7410,126 @@
     }
    ],
    "uses": []
+  },
+  "tests/test_intake.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 49,
+     "kind": "def",
+     "line": 43,
+     "name": "test_file_kinds_and_case_guess"
+    },
+    {
+     "doc": "",
+     "end": 57,
+     "kind": "def",
+     "line": 52,
+     "name": "test_next_id_range_skips_mock_and_fixture_ids"
+    },
+    {
+     "doc": "",
+     "end": 72,
+     "kind": "def",
+     "line": 60,
+     "name": "test_store_refused_inside_repo_or_git"
+    },
+    {
+     "doc": "",
+     "end": 81,
+     "kind": "def",
+     "line": 75,
+     "name": "test_pack_must_be_inside_store"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 84,
+     "name": "test_add_writes_ids_hashes_and_no_names"
+    },
+    {
+     "doc": "",
+     "end": 111,
+     "kind": "def",
+     "line": 106,
+     "name": "test_case_must_be_given_by_a_person"
+    },
+    {
+     "doc": "",
+     "end": 121,
+     "kind": "def",
+     "line": 114,
+     "name": "test_dry_run_writes_nothing"
+    },
+    {
+     "doc": "",
+     "end": 132,
+     "kind": "def",
+     "line": 124,
+     "name": "test_same_pack_or_folder_refused"
+    },
+    {
+     "doc": "",
+     "end": 143,
+     "kind": "def",
+     "line": 135,
+     "name": "test_bad_dates_refused"
+    },
+    {
+     "doc": "",
+     "end": 158,
+     "kind": "def",
+     "line": 146,
+     "name": "test_new_version_copies_and_leaves_old_untouched"
+    },
+    {
+     "doc": "",
+     "end": 176,
+     "kind": "def",
+     "line": 161,
+     "name": "test_split_by_date_newest_third_per_case"
+    },
+    {
+     "doc": "",
+     "end": 191,
+     "kind": "def",
+     "line": 179,
+     "name": "test_tuning_never_becomes_held_out_and_held_out_can_drop"
+    },
+    {
+     "doc": "",
+     "end": 212,
+     "kind": "def",
+     "line": 194,
+     "name": "test_burnt_sticks"
+    },
+    {
+     "doc": "",
+     "end": 235,
+     "kind": "def",
+     "line": 215,
+     "name": "test_check_successor_and_manifest_catch_bad_edits"
+    },
+    {
+     "doc": "",
+     "end": 245,
+     "kind": "def",
+     "line": 238,
+     "name": "test_changed_pack_refused_at_write"
+    },
+    {
+     "doc": "",
+     "end": 260,
+     "kind": "def",
+     "line": 248,
+     "name": "test_cli_add_and_check"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/intake.py",
+    "src/builders_estimate/schema.py"
+   ]
   },
   "tests/test_nav_stats.py": {
    "tests": [

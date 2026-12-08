@@ -1,6 +1,6 @@
 # Status
 
-8 Dec 2026. Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
+8 Dec 2026. Job intake coded and tested on made-up packs: one command takes a real pack from the private store into `evals/jobs.vN.json` (W2.11). Blind case B mapping test: a fresh reader mapped three new mock bills as the answer key (W2.10). Direction 2 run live: the ERPNext agent priced the three mock jobs as the estimator; draft quotations
 read back into `estimate.json` and scored (W2.8). Direction 3, case B built on mock J-002: Claude's mapping by a versioned prompt, checked by plain code,
 priced by the engine, rates in a priced bill copy (W2.7). Build-up engine, draft xlsx and quote built and tested on mock data (W2.6). Eval harness built (W2.3); three made-up mock jobs, one per case, in `evals/mock.v1.json` (W2.4);
 discovery written (W2.2). No real job yet.
@@ -19,6 +19,7 @@ discovery written (W2.2). No real job yet.
 | W2.6 Build-up engine, draft xlsx and quote (`engine.py`, `xlsx.py`, mock library `evals/rates.mock.v1.json`) | done on mock data: J-002 net £36,437.54 equals the trial model; price delta vs mock sent: J-002 0.0%, J-003 -0.75%, J-004 -5.15%; ADR 0011 waits for Florin's review |
 | W2.7 Direction 3, case B: mapping by prompt `map_bill.v1`, `bill.py` checks, prices, priced bill copy | done on mock J-002: 5 mapped (3 sure, 2 likely), 1 unmapped (provisional sum, question); net £36,437.54, price delta 0.0%, 5/0/0 matched/missed/extra, rate delta 0.0%; not blind (blind run: W2.10); ADR 0012 waits for Florin's review |
 | W2.8 Direction 2: ERPNext agent prices the mock jobs, quotation read back (`erpnext_read.py`), scored | done live on the trial site: draft quotations SAL-QTN-2026-00002/3/4; price delta J-002 +0.05%, J-003 -0.75%, J-004 -5.15%; 5/0/0 matched/missed/extra each; rate delta 0.03%; ADR 0013 waits for Florin's review |
+| W2.11 Intake tool (code part of W2.5): `intake.py`, `schemas/jobs.v1.json` | done on made-up packs only; W2.5 waits for the first real job (Q7) and the store (Q15, P22); ADR 0014 waits for Florin's review |
 | W2.10 Blind case B mapping test: `evals/mock.v2.json` (J-005..J-007, 23 items), answer key, fresh headless reader following `map_bill.v1` | done: 23 of 23 mapped as the key, 0 wrong, all 7 traps caught; price delta J-005 -12.6%, J-006 -30.9%, J-007 -0.4% (the gap is items rightly left unmapped); small and one-model (P46) |
 
 W1.1 (4 Dec 2026): ERPNext v15 and Odoo 19 Community installed from source and run on a mock fit-out job.
@@ -109,4 +110,14 @@ trap caught; 3 confidences differ, all more cautious. Price delta vs the made-up
 J-007 -0.4%; the gap is items rightly left unpriced (14-36% of sent line value), which the estimator prices. No prompt
 change needed. Small, one-model test (P46). [Blind test](../architecture/design/priced-bill.md#blind-test).
 
-Next: Florin reviews ADRs 0002-0013; the firm's first past job (Q7); a blind mock run for direction 2 (P44).
+W2.11 (8 Dec 2026): job intake, the code part of W2.5. `python3 -m builders_estimate.intake add PACK --case B
+--received D --sent D` takes a pack folder from a private store outside git (`BE_JOB_STORE`; refused inside this
+repo or any git work tree), gives it the next made-up ID (J-101 up; mock J-0nn and fixtures J-9nn never clash),
+hashes each file, guesses the case from file kinds (a person must confirm), splits per case by sent date (newest third
+held out; tuning never becomes held-out; burnt sticks) and writes a new `evals/jobs.vN.json` (never edits an old one)
+with its hash in `MANIFEST.json`. The manifest holds IDs, case, months, split and per-file sha256, kind and size: no
+names, file names, exact dates or money. The ID-to-folder map stays in the store. `--dry-run` writes nothing.
+Tested on made-up packs in temporary folders only. Proposed ADR 0014. Shortcuts P47-P49.
+[Intake](../architecture/design/intake.md).
+
+Next: Florin reviews ADRs 0002-0014; the firm's first past job (Q7); a blind mock run for direction 2 (P44).

@@ -19,3 +19,4 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0011](0011-engine-v1-stdlib-xlsx-mock-library-in-evals.md) | Engine v1: xlsx by the standard library; mock library and prelims as eval files; markups in rates | proposed (W2.6), waiting for Florin's review | |
 | [0012](0012-case-b-mapping-file-by-a-versioned-prompt.md) | Case B: Claude writes a mapping file by a versioned prompt; plain code checks it and writes a priced copy | proposed (W2.7), waiting for Florin's review | |
 | [0013](0013-direction-2-erpnext-quotation-read-back.md) | Direction 2: the ERPNext agent writes a draft quotation; plain code reads it back into estimate.json | proposed (W2.8), waiting for Florin's review | |
+| [0014](0014-job-intake-id-range-and-manifest-contents.md) | Job intake: real-job IDs J-101 to J-899; what the manifest may hold; sticky split rules | proposed (W2.11), waiting for Florin's review | |
