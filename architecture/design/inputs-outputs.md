@@ -54,7 +54,10 @@ flowchart LR
 One file per price request, the same for A, B and C ([ADR 0007](../../decisions/0007-one-internal-form-for-all-input-cases.md)).
 Claude fills it; plain code checks it (units, totals, every item mapped or flagged). Schema v1:
 `src/builders_estimate/schemas/request.v1.json`; checks: [evals](evals.md#harness) (W2.3). One made-up example per
-case is in `evals/mock.v1.json` ([mock jobs](evals.md#mock-jobs), W2.4).
+case is in `evals/mock.v1.json` ([mock jobs](evals.md#mock-jobs), W2.4). A bill that is not a workbook is copied into `request.v2` (v1
+plus a source block) by Claude by `transcribe_bill.v1`, and checked against the bill's text (W2.24,
+[transcript](priced-bill.md#transcript)); a schedule likewise into `schedule.v2`
+([transcript](schedule.md#transcript-the-source-file-into-schedulejson)).
 
 | Part | Holds |
 |---|---|

@@ -50,6 +50,36 @@ flowchart LR
 4. The estimator checks every "likely" and "guess" mapping, the unmapped items and the questions, then returns the
    bill themselves.
 
+## Transcript
+
+A bill that is not a workbook (a PDF, a scan) is copied into `request.json` by Claude, by the prompt
+`transcribe_bill.v1` (W2.24, [ADR 0023](../../decisions/0023-source-documents-transcribed-by-a-versioned-prompt-checked-against-a-text-export.md)).
+Same flow and same check as the [schedule transcript](schedule.md#transcript-the-source-file-into-schedulejson);
+a bill workbook is read by its layout file instead ([bill workbook](bill-workbook.md)).
+
+```mermaid
+flowchart LR
+    src[("bill PDF or scan<br/>(input, never edited)")] --> p["Claude: prompt<br/>transcribe_bill.v1<br/>copy, never summarise"]
+    src -- "pdftotext" --> tx[("text export")]
+    p --> rq[("request.json v2<br/>items: ref, ref_text, page,<br/>exact description, qty + qty_text<br/>+ source block")]
+    rq --> chk{"transcribe check<br/>(plain code)"}
+    tx --> chk
+    chk -- "problems" --> p
+    chk -- "ok" --> mb["map_bill.v1<br/>-> mapping.json"]
+```
+
+- `request.v2` is `request.v1` plus the `source` block and, per item, `ref_text` (the letter as printed, when `ref`
+  adds a page: `2/A`) and `qty_text` (the qty as printed: `1,250`). Mapping and unpriced stay empty.
+- Checked without the text (`src/builders_estimate/transcribe.py:check_source`): `qty_text` reads as `qty`, its unit
+  (when printed) is the item's unit; a page per item of a PDF; case B; every item from the bill.
+- Checked with the text (`src/builders_estimate/transcribe.py:check_words`): each description word for word and in
+  order. A table's text export puts the ref, qty and unit among the description's words, so only those (at most 8)
+  may come between them; any other word is a difference. The item's ref and qty must be printed with it. A line of
+  the text that holds a qty and a unit but is in no item is refused (an item left out). Other text (headings,
+  preambles, column titles, page totals) may be left out: unlike a schedule, not every word must be used (P86).
+- Item letters skipped (A, B, D) are QUESTION lines; I and O are not counted, as bills leave them out.
+- The pack takes `request.v2` as it takes `request.v1` (`src/builders_estimate/schema.py:check_request`).
+
 ## mapping.json (`mapping.v1`)
 
 Schema: `src/builders_estimate/schemas/mapping.v1.json`, checked by `schema.py`'s own checker (same keywords).
@@ -202,6 +232,9 @@ as the draft pack (`src/builders_estimate/engine.py:not_priced_exit`). `--check`
   `src/builders_estimate/xlsx.py:write_workbook`.
 - Run: `src/builders_estimate/bill.py:run`, `src/builders_estimate/bill.py:main`.
 - Schema: `src/builders_estimate/schema.py:check_file` (shape of `mapping.v1`).
+- Transcript (W2.24): `src/builders_estimate/transcribe.py:check`, `src/builders_estimate/transcribe.py:check_words`;
+  prompt `src/builders_estimate/prompts/transcribe_bill.v1.md`; schema
+  `src/builders_estimate/schemas/request.v2.json`; tests `tests/test_transcribe.py`.
 - Blind test: `src/builders_estimate/evals.py:compare_to_key` (a mapping against the answer key),
   `src/builders_estimate/schema.py:check_request` with `mapped=False` (a bill not yet mapped).
 - Tests: `tests/test_bill.py:test_j002_end_to_end_reproduces_the_sent_net`,
@@ -213,4 +246,4 @@ as the draft pack (`src/builders_estimate/engine.py:not_priced_exit`). `--check`
 
 ## Open points
 
-P35 (no mock documents), P39 (unit conversion), P42 (no record of the estimator's mapping checks), P46 (the blind test is small and one-model), P20 (no second checker).
+P35 (no mock documents), P84 to P87 (transcript limits), P39 (unit conversion), P42 (no record of the estimator's mapping checks), P46 (the blind test is small and one-model), P20 (no second checker).

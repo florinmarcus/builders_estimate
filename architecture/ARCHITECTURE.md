@@ -135,6 +135,7 @@ Built = code and tests in git. Mock-tested = run on made-up data only. Real = wa
 | Case B: mapping, priced bill | `bill.py`, `prompts/map_bill.v1.md` | built, blind mock test 23 of 23 (W2.7, W2.10) |
 | Case B: bill workbook in and out | `bill_xlsx.py`, `prompts/read_bill_layout.v2.md` | built on made-up workbooks; no real bill seen (W2.17; prelims, overheads and profit placed by the layout, W2.20) |
 | Case C: schedule to scope | `schedule.py`, `prompts/read_schedule.v1.md` | built, blind mock test 20 of 20 (W2.13) |
+| Source documents to JSON (B and C) | `transcribe.py`, `prompts/transcribe_schedule.v1.md`, `prompts/transcribe_bill.v1.md`, `schemas/schedule.v2.json`, `schemas/request.v2.json` | built; blind on one made-up schedule PDF, 15 of 15 clauses (W2.24, P84, P85) |
 | Take-off bridge (case A, case C to measure) | `takeoff.py`, `prompts/map_takeoff.v1.md` | built on made-up take-offs, not blind (W2.14, P56) |
 | Draft pack: one command | `pack.py` | built, mock-tested; no estimator has used it (W2.15, P61) |
 | Job intake | `intake.py`, `schemas/jobs.v1.json` | built on made-up packs; waits for a real job and the store (W2.11; W2.5, Q7, Q15, P22) |
@@ -161,6 +162,7 @@ Code paths without a folder are in `src/builders_estimate/`.
 | [schedule](design/schedule.md) | Case C: schedule of works to a scope file, checks, pricing; blind test |
 | [takeoff-bridge](design/takeoff-bridge.md) | A builders-takeoff draft into case A items or case C "to measure" items |
 | [draft-pack](design/draft-pack.md) | A job folder in, the estimator's draft pack out; estimator how-to |
+| [first-real-job](design/first-real-job.md) | Runbook: the first real past job from the firm's pack to a % score, every command |
 | [direction2](design/direction2.md) | ERPNext agent prices; plain code reads the quotation back |
 | [trial](design/trial.md) | ERP and estimating tool trials, trial server |
 | [loop](design/loop.md) | Hooks, gates and repo tools |

@@ -40,3 +40,5 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.20 | Exit codes per ADR 0020 in bill, schedule, takeoff and run commands (P72); prelims, overheads and profit written into the main contractor's bill when its layout names a line or cell for them (P67) | worker | done |
 | W2.21 | Options updated with evidence from W2.10-W2.19; provisional lean marked mock-only ([options](../architecture/design/options.md)) | worker | done |
 | W2.22 | Direction 2 blind: a fresh reader prices J-005 to J-009 in ERPNext choosing the items itself; quotations read back, recorded and scored by the runner (P44) | worker | done |
+| W2.23 | First real job runbook: one page from the firm's pack to scores, every command checked on mock data ([first real job](../architecture/design/first-real-job.md)) | worker | done |
+| W2.24 | Source documents to JSON: versioned prompts for Claude to transcribe a schedule (PDF, Word, email) into schedule.json and a non-workbook bill (PDF) into request.json, with plain-code checks that the transcript is faithful (counts, refs, quoted text, numbers) | worker | done |

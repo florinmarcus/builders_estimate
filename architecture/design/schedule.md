@@ -18,7 +18,8 @@ flowchart LR
         eng["engine.price<br/>items with a stated qty"]
         sc["score vs sent"]
     end
-    sch[("schedule<br/>clauses of prose<br/>(input, never edited)")] --> rd
+    srcf[("source file<br/>PDF · Word · email<br/>(input, never edited)")] -- "Claude copies by<br/>transcribe_schedule.v1;<br/>transcribe check vs its text" --> sch
+    sch[("schedule.json<br/>clauses word for word")] --> rd
     lib[("system library<br/>rates.v1")] --> rd
     rd --> scope[("scope.json<br/>priced: qty + words ·<br/>to measure · unmapped ·<br/>excluded · provisional<br/>+ notes")]
     scope --> chk
@@ -37,9 +38,10 @@ flowchart LR
 
 ## Steps
 
-1. The schedule comes in as `schedule.v1`: the main contractor's own numbered clauses, each with its own words. For
-   a real job a person or Claude copies the clauses from the PDF, email or letter as they are (no file reader yet,
-   P53).
+1. The schedule comes in as `schedule.v1` or `schedule.v2`: the main contractor's own numbered clauses, each with
+   its own words. For a real job Claude copies the clauses from the PDF, Word file or email by the prompt
+   `transcribe_schedule.v1`, and plain code checks the copy against the source's text
+   ([transcript](#transcript-the-source-file-into-schedulejson), W2.24).
 2. In a Claude Code session on the firm's plan, Claude follows
    [`src/builders_estimate/prompts/read_schedule.v1.md`](../../src/builders_estimate/prompts/read_schedule.v1.md):
    one item per thing to price, a note for every other clause.
@@ -50,6 +52,96 @@ flowchart LR
 5. The estimator checks every item, measures the "to measure" items (or fills them from a builders-takeoff draft:
    [take-off bridge](takeoff-bridge.md)), decides on provisional sums
    and dayworks, and sends the quote themselves.
+
+## Transcript: the source file into schedule.json
+
+W2.24 ([ADR 0023](../../decisions/0023-source-documents-transcribed-by-a-versioned-prompt-checked-against-a-text-export.md)).
+The main contractor's file is a PDF, a Word file or an email. Claude copies it, word for word, into a
+`schedule.json` (`schedule.v2`): the clauses as before, a page per clause, and a `source` block. Plain code checks
+the copy. The same check serves a bill that is not a workbook ([priced bill](priced-bill.md#transcript)).
+
+```mermaid
+flowchart LR
+    src[("source file<br/>PDF · Word · email<br/>(input, never edited)")]
+    subgraph c["Claude, on the firm's plan (rule 6)"]
+        p["prompt transcribe_schedule.v1<br/>copy, never summarise"]
+    end
+    tx[("text export<br/>pdftotext output;<br/>Word and email: read by<br/>plain code itself")]
+    src --> p
+    src -- "pdftotext<br/>(firm's machine)" --> tx
+    p --> sj[("schedule.json v2<br/>clauses: ref, page, exact words<br/>+ source: sha256, pages, prompt,<br/>text export, skip, questions")]
+    subgraph code["plain code, no model"]
+        chk{"transcribe check<br/>sha256 · pages · refs ·<br/>every clause word for word, in order,<br/>on its page · no word left over"}
+    end
+    sj --> chk
+    tx --> chk
+    src -. "sha256" .-> chk
+    chk -- "problems" --> p
+    chk -- "ok + QUESTION lines" --> next["read_schedule.v1<br/>-> scope.json (above)"]
+    chk -- "questions" --> e(["estimator"])
+    classDef human fill:#d6f5d6,stroke:#060,color:#111
+    class e human
+```
+
+### What plain code can and cannot check
+
+No model runs on our server (rule 6), and the standard library cannot read a PDF's words reliably (fonts, encodings,
+compressed streams). So the words are checked against a **plain-text export**:
+
+| Source | Text the check reads | Who makes it |
+|---|---|---|
+| PDF | `--text`: `pdftotext FILE.pdf FILE.txt` (no `-layout`; a form feed after each page) | Claude runs it on the firm's machine; `source.text.made_by` names the tool and version |
+| Word `.docx` | the file itself (`--source`): paragraphs from `word/document.xml` (zipfile) | plain code |
+| email `.eml` | the file itself (`--source`): its plain text part (stdlib `email`) | plain code |
+| text file | the file itself | plain code |
+| scan, or a PDF with no text layer | none: the words are **NOT CHECKED** (the output says so) | - |
+
+With a text export, plain code checks (`src/builders_estimate/transcribe.py:check_words`):
+
+- every clause's words are in the text **word for word and in order** (case, spaces and punctuation aside:
+  `src/builders_estimate/schedule.py:tokens`), so a changed number ("48" where the text has "84"), a number turned
+  into words or back, a summary, or two clauses swapped are each refused, with the words that differ;
+- **no word is left over**: every word of the text is in a clause or in `source.skip` (letter head, page header,
+  sign-off; "Page 2 of 5" is dropped by the check). A dropped clause is refused;
+- each ref is printed right before its words (`source.numbered`: `in text`; not for Word list numbering, `auto`,
+  or a source with no numbers, `none`, where Claude numbers the paragraphs);
+- each clause is on the page it says (the page of its number); the text has `source.pages` pages.
+
+Without an export, and in every case (`src/builders_estimate/transcribe.py:check_source`): the shape
+(`schedule.v2`), the source's sha256 against `documents` and, with `--source`, against the file itself; a page for
+every clause of a PDF or scan, within the page count, never going back; refs unique. **Numbering gaps (2.3 then
+2.5) are QUESTION lines, not problems** (`src/builders_estimate/transcribe.py:numbering_gaps`): a source can skip a
+number. So can the reader's own questions (`source.questions`).
+
+What it cannot check: a word the PDF's text layer itself has wrong, or a scan's words; a word split at a line end
+("plaster-" "board") reads as two words, so the reader's "plasterboard" differs (the prompt says: keep it as
+printed, ask); an export the reader wrote itself (`made_by` "the reader") only shows the two copies agree (a NOT
+CHECKED line says so). `source.skip` text is removed wherever it appears, so a skip entry that is also clause text
+would hide it: keep skip entries long.
+
+`schedule.v2` is read wherever `schedule.v1` is (`src/builders_estimate/schema.py:check_schedule`, so the
+[draft pack](draft-pack.md) and `schedule.py` take it); the word check runs only in the transcribe command.
+
+### Blind check (W2.24, 8 Dec 2026)
+
+One made-up schedule as a 2-page PDF (made with reportlab, which was on the machine: not a dependency): 15 clauses,
+headings numbered, a page header on both pages, clause 2.3 missing from the source's numbering, clause 3.1's number
+at the foot of page 1 and its words at the top of page 2, "84 m²", "1,140 m2", "sixty-two square metres",
+"£2,500". The setter wrote a key (refs, pages, traps) first. A fresh headless `claude -p` (claude-opus-5-5) in a
+scratch folder outside the repo had only the prompt and the PDF; tools: Read, Write, Edit, `pdftotext`, `sha256sum`
+and the check command.
+
+- **15 of 15 clauses, refs and pages as the key; the check passed first run** (11 turns). Every figure, unit
+  symbol and number word kept as printed; the header in `skip`; 2.3 asked as a question (it did not invent one);
+  3.1 asked about (cut at the page edge).
+- Then the setter changed the reader's file and re-ran the check: 84 to 48, 1,140 to 1,410, "sixty-two square
+  metres" to "62 m2", £2,500 to £25,00, 3.2 dropped, 4.1 and 4.2 swapped, 3.1 shortened, 3.2's page: **each
+  refused** with the words that differ.
+- The run found two faults, fixed before commit: a question with an empty ref printed "QUESTION: :"; and the prompt
+  said "not confirmed" for a return date the schema needs as a date (now: the date the person names, with a
+  question; else ask).
+- **What this does not show**: one short PDF made by a program (clean text layer, no columns, no hyphenation, no
+  scan), one reader of the same model as the setter; no Word file, email or bill was run blind (P85).
 
 ## scope.json (`scope.v1`)
 
@@ -158,7 +250,7 @@ Rate and qty delta (median) 0.0% on each job: every priced qty is the schedule's
   room partitions (to measure) and the dayworks. 32-52% of the sent lines' value waits for the estimator: the
   measure step is what case C lacked in W2.13; W2.14 adds it ([take-off bridge](takeoff-bridge.md)).
 - **What this does not show** (P55): one setter and one reader of the same model; 20 items on a 9-system library;
-  clauses already split and typed as text (P53); the check failed first time on field rules, so the prompt's
+  clauses already split and typed as text (W2.24 adds the transcript step); the check failed first time on field rules, so the prompt's
   per-status field list could be clearer. Now in git, these schedules are no longer blind for a later run.
 
 **Prompt: no change for v1** (nothing read wrongly). Possible v2 points, not made: list the fields each status
@@ -172,7 +264,11 @@ python3 -m builders_estimate.schedule evals/mock.v3.json --job J-008 --scope eva
     --rates evals/rates.mock.v1.json --prelims evals/prelims.mock.v3.json -o J-008.estimate.json \
     [--xlsx J-008.xlsx] [--quote J-008.txt]
 python3 -m builders_estimate.schedule SCHEDULE.json --scope S.json --rates R.json --check
+python3 -m builders_estimate.transcribe check schedule.json [--text schedule.txt] [--source schedule.pdf]
 ```
+
+The transcribe check: 0 passes (QUESTION and NOT CHECKED lines may follow); 1 a problem (listed); 2 the command is
+wrong (ADR 0020).
 
 With a mock file the score against the job's sent estimate is printed (percentages only), after the question list
 and the exclusions. Outputs for real jobs go to the private store, not git.
@@ -187,6 +283,10 @@ price. `--check`: 0 when the scope file passes.
 
 - Checks: `src/builders_estimate/schedule.py:check_scope`, `src/builders_estimate/schedule.py:read_qty`,
   `src/builders_estimate/schema.py:check_schedule`.
+- Transcript (W2.24): `src/builders_estimate/transcribe.py:check` (all checks), `src/builders_estimate/transcribe.py:check_source` (no file needed),
+  `src/builders_estimate/transcribe.py:check_words` (against the text), `src/builders_estimate/transcribe.py:numbering_gaps`, `src/builders_estimate/transcribe.py:docx_text`, `src/builders_estimate/transcribe.py:eml_text`, `src/builders_estimate/transcribe.py:main`; prompt
+  `src/builders_estimate/prompts/transcribe_schedule.v1.md`; schema `src/builders_estimate/schemas/schedule.v2.json`;
+  tests `tests/test_transcribe.py`.
 - Request and pricing: `src/builders_estimate/schedule.py:to_request`,
   `src/builders_estimate/schedule.py:price_with_scope`, `src/builders_estimate/engine.py:price`.
 - Lists and run: `src/builders_estimate/schedule.py:summary`, `src/builders_estimate/schedule.py:main`.
@@ -197,6 +297,7 @@ price. `--check`: 0 when the scope file passes.
 
 ## Open points
 
-P53 (no file reader: clauses are copied by hand), P56 and P57 (to measure items filled from a take-off:
+P84 (transcript: words of a scan or a PDF with no text layer not checked; an export written by the reader is weak),
+P85 (transcript blind check small: one clean PDF), P56 and P57 (to measure items filled from a take-off:
 [take-off bridge](takeoff-bridge.md)), P55 (blind test
 small and one-model), P39 (unit conversion), P20 (no second checker), P42 (estimator's checks not recorded).

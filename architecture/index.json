@@ -87,6 +87,10 @@
   "decisions/0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md": {
    "status": "Proposed (decided by Claude in W2.22, 8 Dec 2026); waiting for Florin's review",
    "title": "0022: Direction 2 blind: the reader chooses ERPNext items through a small tool; items not quoted ride in the quotation terms"
+  },
+  "decisions/0023-source-documents-transcribed-by-a-versioned-prompt-checked-against-a-text-export.md": {
+   "status": "Proposed (decided by Claude in W2.24, 8 Dec 2026); waiting for Florin's review",
+   "title": "0023: Source documents to JSON: Claude transcribes by a versioned prompt; plain code checks the copy against a text export"
   }
  },
  "docs": {
@@ -165,7 +169,7 @@
     },
     {
      "level": 2,
-     "line": 62,
+     "line": 64,
      "text": "`trial/`"
     }
    ],
@@ -234,12 +238,12 @@
     },
     {
      "level": 2,
-     "line": 147,
+     "line": 148,
      "text": "Design docs"
     },
     {
      "level": 2,
-     "line": 170,
+     "line": 172,
      "text": "Finding your way"
     }
    ],
@@ -1354,6 +1358,180 @@
    ],
    "title": "Evals"
   },
+  "architecture/design/first-real-job.md": {
+   "adrs": [
+    "0005",
+    "0014",
+    "0015",
+    "0020"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "First real job: from the firm's pack to scores"
+    },
+    {
+     "level": 2,
+     "line": 32,
+     "text": "Before the first job"
+    },
+    {
+     "level": 3,
+     "line": 34,
+     "text": "Decisions needed (Florin, the firm)"
+    },
+    {
+     "level": 3,
+     "line": 43,
+     "text": "Ask the firm with the pack"
+    },
+    {
+     "level": 3,
+     "line": 59,
+     "text": "Set-up"
+    },
+    {
+     "level": 3,
+     "line": 87,
+     "text": "The firm's rate library"
+    },
+    {
+     "level": 2,
+     "line": 117,
+     "text": "Step by step"
+    },
+    {
+     "level": 3,
+     "line": 124,
+     "text": "1. Intake (every case)"
+    },
+    {
+     "level": 3,
+     "line": 143,
+     "text": "2. Claude reads the pack (per case)"
+    },
+    {
+     "level": 3,
+     "line": 198,
+     "text": "3. Freeze Claude's files"
+    },
+    {
+     "level": 3,
+     "line": 209,
+     "text": "4. The draft pack"
+    },
+    {
+     "level": 3,
+     "line": 235,
+     "text": "5. Type the sent estimate"
+    },
+    {
+     "level": 3,
+     "line": 262,
+     "text": "6. Score"
+    },
+    {
+     "level": 3,
+     "line": 283,
+     "text": "What may go into git"
+    },
+    {
+     "level": 2,
+     "line": 293,
+     "text": "First run: what to expect"
+    },
+    {
+     "level": 2,
+     "line": 321,
+     "text": "Troubleshooting"
+    },
+    {
+     "level": 2,
+     "line": 348,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 361,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/bill_xlsx.py",
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/intake.py",
+    "src/builders_estimate/pack.py",
+    "src/builders_estimate/schedule.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/score.py",
+    "src/builders_estimate/sheet.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/intake.py",
+     "add"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "write"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "burn"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "store_path"
+    ],
+    [
+     "src/builders_estimate/intake.py",
+     "scan_pack"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "check_library"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "check_layout"
+    ],
+    [
+     "src/builders_estimate/bill.py",
+     "check_mapping"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "check_scope"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "main"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "summary"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_estimate"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_estimate_against_request"
+    ],
+    [
+     "src/builders_estimate/score.py",
+     "score_files"
+    ],
+    [
+     "src/builders_estimate/sheet.py",
+     "markdown"
+    ]
+   ],
+   "title": "First real job: from the firm's pack to scores"
+  },
   "architecture/design/inputs-outputs.md": {
    "adrs": [
     "0006",
@@ -1388,12 +1566,12 @@
     },
     {
      "level": 2,
-     "line": 67,
+     "line": 70,
      "text": "Output: `estimate.json`, then files"
     },
     {
      "level": 2,
-     "line": 99,
+     "line": 102,
      "text": "Open points"
     }
    ],
@@ -1795,7 +1973,8 @@
    "adrs": [
     "0006",
     "0012",
-    "0020"
+    "0020",
+    "0023"
    ],
    "headings": [
     {
@@ -1811,46 +1990,51 @@
     {
      "level": 2,
      "line": 53,
+     "text": "Transcript"
+    },
+    {
+     "level": 2,
+     "line": 83,
      "text": "mapping.json (`mapping.v1`)"
     },
     {
      "level": 2,
-     "line": 73,
+     "line": 103,
      "text": "Checks (`check_mapping`)"
     },
     {
      "level": 2,
-     "line": 82,
+     "line": 112,
      "text": "Priced bill copy"
     },
     {
      "level": 2,
-     "line": 95,
+     "line": 125,
      "text": "Human in the loop"
     },
     {
      "level": 2,
-     "line": 104,
+     "line": 134,
      "text": "Results on the mock jobs (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 124,
+     "line": 154,
      "text": "Blind test"
     },
     {
      "level": 2,
-     "line": 180,
+     "line": 210,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 197,
+     "line": 227,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 214,
+     "line": 247,
      "text": "Open points"
     }
    ],
@@ -1859,10 +2043,24 @@
     "src/builders_estimate/engine.py",
     "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
+    "src/builders_estimate/transcribe.py",
     "src/builders_estimate/xlsx.py",
-    "tests/test_bill.py"
+    "tests/test_bill.py",
+    "tests/test_transcribe.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/transcribe.py",
+     "check_source"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "check_words"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_request"
+    ],
     [
      "src/builders_estimate/engine.py",
      "not_priced_exit"
@@ -1902,6 +2100,14 @@
     [
      "src/builders_estimate/schema.py",
      "check_file"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "check"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "check_words"
     ],
     [
      "src/builders_estimate/evals.py",
@@ -1978,7 +2184,8 @@
    "adrs": [
     "0006",
     "0016",
-    "0020"
+    "0020",
+    "0023"
    ],
    "headings": [
     {
@@ -1988,37 +2195,52 @@
     },
     {
      "level": 2,
-     "line": 38,
+     "line": 39,
      "text": "Steps"
     },
     {
      "level": 2,
-     "line": 54,
+     "line": 56,
+     "text": "Transcript: the source file into schedule.json"
+    },
+    {
+     "level": 3,
+     "line": 86,
+     "text": "What plain code can and cannot check"
+    },
+    {
+     "level": 3,
+     "line": 125,
+     "text": "Blind check (W2.24, 8 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 146,
      "text": "scope.json (`scope.v1`)"
     },
     {
      "level": 2,
-     "line": 78,
+     "line": 170,
      "text": "Checks (`check_scope`)"
     },
     {
      "level": 2,
-     "line": 99,
+     "line": 191,
      "text": "Blind test"
     },
     {
      "level": 2,
-     "line": 168,
+     "line": 260,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 186,
+     "line": 282,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 198,
+     "line": 298,
      "text": "Open points"
     }
    ],
@@ -2028,9 +2250,31 @@
     "src/builders_estimate/run.py",
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
-    "tests/test_schedule.py"
+    "src/builders_estimate/transcribe.py",
+    "tests/test_schedule.py",
+    "tests/test_transcribe.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/transcribe.py",
+     "check_words"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "tokens"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "check_source"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "numbering_gaps"
+    ],
+    [
+     "src/builders_estimate/schema.py",
+     "check_schedule"
+    ],
     [
      "src/builders_estimate/schedule.py",
      "tokens"
@@ -2062,6 +2306,34 @@
     [
      "src/builders_estimate/schema.py",
      "check_schedule"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "check"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "check_source"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "check_words"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "numbering_gaps"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "docx_text"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "eml_text"
+    ],
+    [
+     "src/builders_estimate/transcribe.py",
+     "main"
     ],
     [
      "src/builders_estimate/schedule.py",
@@ -2542,6 +2814,7 @@
     "src/builders_estimate/score.py",
     "src/builders_estimate/sheet.py",
     "src/builders_estimate/takeoff.py",
+    "src/builders_estimate/transcribe.py",
     "src/builders_estimate/xlsx.py",
     "tools/doccheck.py",
     "tools/gates.py",
@@ -3315,6 +3588,39 @@
    "refs": [],
    "title": "0022: Direction 2 blind: the reader chooses ERPNext items through a small tool; items not quoted ride in the quotation terms"
   },
+  "decisions/0023-source-documents-transcribed-by-a-versioned-prompt-checked-against-a-text-export.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0023: Source documents to JSON: Claude transcribes by a versioned prompt; plain code checks the copy against a text export"
+    },
+    {
+     "level": 2,
+     "line": 11,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 21,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 42,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 54,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0023: Source documents to JSON: Claude transcribes by a versioned prompt; plain code checks the copy against a text export"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -3325,7 +3631,7 @@
     },
     {
      "level": 2,
-     "line": 32,
+     "line": 33,
      "text": "For Florin's review"
     }
    ],
@@ -4169,6 +4475,7 @@
     }
    ],
    "modules": [
+    "src/builders_estimate/pack.py",
     "tools/doccheck.py",
     "tools/gates.py",
     "tools/index.py",
@@ -4185,6 +4492,10 @@
     [
      "tools/gates.py",
      "push_range"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "summary"
     ]
    ],
    "title": "Parking lot"
@@ -4217,27 +4528,27 @@
     },
     {
      "level": 2,
-     "line": 39,
+     "line": 40,
      "text": "Scoreboard"
     },
     {
      "level": 2,
-     "line": 70,
+     "line": 71,
      "text": "Blocked on"
     },
     {
      "level": 2,
-     "line": 79,
+     "line": 80,
      "text": "Next"
     },
     {
      "level": 2,
-     "line": 90,
+     "line": 91,
      "text": "Item log"
     },
     {
      "level": 2,
-     "line": 119,
+     "line": 122,
      "text": "Per item"
     }
    ],
@@ -5050,6 +5361,82 @@
    "refs": [],
    "title": "Prompt read_schedule.v1: read a schedule of works into items to price"
   },
+  "src/builders_estimate/prompts/transcribe_bill.v1.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Prompt transcribe_bill.v1: copy a bill that is not a workbook into request.json, word for word"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Your job"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "Inputs"
+    },
+    {
+     "level": 2,
+     "line": 25,
+     "text": "Rules"
+    },
+    {
+     "level": 2,
+     "line": 47,
+     "text": "Output: `request.json`"
+    },
+    {
+     "level": 2,
+     "line": 76,
+     "text": "Before you finish"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Prompt transcribe_bill.v1: copy a bill that is not a workbook into request.json, word for word"
+  },
+  "src/builders_estimate/prompts/transcribe_schedule.v1.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Prompt transcribe_schedule.v1: copy a schedule of works into schedule.json, word for word"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Your job"
+    },
+    {
+     "level": 2,
+     "line": 16,
+     "text": "Inputs"
+    },
+    {
+     "level": 2,
+     "line": 28,
+     "text": "Rules"
+    },
+    {
+     "level": 2,
+     "line": 57,
+     "text": "Output: `schedule.json`"
+    },
+    {
+     "level": 2,
+     "line": 88,
+     "text": "Before you finish"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Prompt transcribe_schedule.v1: copy a schedule of works into schedule.json, word for word"
+  },
   "tools/doccheck_prompt.v1.md": {
    "adrs": [],
    "headings": [],
@@ -5058,7 +5445,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "01d7c319c926bb5b",
+ "fingerprint": "68401eb6e442a40c",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -5138,6 +5525,10 @@
   },
   {
    "code": "src/builders_estimate/schedule.py",
+   "doc": "architecture/design/schedule.md"
+  },
+  {
+   "code": "src/builders_estimate/transcribe.py",
    "doc": "architecture/design/schedule.md"
   },
   {
@@ -6287,105 +6678,119 @@
    "defs": [
     {
      "doc": "Read a JSON file with every non-integer number as Decimal (never float). NaN, Infinity and -Infinity",
-     "end": 36,
+     "end": 37,
      "kind": "def",
-     "line": 31,
+     "line": 32,
      "name": "load_json"
     },
     {
      "doc": "",
-     "end": 35,
+     "end": 36,
      "kind": "def",
-     "line": 34,
+     "line": 35,
      "name": "refuse"
     },
     {
      "doc": "One of NAMES, from schemas/<name>.json.",
-     "end": 43,
+     "end": 44,
      "kind": "def",
-     "line": 39,
+     "line": 40,
      "name": "load_schema"
     },
     {
      "doc": "",
-     "end": 53,
+     "end": 54,
      "kind": "def",
-     "line": 46,
+     "line": 47,
      "name": "_is_type"
     },
     {
      "doc": "Check one value against a schema (the KEYWORDS subset). Problems name the field path, e.g. lines[2].",
-     "end": 93,
+     "end": 94,
      "kind": "def",
-     "line": 56,
+     "line": 57,
      "name": "check_shape"
     },
     {
      "doc": "",
-     "end": 102,
+     "end": 103,
      "kind": "def",
-     "line": 96,
+     "line": 97,
      "name": "_duplicates"
     },
     {
      "doc": "",
-     "end": 110,
+     "end": 111,
      "kind": "def",
-     "line": 105,
+     "line": 106,
      "name": "_date_ok"
     },
     {
-     "doc": "All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpric",
-     "end": 141,
+     "doc": "kind.v2 when the file says so (a transcribed file with a source block, W2.24), else kind.v1.",
+     "end": 116,
      "kind": "def",
-     "line": 113,
+     "line": 114,
+     "name": "_version"
+    },
+    {
+     "doc": "A v2 file's source block, without the source file (transcribe.py:check_source); none for v1.",
+     "end": 124,
+     "kind": "def",
+     "line": 119,
+     "name": "_source_checks"
+    },
+    {
+     "doc": "All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpric",
+     "end": 155,
+     "kind": "def",
+     "line": 127,
      "name": "check_request"
     },
     {
      "doc": "",
-     "end": 145,
+     "end": 159,
      "kind": "def",
-     "line": 144,
+     "line": 158,
      "name": "_near"
     },
     {
      "doc": "All checks for one estimate.json: shape, then line refs unique, each sum within a penny.",
-     "end": 172,
+     "end": 186,
      "kind": "def",
-     "line": 148,
+     "line": 162,
      "name": "check_estimate"
     },
     {
      "doc": "Cross check: same job and case; every line prices a request item; every mapped item has a line.",
-     "end": 186,
+     "end": 200,
      "kind": "def",
-     "line": 175,
+     "line": 189,
      "name": "check_estimate_against_request"
     },
     {
      "doc": "One schedule.json (case C input): shape, a real return date, clause refs and document names unique.",
-     "end": 197,
+     "end": 212,
      "kind": "def",
-     "line": 189,
+     "line": 203,
      "name": "check_schedule"
     },
     {
-     "doc": "Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v",
-     "end": 224,
+     "doc": "Check one file by its own `schema` field. request.v1 and v2, estimate.v1, schedule.v1 and v2 in full",
+     "end": 239,
      "kind": "def",
-     "line": 200,
+     "line": 215,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 239,
+     "end": 254,
      "kind": "def",
-     "line": 227,
+     "line": 242,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 243
+   "lines": 258
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -6670,6 +7075,173 @@
    ],
    "doc": "Take-off bridge: read a builders-takeoff draft into take-off lines, make a case A request from them,",
    "lines": 537
+  },
+  "src/builders_estimate/transcribe.py": {
+   "defs": [
+    {
+     "doc": "'schedule' for a schedule.v2, 'bill' for a request.v2, else ''.",
+     "end": 45,
+     "kind": "def",
+     "line": 43,
+     "name": "kind_of"
+    },
+    {
+     "doc": "('clauses', clauses) of a schedule or ('items', items) of a bill.",
+     "end": 50,
+     "kind": "def",
+     "line": 48,
+     "name": "entries"
+    },
+    {
+     "doc": "",
+     "end": 54,
+     "kind": "def",
+     "line": 53,
+     "name": "sha256"
+    },
+    {
+     "doc": "The source block of a schedule.v2 or request.v2 (shape already checked): the prompt fits the file ki",
+     "end": 97,
+     "kind": "def",
+     "line": 59,
+     "name": "check_source"
+    },
+    {
+     "doc": "",
+     "end": 120,
+     "kind": "def",
+     "line": 100,
+     "name": "_check_bill_rows"
+    },
+    {
+     "doc": "(parent, last part) of a ref: '2.3' -> ('2', '3'), '4/B' -> ('4', 'b'), '7' -> ('', '7'); None if th",
+     "end": 127,
+     "kind": "def",
+     "line": 123,
+     "name": "_ref_parts"
+    },
+    {
+     "doc": "Questions, not problems: a number or letter skipped between two refs with the same parent, in the or",
+     "end": 152,
+     "kind": "def",
+     "line": 130,
+     "name": "numbering_gaps"
+    },
+    {
+     "doc": "The words of a Word .docx, one paragraph a line (tables cell by cell). Word's list numbering is not ",
+     "end": 167,
+     "kind": "def",
+     "line": 157,
+     "name": "docx_text"
+    },
+    {
+     "doc": "",
+     "end": 173,
+     "kind": "def",
+     "line": 170,
+     "name": "_unescape"
+    },
+    {
+     "doc": "The plain text part of an email (.eml). Its headers (subject, from) are not part of it.",
+     "end": 182,
+     "kind": "def",
+     "line": 176,
+     "name": "eml_text"
+    },
+    {
+     "doc": "The text of a docx, eml or txt source, read here.",
+     "end": 191,
+     "kind": "def",
+     "line": 185,
+     "name": "source_text"
+    },
+    {
+     "doc": "(tokens, page of each, page count). Pages are split at form feeds, as pdftotext writes them.",
+     "end": 206,
+     "kind": "def",
+     "line": 196,
+     "name": "_page_tokens"
+    },
+    {
+     "doc": "",
+     "end": 214,
+     "kind": "def",
+     "line": 209,
+     "name": "_find"
+    },
+    {
+     "doc": "True for each token that is in source.skip (every place it is) or in a page number line (page 2 of 5",
+     "end": 230,
+     "kind": "def",
+     "line": 217,
+     "name": "_skip_marks"
+    },
+    {
+     "doc": "(start, end) of sub in seq from start, in order, with at most MAX_SKIPPED column words (allowed: the",
+     "end": 250,
+     "kind": "def",
+     "line": 233,
+     "name": "_loose_find"
+    },
+    {
+     "doc": "The nearest place after start where most of want's words are, and how it differs: (start, end, diffe",
+     "end": 277,
+     "kind": "def",
+     "line": 253,
+     "name": "_diff"
+    },
+    {
+     "doc": "Every clause or item of the transcript against the source's plain text: found word for word (case, s",
+     "end": 356,
+     "kind": "def",
+     "line": 280,
+     "name": "check_words"
+    },
+    {
+     "doc": "",
+     "end": 298,
+     "kind": "def",
+     "line": 297,
+     "name": "cover"
+    },
+    {
+     "doc": "",
+     "end": 309,
+     "kind": "def",
+     "line": 307,
+     "name": "find"
+    },
+    {
+     "doc": "",
+     "end": 314,
+     "kind": "def",
+     "line": 313,
+     "name": "find"
+    },
+    {
+     "doc": "Stretches of the text in no clause or item: a schedule's are refused unless in source.skip; a bill's",
+     "end": 380,
+     "kind": "def",
+     "line": 359,
+     "name": "_left_over"
+    },
+    {
+     "doc": "(problems, notes) for one transcript. text: the source's plain text (from --text, or read from a doc",
+     "end": 415,
+     "kind": "def",
+     "line": 385,
+     "name": "check"
+    },
+    {
+     "doc": "",
+     "end": 449,
+     "kind": "def",
+     "line": 418,
+     "name": "main"
+    }
+   ],
+   "doc": "Source documents to JSON: check that Claude's transcript of a schedule or a bill is faithful to the ",
+   "lines": 453
   },
   "src/builders_estimate/xlsx.py": {
    "defs": [
@@ -11128,6 +11700,168 @@
     "tools/index.py",
     "tools/next_id.py",
     "tools/where.py"
+   ]
+  },
+  "tests/test_transcribe.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 60,
+     "kind": "def",
+     "line": 55,
+     "name": "test_faithful_schedule_passes"
+    },
+    {
+     "doc": "",
+     "end": 68,
+     "kind": "def",
+     "line": 63,
+     "name": "test_dropped_clause_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 71,
+     "name": "test_dropped_clause_gap_is_a_question_without_text"
+    },
+    {
+     "doc": "",
+     "end": 81,
+     "kind": "def",
+     "line": 79,
+     "name": "test_changed_number_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 87,
+     "kind": "def",
+     "line": 84,
+     "name": "test_changed_number_in_words_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 96,
+     "kind": "def",
+     "line": 90,
+     "name": "test_summarised_clause_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 102,
+     "kind": "def",
+     "line": 99,
+     "name": "test_reordered_clauses_are_caught"
+    },
+    {
+     "doc": "",
+     "end": 107,
+     "kind": "def",
+     "line": 105,
+     "name": "test_missing_page_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 117,
+     "kind": "def",
+     "line": 110,
+     "name": "test_wrong_page_and_page_going_back"
+    },
+    {
+     "doc": "",
+     "end": 126,
+     "kind": "def",
+     "line": 120,
+     "name": "test_clause_over_a_page_break_is_on_the_page_of_its_ref"
+    },
+    {
+     "doc": "",
+     "end": 131,
+     "kind": "def",
+     "line": 129,
+     "name": "test_duplicate_ref_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 142,
+     "kind": "def",
+     "line": 134,
+     "name": "test_ref_not_printed_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 161,
+     "kind": "def",
+     "line": 145,
+     "name": "test_source_block_checks"
+    },
+    {
+     "doc": "",
+     "end": 172,
+     "kind": "def",
+     "line": 164,
+     "name": "test_skip_text_left_out_and_questions_carried"
+    },
+    {
+     "doc": "",
+     "end": 177,
+     "kind": "def",
+     "line": 175,
+     "name": "test_v1_is_not_a_transcript"
+    },
+    {
+     "doc": "",
+     "end": 197,
+     "kind": "def",
+     "line": 180,
+     "name": "test_command_exit_codes"
+    },
+    {
+     "doc": "",
+     "end": 228,
+     "kind": "def",
+     "line": 200,
+     "name": "test_word_file_and_email_are_read_here"
+    },
+    {
+     "doc": "",
+     "end": 259,
+     "kind": "def",
+     "line": 255,
+     "name": "test_faithful_bill_passes"
+    },
+    {
+     "doc": "",
+     "end": 264,
+     "kind": "def",
+     "line": 262,
+     "name": "test_bill_dropped_item_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 272,
+     "kind": "def",
+     "line": 267,
+     "name": "test_bill_changed_qty_is_caught"
+    },
+    {
+     "doc": "",
+     "end": 281,
+     "kind": "def",
+     "line": 275,
+     "name": "test_bill_changed_description_and_unit"
+    },
+    {
+     "doc": "",
+     "end": 293,
+     "kind": "def",
+     "line": 284,
+     "name": "test_bill_qty_text_rules_and_gaps"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/transcribe.py"
    ]
   },
   "tests/test_xlsx.py": {

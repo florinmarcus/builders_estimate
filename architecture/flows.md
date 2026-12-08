@@ -26,6 +26,7 @@ fails when a code file (`.py`, `.sh`, `.js`) has no row, a row's doc is missing,
 | src/builders_estimate/bill.py | architecture/design/priced-bill.md |
 | src/builders_estimate/bill_xlsx.py | architecture/design/bill-workbook.md |
 | src/builders_estimate/schedule.py | architecture/design/schedule.md |
+| src/builders_estimate/transcribe.py | architecture/design/schedule.md |
 | src/builders_estimate/takeoff.py | architecture/design/takeoff-bridge.md |
 | src/builders_estimate/pack.py | architecture/design/draft-pack.md |
 | src/builders_estimate/erpnext_read.py | architecture/design/direction2.md |

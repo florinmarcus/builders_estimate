@@ -29,6 +29,7 @@ Code in `src/builders_estimate/` unless a folder is named. Layers and diagrams: 
 | Case B mapping and priced bill (W2.7, W2.10) | Claude maps bill items to systems by prompt `map_bill.v1`; `bill.py` checks, prices, writes a priced bill | `test_bill.py`; blind test 23 of 23 as the key, all 7 traps caught (P46: small, one model); [priced bill](../architecture/design/priced-bill.md) |
 | Case B bill workbook (W2.17, W2.19, W2.20) | Claude writes `layout.json` by `read_bill_layout.v2`; `bill_xlsx.py` reads the items from their `.xlsx` and writes our rates into a copy of it, only rate, total and note cells changed; never over their own total, a formula rate or a given rate; our prelims, overheads and profit into the item or cell the layout names (ADR 0021) | `test_bill_xlsx.py`; made-up workbooks only, no real bill seen (P35, Q9); [bill workbook](../architecture/design/bill-workbook.md) |
 | Case C schedule (W2.13, W2.16, W2.19) | Claude reads a schedule of works into `scope.json` by `read_schedule.v1`; `schedule.py` checks each qty against the clause's own words, prices what has a qty, lists the rest as questions | `test_schedule.py`; blind test 20 of 20 as the key, 16 of 16 traps (P55: small, one model); [schedule](../architecture/design/schedule.md) |
+| Source documents to JSON (W2.24) | Claude copies a schedule (PDF, Word, email) into `schedule.json` (`schedule.v2`) by `transcribe_schedule.v1`, or a bill that is not a workbook into `request.json` (`request.v2`) by `transcribe_bill.v1`: exact words, a page each, a source block; `transcribe.py` checks the copy against a text export (pdftotext; Word and email read by plain code): every clause word for word, in order, on its page, nothing left over; numbering gaps as questions | `test_transcribe.py`; blind: one made-up 2-page PDF, 15 of 15 clauses as the key, check passed first run, 8 planted changes each refused (P85: small); scans not checked (P84); [schedule](../architecture/design/schedule.md#transcript-the-source-file-into-schedulejson) |
 | Take-off bridge (W2.14) | Reads a builders-takeoff draft (`review.vN.json` or `review.xlsx`); Claude maps its lines by `map_takeoff.v1`; case A request, or case C "to measure" items filled | `test_takeoff.py`; made-up take-offs only, not blind (P56); [take-off bridge](../architecture/design/takeoff-bridge.md) |
 | Draft pack (W2.15, W2.17) | One command: a job folder of any case in; `estimate.xlsx`, `estimate.json`, `priced-bill.xlsx` (B), `questions.txt`, `quote.txt` out, all DRAFT; estimator how-to; exit 3 when items are not priced (ADR 0020) | `test_pack.py`; mock jobs; no estimator has used it (P61); [draft pack](../architecture/design/draft-pack.md) |
 | Job intake (W2.11) | A real pack from the private store into `evals/jobs.vN.json`: made-up ID, hashes, case, split by date; no names, no money | `test_intake.py`; made-up packs only; [intake](../architecture/design/intake.md) |
@@ -115,6 +116,8 @@ In order. A suggestion for Florin, not a decision.
 | W2.20 Exit codes per ADR 0020 in the bill, schedule and take-off commands (P72); our prelims, overheads and profit into their bill where the layout names a place (P67) | done: `bill.py`, `schedule.py`, `takeoff.py price/fill`, `bill_xlsx write` and the engine exit 3 with a `NOT PRICED` line per item not priced (the engine also for items the request leaves unpriced); the eval runner keeps 0 when it ran (P74); `bill_layout.v2` (prompt `read_bill_layout.v2`) names an item or cell per part, written by the rate rules, made-up workbooks only; proposed ADR 0021; shortcuts P74, P75 |
 | W2.21 Options updated with evidence from W2.10-W2.19 | done: options.md has a diagram by evidence level, evidence per direction and case, what direction 3 cannot do yet, and a provisional lean (mock only, not a decision; Florin decides after held-out real-job scores) |
 | W2.22 Direction 2 blind: a fresh reader prices J-005 to J-009 in ERPNext | done: 43 of 43 as the keys; scored by the runner from `recorded/erpnext.mock.v2.json`; proposed ADR 0022 |
+| W2.23 First real job runbook | done: [first real job](../architecture/design/first-real-job.md): pack to % score per case, every command run on made-up data (8 Dec 2026); suggested store layout waits for Florin; gaps parked P78-P83 |
+| W2.24 Source documents to JSON: prompts `transcribe_schedule.v1`, `transcribe_bill.v1`; `schedule.v2`, `request.v2`; `transcribe.py` check against a text export | done on made-up files: blind made-up schedule PDF 15 of 15 clauses, passed first run; P53, P59 closed; proposed ADR 0023; shortcuts P84-P87 |
 
 ## Per item
 
@@ -320,3 +323,17 @@ not run. Choices 43 of 43 as the keys, every trap caught, as direction 3's blind
 (d3 -12.6%), J-006 -30.9%, J-007 -3.7% (d3 -0.4%), J-008 -45.1%, J-009 -25.3%: d2 left two "close" items unmapped
 where d3 mapped them as "guess"; the rest equal to the rounding. Proposed ADR 0022. P44 closed; P52 reworded;
 shortcuts P76, P77. [Blind run](../architecture/design/direction2.md#blind-run).
+
+W2.24 (8 Dec 2026): source documents to JSON. New prompts `transcribe_schedule.v1` and `transcribe_bill.v1`: Claude
+copies a schedule of works (PDF, Word, email) or a bill that is not a workbook (PDF, scan) word for word into
+`schedule.json` (`schedule.v2`) or `request.json` (`request.v2`): v1 plus a page per clause or item and a `source`
+block (file sha256, pages, prompt, the text export used, text skipped on purpose, questions). v1 files are still
+read everywhere. Plain code (`transcribe.py`, stdlib) cannot read a PDF's words, so it checks against a text
+export: pdftotext's output, run by Claude on the firm's machine; a Word file and an email are read by plain code
+itself. Each clause must be in the text word for word, in order, on its page, its ref printed before it, and no
+word of a schedule left over; a bill line with a qty in no item is refused; numbering gaps are questions. Without
+an export the output says the words are NOT CHECKED. Blind check: a made-up 2-page schedule PDF (15 clauses, a gap
+in the numbering, a clause across the page break, number words, m² and £), a fresh headless reader: 15 of 15
+clauses, refs and pages as the key, the check passed first run; 8 changes planted in its copy afterwards (numbers,
+number words, a dropped clause, a swap, a summary, a page) each refused. Two faults found and fixed (an empty
+question ref; the prompt's return date rule). Proposed ADR 0023. P53 and P59 closed; shortcuts P84-P87.

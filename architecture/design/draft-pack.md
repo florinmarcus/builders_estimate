@@ -55,8 +55,8 @@ Fixed file names, so one command needs no flags per case. Inputs are only read, 
 | Case | Files | Who makes them |
 |---|---|---|
 | B: a bill workbook | `bill.xlsx` (the main contractor's own, as sent), `layout.json` (`bill_layout.v2`: where the items are, and where our prelims, overheads and profit go; v1 still read) and `mapping.json` (`mapping.v1`) | Claude follows `read_bill_layout.v2` for `layout.json` ([bill workbook](bill-workbook.md)), then `map_bill.v1` for `mapping.json` |
-| B: a bill in another form (PDF, typed) | `request.json` (`request.v1`: the bill items, ref, description, qty, unit as the bill gives them) and `mapping.json` | Claude types the bill items into `request.json` (no prompt yet, P59), then follows `map_bill.v1` for `mapping.json` |
-| C: a schedule of works | `schedule.json` (`schedule.v1`: the clauses as sent) and `scope.json` (`scope.v1`) | Claude types the clauses into `schedule.json` (P59), then follows `read_schedule.v1` for `scope.json` |
+| B: a bill in another form (PDF, scan) | `request.json` (`request.v2`: the bill items, ref, description, qty, unit as the bill prints them, a page each, and a source block; `request.v1` still read) and `mapping.json` | Claude follows `transcribe_bill.v1` for `request.json` and runs its check against the bill's text ([transcript](priced-bill.md#transcript)), then follows `map_bill.v1` for `mapping.json` |
+| C: a schedule of works | `schedule.json` (`schedule.v2`: the clauses as sent, a page each, and a source block; `schedule.v1` still read) and `scope.json` (`scope.v1`) | Claude follows `transcribe_schedule.v1` for `schedule.json` and runs its check against the source's text ([transcript](schedule.md#transcript-the-source-file-into-schedulejson)), then follows `read_schedule.v1` for `scope.json` |
 | C with a take-off | as C, plus `review.vN.json` (or `review.xlsx`) and `mapping.json` | builders-takeoff writes the take-off; Claude follows `map_takeoff.v1` for `mapping.json` (its lines, not the scope's) |
 | A: drawings only | `review.vN.json` (highest N), or `review.xlsx`, plus `mapping.json` and `job.json` | builders-takeoff writes the take-off; Claude follows `map_takeoff.v1`; the estimator or Claude writes `job.json` |
 
@@ -134,10 +134,10 @@ DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to mea
    - **A bill of quantities as a spreadsheet (case B).** Save it in the folder as `bill.xlsx`. "Follow the prompt
      `read_bill_layout.v2` to write `layout.json`, then `map_bill.v1` to write `mapping.json`." Claude runs both
      checks until they pass.
-   - **A bill in another form (PDF).** "Type the bill items into `request.json`, then follow the prompt
-     `map_bill.v1` to write `mapping.json`." Claude runs the mapping check until it passes.
-   - **A schedule of works or a scope letter (case C).** "Type the clauses into `schedule.json`, then follow
-     `read_schedule.v1` to write `scope.json`." If you also have a take-off of the drawings, put it in the folder and
+   - **A bill in another form (PDF).** "Follow the prompt `transcribe_bill.v1` to write `request.json`, then
+     `map_bill.v1` to write `mapping.json`." Claude runs both checks until they pass, and lists its questions.
+   - **A schedule of works or a scope letter (case C).** "Follow the prompt `transcribe_schedule.v1` to write
+     `schedule.json`, then `read_schedule.v1` to write `scope.json`." If you also have a take-off of the drawings, put it in the folder and
      ask Claude to follow `map_takeoff.v1` for `mapping.json`: the items to measure are then filled from it.
    - **Drawings only (case A).** Run builders-takeoff on the drawings first (it writes `review.v1.json` and
      `review.xlsx`; check and change it there). Then ask Claude to follow `map_takeoff.v1` for `mapping.json`, and
@@ -200,5 +200,5 @@ preliminaries bill, our prelims written into its lump-sum item and named in the 
 
 ## Open points
 
-P59 (a bill not in a workbook, and the schedule, typed into JSON with no prompt), P60 (pack checks only the repo's `evals/` and `src/`), P61
+P87 (the pack checks a transcript's shape and source block, not its words: run the transcribe check first), P60 (pack checks only the repo's `evals/` and `src/`), P61
 (layout and file names not yet tried by an estimator).

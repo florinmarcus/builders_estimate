@@ -1,7 +1,8 @@
 """Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.
 
 The contract is in schemas/request.v1.json, schemas/estimate.v1.json, schemas/mapping.v1.json, schemas/jobs.v1.json,
-schemas/schedule.v1.json, schemas/scope.v1.json and schemas/bill_layout.v1.json and .v2.json (JSON Schema words). This file reads them with its own small checker, not a JSON Schema library: it knows only the keywords in
+schemas/schedule.v1.json, schemas/scope.v1.json and schemas/bill_layout.v1.json and .v2.json (JSON Schema words);
+request.v2 and schedule.v2 add a source block for a file transcribed by Claude (W2.24, checked by transcribe.py). This file reads them with its own small checker, not a JSON Schema library: it knows only the keywords in
 KEYWORDS, and a test fails if a schema uses another. Then plain-code checks the schema cannot say: unique refs, cross references, totals that add
 up within a penny. Every check returns a list of plain-English problems; an empty list means the file passed.
 
@@ -20,7 +21,7 @@ from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
 NAMES = ("request.v1", "estimate.v1", "mapping.v1", "jobs.v1", "schedule.v1", "scope.v1", "bill_layout.v1",
-         "bill_layout.v2")
+         "bill_layout.v2", "request.v2", "schedule.v2")
 PENNY = Decimal("0.01")
 # The JSON Schema keywords this checker understands. Annotation-only words are accepted and do nothing.
 KEYWORDS = {"type", "required", "properties", "additionalProperties", "items", "enum", "minimum", "pattern",
@@ -110,11 +111,24 @@ def _date_ok(text: str, where: str) -> list[str]:
         return [f"{where}: {text!r} is not a real date"]
 
 
+def _version(doc, kind: str) -> str:
+    """kind.v2 when the file says so (a transcribed file with a source block, W2.24), else kind.v1."""
+    return f"{kind}.v2" if isinstance(doc, dict) and doc.get("schema") == f"{kind}.v2" else f"{kind}.v1"
+
+
+def _source_checks(doc: dict) -> list[str]:
+    """A v2 file's source block, without the source file (transcribe.py:check_source); none for v1."""
+    if not str(doc.get("schema", "")).endswith(".v2"):
+        return []
+    from builders_estimate.transcribe import check_source  # here: transcribe imports this module
+    return check_source(doc)
+
+
 def check_request(doc: dict, mapped: bool = True) -> list[str]:
     """All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpriced.
     mapped=False: a case B bill not yet mapped (its mapping comes from a mapping.json, bill.py), so an item may be
-    neither mapped nor unpriced yet."""
-    out = check_shape(doc, load_schema("request.v1"))
+    neither mapped nor unpriced yet. request.v1, or request.v2 (a bill transcribed by Claude: its source block too)."""
+    out = check_shape(doc, load_schema(_version(doc, "request")))
     if out:
         return out
     out += _date_ok(doc["request"]["return_by"], "request.return_by")
@@ -138,7 +152,7 @@ def check_request(doc: dict, mapped: bool = True) -> list[str]:
             out.append(f"items {it['ref']}: neither mapped to a system nor listed as unpriced")
         if it["qty"] is None and it["ref"] not in unpriced:
             out.append(f"items {it['ref']}: has no qty, so it must be listed as unpriced")
-    return out
+    return out + _source_checks(doc)
 
 
 def _near(a, b) -> bool:
@@ -187,18 +201,19 @@ def check_estimate_against_request(estimate: dict, request: dict) -> list[str]:
 
 
 def check_schedule(doc: dict) -> list[str]:
-    """One schedule.json (case C input): shape, a real return date, clause refs and document names unique."""
-    out = check_shape(doc, load_schema("schedule.v1"))
+    """One schedule.json (case C input): shape, a real return date, clause refs and document names unique.
+    schedule.v1, or schedule.v2 (transcribed by Claude: its source block too)."""
+    out = check_shape(doc, load_schema(_version(doc, "schedule")))
     if out:
         return out
     out += _date_ok(doc["return_by"], "return_by")
     out += [f"clauses: ref {r!r} is used more than once" for r in _duplicates([c["ref"] for c in doc["clauses"]])]
     out += [f"documents: name {n!r} is used more than once" for n in _duplicates([d["name"] for d in doc["documents"]])]
-    return out
+    return out + _source_checks(doc)
 
 
 def check_file(path: str | Path) -> list[str]:
-    """Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v1 and
+    """Check one file by its own `schema` field. request.v1 and v2, estimate.v1, schedule.v1 and v2 in full; mapping.v1 and
     scope.v1 by shape only (their checks against a request or schedule and a library are bill.py:check_mapping and
     schedule.py:check_scope); jobs.v1 in full by intake.py:check_manifest; bill_layout.v1 and v2 without the workbook by
     bill_xlsx.py:check_layout."""
@@ -207,13 +222,13 @@ def check_file(path: str | Path) -> list[str]:
     except (OSError, ValueError) as e:
         return [f"cannot read: {e}"]
     kind = doc.get("schema") if isinstance(doc, dict) else None
-    if kind == "request.v1":
-        return check_request(doc)
+    if kind in ("request.v1", "request.v2"):
+        return check_request(doc, mapped=kind == "request.v1")  # a v2 is a bill as transcribed: mapped later
     if kind == "estimate.v1":
         return check_estimate(doc)
     if kind in ("mapping.v1", "scope.v1"):
         return check_shape(doc, load_schema(kind))
-    if kind == "schedule.v1":
+    if kind in ("schedule.v1", "schedule.v2"):
         return check_schedule(doc)
     if kind in ("bill_layout.v1", "bill_layout.v2"):
         from builders_estimate.bill_xlsx import check_layout  # here: bill_xlsx imports this module

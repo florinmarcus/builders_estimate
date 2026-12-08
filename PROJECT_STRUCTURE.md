@@ -26,11 +26,13 @@ src/builders_estimate/ the product code: eval harness (schema.py checks request.
                        bill_xlsx.py reads a main contractor's bill .xlsx by Claude's layout.json into request items
                        and writes our rates into a copy of their workbook (only the rate and total cells change);
                        schedule.py checks Claude's scope.json for a case C schedule of works and prices it;
+                       transcribe.py checks Claude's word-for-word copy of a schedule (PDF, Word, email) or a PDF
+                       bill (schedule.v2, request.v2) against a text export of the source;
                        takeoff.py reads a builders-takeoff draft (review.vN.json, review.xlsx) into case A items
                        or case C "to measure" fills; pack.py takes a job folder (any case) and writes the
                        estimator's draft pack (estimate xlsx and JSON, priced bill, questions, quote text);
                        prompts/ the versioned prompts Claude follows (map_bill, read_bill_layout, read_schedule,
-                       map_takeoff);
+                       map_takeoff, transcribe_schedule, transcribe_bill);
                        intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes);
                        erpnext_read.py reads a draft ERPNext quotation back into estimate.json (direction 2);
                        run.py runs each option over every mock job and writes one % score sheet
