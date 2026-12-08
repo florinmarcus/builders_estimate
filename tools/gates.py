@@ -10,11 +10,19 @@ planning-harvest, adapted (no database, no cards).
 On `git commit -m` the hook checks the message starts with an item ID ("W1.2: ...", "P7: ...", "ADR 0003: ...", or
 several: "P7, W1.1: ...") or is a merge, a revert or "Work plan: ...".
 
-On `git push` it checks, in this order: a clean tree (no uncommitted change to a tracked file, no untracked file in
-the code folders); changed threads files pass sessions/schema.v1.json; then pytest -q, the diagram check
-(tools/render_diagrams.py --check) and the index check (tools/index.py --check), within 600 s in all. The first
-failure blocks the push with a short reason. A timeout or an error blocks too (fails closed). Then the advisory model
-check (tools/doccheck.py), which never blocks.
+A git push or commit is found anywhere in the command (git_calls): after ; && || | & or a newline, inside { } ( ),
+$( ) and backticks, in sh/bash -c '...' and eval, after wrappers (env, command, sudo...), as /usr/bin/git, and after
+git's own options (git --no-pager -C dir push). Here-document bodies are text, not commands. A command it cannot read
+counts as a push or commit if it names git and the word (fails closed). A commit message given as
+-m "$(cat <<'EOF' ... EOF)" is read from the here-document body.
+
+On `git push` it checks, in this order: a clean tree (no uncommitted change to a tracked file, no untracked file the
+checks read: the code folders, architecture/, decisions/, requirements/, evals/, root .py and .toml); changed threads
+files (in upstream..HEAD, or origin's default branch..HEAD for a new branch) pass sessions/schema.v1.json; then
+pytest -q (no tests collected fails too), the diagram check (tools/render_diagrams.py --check) and the index check
+(tools/index.py --check), within 600 s in all. The first failure blocks the push with a short reason. A timeout or an
+error blocks too (fails closed). Then the advisory model check (tools/doccheck.py), which never blocks. The checks
+run on the working tree, not on the refs being pushed (P-row in the parking lot).
 
 Each push attempt adds one JSON line: time, items, each check with pass/fail and seconds, the blocked reason, gate
 seconds, the doc check's flags. It goes first to an untracked spool (process/.spool/<session id>.jsonl, ignored by
@@ -42,13 +50,17 @@ ROOT = Path(__file__).resolve().parents[1]
 _ID = r"(?:W\d+\.\d+[a-z]?|P\d+|ADR \d{4})"                     # this repo's IDs (tools/next_id.py)
 ITEM = re.compile(rf"^{_ID}(?:\s*[,/+&]\s*{_ID})*:\s+\S")
 ALLOWED = re.compile(r"^(?:Merge\b|Revert\b|Work plan:\s+\S)")
-_START = r"(?:^|[;&|(\n])\s*(?:\w+=\S*\s+)*"                    # a command's start, after VAR=value prefixes
-PUSH = re.compile(_START + r"git(?:\s+-[cC]\s+\S+)*\s+push\b")
-COMMIT = re.compile(_START + r"git(?:\s+-[cC]\s+\S+)*\s+commit\b")
-MOVES_TREE = re.compile(_START + r"git(?:\s+-[cC]\s+\S+)*\s+(?:merge|pull|rebase|cherry-pick|checkout|switch|stash|reset)\b")
+GIT_SUBS_MOVING = {"merge", "pull", "rebase", "cherry-pick", "checkout", "switch", "stash", "reset"}
+GIT_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"}
+SHELLS = {"sh", "bash", "zsh", "dash", "ksh"}
+SEPARATORS = {";", "&", "&&", "|", "||", "|&", ";;", "(", ")", "{", "}", "!", "\n"}
+HEREDOC = re.compile(r"(?<!<)<<-?(?!<)[ \t]*(['\"]?)([\w.-]+)\1")
+MSG_HEREDOC = re.compile(r"\$\(\s*cat\s*<<-?[ \t]*(['\"]?)([\w.-]+)\1[ \t]*\n(.*?)\n[ \t]*\2[ \t]*\n?\s*\)\s*",
+                         re.S)
 BLOCK = 2
 BUDGET = 600              # seconds for all push checks; below the hook's own 900 s limit (.claude/settings.json)
 CODE_DIRS = ("src/", "tests/", "tools/", "trial/")
+CHECKED = CODE_DIRS + ("architecture/", "decisions/", "requirements/", "evals/")   # untracked files the checks read
 DRIFT_DIRS = ("src/", "tools/", "trial/")                        # code whose doc should move with it
 LOGS = ("process/", "evals/results/doccheck.jsonl")   # written by the gate itself: never "uncommitted changes"
 
@@ -62,31 +74,156 @@ def message_ok(msg: str) -> tuple[bool, str]:
                    f"\"ADR 0003: ...\" (or \"Merge ...\", \"Work plan: ...\"); got: {first[:60]!r}")
 
 
-def commit_message(command: str) -> str | None:
-    """The -m/--message text of a `git commit` command, or None when there is none to read (-F, an editor)."""
-    m = COMMIT.search(command)
-    seg = command[m.start():].lstrip(";&|(\n \t") if m else command
-    seg = re.split(r"\s(?:&&|\|\||;|\|)\s", seg)[0]
+class Unsure(Exception):
+    """The command could not be read (unbalanced quotes, too deep): callers fail closed."""
+
+
+def _tokens(text: str) -> list[str]:
+    lex = shlex.shlex(text, posix=True, punctuation_chars=";&|()<>`\n")
+    lex.whitespace, lex.whitespace_split, lex.commenters = " \t\r", True, ""
     try:
-        words = shlex.split(seg)
-    except ValueError:
+        return list(lex)
+    except ValueError as e:
+        raise Unsure(str(e)) from e
+
+
+def strip_heredocs(text: str) -> str:
+    """The command without the bodies of its here-documents (text fed to a program, not run), except a body fed to
+    a shell (bash <<EOF), which is commands and is kept."""
+    out, lines, i = [], text.split("\n"), 0
+    while i < len(lines):
+        line = lines[i]
+        out.append(line)
+        i += 1
+        for m in HEREDOC.finditer(line):
+            before = re.split(r"[;&|(]", line[:m.start()])[-1].split()
+            to_shell = bool(before) and before[0].rsplit("/", 1)[-1] in SHELLS
+            body = []
+            while i < len(lines) and lines[i].strip() != m.group(2):
+                body.append(lines[i])
+                i += 1
+            if to_shell or i == len(lines):                         # fed to a shell, or no closing word: kept
+                out += body
+            if i < len(lines):                                      # the closing word stays, on its own line
+                out.append(lines[i])
+                i += 1
+    return "\n".join(out)
+
+
+def _inner(tok: str) -> list[str]:
+    """Command text a word runs as it is expanded: each $( ... ) (balanced) and each `...`."""
+    out = re.findall(r"`([^`]*)`", tok)
+    i = 0
+    while True:
+        i = tok.find("$(", i)
+        if i < 0:
+            return out
+        depth, j = 0, i + 1
+        while j < len(tok):
+            depth += {"(": 1, ")": -1}.get(tok[j], 0)
+            if depth == 0:
+                break
+            j += 1
+        out.append(tok[i + 2:j])
+        i = j
+
+
+def git_calls(command: str, depth: int = 0, keep_heredocs: bool = False) -> list[tuple[str, list[str]]]:
+    """Every git subcommand the command can run, with the words after it: anywhere in a list (; && || | & newline,
+    { }, ( )), after VAR=value, wrappers (command, env, sudo, xargs...) or a path (/usr/bin/git), after git's own
+    options (-C dir, -c k=v, --no-pager), inside $( ) and backticks, in sh/bash -c '...' and eval. Here-document
+    bodies are text, not commands (unless fed to a shell); keep_heredocs leaves them in the top-level words (to read
+    a commit message from one). Raises Unsure when it cannot read the command."""
+    if depth > 4:
+        raise Unsure("nested too deep")
+    text = command if keep_heredocs else strip_heredocs(command)
+    toks = _tokens(text)
+    calls: list[tuple[str, list[str]]] = []
+    cmds, cur = [], []
+    for t in toks:
+        if t in SEPARATORS or set(t) <= set(";&|()`\n"):      # punctuation (and bare backticks) ends a command
+            cmds.append(cur)
+            cur = []
+        else:
+            cur.append(t)
+    cmds.append(cur)
+    for words in cmds:
+        for i, w in enumerate(words):
+            for inner in _inner(w):
+                calls += git_calls(inner, depth + 1)
+            name = w.rsplit("/", 1)[-1]
+            if name in SHELLS:
+                k = next((k for k in range(i + 1, len(words)) if re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", words[k])),
+                         None)
+                if k is not None and k + 1 < len(words):
+                    calls += git_calls(words[k + 1], depth + 1)
+            elif name == "eval" and i == 0:
+                calls += git_calls(" ".join(words[1:]), depth + 1)
+            elif name == "git":
+                j = i + 1
+                while j < len(words) and words[j].startswith("-"):
+                    j += 2 if words[j] in GIT_OPTS_WITH_ARG else 1
+                if j < len(words):
+                    calls.append((words[j], words[j + 1:]))
+    return calls
+
+
+def _runs(command: str, subs: set[str], word: str) -> bool:
+    """Does the command run git <one of subs>? When the command cannot be read, yes if git and the word both
+    appear (fail closed)."""
+    try:
+        return any(sub in subs for sub, _ in git_calls(command))
+    except Unsure:
+        return bool(re.search(rf"\bgit\b[\s\S]*\b{word}\b", command))
+
+
+def is_push(command: str) -> bool:
+    return _runs(command, {"push"}, "push")
+
+
+def is_commit(command: str) -> bool:
+    return _runs(command, {"commit"}, "commit")
+
+
+def moves_tree(command: str) -> bool:
+    return _runs(command, GIT_SUBS_MOVING, "(?:" + "|".join(GIT_SUBS_MOVING) + ")")
+
+
+def _message(value: str) -> str:
+    """An -m value; a $(cat <<'EOF' ... EOF) here-document gives its body."""
+    m = MSG_HEREDOC.fullmatch(value)
+    return m.group(3) if m else value
+
+
+def commit_message(command: str) -> str | None:
+    """The -m/--message text of a `git commit` command (a $(cat <<'EOF' ... EOF) here-document: its body), or None
+    when there is none to read (-F, an editor, a command it cannot read)."""
+    calls = None
+    for keep in (True, False):          # with the here-document bodies (a message can be one), else without
+        try:
+            calls = [args for sub, args in git_calls(command, keep_heredocs=keep) if sub == "commit"]
+            break
+        except Unsure:
+            continue
+    if not calls:
         return None
+    words = calls[0]
     parts: list[str] = []
     i = 0
     while i < len(words):
         w = words[i]
         if w in ("-m", "--message") and i + 1 < len(words):
-            parts.append(words[i + 1])
+            parts.append(_message(words[i + 1]))
             i += 2
             continue
         if w.startswith("--message="):
-            parts.append(w.split("=", 1)[1])
+            parts.append(_message(w.split("=", 1)[1]))
         elif re.fullmatch(r"-[a-zA-Z]*m", w) and i + 1 < len(words):            # -qm "msg", -am "msg"
-            parts.append(words[i + 1])
+            parts.append(_message(words[i + 1]))
             i += 2
             continue
         elif re.fullmatch(r"-[a-zA-Z]*m.+", w) and not w.startswith("--"):        # -m"msg"
-            parts.append(w[w.index("m") + 1:])
+            parts.append(_message(w[w.index("m") + 1:]))
         i += 1
     return "\n\n".join(parts) if parts else None
 
@@ -151,9 +288,18 @@ def git_out(*args: str, runner=subprocess.run) -> str:
         return ""
 
 
+def push_range(runner=subprocess.run) -> str:
+    """The commits this push sends: upstream..HEAD; with no upstream (a new branch), origin's default branch..HEAD;
+    with neither, the whole branch (HEAD)."""
+    for base in ("@{u}", "origin/HEAD", "origin/main"):
+        if git_out("rev-parse", "--verify", "-q", base, runner=runner):
+            return f"{base}..HEAD"
+    return "HEAD"
+
+
 def pushed_items(runner=subprocess.run) -> list[str]:
-    """Item IDs at the start of the commits this push sends (upstream..HEAD), merges left out."""
-    subjects = git_out("log", "--no-merges", "--format=%s", "@{u}..HEAD", runner=runner).splitlines()
+    """Item IDs at the start of the commits this push sends (push_range), merges left out."""
+    subjects = git_out("log", "--no-merges", "--format=%s", push_range(runner), runner=runner).splitlines()
     out = []
     for s in subjects:
         for m in re.findall(rf"^({_ID}(?:\s*[,/+&]\s*{_ID})*):", s):
@@ -166,7 +312,7 @@ def pushed_items(runner=subprocess.run) -> list[str]:
 def threads_check(runner=subprocess.run, root: Path = ROOT) -> tuple[bool, str]:
     """(triggered, why blocked or ""). The pushed commits' changed sessions/*.json (still present) must pass the
     schema (tools/threads.py)."""
-    files = sorted({f for f in git_out("log", "--no-merges", "--name-only", "--format=", "@{u}..HEAD",
+    files = sorted({f for f in git_out("log", "--no-merges", "--name-only", "--format=", push_range(runner),
                                        runner=runner).splitlines()
                     if f.startswith("sessions/") and f.endswith(".json") and f != "sessions/schema.v1.json"})
     files = [f for f in files if (root / f).exists()]
@@ -186,14 +332,27 @@ def threads_check(runner=subprocess.run, root: Path = ROOT) -> tuple[bool, str]:
 
 def dirty(runner=subprocess.run) -> str:
     """Why the working tree is not the commit being pushed, or "". The checks run on the tree, so it must be clean:
-    no uncommitted change to a tracked file, no untracked file in the code folders."""
-    r = runner(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    no uncommitted change to a tracked file, no untracked file the checks read (CHECKED: the code folders, the docs
+    and work plan, root .py and .toml files). Reads `git status --porcelain -z`, so odd file names are exact."""
+    r = runner(["git", "status", "--porcelain", "-z"], cwd=ROOT, capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
         return "git status failed"
-    lines = [l for l in r.stdout.splitlines() if l.strip()]
-    lines = [l for l in lines if not l[3:].startswith(LOGS)]
-    tracked = [l[3:] for l in lines if not l.startswith("??")]
-    loose = [l[3:] for l in lines if l.startswith("??") and l[3:].startswith(CODE_DIRS)]
+    entries, tracked, loose = r.stdout.split("\0"), [], []
+    i = 0
+    while i < len(entries):
+        e = entries[i]
+        i += 1
+        if len(e) < 4:
+            continue
+        code, path = e[:2], e[3:]
+        if "R" in code or "C" in code:                              # a rename: the old name follows
+            i += 1
+        if path.startswith(LOGS):
+            continue
+        if code != "??":
+            tracked.append(path)
+        elif path.startswith(CHECKED) or ("/" not in path and path.endswith((".py", ".toml"))):
+            loose.append(path)
     if tracked or loose:
         names = ", ".join((tracked + loose)[:4]) + (" ..." if len(tracked + loose) > 4 else "")
         return f"uncommitted changes ({names}): commit or stash them first, the checks run on the working tree"
@@ -252,7 +411,7 @@ def run_checks(env: dict | None = None, runner=subprocess.run, budget: float = B
         except Exception as e:                                      # noqa: BLE001 - fail closed
             steps_out.append({"check": name, "ok": False, "seconds": round(clock() - t0, 1)})
             return False, f"push blocked: {name} could not run ({type(e).__name__}: {e})"[:400]
-        ok = r.returncode == 0 or (name == "tests" and r.returncode == 5)    # 5: no tests collected
+        ok = r.returncode == 0                       # pytest 5 (no tests collected) fails too: there are tests
         steps_out.append({"check": name, "ok": ok, "seconds": round(clock() - t0, 1)})
         if not ok:
             tail = " | ".join(l for l in (r.stdout + r.stderr).strip().splitlines()[-3:])[:400]
@@ -274,15 +433,15 @@ def hook(stdin: str, runner=subprocess.run, advisory=None, log: Path | None = No
     command = (call.get("tool_input") or {}).get("command") or ""
     if skipped(command):
         return 0, "", ""
-    if COMMIT.search(command):
+    if is_commit(command):
         msg = commit_message(command)
         if msg is not None:
             ok, why = message_ok(msg)
             if not ok:
                 return BLOCK, "", "BLOCKED: " + why + " (AGENTS.md, How to do a work item)"
-        if not MOVES_TREE.search(command):                       # a merge in the same call would refuse a staged file
+        if not moves_tree(command):                       # a merge in the same call would refuse a staged file
             flush_spool(runner)                                 # the commit carries the spooled push lines
-    if PUSH.search(command):
+    if is_push(command):
         steps: list = []
         t0 = clock()
         ok, why = run_checks(None, runner, steps_out=steps, clock=clock)
@@ -317,7 +476,7 @@ def guarded_failure(stdin: str, exc: BaseException) -> tuple[int, str, str]:
         command = ((json.loads(stdin or "{}").get("tool_input") or {}).get("command") or "")
     except Exception:                                               # noqa: BLE001
         command = stdin or ""
-    if PUSH.search(command) or COMMIT.search(command) or re.search(r"\bgit\b.*\b(push|commit)\b", command):
+    if re.search(r"\bgit\b[\s\S]*\b(push|commit)\b", command):
         return BLOCK, "", f"blocked: the gate check failed ({type(exc).__name__}: {exc})"[:400]
     return 0, "", ""
 

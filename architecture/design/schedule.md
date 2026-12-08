@@ -80,9 +80,14 @@ Schema: `src/builders_estimate/schemas/scope.v1.json`, checked by `schema.py`'s 
 - Shape (schema), then: right job; library name and version agree; refs unique; each item's clause is in the
   schedule and its ref is that clause (or clause/a); **every clause has an item or a note**.
 - Fields per status (above); systems and `considered` codes are in the library; the item's unit is the system's.
-- **The qty is in the clause**: `qty_text` is found in the clause word for word (case and spaces aside); plain code
-  reads it (digits, or number words such as "one hundred and twelve") and it must equal `qty`; a unit it names
-  must be the item's unit (`src/builders_estimate/schedule.py:read_qty`).
+- **The qty is in the clause**: `qty_text` is found in the clause as whole words, word for word (case, spaces and
+  punctuation aside: `src/builders_estimate/schedule.py:tokens`), so "12" is not found in "120 m2". The number it
+  holds is a whole number of the clause, not part of a bigger one ("twenty" in "one hundred and twenty"); plain
+  code reads it there (digits, or number words such as "one hundred and twelve") and it must equal `qty`. The unit
+  the clause names right after that number must be the item's unit, whether or not `qty_text` copies it ("120" in
+  "120 m2" for an item per m is refused). A number with no unit after it that follows a label word ("Level 2",
+  "Room 4", "Rev 3": `LABELS`) names a place or a document, not a qty, and is refused
+  (`src/builders_estimate/schedule.py:_check_qty`, `src/builders_estimate/schedule.py:read_qty`; W2.16).
 - One problem per line, in plain English; any problem stops the run, nothing is written.
 
 ## Blind test

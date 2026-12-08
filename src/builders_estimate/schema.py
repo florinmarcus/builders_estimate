@@ -28,8 +28,11 @@ ANNOTATIONS = {"$schema", "$id", "title", "description"}
 
 
 def load_json(path: str | Path) -> dict:
-    """Read a JSON file with every non-integer number as Decimal (never float)."""
-    return json.loads(Path(path).read_text(), parse_float=Decimal)
+    """Read a JSON file with every non-integer number as Decimal (never float). NaN, Infinity and -Infinity (which
+    Python's json accepts, but JSON does not) are refused with a ValueError naming the file."""
+    def refuse(word: str):
+        raise ValueError(f"{path}: {word} is not a number (NaN and Infinity are refused)")
+    return json.loads(Path(path).read_text(), parse_float=Decimal, parse_constant=refuse)
 
 
 def load_schema(name: str) -> dict:

@@ -148,3 +148,13 @@ def test_check_file_and_cli(tmp_path, capsys):
     assert schema.main([str(good)]) == 0
     assert schema.main([str(good), str(bad)]) == 1
     assert "b.json: 1 problem(s)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("word", ["NaN", "Infinity", "-Infinity"])
+def test_nan_and_infinity_are_refused_at_load(tmp_path, word):
+    """W2.16: NaN passed load_json and crashed check_estimate's penny check with decimal.InvalidOperation."""
+    path = tmp_path / "e.json"
+    path.write_text('{"schema": "estimate.v1", "totals": {"net_total": %s}}' % word)
+    with pytest.raises(ValueError, match=f"{word} is not a number"):
+        schema.load_json(path)
+    assert schema.check_file(path) == [f"cannot read: {path}: {word} is not a number (NaN and Infinity are refused)"]

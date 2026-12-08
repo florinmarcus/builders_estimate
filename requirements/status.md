@@ -23,6 +23,7 @@ discovery written (W2.2). No real job yet.
 | W2.10 Blind case B mapping test: `evals/mock.v2.json` (J-005..J-007, 23 items), answer key, fresh headless reader following `map_bill.v1` | done: 23 of 23 mapped as the key, 0 wrong, all 7 traps caught; price delta J-005 -12.6%, J-006 -30.9%, J-007 -0.4% (the gap is items rightly left unmapped); small and one-model (P46) |
 | W2.12 Eval runner `run.py`: every option over every mock job, one % sheet; runs in git-ignored `runs/` | done: 9 scored, 3 not run (d2 has no recording for J-005..J-007); every score equals the one recorded by hand; ADR 0015 waits for Florin's review |
 | W2.15 Draft pack: `pack.py` finds the case from the job folder's files, prices through the case code, writes estimate.xlsx, estimate.json, priced-bill.xlsx (B), questions.txt, quote.txt; estimator how-to in [draft pack](../architecture/design/draft-pack.md) | done on mock jobs: J-002 (B) £36,437.54, J-008 (C) £18,344.62 (3 to measure), J-008 with a made-up take-off £31,616.28, made-up case A £19,519.37; each equals its own command; ADR 0018 waits for Florin's review |
+| W2.16 Fixes from a read-only code review (10 findings) | done: case C qty must be whole words of its clause with the clause's unit; a mapped item the engine cannot price is a "not priced" entry in the quote, engine exits 3; xlsx and priced-bill formulas ROUND to the penny; flow map has a row per code file; the push and commit hook finds git anywhere in a command and reads heredoc messages; output-over-input guards; NaN refused; no email in ERPNext read-back; duplicate mock job ids refused; blind scope files still pass; shortcuts P62-P65 |
 | W2.14 Take-off bridge: `takeoff.py` reads `review.vN.json` or `review.xlsx`, prompt `map_takeoff.v1` (a `mapping.v1` file), case A request and price, case C fill | done on made-up take-offs only: case A 8 lines (6 priced, 2 unmapped with questions), JSON and xlsx price the same; case C mock J-008: 3 "to measure" items filled, stated 96 m2 kept with a question, price delta -45.1% to -5.3%, matched 4 to 7 (not blind, P56); ADR 0017 waits for Florin's review |
 | W2.13 Direction 3, case C: prompt `read_schedule.v1`, `scope.v1`, `schedule.py` checks and prices; blind test on `evals/mock.v3.json` (J-008, J-009) | done: 20 of 20 items as the key (status, system, qty), 16 of 16 traps caught; price delta J-008 -45.1%, J-009 -25.3% (the gap is items to measure, a provisional sum and dayworks: 32-52% of sent line value); reader's first check failed on field rules, fixed by it; ADR 0016 waits for Florin's review |
 
@@ -131,6 +132,18 @@ case B through `bill.py` with the job's mapping file) or reads its recorded ERPN
 sent estimate; writes one sheet. A job it cannot run is a "not run" row with the reason. Runs (with £) go to the
 git-ignored `runs/`; same inputs, same bytes. Proposed ADR 0015. Shortcuts P50-P52.
 [Runner](../architecture/design/evals.md#runner).
+
+W2.16 (8 Dec 2026): fixes from a read-only code review. Case C: `qty_text` must be whole words of its clause, its
+number not part of a bigger one, the clause's unit after it must be the item's, and a bare number after "Level",
+"Room" and the like is refused (J-008 and J-009 blind scope files still pass). Engine: a mapped item with no system
+in the library or another unit gets a "not priced" entry (in the quote's exclusions) and a question; the command
+exits 3. xlsx and priced bill: line and labour formulas are `ROUND(...,2)`, so Excel agrees with the JSON to the
+penny. Flow map: one row per code file (folder rows only for `tests/` and `trial/`). Gates: git push and commit found
+anywhere in a command (wrappers, `bash -c`, `$( )`, backticks, git options), heredoc commit messages read, a new
+branch's pushed range falls back to origin's default branch, untracked docs and eval files block a push, pytest
+"no tests" fails. Engine, xlsx and ERPNext reader refuse an output over an input; `bill.py` writes all outputs or
+none. NaN and Infinity refused when JSON is read. No email in the ERPNext read-back's `made_by`. A job id in two
+mock files is refused by the runner. Shortcuts P62-P65.
 
 W2.15 (8 Dec 2026): draft pack. `python3 -m builders_estimate.pack JOB_DIR --rates R.json [--prelims P.json] -o OUT`
 finds the case from fixed file names in the job folder (B `request.json` + `mapping.json`; C `schedule.json` +

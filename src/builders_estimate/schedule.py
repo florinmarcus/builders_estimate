@@ -61,6 +61,9 @@ UNITS = [  # longest first; matched on the words right after the number
     (r"(hours?|hrs?)", "hour"),
     (r"(weeks?)", "week"),
 ]
+# a number right after one of these words names a place or a document, not a qty (Level 2, Room 4, Rev 3)
+LABELS = set("level levels floor storey room rooms clause clauses phase stage block plot zone grid unit section page "
+             "drawing drawings dwg rev revision no number ref type".split())
 
 
 def norm(text: str) -> str:
@@ -90,28 +93,43 @@ def _words_number(words: list[str]) -> tuple[int | None, int]:
     return (total + part, used) if seen else (None, 0)
 
 
+def tokens(text: str) -> list[str]:
+    """The words and numbers of text, in the form read_qty and the qty check compare: digits keep their commas and
+    decimal point (1,250 and 42.5 are one token), hyphens split words, a full stop ending a word is dropped."""
+    t = norm(text).replace("-", " ")
+    out = [w.rstrip(".") for w in re.findall(r"[0-9][0-9,]*(?:\.[0-9]+)?|[a-z²³.][a-z0-9²³.]*", t)]
+    return [w for w in out if w]
+
+
+def _number_at(toks: list[str], i: int) -> tuple[Decimal | None, int]:
+    """The number starting at toks[i] (digits or plain words) and how many tokens it uses. (None, 0) if none."""
+    tok = toks[i]
+    if tok[0].isdigit():
+        try:
+            return Decimal(tok.replace(",", "")), 1
+        except InvalidOperation:
+            return None, 0
+    n, used = _words_number(toks[i:])
+    return (Decimal(n), used) if n is not None else (None, 0)
+
+
+def _unit_at(toks: list[str], i: int) -> str | None:
+    """The unit named by the words at toks[i:], if any."""
+    rest = " ".join(toks[i:i + 3])
+    for pattern, unit in UNITS:
+        if re.match(pattern + r"(\s|$)", rest):
+            return unit
+    return None
+
+
 def read_qty(text: str) -> tuple[Decimal | None, str | None]:
     """The first number in text (digits like 1,250 or 42.5, or plain words like forty-two) and the unit right after
     it, if one is named. (None, None) when there is no number."""
-    t = norm(text)
-    tokens = re.findall(r"[0-9][0-9,]*(?:\.[0-9]+)?|[a-z²³.][a-z0-9²³.]*", t.replace("-", " "))
-    for i, tok in enumerate(tokens):
-        value = None
-        if tok[0].isdigit():
-            try:
-                value, used = Decimal(tok.replace(",", "")), 1
-            except InvalidOperation:
-                continue
-        else:
-            n, used = _words_number(tokens[i:])
-            value = Decimal(n) if n is not None else None
-        if value is None:
-            continue
-        rest = " ".join(tokens[i + used:i + used + 3])
-        for pattern, unit in UNITS:
-            if re.match(pattern + r"(\s|$)", rest):
-                return value, unit
-        return value, None
+    toks = tokens(text)
+    for i in range(len(toks)):
+        value, used = _number_at(toks, i)
+        if value is not None:
+            return value, _unit_at(toks, i + used)
     return None, None
 
 
@@ -167,15 +185,39 @@ def check_scope(scope: dict, schedule: dict, library: dict) -> list[str]:
     return out
 
 
+def _find(needle: list[str], hay: list[str]) -> list[int]:
+    """Every place needle starts in hay, as whole tokens."""
+    n = len(needle)
+    return [i for i in range(len(hay) - n + 1) if hay[i:i + n] == needle]
+
+
+def _number_word(tok: str) -> bool:
+    return tok in ONES or tok in TENS or tok in SCALES
+
+
 def _check_qty(ref: str, e: dict, clause_text: str) -> list[str]:
-    """A priced qty must be stated in its clause: qty_text is in the clause word for word, and reads as qty and
-    (when it names a unit) as the item's unit."""
-    if norm(e["qty_text"]) not in norm(clause_text):
+    """A priced qty must be stated in its clause: qty_text is in the clause as whole words, word for word; the
+    number it holds is a whole number of the clause (not part of a bigger one: "12" in "120", "twenty" in "one
+    hundred and twenty") and reads as qty; the unit the clause names right after that number (whether or not
+    qty_text copies it) is the item's unit; a number with no unit after it does not follow a label word (LABELS:
+    Level 2, Room 4)."""
+    want, clause = tokens(e["qty_text"]), tokens(clause_text)
+    starts = _find(want, clause) if want else []
+    if not starts:
         return [f"{ref}: qty_text {e['qty_text']!r} is not in clause {e['clause']} word for word"]
-    value, unit = read_qty(e["qty_text"])
-    if value is None:
+    k = next((i for i in range(len(want)) if _number_at(want, i)[0] is not None), None)
+    if k is None:
         return [f"{ref}: qty_text {e['qty_text']!r} holds no number"]
     out = []
+    p = starts[0] + k                      # the number's place in the clause
+    before = clause[p - 1] if p > 0 else ""
+    if _number_word(clause[p]) and (_number_word(before) or (before == "and" and p > 1
+                                                             and _number_word(clause[p - 2]))):
+        out.append(f"{ref}: qty_text {e['qty_text']!r} is part of a bigger number in clause {e['clause']}")
+    value, used = _number_at(clause, p)
+    unit = _unit_at(clause, p + used)
+    if before in LABELS and unit is None:
+        out.append(f"{ref}: qty_text {e['qty_text']!r}: {before} {clause[p]} names a place or a document, not a qty")
     if value != Decimal(str(e["qty"])):
         out.append(f"{ref}: qty_text {e['qty_text']!r} reads as {value}, qty is {e['qty']}")
     if e["qty"] == 0:

@@ -7,8 +7,9 @@ Deterministic: sorted keys, no times, so CI can check it.
 The map holds: code files (Python: lines, first docstring line, functions and classes with start-end lines; shell
 and JavaScript: lines), tests (test functions, the code modules they import), docs (headings with lines, the
 `path.py:name` refs, the code files and ADRs they mention), ADRs (title, status) and the flow map rows
-(architecture/flows.md). The check fails when a code file has no flow-map row, a row's doc is missing, a doc names
-`path.py:name` that does not exist, or the saved map is out of date.
+(architecture/flows.md). The check fails when a code file has no flow-map row of its own (folder rows only for
+FOLDER_ROWS: tests/ and trial/), a row's doc is missing, a doc names `path.py:name` (in backticks) that does not
+exist, or the saved map is out of date.
 """
 from __future__ import annotations
 
@@ -139,8 +140,14 @@ def write(root: Path = ROOT) -> dict:
     return idx
 
 
+# Folders that are one flow each, so one row covers every file in them: tests (each test file is tied to its code
+# by what it imports) and the ERP trial scripts (architecture/design/trial.md). Every other code file needs its own
+# row, so a new file with no row fails the check.
+FOLDER_ROWS = ("tests/", "trial/")
+
+
 def covered(path: str, rows: list[dict]) -> bool:
-    return any(path == r["code"] or (r["code"].endswith("/") and path.startswith(r["code"])) for r in rows)
+    return any(path == r["code"] or (r["code"] in FOLDER_ROWS and path.startswith(r["code"])) for r in rows)
 
 
 def check(root: Path = ROOT) -> list[str]:
@@ -150,6 +157,9 @@ def check(root: Path = ROOT) -> list[str]:
     for r in idx["flows"]:
         if not (root / r["doc"]).exists():
             out.append(f"flow map: doc {r['doc']} for {r['code']} does not exist")
+        if r["code"].endswith("/") and r["code"] not in FOLDER_ROWS:
+            out.append(f"flow map: folder row {r['code']} is not allowed (only {', '.join(FOLDER_ROWS)}): "
+                       f"give each code file its own row")
     for path in list(idx["modules"]) + list(idx["tests"]):
         if not covered(path, idx["flows"]):
             out.append(f"{path}: no row in architecture/flows.md")

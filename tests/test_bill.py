@@ -126,7 +126,7 @@ def test_priced_bill_keeps_rows_in_order_and_fills_rates(req, mp, lib, tmp_path)
     for i, r in enumerate(body[:5], start=4):
         ln = lines[r["A"][0]]
         assert D(r["E"][0]) == ln["unit_rate"] and D(r["F"][0]) == ln["total"]
-        assert r["F"][1] == f"C{i}*E{i}" and r["G"][0] == ln["system"]
+        assert r["F"][1] == f"ROUND(C{i}*E{i},2)" and r["G"][0] == ln["system"]
     net = next(r for r in rows if r.get("A", ("",))[0].startswith("Net total"))
     assert D(net["F"][0]) == est["totals"]["net_total"]
     assert sheet_rows(tmp_path / "b.xlsx", 2)[0]["A"][0].startswith("DRAFT")
@@ -258,3 +258,15 @@ def test_compare_to_key_counts_wrong_and_wrongly_unmapped(mock2):
     got = ev.compare_to_key(bad, key)
     assert (got["right"], got["wrong"], got["unmapped_right"], got["unmapped_wrong"]) == (4, 1, 2, 1)
     assert got["traps"]["B4.2"] is False
+
+
+def test_a_failed_write_leaves_no_output(req, mp, lib, tmp_path, monkeypatch):
+    """W2.16: bill.run wrote estimate.json, then failed on the priced bill: a half set of outputs. Now every output
+    goes to a temporary file first; a failure removes them and nothing is written."""
+    def broken(*a, **k):
+        raise OSError("disk full (test)")
+    monkeypatch.setattr(bl, "write_priced_bill", broken)
+    with pytest.raises(OSError, match="disk full"):
+        bl.run(req, mp, lib, load_json(PRELIMS), tmp_path / "e.json", tmp_path / "b.xlsx", tmp_path / "d.xlsx",
+               tmp_path / "q.txt")
+    assert list(tmp_path.iterdir()) == []

@@ -189,6 +189,10 @@ def test_unknown_system_becomes_a_question_not_a_crash():
     assert [ln["ref"] for ln in est["lines"]] == ["1"]
     assert any("NOPE" in q["text"] for q in est["questions"])
     assert check_estimate_against_request(est, req) == ["items 2: mapped but has no estimate line"]
+    # W2.16: never dropped silently: a "not priced" entry the quote lists
+    assert {"item": "2", "kind": "not priced",
+            "text": "other: not priced in this draft (mapped, but system NOPE is not in the library test v1)"} in \
+        est["assumptions"]
 
 
 def test_bad_inputs_are_refused():
@@ -269,3 +273,34 @@ def test_dumps_writes_decimals_exactly():
     text = en.dumps({"a": D("36437.54"), "b": [D("0.10"), 3], "c": "x"})
     assert json.loads(text, parse_float=D) == {"a": D("36437.54"), "b": [D("0.10"), 3], "c": "x"}
     assert '"a": 36437.54' in text and "0.10" in text
+
+
+def test_cli_lists_a_mapped_item_it_cannot_price_in_the_quote_and_exits_3(tmp_path, capsys):
+    """W2.16: J-002 with mapping[0] on a system the library lacks: no line, but a 'not priced' entry the quote
+    lists, a question, a NOT PRICED line and exit 3. Before, the item vanished from the quote and the exit was 0."""
+    doc = load_json(ROOT / "evals" / "mock.v1.json")
+    req = next(j for j in doc["jobs"] if j["id"] == "J-002")["request"]
+    ref = req["mapping"][0]["item"]
+    req["mapping"][0]["system"] = "EST-NOPE"
+    src, out, q = tmp_path / "req.json", tmp_path / "e.json", tmp_path / "q.txt"
+    src.write_text(en.dumps(req))
+    rc = en.main([str(src), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(out), "--quote", str(q)])
+    assert rc == 3
+    assert f"NOT PRICED: items {ref}: mapped but has no estimate line" in capsys.readouterr().err
+    est = load_json(out)
+    assert check_estimate(est) == [] and ref not in {ln["ref"] for ln in est["lines"]}
+    assert any(a.get("item") == ref and a["kind"] == "not priced" and "EST-NOPE" in a["text"]
+               for a in est["assumptions"])
+    quote = q.read_text()
+    exclusions = quote.split("Exclusions and items not priced")[1].split("Qualifications:")[0]
+    assert f"- {ref}: " in exclusions and "EST-NOPE" in exclusions
+
+
+def test_cli_refuses_to_write_over_its_input(tmp_path, capsys):
+    """W2.16: engine REQ.json -o REQ.json overwrote the request."""
+    doc = load_json(ROOT / "evals" / "mock.v1.json")
+    src = tmp_path / "req.json"
+    src.write_text(en.dumps(next(j for j in doc["jobs"] if j["id"] == "J-002")["request"]))
+    before = src.read_bytes()
+    assert en.main([str(src), "--rates", str(RATES), "-o", str(src)]) == 2
+    assert src.read_bytes() == before and "inputs are never written" in capsys.readouterr().err

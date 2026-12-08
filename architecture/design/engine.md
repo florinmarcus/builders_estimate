@@ -13,6 +13,8 @@ flowchart LR
     lib[("rate library<br/>resources, systems<br/>rates.mock.v1.json")] --> eng
     pre[("prelims per job<br/>prelims.mock.v1.json")] -. "optional" .-> eng
     eng --> est[("estimate.json<br/>+ trace for every number")]
+    eng -. "mapped but no system<br/>or unit differs" .-> np["not priced entry<br/>+ question; exit 3"]
+    np --> est
     est --> chk["schema checks"]
     est --> xw["xlsx writer"]
     xw --> x["draft .xlsx<br/>9 sheets, all DRAFT"]
@@ -47,7 +49,10 @@ mock jobs use: EST-PAR92D, EST-BLKHD, EST-CEIGR, EST-MKGD. A firm's real library
   whole packs (sheets, lengths, boxes). Packs are for ordering; the rates price the need with waste, as the trial
   model does (P36).
 - Labour: hours per grade over the job, x rate.
-- Item unit differs from the system unit, or the system is not in the library: no line, a question instead.
+- A mapped item whose unit differs from the system unit, or whose system is not in the library: no line, but never
+  dropped: a "not priced" assumption (so the quote lists it under exclusions and items not priced) and a question
+  to the estimator. The command still writes the draft, prints a `NOT PRICED:` line per such item and exits 3
+  (W2.16; before, the item was in neither the inclusions nor the exclusions and the exit was 0).
 - Unpriced items in the request: no line; a "not priced" assumption and a question (to the main contractor when the
   reason says "ask" or "main contractor").
 
@@ -73,15 +78,18 @@ library ([ADR 0011](../../decisions/0011-engine-v1-stdlib-xlsx-mock-library-in-e
 | Sheet | Holds |
 |---|---|
 | Summary | job, case, option, rates date, lines, prelims, overheads, profit, net total, VAT note |
-| Lines | per line: system, qty, unit, materials £/unit, labour h and £/unit, unit rate, total (live formula), confidence |
+| Lines | per line: system, qty, unit, materials £/unit, labour h and £/unit, unit rate, total (live formula `ROUND(qty*rate,2)`), confidence |
 | Build-ups | the build-up formulas from the trace |
 | Materials | per resource: net qty, waste %, pack, order qty, cost of whole packs |
-| Labour | per grade: hours, rate, total (live formula) |
+| Labour | per grade: hours, rate, total (live formula `ROUND(hours*rate,2)`) |
 | Assumptions, Questions | as in the JSON |
 | Trace | every trace entry |
 | Quote draft | the quote text |
 
 - Row 1 of every sheet: "DRAFT - for an estimator to check. Not sent".
+- The workbook recalculates on open (`fullCalcOnLoad`), so each line and labour formula rounds to the penny like
+  the JSON: Excel's ROUND is half away from zero, which is half up for our positive amounts. Without it, 40 lines
+  of 0.333 x £1.50 were £20.00 in the JSON and £19.98 in Excel (W2.16).
 - Quote draft: "DRAFT QUOTE - NOT SENT"; cover, price net of VAT, VAT note, inclusions (lines, prelims), exclusions
   and items not priced, qualifications, tender queries, validity (30 days: our guess, P23). The estimator fills in
   the recipient and sends it themselves. The engine and writer import no mail or network module (a test checks).
@@ -94,7 +102,9 @@ python3 -m builders_estimate.engine evals/mock.v1.json --job J-002 --rates evals
 python3 -m builders_estimate.xlsx ESTIMATE.json -o OUT.xlsx [--quote OUT.txt]
 ```
 
-`REQUEST.json` may be a plain `request.v1` file (then no `--job`). Outputs for real jobs go to the private store,
+`REQUEST.json` may be a plain `request.v1` file (then no `--job`). Exit 0: written; 1: not priced (problems
+listed); 2: an output path is an input file or is used twice (nothing written; the same guard for the xlsx command);
+3: written, but a mapped item could not be priced (see above). Outputs for real jobs go to the private store,
 not git.
 
 ## Results on the mock jobs (8 Dec 2026)

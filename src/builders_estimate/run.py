@@ -122,6 +122,12 @@ class Inputs:
             if not isinstance(job, dict) or "id" not in job:
                 self.problems.append(f"{self._rel(p)}: a job with no id")
                 continue
+            first = next((src for j, src in self.jobs if j["id"] == job["id"]), None)
+            if first is not None:  # never one job's estimate written over another's: neither runs
+                why = f"job id {job['id']} is in {first} and in {self._rel(p)}: ids must be unique"
+                self.problems.append(why)
+                self.bad_jobs[job["id"]] = why
+                continue
             self.jobs.append((job, self._rel(p)))
             problems = check_job(job)
             if problems:

@@ -36,7 +36,9 @@ flowchart LR
    (`UOM_TO_UNIT`); rate and total = ERPNext's `rate` and `amount`. Prelims item lines go to `totals.prelims`.
    Confidence comes from the request mapping (ERPNext has no field for it). Unpriced request items become
    "not priced" assumptions. Any line without a ref or with an unknown UOM, a discount, another currency or a net
-   total that is not lines + prelims is a problem, not a guess.
+   total that is not lines + prelims is a problem, not a guess. `made_by` is "ERPNext Quotation <name> by an ERPNext
+   user": the quotation's `owner` (a user's email) is never copied (W2.16). The command refuses an `-o` that is
+   one of its inputs (exit 2).
 6. **Check and score.** `schema.check_estimate` and `check_estimate_against_request`, then `score.score` with the
    job's matching table.
 

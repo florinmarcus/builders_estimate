@@ -1,11 +1,20 @@
 # Flow map
 
-Which doc covers which code. One row per code path (a file or a folder ending in `/`). `tools/index.py --check`
-fails when a Python file is not covered by a row, or a row's doc is missing.
+Which doc covers which code. One row per code file. A folder row (ending in `/`) is allowed only for `tests/` (each
+test file is tied to its code by its imports) and `trial/` (the ERP trial scripts, one flow): `tools/index.py --check`
+fails when a code file (`.py`, `.sh`, `.js`) has no row, a row's doc is missing, or any other folder row is used.
 
 | Code | Doc |
 |---|---|
-| tools/ | architecture/design/loop.md |
+| tools/doccheck.py | architecture/design/loop.md |
+| tools/gates.py | architecture/design/loop.md |
+| tools/index.py | architecture/design/loop.md |
+| tools/nav_stats.py | architecture/design/loop.md |
+| tools/next_id.py | architecture/design/loop.md |
+| tools/process_stats.py | architecture/design/loop.md |
+| tools/render_diagrams.py | architecture/design/loop.md |
+| tools/threads.py | architecture/design/loop.md |
+| tools/where.py | architecture/design/loop.md |
 | tests/ | architecture/design/loop.md |
 | trial/ | architecture/design/trial.md |
 | src/builders_estimate/schema.py | architecture/design/evals.md |
@@ -22,4 +31,4 @@ fails when a Python file is not covered by a row, or a row's doc is missing.
 | src/builders_estimate/intake.py | architecture/design/intake.md |
 | src/builders_estimate/run.py | architecture/design/evals.md |
 | trial/erpnext_direction2.py | architecture/design/direction2.md |
-| src/ | architecture/design/loop.md |
+| src/builders_estimate/__init__.py | architecture/ARCHITECTURE.md |

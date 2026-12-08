@@ -80,7 +80,8 @@ cost is not known. The prompt has the full rules.
 ## Priced bill copy
 
 One sheet, "Priced bill", in the bill's own order, every row kept: ref, description, qty, unit, then our rate and
-total (a live qty x rate formula), our system, a note. Unpriced rows keep their place, rate and total blank, note
+total (a live formula, `ROUND(qty*rate,2)`, so Excel's recalculation agrees with the JSON to the penny), our
+system, a note. Unpriced rows keep their place, rate and total blank, note
 "NOT PRICED: <reason>". Below the bill rows: measured items total (SUM formula), prelims, overheads, profit and net
 total, marked as ours, not bill items. A "Questions" sheet lists the questions. Row 1 of each sheet: DRAFT.
 

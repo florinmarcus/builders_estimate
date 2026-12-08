@@ -139,7 +139,8 @@ flowchart LR
   plain code: refs unique; real dates; every item mapped or listed as unpriced, no item both; an item with no qty is
   unpriced; links resolve (mapping, unpriced, document); line total = qty x rate, totals.lines = sum of lines,
   net total = lines + prelims + overheads + profit, labour total = hours x rate, all within a penny; order qty not
-  below net qty. Money is read as Decimal.
+  below net qty. Money is read as Decimal; NaN and Infinity (which Python's json would accept) are refused when the
+  file is read, with a plain problem (`src/builders_estimate/schema.py:load_json`, W2.16).
 - **Cross check** (`check_estimate_against_request`): same job and case, every line prices a request item, every
   mapped item has a line.
 - **Run**: `python3 -m builders_estimate.schema FILE.json ...` checks files;
@@ -210,7 +211,8 @@ flowchart LR
   (direction 2): plain code reads the job's recorded quotation back. The runner never calls ERPNext (no network in
   `src/`): a job with no recording is "not run". Direction 1 is run by hand ([above](#commercial-tools-scored-by-hand)).
 - **Run**: one call of the command. It reads every `mock.vN.json` and the highest version of the rates, prelims and
-  recorded files, and writes one folder. Same inputs, same bytes: no time stamps, sorted output.
+  recorded files, and writes one folder. Same inputs, same bytes: no time stamps, sorted output. A job id in two
+  mock files is an input problem and that job is not run (its estimate files would overwrite each other; W2.16).
 - **Not run**: a job an option cannot price, read back or score gets a row with a short reason (no file, no
   mapping, problems: see run.json). Never dropped. Summary rows leave it out.
 - **Where runs go**: `--out`, default `runs/` at the repo root, **git-ignored**, also for mock jobs. A run folder

@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P62
+Next free: P66
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -59,3 +59,7 @@ Next free: P62
 | P59 | Draft pack inputs: the bill (case B) and the schedule (case C) are typed into `request.json` and `schedule.json` by Claude with no versioned prompt; only shape checks (`check_request`, `check_schedule`) catch a mistyped item, qty or clause | a prompt (`read_bill.v1`, `read_schedule_text.v1`) and a check against the source file, once a real bill or schedule file is seen (Q9, Q14) |
 | P60 | Draft pack refuses an out folder in this repo's `evals/` or `src/` only; elsewhere in the repo (e.g. `runs/`, `docs/`) it writes, and a pack outside `runs/` would show as untracked in git | a check that the out folder is outside any git work tree, once real jobs run (P22) |
 | P61 | Draft pack layout (fixed file names, `job.json` for case A, `questions.txt` as plain text, one pack per folder) is our guess; no estimator has used it | the estimator's first run on a real job (Q7); the firm's own sheet and quote layout (P23) |
+| P62 | The push gate runs its checks on the working tree, not on the refs being pushed (`git push origin other-branch`, or a push of a commit that is not HEAD, is checked against the tree) | a check of the pushed refs in a temporary worktree, if a session ever pushes something other than HEAD |
+| P63 | The hook does not see a push made by a git alias (`git -c alias.p=push p`) or by a script file; unquoted text such as `echo git push` or a single-quoted `'$(git push)'` counts as a push (fails closed: the checks run) | a git `pre-push` hook in every clone (`tools/gates.py install`) covers aliases and scripts; false alarms only if they slow work |
+| P64 | Case C qty check: the label words (`LABELS` in schedule.py: Level 2, Room 4, Rev 3) before a number with no unit are our guess; a real schedule may need more or fewer | the first real schedule of works (Q14) |
+| P65 | The advisory doc check (`tools/doccheck.py:push_range`) still falls back to the last commit when there is no upstream, unlike the gate (`tools/gates.py:push_range`) | advisory only, never blocks; align it when doccheck is next changed |

@@ -182,3 +182,19 @@ def test_command_line_runs_one_option(tmp_path):
     assert p.returncode == 0, p.stderr
     assert "d3 v1" not in p.stdout and p.stdout.count("not run:") == 5
     assert "3 scored, 5 not run" in p.stderr
+
+
+def test_a_job_id_in_two_mock_files_is_refused_not_overwritten(tmp_path):
+    """W2.16: a job id in mock.v1 and mock.v2 gave two rows and one estimate file written over the other."""
+    ev = copy_evals(tmp_path)
+    v1, v2 = ev / "mock.v1.json", ev / "mock.v2.json"
+    doc = json.loads(v2.read_text())
+    doc["jobs"].append(json.loads(v1.read_text())["jobs"][0])
+    jid = doc["jobs"][-1]["id"]
+    v2.write_text(json.dumps(doc))
+    _, log, estimates, inp = runner.run(ev)
+    why = f"job id {jid} is in mock.v1.json and in mock.v2.json: ids must be unique"
+    assert why in inp.problems
+    rows = [e for e in log if e["job"] == jid]
+    assert len(rows) == len(runner.OPTIONS) and all(e["status"] == "not run" and e["reason"] == why for e in rows)
+    assert not any(j == jid for _, j in estimates)

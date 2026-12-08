@@ -18,7 +18,7 @@ def _repo(tmp_path, doc_text):
     (tmp_path / "architecture/design").mkdir(parents=True)
     (tmp_path / "tools").mkdir()
     (tmp_path / "tools/a.py").write_text('"""A."""\ndef run():\n    """Run it."""\n')
-    (tmp_path / "architecture/flows.md").write_text("| Code | Doc |\n|---|---|\n| tools/ | architecture/design/x.md |\n")
+    (tmp_path / "architecture/flows.md").write_text("| Code | Doc |\n|---|---|\n| tools/a.py | architecture/design/x.md |\n")
     (tmp_path / "architecture/design/x.md").write_text(doc_text)
     index.write(tmp_path)
     return tmp_path
@@ -41,13 +41,31 @@ def test_index_check_finds_a_missing_function_and_an_uncovered_file(tmp_path):
     assert any("lib/c.sh: no row" in p for p in problems)                     # shell scripts are code too
 
 
+def test_index_check_finds_a_new_code_file_with_no_row_of_its_own(tmp_path):
+    """W2.16: catch-all rows (src/, tools/) made "every code file is in the flow map" never fail. Only tests/ and
+    trial/ may have a folder row; a new file elsewhere fails, and so does any other folder row."""
+    root = _repo(tmp_path, "# X\n")
+    (root / "src/pkg").mkdir(parents=True)
+    (root / "src/pkg/new.py").write_text("x = 1\n")
+    (root / "trial").mkdir()
+    (root / "trial/t.py").write_text("x = 1\n")
+    (root / "architecture/flows.md").write_text("| Code | Doc |\n|---|---|\n| tools/a.py | architecture/design/x.md |\n"
+                                                "| src/ | architecture/design/x.md |\n"
+                                                "| trial/ | architecture/design/x.md |\n")
+    index.write(root)
+    problems = index.check(root)
+    assert "src/pkg/new.py: no row in architecture/flows.md" in problems
+    assert any("folder row src/ is not allowed" in p for p in problems)
+    assert not any("trial/t.py" in p or "trial/ is not" in p for p in problems)
+
+
 def test_index_check_finds_a_stale_map_and_a_missing_doc(tmp_path):
     root = _repo(tmp_path, "# X\n")
     (root / "tools/a.py").write_text('"""A, changed."""\n')
     assert any("out of date" in p for p in index.check(root))
-    (root / "architecture/flows.md").write_text("| Code | Doc |\n|---|---|\n| tools/ | architecture/design/gone.md |\n")
+    (root / "architecture/flows.md").write_text("| Code | Doc |\n|---|---|\n| tools/a.py | architecture/design/gone.md |\n")
     index.write(root)
-    assert any("gone.md for tools/ does not exist" in p for p in index.check(root))
+    assert any("gone.md for tools/a.py does not exist" in p for p in index.check(root))
 
 
 def test_index_records_mentions_adrs_and_what_tests_use(tmp_path):

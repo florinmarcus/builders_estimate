@@ -120,3 +120,21 @@ def test_trial_script_never_submits_or_emails():
     src = (ROOT / "trial" / "erpnext_direction2.py").read_text()
     assert "smtplib" not in src and "send_email" not in src and '"docstatus": 1' not in src
     assert "submit" not in src.replace("never submitted", "").replace("Never submitted", "")
+
+
+def test_made_by_holds_no_email(quotation, jobs):
+    """W2.16: made_by took ERPNext's owner field, a user's email. It is never copied."""
+    assert "@" in quotation["owner"]
+    est, problems = read(quotation, jobs["J-002"])
+    assert problems == [] and "@" not in est["estimate"]["made_by"]
+    assert "@" not in json.dumps(est, default=str)
+
+
+def test_cli_refuses_to_write_over_an_input(tmp_path, capsys):
+    """W2.16: -o naming the quotation or the request would overwrite it."""
+    from builders_estimate.erpnext_read import main
+    q = tmp_path / "q.json"
+    q.write_bytes(FIXTURE.read_bytes())
+    before = q.read_bytes()
+    assert main([str(q), str(q), "-o", str(q)]) == 2
+    assert q.read_bytes() == before and "inputs are never written" in capsys.readouterr().err

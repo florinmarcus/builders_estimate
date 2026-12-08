@@ -128,30 +128,45 @@ def test_fails_closed_on_timeout_and_errors():
     assert gates.guarded_failure(call("ls -la"), RuntimeError("boom"))[0] == 0  # other commands never blocked
 
 
-def test_no_tests_collected_is_not_a_failure():
+def test_no_tests_collected_fails_the_gate():
+    """W2.16: pytest exit 5 (no tests collected) passed the gate; the repo has tests, so it means something broke."""
     class Five(Runner):
         def __call__(self, cmd, **kw):
             got = super().__call__(cmd, **kw)
             return subprocess.CompletedProcess(cmd, 5, "no tests ran", "") if "pytest" in cmd else got
-    assert gates.run_checks({}, Five())[0]
+    ok, why = gates.run_checks({}, Five())
+    assert not ok and "tests failed" in why
 
 
 def test_dirty_tree_blocks_the_push():
     r = Runner()
-    r.status = " M tools/index.py\n?? notes.txt\n"
+    r.status = " M tools/index.py\0?? notes.txt\0"                         # git status --porcelain -z
     ok, why = gates.run_checks({}, r)
     assert not ok and "uncommitted changes (tools/index.py)" in why and r.calls == []
-    r.status = "?? tests/test_new.py\n"
+    r.status = "?? tests/test_new.py\0"
     assert "tests/test_new.py" in gates.run_checks({}, r)[1]
-    r.status = "?? src/builders_estimate/new.py\n"
+    r.status = "?? src/builders_estimate/new.py\0"
     assert not gates.run_checks({}, r)[0]
-    r.status = "?? notes.txt\n"                                               # outside the code folders: fine
+    r.status = "?? notes.txt\0"                                               # not read by the checks: fine
     assert gates.run_checks({}, r)[0]
+
+
+@pytest.mark.parametrize("status", ["?? architecture/design/new.md\0", "?? decisions/0099-x.md\0",
+                                    "?? requirements/new.md\0", "?? conftest.py\0", "?? setup.toml\0",
+                                    "?? evals/mock.v9.json\0", " M odd name\twith tab.md\0",
+                                    "R  tools/new name.py\0tools/old.py\0"])
+def test_untracked_files_the_checks_read_and_odd_names_block_the_push(status):
+    """W2.16: untracked docs, ADRs, work plan, eval files and root .py/.toml change what the checks see; -z keeps a
+    name with a space or tab exact (porcelain without -z quotes it)."""
+    r = Runner()
+    r.status = status
+    ok, why = gates.run_checks({}, r)
+    assert not ok and status.split("\0")[0][3:] in why and r.calls == []
 
 
 def test_the_gate_logs_never_make_the_tree_dirty():
     r = Runner()
-    r.status = " M process/session_x.jsonl\n M evals/results/doccheck.jsonl\n?? process/new.jsonl\n"
+    r.status = " M process/session_x.jsonl\0 M evals/results/doccheck.jsonl\0?? process/new.jsonl\0"
     assert gates.run_checks({}, r)[0]
 
 
@@ -201,8 +216,94 @@ def test_spool_keeps_the_tree_clean_and_the_next_commit_carries_it(tmp_path, mon
 
 
 def test_no_spool_move_when_the_same_call_merges():
-    assert gates.MOVES_TREE.search("git fetch -q origin x && git merge --no-edit FETCH_HEAD; git commit -q --no-edit")
-    assert not gates.MOVES_TREE.search('git add -A && git commit -qm "W2.1: x"')
+    assert gates.moves_tree("git fetch -q origin x && git merge --no-edit FETCH_HEAD; git commit -q --no-edit")
+    assert not gates.moves_tree('git add -A && git commit -qm "W2.1: x"')
+
+
+P, C = "pu" + "sh", "com" + "mit"                  # spelt apart so this file's own text is never a git command
+
+
+@pytest.mark.parametrize("command", [
+    f"git {P}", f"git {P} origin claude/x", f"cd x && git {P}", f"a; git {P}", f"a || git {P}", f"a | git {P}",
+    f"bash -c 'git {P}'", f'sh -c "cd x && git {P} origin y"', f"bash -lc 'git {P}'", f"command git {P}",
+    f"env git {P}", f"env -i A=1 git {P}", f"/usr/bin/git {P}", f"git --no-pager {P}", f"git -C x {P}",
+    f"git -c a.b=c {P}", f"{{ git {P}; }}", f"(git {P})", f"a\ngit {P}", f"echo `git {P}`", f"echo $(git {P})",
+    f'echo "$(git {P})"', f"X=1 git {P}", f"eval git {P}", f"sudo -u me git {P}", f"bash <<EOF\ngit {P}\nEOF",
+    f"git -C 'a b' {P}", f"timeout 60 git {P} origin x", f"echo 'unclosed && git {P}",
+    f'grep "<<EOF" notes.md\ngit {P}',                          # no closing word: not a here-document
+])
+def test_a_push_is_found_anywhere_in_the_command(command):
+    """W2.16: the old regex only saw git at the start of a command: bash -c, command, env, /usr/bin/git,
+    git --no-pager, { }, backticks slipped through."""
+    assert gates.is_push(command), command
+
+
+@pytest.mark.parametrize("command", [
+    f'grep -n "git {P}" AGENTS.md', f"echo 'git {P}'", f"git log --grep {P}", "git status", f"ls {P}",
+    f"cat > notes.md <<'EOF'\ngit {P} origin x\nEOF", f'git {C} -m "W2.16: fix git {P} detection"',
+    f"""git {C} -m "$(cat <<'EOF'\nW2.16: x\n\ngit {P} is found anywhere\nEOF\n)""" + '"',
+])
+def test_text_that_only_names_a_push_is_not_a_push(command):
+    assert not gates.is_push(command), command
+
+
+@pytest.mark.parametrize("command", [f"command git {C} -m x", f"bash -c 'git {C} -m x'", f"git --no-pager {C}",
+                                     f"/usr/bin/git -C . {C} -qm x", f"{{ git {C} -m x; }}"])
+def test_a_commit_is_found_anywhere_in_the_command(command):
+    assert gates.is_commit(command)
+
+
+def test_a_bad_commit_message_behind_a_wrapper_is_blocked():
+    code, _, err = gates.hook(call(f'command git {C} -qm "tidy up"'))
+    assert code == 2 and "item ID" in err
+    code, _, err = gates.hook(call(f"bash -c 'git add -A && git {C} -m tidy'"))
+    assert code == 2 and "item ID" in err
+
+
+def test_commit_message_from_a_heredoc():
+    """W2.16: -m "$(cat <<'EOF' ... EOF)" was refused: shlex gave the literal $(cat ...), not the message."""
+    cmd = f"""git {C} -m "$(cat <<'EOF'\nW2.16: fixes && more; done\n\nBody line.\nEOF\n)""" + '"'
+    assert gates.commit_message(cmd) == "W2.16: fixes && more; done\n\nBody line."
+    assert gates.hook(call(cmd))[0] == 0
+    bad = f"""git add -A && git {C} -m "$(cat <<'EOF'\ntidy up\nEOF\n)" && git status"""
+    assert gates.commit_message(bad) == "tidy up" and gates.hook(call(bad))[0] == 2
+    assert gates.commit_message(f'git {C} -m "$(cat <<EOF\nW1.2: plain\nEOF\n)"') == "W1.2: plain"
+
+
+def test_normal_commit_and_push_pass_the_hook_end_to_end(tmp_path):
+    """The commands the manager runs, through the real hook entry point: a good message passes; a push runs the
+    checks (here with a fake runner, so no real pytest run)."""
+    env = {"PATH": "/usr/bin:/bin", "BE_PROCESS_LOG": str(tmp_path / "p.jsonl")}
+    good = subprocess.run([sys.executable, str(ROOT / "tools" / "gates.py"), "hook"],
+                          input=call(f'git {C} -m "W2.16: fixes from a read-only code review"'),
+                          capture_output=True, text=True, env=env)
+    assert good.returncode == 0 and good.stderr == ""
+    r = Runner()
+    code, _, _ = gates.hook(call(f"git {P} origin claude/fervent-ritchie-e7ih9c"), runner=r, advisory=lambda: "")
+    assert code == 0 and len(r.calls) == 3
+
+
+class NoUpstream(Runner):
+    """A new branch: @{u} does not resolve; origin/HEAD does."""
+    def __init__(self, has_origin=True):
+        super().__init__()
+        self.has_origin, self.logged = has_origin, []
+
+    def __call__(self, cmd, **kw):
+        if cmd[:2] == ["git", "rev-parse"] and "--verify" in cmd:
+            ok = cmd[-1] == "origin/HEAD" and self.has_origin
+            return subprocess.CompletedProcess(cmd, 0 if ok else 1, stdout="b" * 40 if ok else "", stderr="")
+        if cmd[:2] == ["git", "log"]:
+            self.logged.append(cmd[-1])
+        return super().__call__(cmd, **kw)
+
+
+def test_with_no_upstream_the_pushed_range_falls_back_not_skips():
+    """W2.16: with no upstream, @{u}..HEAD was empty, so the threads check and the items were skipped."""
+    r = NoUpstream()
+    assert gates.push_range(r) == "origin/HEAD..HEAD"
+    assert gates.pushed_items(r) == ["W2.1", "P16", "ADR 0010"] and r.logged == ["origin/HEAD..HEAD"]
+    assert gates.push_range(NoUpstream(has_origin=False)) == "HEAD"              # the whole branch
 
 
 class FilesRunner(Runner):

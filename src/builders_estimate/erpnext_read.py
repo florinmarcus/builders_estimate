@@ -122,7 +122,7 @@ def quotation_to_estimate(quotation: dict, request: dict, option: str = "d2 erpn
         assumptions.append({"item": ref, "kind": "not priced", "text": "mapped in the request, no line in ERPNext"})
     est = {"schema": "estimate.v1",
            "estimate": {"request": head["id"], "case": head["case"], "option": option, "version": version,
-                        "made_by": f"ERPNext Quotation {name} by {quotation.get('owner', '?')}"},
+                        "made_by": f"ERPNext Quotation {name} by an ERPNext user"},  # never the owner: an email
            "lines": lines,
            "totals": {"lines": lines_total, "prelims": prelims, "overheads": Decimal(0), "profit": Decimal(0),
                       "net_total": net},
@@ -148,6 +148,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prefix", default="", help="record prefix on item codes, e.g. W28-")
     ap.add_argument("--prelims-item", action="append", default=None, help="item code(s) of prelims lines")
     a = ap.parse_args(argv)
+    if a.out and Path(a.out).resolve() in {Path(a.quotation).resolve(), Path(a.request).resolve()}:
+        print("the output path is an input file: inputs are never written", file=sys.stderr)
+        return 2
     q = load_json(a.quotation)
     q = q.get("data", q)
     est, problems = quotation_to_estimate(q, load_json(a.request), a.option, prefix=a.prefix,

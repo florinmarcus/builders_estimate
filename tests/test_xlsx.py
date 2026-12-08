@@ -55,7 +55,7 @@ def test_lines_sheet_holds_every_line_with_a_total_formula(est, tmp_path):
     path = xl.write_xlsx(est, tmp_path / "d.xlsx")
     with zipfile.ZipFile(path) as z:
         sheet = z.read("xl/worksheets/sheet2.xml").decode()
-    assert sheet.count("<f>D") == len(est["lines"])
+    assert sheet.count("<f>ROUND(D") == len(est["lines"])
     assert "<f>SUM(J4:J" in sheet
     text = json.dumps(read_back(path)["Lines"])
     for ln in est["lines"]:
@@ -108,3 +108,46 @@ def test_cli_from_an_estimate_file(est, tmp_path):
     src.write_text(en.dumps(est))
     assert xl.main([str(src), "-o", str(tmp_path / "o.xlsx"), "--quote", str(tmp_path / "q.txt")]) == 0
     assert (tmp_path / "q.txt").read_text().startswith("DRAFT")
+
+
+def _excel_value(formula, cells):
+    """Evaluate the two formula forms we write per row, as Excel does: ROUND(Xn*Yn,2) (half away from zero) or a
+    bare Xn*Yn (no rounding)."""
+    m = re.fullmatch(r"ROUND\(([A-Z]+\d+)\*([A-Z]+\d+),2\)", formula)
+    if m:
+        return (cells[m.group(1)] * cells[m.group(2)]).quantize(D("0.01"), rounding="ROUND_HALF_UP")
+    a, b = formula.split("*")
+    return cells[a] * cells[b]
+
+
+def test_line_and_labour_formulas_round_to_the_penny_like_the_json(tmp_path):
+    """W2.16: 40 lines of 0.333 x £1.50 are £0.50 each in the JSON (£20.00); an unrounded D*I formula recalculated
+    on open summed to £19.98. Each line and labour formula is ROUND(..., 2), so Excel's SUM equals the JSON."""
+    lines = [{"ref": str(i), "description": "d", "qty": D("0.333"), "unit": "m2", "unit_rate": D("1.50"),
+              "total": D("0.50")} for i in range(1, 41)]
+    est = {"estimate": {"request": "J-X", "case": "A", "option": "o", "version": 1}, "lines": lines,
+           "totals": {"lines": D("20.00"), "net_total": D("20.00")},
+           "labour": [{"grade": "L", "hours": D("0.333"), "rate": D("1.50"), "total": D("0.50")}]}
+    path = xl.write_xlsx(est, tmp_path / "r.xlsx")
+    for n, cols in ((2, ("D", "I", "J")), (5, ("B", "C", "D"))):
+        xml = zipfile.ZipFile(path).read(f"xl/worksheets/sheet{n}.xml").decode()
+        rows = re.findall(r'<row r="(\d+)">(.*?)</row>', xml)
+        got = D(0)
+        for r, body in rows:
+            f = re.search(rf'<c r="{cols[2]}{r}"[^>]*><f>(.*?)</f><v>(.*?)</v>', body)
+            if not f or f.group(1).startswith("SUM"):
+                continue
+            assert f.group(1) == f"ROUND({cols[0]}{r}*{cols[1]}{r},2)"
+            cells = {f"{c}{r}": D(re.search(rf'<c r="{c}{r}"[^>]*><v>(.*?)</v>', body).group(1)) for c in cols[:2]}
+            got += _excel_value(f.group(1), cells)
+        assert got == (D("20.00") if n == 2 else D("0.50"))
+
+
+def test_cli_refuses_to_write_over_its_input(est, tmp_path, capsys):
+    """W2.16: xlsx EST.json -o EST.json (or --quote EST.json) overwrote the estimate."""
+    src = tmp_path / "e.json"
+    src.write_text(en.dumps(est))
+    before = src.read_bytes()
+    assert xl.main([str(src), "-o", str(tmp_path / "d.xlsx"), "--quote", str(src)]) == 2
+    assert xl.main([str(src), "-o", str(src)]) == 2
+    assert src.read_bytes() == before and "inputs are never written" in capsys.readouterr().err

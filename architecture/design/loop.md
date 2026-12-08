@@ -25,22 +25,36 @@ flowchart LR
 ## The gates
 
 - **Claude Code hook** (`.claude/settings.json`, every session on this repo): `tools/gates.py hook` before each Bash
-  call (900 s limit). It acts only on `git commit` and `git push`; anything else passes at once.
+  call (900 s limit). It acts only on `git commit` and `git push`; anything else passes at once. It finds them
+  anywhere in the command (`tools/gates.py:git_calls`): after `;`, `&&`, `||`, `|`, `&` or a newline; inside
+  `{ }`, `( )`, `$( )` and backticks; in `bash -c '...'`, `sh -c` and `eval`; after `VAR=value` and wrappers
+  (`command`, `env`, `sudo`, `timeout`...); as a path (`/usr/bin/git`); and after git's own options
+  (`git --no-pager -C dir push`). A here-document body is text, not commands, unless it is fed to a shell. A
+  command it cannot read (unbalanced quotes) counts as a push or commit if it names git and the word (fails
+  closed). Not caught: a git alias for push, or a script file that pushes (P63).
 - **Commit message**: the first line starts with an item ID: `W1.2: ...`, `P7: ...`, `ADR 0003: ...`, a letter
   allowed (`W1.2b: ...`), several joined by commas (`P7, W1.1: ...`). Or `Merge ...`, `Revert ...`,
-  `Work plan: ...`. A message the hook cannot read (`-F`, an editor) is let through; the git `commit-msg` hook
-  (below) checks it there.
-- **Push, in order**: (1) a clean tree: no uncommitted change to a tracked file, no untracked file in `src/`,
-  `tests/`, `tools/`, `trial/`; the checks run on the tree, not on the commit. (2) Threads files: when the pushed
-  commits change `sessions/*.json`, each must pass `sessions/schema.v1.json`. (3) `pytest -q -x`,
+  `Work plan: ...`. A message given as `-m "$(cat <<'EOF' ... EOF)"` is read from the here-document body. A
+  message the hook cannot read (`-F`, an editor) is let through; the git `commit-msg` hook (below) checks it there.
+- **Push, in order**: (1) a clean tree (`git status --porcelain -z`, so odd file names are exact): no uncommitted
+  change to a tracked file, no untracked file the checks read (`src/`, `tests/`, `tools/`, `trial/`,
+  `architecture/`, `decisions/`, `requirements/`, `evals/`, root `.py` and `.toml`); the checks run on the tree,
+  not on the commit (P62). (2) Threads files: when the pushed commits change `sessions/*.json`, each must pass
+  `sessions/schema.v1.json`. The pushed commits are upstream..HEAD; on a new branch with no upstream,
+  origin's default branch..HEAD, else the whole branch (`tools/gates.py:push_range`). (3) `pytest -q -x` (no tests
+  collected, exit 5, fails),
   `tools/render_diagrams.py --check`, `tools/index.py --check`, within 600 s in all. They run under
   `uv run --frozen python` when the clone has `.venv` (from `uv sync`), else under this Python. The first failure
   blocks the push with its last lines. A timeout or an error in the gate also blocks (fails closed); other commands
   are never blocked by a gate error. The hook checks the tree before the command runs: rebuild the index and commit
   in one call, push in the next.
-- **Index check** (`tools/index.py --check`): every code file (`.py`, `.sh`, `.js`) sits under a row of the
-  [flow map](../flows.md); every row's doc exists; every path.py:function a doc names in backticks is a real
-  function or class; `architecture/index.json` is current. The map holds only files git tracks or has staged.
+- **Index check** (`tools/index.py --check`): every code file (`.py`, `.sh`, `.js`) has its own row in the
+  [flow map](../flows.md); a folder row (ending in `/`) is allowed only for `tests/` (a test file is tied to its
+  code by its imports) and `trial/` (the ERP trial scripts, one flow: `FOLDER_ROWS` in tools/index.py), so a new file
+  elsewhere fails until it gets a row (W2.16: catch-all `src/` and `tools/` rows had made this never fail). Every
+  row's doc exists; every path.py:function a doc names **in backticks** is a real function or class (a name
+  outside backticks is not checked: write code refs in backticks); `architecture/index.json` is current. The map
+  holds only files git tracks or has staged.
 - **Diagram check** (`tools/render_diagrams.py --check`): the first Mermaid block of each design doc, and each block
   of `ARCHITECTURE.md`, has a PNG in `architecture/img/` drawn from the current source (sha256 in
   `architecture/img/diagrams.sha256`). The check needs only Python. Redraw with `python3 tools/render_diagrams.py`:
@@ -92,7 +106,8 @@ so the items survive. `autoCompactWindow` is 200,000 tokens. No role or no file:
 
 ## Where in the code
 
-- Gates: `tools/gates.py:hook`, `tools/gates.py:message_ok`, `tools/gates.py:commit_message`,
+- Gates: `tools/gates.py:hook`, `tools/gates.py:git_calls`, `tools/gates.py:strip_heredocs`,
+  `tools/gates.py:is_push`, `tools/gates.py:push_range`, `tools/gates.py:message_ok`, `tools/gates.py:commit_message`,
   `tools/gates.py:run_checks`, `tools/gates.py:dirty`, `tools/gates.py:threads_check`,
   `tools/gates.py:flush_spool`, `tools/gates.py:drift`, `tools/gates.py:install`; tests `tests/test_gates.py`.
 - Index and search: `tools/index.py:build`, `tools/index.py:check`, `tools/where.py:find`,

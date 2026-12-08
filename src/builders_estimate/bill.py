@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -126,7 +127,7 @@ def priced_bill_rows(request: dict, est: dict) -> dict[str, list[list]]:
             continue
         conf = ln.get("confidence", "")
         rows.append([it["ref"], it["description"], it["qty"], it["unit"], Cell(ln["unit_rate"], style=MONEY),
-                     Cell(ln["total"], f"C{r}*E{r}", MONEY), ln.get("system", ""),
+                     Cell(ln["total"], f"ROUND(C{r}*E{r},2)", MONEY), ln.get("system", ""),
                      "" if conf == "sure" else f"mapping {conf}: estimator to check"])
     last = len(rows)
     rows.append([])
@@ -155,21 +156,40 @@ def write_priced_bill(request: dict, est: dict, path: str | Path) -> Path:
 def run(request: dict, mapping: dict, library: dict, prelims: dict | None, out: str | Path, bill: str | Path,
         xlsx: str | Path | None = None, quote: str | Path | None = None) -> dict:
     """Price and write estimate.json, the priced bill and (optional) the draft xlsx and quote. Returns the estimate
-    as written (numbers as Decimal). Raises EngineError, writing nothing, if anything has a problem."""
+    as written (numbers as Decimal). Raises EngineError, writing nothing, if anything has a problem; if a write
+    fails, no output is written or changed (_write_all)."""
     est = price_with_mapping(request, mapping, library, prelims)
     est = json.loads(dumps(est), parse_float=Decimal)
     problems = check_estimate(est)
     if problems:
         raise EngineError("estimate: " + "; ".join(problems))
-    Path(out).write_text(dumps(est))
-    write_priced_bill(apply_mapping(request, mapping), est, bill)
+    from builders_estimate.xlsx import quote_text, write_xlsx
+    writers = [(out, lambda p: Path(p).write_text(dumps(est))),
+               (bill, lambda p: write_priced_bill(apply_mapping(request, mapping), est, p))]
     if xlsx:
-        from builders_estimate.xlsx import write_xlsx
-        write_xlsx(est, xlsx)
+        writers.append((xlsx, lambda p: write_xlsx(est, p)))
     if quote:
-        from builders_estimate.xlsx import quote_text
-        Path(quote).write_text(quote_text(est))
+        writers.append((quote, lambda p: Path(p).write_text(quote_text(est))))
+    _write_all(writers)
     return est
+
+
+def _write_all(writers: list) -> None:
+    """Write every output to a temporary file beside it, then move them all into place. If any write fails, the
+    temporary files are removed and no output is written or changed."""
+    done = []
+    try:
+        for target, write in writers:
+            target = Path(target)
+            tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+            done.append((tmp, target))
+            write(tmp)
+    except BaseException:
+        for tmp, _ in done:
+            tmp.unlink(missing_ok=True)
+        raise
+    for tmp, target in done:
+        os.replace(tmp, target)
 
 
 def _mock_job(path: str | Path, job: str | None) -> dict | None:

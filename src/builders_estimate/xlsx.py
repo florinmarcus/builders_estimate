@@ -105,7 +105,7 @@ def sheets(est: dict) -> dict[str, list[list]]:
         r = len(rows) + 1
         rows.append([ln["ref"], ln.get("system", ""), ln["description"], ln["qty"], ln["unit"],
                      _m(ln.get("materials_per_unit")), ln.get("labour_hours_per_unit"), _m(ln.get("labour_per_unit")),
-                     _m(ln["unit_rate"]), Cell(ln["total"], f"D{r}*I{r}", MONEY), ln.get("confidence", "")])
+                     _m(ln["unit_rate"]), Cell(ln["total"], f"ROUND(D{r}*I{r},2)", MONEY), ln.get("confidence", "")])
     last = len(rows)
     rows.append([Cell("Total", style=BOLD)] + [None] * 8 + [Cell(t["lines"], f"SUM(J{first}:J{last})", MONEY)])
     out["Lines"] = rows
@@ -126,7 +126,7 @@ def sheets(est: dict) -> dict[str, list[list]]:
     rows = _head(f"Labour: {title}", ["Grade", "Hours", "Rate £/h", "Total £"])
     for i, lab in enumerate(est.get("labour", [])):
         r = len(rows) + 1
-        rows.append([lab["grade"], lab["hours"], _m(lab["rate"]), Cell(lab["total"], f"B{r}*C{r}", MONEY)])
+        rows.append([lab["grade"], lab["hours"], _m(lab["rate"]), Cell(lab["total"], f"ROUND(B{r}*C{r},2)", MONEY)])
     out["Labour"] = rows
 
     out["Assumptions"] = _head(f"Assumptions: {title}", ["Item", "Kind", "Text"]) + [
@@ -225,6 +225,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--quote")
     a = ap.parse_args(argv)
+    outputs = [Path(x).resolve() for x in (a.out, a.quote) if x]
+    if Path(a.estimate).resolve() in outputs or len(set(outputs)) < len(outputs):
+        print("an output path is the input file or used twice: inputs are never written", file=sys.stderr)
+        return 2
     est = load_json(a.estimate)
     problems = check_estimate(est)
     if problems:

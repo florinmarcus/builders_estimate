@@ -230,3 +230,41 @@ def test_schedule_has_no_way_to_send():
     names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
     assert not names & banned, names & banned
     assert not re.search(r"def\s+send", text)
+
+
+L2 = "Partitions to Level 2: 120 m2 of 70 mm stud partition."
+
+
+@pytest.mark.parametrize("qty_text, qty, unit, expect", [
+    ("12", 12, "m2", "is not in clause 1 word for word"),          # part of 120, not a whole token
+    ("20 m", 20, "m", "is not in clause 1 word for word"),
+    ("2", 2, "m2", "level 2 names a place or a document"),         # a label, not a qty
+    ("120", 120, "m", "is in m2, the item is per m"),               # the clause names the unit after the number
+    ("120", 12, "m2", "reads as 120, qty is 12"),
+])
+def test_qty_text_must_be_whole_words_and_the_clause_unit_must_agree(qty_text, qty, unit, expect):
+    """W2.16: a substring match let '12', '20 m' and '2' through on a clause that says 120 m2."""
+    e = {"clause": "1", "qty_text": qty_text, "qty": qty, "unit": unit}
+    problems = sc._check_qty("1", e, L2)
+    assert any(expect in p for p in problems), problems
+
+
+@pytest.mark.parametrize("clause, qty_text, qty, unit", [
+    (L2, "120 m2", 120, "m2"), (L2, "120", 120, "m2"),
+    ("Fix one hundred and twelve square metres of board.", "one hundred and twelve square metres", 112, "m2"),
+    ("Supply six FD30 door sets.", "six", 6, "nr"), ("Ceiling on grid, 85 m2.", "85 m2", 85, "m2"),
+    ("Skirting, 1,250 linear metres.", "1,250 linear metres", 1250, "m"),
+])
+def test_qty_text_stated_in_the_clause_passes(clause, qty_text, qty, unit):
+    assert sc._check_qty("1", {"clause": "1", "qty_text": qty_text, "qty": qty, "unit": unit}, clause) == []
+
+
+@pytest.mark.parametrize("clause, qty_text", [
+    ("Fix one hundred and twenty square metres.", "twenty square metres"),
+    ("Fix one hundred and twelve square metres.", "one hundred"),
+])
+def test_number_words_inside_a_bigger_number_are_refused(clause, qty_text):
+    from builders_estimate.schedule import read_qty
+    qty = read_qty(qty_text)[0]
+    problems = sc._check_qty("1", {"clause": "1", "qty_text": qty_text, "qty": int(qty), "unit": "m2"}, clause)
+    assert problems, qty_text

@@ -356,27 +356,27 @@
     },
     {
      "level": 2,
-     "line": 43,
+     "line": 45,
      "text": "Results on the mock jobs (8 Dec 2026, live trial site)"
     },
     {
      "level": 2,
-     "line": 59,
+     "line": 61,
      "text": "Fair test: what the agent did by hand, what ERPNext could not hold"
     },
     {
      "level": 2,
-     "line": 80,
+     "line": 82,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 91,
+     "line": 93,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 107,
+     "line": 109,
      "text": "Open points"
     }
    ],
@@ -639,47 +639,47 @@
     },
     {
      "level": 2,
-     "line": 23,
+     "line": 25,
      "text": "Inputs"
     },
     {
      "level": 2,
-     "line": 34,
+     "line": 36,
      "text": "Build-up rules"
     },
     {
      "level": 2,
-     "line": 54,
+     "line": 59,
      "text": "Rounding"
     },
     {
      "level": 2,
-     "line": 61,
+     "line": 66,
      "text": "Trace"
     },
     {
      "level": 2,
-     "line": 68,
+     "line": 73,
      "text": "xlsx and quote"
     },
     {
      "level": 2,
-     "line": 89,
+     "line": 97,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 100,
+     "line": 110,
      "text": "Results on the mock jobs (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 118,
+     "line": 128,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 134,
+     "line": 144,
      "text": "Open points"
     }
    ],
@@ -826,32 +826,32 @@
     },
     {
      "level": 2,
-     "line": 149,
+     "line": 150,
      "text": "Mock jobs"
     },
     {
      "level": 2,
-     "line": 183,
+     "line": 184,
      "text": "Runner"
     },
     {
      "level": 3,
-     "line": 232,
+     "line": 234,
      "text": "Scoreboard (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 264,
+     "line": 266,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 290,
+     "line": 292,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 294,
+     "line": 296,
      "text": "Decisions"
     }
    ],
@@ -869,6 +869,10 @@
     "trial/estimate_model.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/schema.py",
+     "load_json"
+    ],
     [
      "src/builders_estimate/evals.py",
      "compare_to_key"
@@ -1197,22 +1201,22 @@
     },
     {
      "level": 2,
-     "line": 64,
+     "line": 78,
      "text": "Advisory doc check"
     },
     {
      "level": 2,
-     "line": 74,
+     "line": 88,
      "text": "Session threads and compaction"
     },
     {
      "level": 2,
-     "line": 82,
+     "line": 96,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 93,
+     "line": 107,
      "text": "Where in the code"
     }
    ],
@@ -1237,7 +1241,31 @@
    "refs": [
     [
      "tools/gates.py",
+     "git_calls"
+    ],
+    [
+     "tools/gates.py",
+     "push_range"
+    ],
+    [
+     "tools/gates.py",
      "hook"
+    ],
+    [
+     "tools/gates.py",
+     "git_calls"
+    ],
+    [
+     "tools/gates.py",
+     "strip_heredocs"
+    ],
+    [
+     "tools/gates.py",
+     "is_push"
+    ],
+    [
+     "tools/gates.py",
+     "push_range"
     ],
     [
      "tools/gates.py",
@@ -1415,32 +1443,32 @@
     },
     {
      "level": 2,
-     "line": 90,
+     "line": 91,
      "text": "Human in the loop"
     },
     {
      "level": 2,
-     "line": 99,
+     "line": 100,
      "text": "Results on the mock jobs (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 119,
+     "line": 120,
      "text": "Blind test"
     },
     {
      "level": 2,
-     "line": 175,
+     "line": 176,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 187,
+     "line": 188,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 204,
+     "line": 205,
      "text": "Open points"
     }
    ],
@@ -1587,22 +1615,22 @@
     },
     {
      "level": 2,
-     "line": 88,
+     "line": 93,
      "text": "Blind test"
     },
     {
      "level": 2,
-     "line": 157,
+     "line": 162,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 169,
+     "line": 174,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 181,
+     "line": 186,
      "text": "Open points"
     }
    ],
@@ -1615,6 +1643,14 @@
     "tests/test_schedule.py"
    ],
    "refs": [
+    [
+     "src/builders_estimate/schedule.py",
+     "tokens"
+    ],
+    [
+     "src/builders_estimate/schedule.py",
+     "_check_qty"
+    ],
     [
      "src/builders_estimate/schedule.py",
      "read_qty"
@@ -2090,6 +2126,7 @@
     }
    ],
    "modules": [
+    "src/builders_estimate/__init__.py",
     "src/builders_estimate/bill.py",
     "src/builders_estimate/engine.py",
     "src/builders_estimate/erpnext_read.py",
@@ -2103,7 +2140,15 @@
     "src/builders_estimate/sheet.py",
     "src/builders_estimate/takeoff.py",
     "src/builders_estimate/xlsx.py",
+    "tools/doccheck.py",
+    "tools/gates.py",
     "tools/index.py",
+    "tools/nav_stats.py",
+    "tools/next_id.py",
+    "tools/process_stats.py",
+    "tools/render_diagrams.py",
+    "tools/threads.py",
+    "tools/where.py",
     "trial/erpnext_direction2.py"
    ],
    "refs": [],
@@ -3578,13 +3623,23 @@
    ],
    "modules": [
     "tools/doccheck.py",
+    "tools/gates.py",
     "tools/index.py",
     "tools/next_id.py",
     "trial/erpnext_aws.py",
     "trial/erpnext_direction2.py",
     "trial/estimate_model.py"
    ],
-   "refs": [],
+   "refs": [
+    [
+     "tools/doccheck.py",
+     "push_range"
+    ],
+    [
+     "tools/gates.py",
+     "push_range"
+    ]
+   ],
    "title": "Parking lot"
   },
   "requirements/questions-for-firm.md": {
@@ -4342,10 +4397,42 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "be2b6b8fc0ac25e9",
+ "fingerprint": "4e7a32e5d030d0ed",
  "flows": [
   {
-   "code": "tools/",
+   "code": "tools/doccheck.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/gates.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/index.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/nav_stats.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/next_id.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/process_stats.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/render_diagrams.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/threads.py",
+   "doc": "architecture/design/loop.md"
+  },
+  {
+   "code": "tools/where.py",
    "doc": "architecture/design/loop.md"
   },
   {
@@ -4413,8 +4500,8 @@
    "doc": "architecture/design/direction2.md"
   },
   {
-   "code": "src/",
-   "doc": "architecture/design/loop.md"
+   "code": "src/builders_estimate/__init__.py",
+   "doc": "architecture/ARCHITECTURE.md"
   }
  ],
  "modules": {
@@ -4427,188 +4514,195 @@
    "defs": [
     {
      "doc": "All checks for one mapping.json against its request and library. Empty list = fine.",
-     "end": 72,
+     "end": 73,
      "kind": "def",
-     "line": 34,
+     "line": 35,
      "name": "check_mapping"
     },
     {
      "doc": "A copy of the request whose mapping and unpriced lists come from the (checked) mapping file. The req",
-     "end": 83,
+     "end": 84,
      "kind": "def",
-     "line": 75,
+     "line": 76,
      "name": "apply_mapping"
     },
     {
      "doc": "Check the mapping, apply it, price with the engine. Each unmapped item's question goes to whom the m",
-     "end": 103,
+     "end": 104,
      "kind": "def",
-     "line": 86,
+     "line": 87,
      "name": "price_with_mapping"
     },
     {
      "doc": "The priced bill copy: every bill item in the bill's order, our rate and total filled in where priced",
-     "end": 147,
+     "end": 148,
      "kind": "def",
-     "line": 106,
+     "line": 107,
      "name": "priced_bill_rows"
     },
     {
      "doc": "Write the priced bill copy as a new .xlsx. Same inputs, same bytes.",
-     "end": 152,
+     "end": 153,
      "kind": "def",
-     "line": 150,
+     "line": 151,
      "name": "write_priced_bill"
     },
     {
      "doc": "Price and write estimate.json, the priced bill and (optional) the draft xlsx and quote. Returns the ",
-     "end": 172,
+     "end": 174,
      "kind": "def",
-     "line": 155,
+     "line": 156,
      "name": "run"
     },
     {
-     "doc": "",
-     "end": 179,
+     "doc": "Write every output to a temporary file beside it, then move them all into place. If any write fails,",
+     "end": 192,
      "kind": "def",
-     "line": 175,
+     "line": 177,
+     "name": "_write_all"
+    },
+    {
+     "doc": "",
+     "end": 199,
+     "kind": "def",
+     "line": 195,
      "name": "_mock_job"
     },
     {
      "doc": "",
-     "end": 232,
+     "end": 252,
      "kind": "def",
-     "line": 182,
+     "line": 202,
      "name": "main"
     }
    ],
    "doc": "Direction 3, case B: check Claude's mapping.json, price the bill with the engine, write a priced cop",
-   "lines": 236
+   "lines": 256
   },
   "src/builders_estimate/engine.py": {
    "defs": [
     {
      "doc": "The request, library or prelims cannot be priced; the message lists every problem.",
-     "end": 43,
+     "end": 47,
      "kind": "class",
-     "line": 42,
+     "line": 46,
      "name": "EngineError"
     },
     {
      "doc": "A number as Decimal; floats through their text, so 0.1 stays 0.1.",
-     "end": 52,
+     "end": 56,
      "kind": "def",
-     "line": 46,
+     "line": 50,
      "name": "D"
     },
     {
      "doc": "Round half up to the penny.",
-     "end": 57,
+     "end": 61,
      "kind": "def",
-     "line": 55,
+     "line": 59,
      "name": "money"
     },
     {
      "doc": "Round a quantity half up (default 3 places).",
-     "end": 62,
+     "end": 66,
      "kind": "def",
-     "line": 60,
+     "line": 64,
      "name": "qround"
     },
     {
      "doc": "Whole packs to buy for a need: the need divided by the pack size, rounded up. 0 need is 0 packs.",
-     "end": 69,
+     "end": 73,
      "kind": "def",
-     "line": 65,
+     "line": 69,
      "name": "packs_needed"
     },
     {
      "doc": "Plain text of a number for formulas: no exponent, no trailing zeros past the point.",
-     "end": 76,
+     "end": 80,
      "kind": "def",
-     "line": 72,
+     "line": 76,
      "name": "_num"
     },
     {
      "doc": "",
-     "end": 80,
+     "end": 84,
      "kind": "def",
-     "line": 79,
+     "line": 83,
      "name": "_gbp"
     },
     {
      "doc": "Plain checks for a rates.v1 library: header, unique codes, kinds and units known, numbers not negati",
-     "end": 143,
+     "end": 147,
      "kind": "def",
-     "line": 85,
+     "line": 89,
      "name": "check_library"
     },
     {
      "doc": "The lump sums for one job from a prelims.v1 file, or None if the file or the job is not there.",
-     "end": 159,
+     "end": 163,
      "kind": "def",
-     "line": 146,
+     "line": 150,
      "name": "job_prelims"
     },
     {
      "doc": "Cost of one unit of a system, unrounded, with one trace formula per line. Returns materials, labour,",
-     "end": 188,
+     "end": 192,
      "kind": "def",
-     "line": 164,
+     "line": 168,
      "name": "build_up"
     },
     {
      "doc": "",
-     "end": 195,
+     "end": 199,
      "kind": "def",
-     "line": 191,
+     "line": 195,
      "name": "_item_source"
     },
     {
      "doc": "Price one checked request.json with a library into an estimate.json (a dict, numbers as Decimal).",
-     "end": 379,
+     "end": 383,
      "kind": "def",
-     "line": 198,
+     "line": 202,
      "name": "price"
     },
     {
      "doc": "",
-     "end": 218,
+     "end": 222,
      "kind": "def",
-     "line": 217,
+     "line": 221,
      "name": "tr"
     },
     {
      "doc": "JSON text with Decimal written exactly as a number (never through float).",
-     "end": 400,
+     "end": 404,
      "kind": "def",
-     "line": 384,
+     "line": 388,
      "name": "dumps"
     },
     {
      "doc": "",
-     "end": 397,
+     "end": 401,
      "kind": "def",
-     "line": 388,
+     "line": 392,
      "name": "walk"
     },
     {
      "doc": "A request.v1 file, or the request of one job in a mock.vN.json file.",
-     "end": 413,
+     "end": 417,
      "kind": "def",
-     "line": 403,
+     "line": 407,
      "name": "load_request"
     },
     {
      "doc": "",
-     "end": 449,
+     "end": 459,
      "kind": "def",
-     "line": 416,
+     "line": 420,
      "name": "main"
     }
    ],
    "doc": "Build-up engine: price a request.json with a rate library into an estimate.json (W2.6, ADR 0008, 001",
-   "lines": 453
+   "lines": 463
   },
   "src/builders_estimate/erpnext_read.py": {
    "defs": [
@@ -4642,14 +4736,14 @@
     },
     {
      "doc": "",
-     "end": 164,
+     "end": 167,
      "kind": "def",
      "line": 142,
      "name": "main"
     }
    ],
    "doc": "Turn an ERPNext Quotation (its REST JSON) into an estimate.json (W2.8, direction 2). Plain code, sta",
-   "lines": 168
+   "lines": 171
   },
   "src/builders_estimate/evals.py": {
    "defs": [
@@ -5009,7 +5103,7 @@
     },
     {
      "doc": "The eval files one run reads, and their sha256 (relative to the evals folder).",
-     "end": 137,
+     "end": 143,
      "kind": "class",
      "line": 82,
      "name": "Inputs"
@@ -5037,278 +5131,320 @@
     },
     {
      "doc": "",
-     "end": 129,
+     "end": 135,
      "kind": "def",
      "line": 115,
      "name": "_load_mock"
     },
     {
      "doc": "(mapping, its file, \"\") or (None, \"\", reason); (None, \"\", \"\") when the job has no mapping file. fold",
-     "end": 137,
+     "end": 143,
      "kind": "def",
-     "line": 131,
+     "line": 137,
      "name": "mapping"
     },
     {
      "doc": "Round-trip through JSON text (as written to disk) and check the estimate.",
-     "end": 144,
+     "end": 150,
      "kind": "def",
-     "line": 140,
+     "line": 146,
      "name": "_checked"
     },
     {
      "doc": "Price one job with the engine. Returns (estimate, how, []) or (None, short reason, problems).",
-     "end": 175,
+     "end": 181,
      "kind": "def",
-     "line": 147,
+     "line": 153,
      "name": "run_d3"
     },
     {
      "doc": "A case C job with a schedule: price through its scope file, or not run if it has none.",
-     "end": 190,
+     "end": 196,
      "kind": "def",
-     "line": 178,
+     "line": 184,
      "name": "_run_d3_schedule"
     },
     {
      "doc": "Read one job's recorded ERPNext quotation back into estimate.json.",
-     "end": 211,
+     "end": 217,
      "kind": "def",
-     "line": 193,
+     "line": 199,
      "name": "run_d2"
     },
     {
      "doc": "A JobScore as % to two places and counts (the sheet shows one place): for run.json and tests.",
-     "end": 225,
+     "end": 231,
      "kind": "def",
-     "line": 218,
+     "line": 224,
      "name": "score_record"
     },
     {
      "doc": "",
-     "end": 221,
+     "end": 227,
      "kind": "def",
-     "line": 220,
+     "line": 226,
      "name": "p"
     },
     {
      "doc": "Run the options over every mock job. Returns (sheet rows, per-job log, {(option, job): estimate}, in",
-     "end": 255,
+     "end": 261,
      "kind": "def",
-     "line": 228,
+     "line": 234,
      "name": "run"
     },
     {
      "doc": "Write the run folder: estimates (pounds), run.json, the sheet. Same inputs, same bytes.",
-     "end": 267,
+     "end": 273,
      "kind": "def",
-     "line": 258,
+     "line": 264,
      "name": "write"
     },
     {
      "doc": "",
-     "end": 292,
+     "end": 298,
      "kind": "def",
-     "line": 270,
+     "line": 276,
      "name": "main"
     }
    ],
    "doc": "Eval runner: run each option over every mock job, score each against the mock sent estimate, write o",
-   "lines": 296
+   "lines": 302
   },
   "src/builders_estimate/schedule.py": {
    "defs": [
     {
      "doc": "Lower case, one space between words, plain hyphens and quotes: the form two texts are compared in.",
-     "end": 69,
+     "end": 72,
      "kind": "def",
-     "line": 66,
+     "line": 69,
      "name": "norm"
     },
     {
      "doc": "A number written in words at the start of words (e.g. one hundred and twelve). Returns (value, words",
-     "end": 90,
+     "end": 93,
      "kind": "def",
-     "line": 72,
+     "line": 75,
      "name": "_words_number"
     },
     {
-     "doc": "The first number in text (digits like 1,250 or 42.5, or plain words like forty-two) and the unit rig",
-     "end": 115,
+     "doc": "The words and numbers of text, in the form read_qty and the qty check compare: digits keep their com",
+     "end": 101,
      "kind": "def",
-     "line": 93,
+     "line": 96,
+     "name": "tokens"
+    },
+    {
+     "doc": "The number starting at toks[i] (digits or plain words) and how many tokens it uses. (None, 0) if non",
+     "end": 113,
+     "kind": "def",
+     "line": 104,
+     "name": "_number_at"
+    },
+    {
+     "doc": "The unit named by the words at toks[i:], if any.",
+     "end": 122,
+     "kind": "def",
+     "line": 116,
+     "name": "_unit_at"
+    },
+    {
+     "doc": "The first number in text (digits like 1,250 or 42.5, or plain words like forty-two) and the unit rig",
+     "end": 133,
+     "kind": "def",
+     "line": 125,
      "name": "read_qty"
     },
     {
      "doc": "The clause a scope ref belongs to: 3.2/a -> 3.2.",
-     "end": 122,
+     "end": 140,
      "kind": "def",
-     "line": 120,
+     "line": 138,
      "name": "clause_of"
     },
     {
      "doc": "All checks for one scope.json against its schedule and library. Empty list = fine.",
-     "end": 167,
+     "end": 185,
      "kind": "def",
-     "line": 125,
+     "line": 143,
      "name": "check_scope"
     },
     {
-     "doc": "A priced qty must be stated in its clause: qty_text is in the clause word for word, and reads as qty",
-     "end": 186,
+     "doc": "Every place needle starts in hay, as whole tokens.",
+     "end": 191,
      "kind": "def",
-     "line": 170,
+     "line": 188,
+     "name": "_find"
+    },
+    {
+     "doc": "",
+     "end": 195,
+     "kind": "def",
+     "line": 194,
+     "name": "_number_word"
+    },
+    {
+     "doc": "A priced qty must be stated in its clause: qty_text is in the clause as whole words, word for word; ",
+     "end": 228,
+     "kind": "def",
+     "line": 198,
      "name": "_check_qty"
     },
     {
      "doc": "A request.v1 (case C) from a checked scope file: every item except the excluded ones; priced items m",
-     "end": 214,
+     "end": 256,
      "kind": "def",
-     "line": 191,
+     "line": 233,
      "name": "to_request"
     },
     {
      "doc": "Check the scope file, make the request, price with the engine, then put each item's own question (to",
-     "end": 247,
+     "end": 289,
      "kind": "def",
-     "line": 217,
+     "line": 259,
      "name": "price_with_scope"
     },
     {
      "doc": "Scope refs by status, in schedule order: what is priced, what waits to be measured, what is excluded",
-     "end": 255,
+     "end": 297,
      "kind": "def",
-     "line": 250,
+     "line": 292,
      "name": "summary"
     },
     {
      "doc": "A scope.v1 against the setter's answer key for one job (W2.13). Each key entry: item (ref), expect (",
-     "end": 289,
+     "end": 331,
      "kind": "def",
-     "line": 258,
+     "line": 300,
      "name": "compare_to_key"
     },
     {
      "doc": "",
-     "end": 272,
+     "end": 314,
      "kind": "def",
-     "line": 267,
+     "line": 309,
      "name": "fits"
     },
     {
      "doc": "(schedule, mock job or None) from a schedule.v1 file, or a mock.vN.json file with --job.",
-     "end": 302,
+     "end": 344,
      "kind": "def",
-     "line": 294,
+     "line": 336,
      "name": "load_schedule"
     },
     {
      "doc": "",
-     "end": 368,
+     "end": 410,
      "kind": "def",
-     "line": 305,
+     "line": 347,
      "name": "main"
     }
    ],
    "doc": "Direction 3, case C: check Claude's scope.json against the schedule of works, turn it into a request",
-   "lines": 372
+   "lines": 414
   },
   "src/builders_estimate/schema.py": {
    "defs": [
     {
-     "doc": "Read a JSON file with every non-integer number as Decimal (never float).",
-     "end": 32,
+     "doc": "Read a JSON file with every non-integer number as Decimal (never float). NaN, Infinity and -Infinity",
+     "end": 35,
      "kind": "def",
      "line": 30,
      "name": "load_json"
     },
     {
-     "doc": "One of NAMES, from schemas/<name>.json.",
-     "end": 39,
+     "doc": "",
+     "end": 34,
      "kind": "def",
-     "line": 35,
+     "line": 33,
+     "name": "refuse"
+    },
+    {
+     "doc": "One of NAMES, from schemas/<name>.json.",
+     "end": 42,
+     "kind": "def",
+     "line": 38,
      "name": "load_schema"
     },
     {
      "doc": "",
-     "end": 49,
+     "end": 52,
      "kind": "def",
-     "line": 42,
+     "line": 45,
      "name": "_is_type"
     },
     {
      "doc": "Check one value against a schema (the KEYWORDS subset). Problems name the field path, e.g. lines[2].",
-     "end": 89,
+     "end": 92,
      "kind": "def",
-     "line": 52,
+     "line": 55,
      "name": "check_shape"
     },
     {
      "doc": "",
-     "end": 98,
+     "end": 101,
      "kind": "def",
-     "line": 92,
+     "line": 95,
      "name": "_duplicates"
     },
     {
      "doc": "",
-     "end": 106,
+     "end": 109,
      "kind": "def",
-     "line": 101,
+     "line": 104,
      "name": "_date_ok"
     },
     {
      "doc": "All checks for one request.json: shape, then refs unique, links resolve, every item mapped or unpric",
-     "end": 137,
+     "end": 140,
      "kind": "def",
-     "line": 109,
+     "line": 112,
      "name": "check_request"
     },
     {
      "doc": "",
-     "end": 141,
+     "end": 144,
      "kind": "def",
-     "line": 140,
+     "line": 143,
      "name": "_near"
     },
     {
      "doc": "All checks for one estimate.json: shape, then line refs unique, each sum within a penny.",
-     "end": 168,
+     "end": 171,
      "kind": "def",
-     "line": 144,
+     "line": 147,
      "name": "check_estimate"
     },
     {
      "doc": "Cross check: same job and case; every line prices a request item; every mapped item has a line.",
-     "end": 182,
+     "end": 185,
      "kind": "def",
-     "line": 171,
+     "line": 174,
      "name": "check_estimate_against_request"
     },
     {
      "doc": "One schedule.json (case C input): shape, a real return date, clause refs and document names unique.",
-     "end": 193,
+     "end": 196,
      "kind": "def",
-     "line": 185,
+     "line": 188,
      "name": "check_schedule"
     },
     {
      "doc": "Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v",
-     "end": 216,
+     "end": 219,
      "kind": "def",
-     "line": 196,
+     "line": 199,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 231,
+     "end": 234,
      "kind": "def",
-     "line": 219,
+     "line": 222,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 235
+   "lines": 238
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -5682,14 +5818,14 @@
     },
     {
      "doc": "",
-     "end": 238,
+     "end": 242,
      "kind": "def",
      "line": 220,
      "name": "main"
     }
    ],
    "doc": "Draft estimate .xlsx and draft quote text from an estimate.json (W2.6, ADR 0009, 0011). Plain code, ",
-   "lines": 242
+   "lines": 246
   },
   "tools/doccheck.py": {
    "defs": [
@@ -5778,258 +5914,335 @@
    "defs": [
     {
      "doc": "(ok, why not): the first line starts with an item ID, or is a merge, a revert or a work-plan edit.",
-     "end": 62,
+     "end": 74,
      "kind": "def",
-     "line": 56,
+     "line": 68,
      "name": "message_ok"
     },
     {
-     "doc": "The -m/--message text of a `git commit` command, or None when there is none to read (-F, an editor).",
-     "end": 91,
+     "doc": "The command could not be read (unbalanced quotes, too deep): callers fail closed.",
+     "end": 78,
+     "kind": "class",
+     "line": 77,
+     "name": "Unsure"
+    },
+    {
+     "doc": "",
+     "end": 87,
      "kind": "def",
-     "line": 65,
+     "line": 81,
+     "name": "_tokens"
+    },
+    {
+     "doc": "The command without the bodies of its here-documents (text fed to a program, not run), except a body",
+     "end": 110,
+     "kind": "def",
+     "line": 90,
+     "name": "strip_heredocs"
+    },
+    {
+     "doc": "Command text a word runs as it is expanded: each $( ... ) (balanced) and each `...`.",
+     "end": 128,
+     "kind": "def",
+     "line": 113,
+     "name": "_inner"
+    },
+    {
+     "doc": "Every git subcommand the command can run, with the words after it: anywhere in a list (; && || | & n",
+     "end": 168,
+     "kind": "def",
+     "line": 131,
+     "name": "git_calls"
+    },
+    {
+     "doc": "Does the command run git <one of subs>? When the command cannot be read, yes if git and the word bot",
+     "end": 177,
+     "kind": "def",
+     "line": 171,
+     "name": "_runs"
+    },
+    {
+     "doc": "",
+     "end": 181,
+     "kind": "def",
+     "line": 180,
+     "name": "is_push"
+    },
+    {
+     "doc": "",
+     "end": 185,
+     "kind": "def",
+     "line": 184,
+     "name": "is_commit"
+    },
+    {
+     "doc": "",
+     "end": 189,
+     "kind": "def",
+     "line": 188,
+     "name": "moves_tree"
+    },
+    {
+     "doc": "An -m value; a $(cat <<'EOF' ... EOF) here-document gives its body.",
+     "end": 195,
+     "kind": "def",
+     "line": 192,
+     "name": "_message"
+    },
+    {
+     "doc": "The -m/--message text of a `git commit` command (a $(cat <<'EOF' ... EOF) here-document: its body), ",
+     "end": 228,
+     "kind": "def",
+     "line": 198,
      "name": "commit_message"
     },
     {
      "doc": "",
-     "end": 95,
+     "end": 232,
      "kind": "def",
-     "line": 94,
+     "line": 231,
      "name": "skipped"
     },
     {
      "doc": "This Claude Code session (CLAUDE_CODE_SESSION_ID), else the machine's name; safe as a file name.",
-     "end": 101,
+     "end": 238,
      "kind": "def",
-     "line": 98,
+     "line": 235,
      "name": "session_id"
     },
     {
      "doc": "BE_PROCESS_DIR if set (tests), else process/ in the repo.",
-     "end": 106,
+     "end": 243,
      "kind": "def",
-     "line": 104,
+     "line": 241,
      "name": "process_dir"
     },
     {
      "doc": "Where a push attempt's line goes first: BE_PROCESS_LOG if set (tests), a temp file under pytest, els",
-     "end": 116,
+     "end": 253,
      "kind": "def",
-     "line": 109,
+     "line": 246,
      "name": "process_log"
     },
     {
      "doc": "Before a commit: move the spooled lines into the tracked process/<session>.jsonl and stage it, so th",
-     "end": 136,
+     "end": 273,
      "kind": "def",
-     "line": 119,
+     "line": 256,
      "name": "flush_spool"
     },
     {
      "doc": "",
-     "end": 143,
+     "end": 280,
      "kind": "def",
-     "line": 139,
+     "line": 276,
      "name": "append_process"
     },
     {
      "doc": "",
-     "end": 151,
+     "end": 288,
      "kind": "def",
-     "line": 146,
+     "line": 283,
      "name": "git_out"
     },
     {
-     "doc": "Item IDs at the start of the commits this push sends (upstream..HEAD), merges left out.",
-     "end": 163,
+     "doc": "The commits this push sends: upstream..HEAD; with no upstream (a new branch), origin's default branc",
+     "end": 297,
      "kind": "def",
-     "line": 154,
+     "line": 291,
+     "name": "push_range"
+    },
+    {
+     "doc": "Item IDs at the start of the commits this push sends (push_range), merges left out.",
+     "end": 309,
+     "kind": "def",
+     "line": 300,
      "name": "pushed_items"
     },
     {
      "doc": "(triggered, why blocked or \"\"). The pushed commits' changed sessions/*.json (still present) must pas",
-     "end": 184,
+     "end": 330,
      "kind": "def",
-     "line": 166,
+     "line": 312,
      "name": "threads_check"
     },
     {
      "doc": "Why the working tree is not the commit being pushed, or \"\". The checks run on the tree, so it must b",
-     "end": 200,
+     "end": 359,
      "kind": "def",
-     "line": 187,
+     "line": 333,
      "name": "dirty"
     },
     {
      "doc": "The checks run in the uv environment (uv run --frozen python: exactly uv.lock) when this clone has o",
-     "end": 210,
+     "end": 369,
      "kind": "def",
-     "line": 203,
+     "line": 362,
      "name": "python_cmd"
     },
     {
      "doc": "A clean tree, valid threads files, then pytest, the diagram check and the index check, within `budge",
-     "end": 260,
+     "end": 419,
      "kind": "def",
-     "line": 213,
+     "line": 372,
      "name": "run_checks"
     },
     {
      "doc": "Claude Code PreToolUse. Returns (exit code, stdout, stderr).",
-     "end": 304,
+     "end": 463,
      "kind": "def",
-     "line": 263,
+     "line": 422,
      "name": "hook"
     },
     {
      "doc": "",
-     "end": 311,
+     "end": 470,
      "kind": "def",
-     "line": 307,
+     "line": 466,
      "name": "_log"
     },
     {
      "doc": "The hook itself failed: block a git commit or push (fail closed), let every other command through.",
-     "end": 322,
+     "end": 481,
      "kind": "def",
-     "line": 314,
+     "line": 473,
      "name": "guarded_failure"
     },
     {
      "doc": "(the note for Claude, the doc check's results); the results feed the process log.",
-     "end": 335,
+     "end": 494,
      "kind": "def",
-     "line": 325,
+     "line": 484,
      "name": "_advisory"
     },
     {
      "doc": "",
-     "end": 342,
+     "end": 501,
      "kind": "def",
-     "line": 340,
+     "line": 499,
      "name": "changed_files"
     },
     {
      "doc": "Code file path -> docs whose text names it (index docs: `modules` paths and `refs` path:function).",
-     "end": 353,
+     "end": 512,
      "kind": "def",
-     "line": 345,
+     "line": 504,
      "name": "docs_naming"
     },
     {
      "doc": "Changed code files whose docs (every architecture doc naming them) did not change. Files no doc name",
-     "end": 368,
+     "end": 527,
      "kind": "def",
-     "line": 356,
+     "line": 515,
      "name": "drift"
     },
     {
      "doc": "Write git commit-msg and pre-push hooks that call these checks (clones outside Claude Code).",
-     "end": 381,
+     "end": 540,
      "kind": "def",
-     "line": 371,
+     "line": 530,
      "name": "install"
     },
     {
      "doc": "",
-     "end": 424,
+     "end": 583,
      "kind": "def",
-     "line": 384,
+     "line": 543,
      "name": "main"
     }
    ],
    "doc": "Hard gates for every work item: plain code, deterministic, fast to read. Ported from the sibling rep",
-   "lines": 428
+   "lines": 587
   },
   "tools/index.py": {
    "defs": [
     {
      "doc": "Files the map is built from: code and Markdown that git tracks or has staged (so another session's",
-     "end": 42,
+     "end": 43,
      "kind": "def",
-     "line": 32,
+     "line": 33,
      "name": "selected"
     },
     {
      "doc": "",
-     "end": 50,
+     "end": 51,
      "kind": "def",
-     "line": 45,
+     "line": 46,
      "name": "fingerprint"
     },
     {
      "doc": "",
-     "end": 69,
+     "end": 70,
      "kind": "def",
-     "line": 53,
+     "line": 54,
      "name": "_module"
     },
     {
      "doc": "Top names a test imports (import x, from x import y, from x.y import z -> x).",
-     "end": 85,
+     "end": 86,
      "kind": "def",
-     "line": 72,
+     "line": 73,
      "name": "_imports"
     },
     {
      "doc": "",
-     "end": 93,
+     "end": 94,
      "kind": "def",
-     "line": 88,
+     "line": 89,
      "name": "_doc"
     },
     {
      "doc": "Rows of the flow map table: code path -> doc.",
-     "end": 102,
+     "end": 103,
      "kind": "def",
-     "line": 96,
+     "line": 97,
      "name": "flows"
     },
     {
      "doc": "",
-     "end": 128,
+     "end": 129,
      "kind": "def",
-     "line": 105,
+     "line": 106,
      "name": "build"
     },
     {
      "doc": "",
-     "end": 132,
+     "end": 133,
      "kind": "def",
-     "line": 131,
+     "line": 132,
      "name": "dump"
     },
     {
      "doc": "",
-     "end": 139,
+     "end": 140,
      "kind": "def",
-     "line": 135,
+     "line": 136,
      "name": "write"
     },
     {
      "doc": "",
-     "end": 143,
+     "end": 150,
      "kind": "def",
-     "line": 142,
+     "line": 149,
      "name": "covered"
     },
     {
      "doc": "Problems, empty when all is well.",
-     "end": 170,
+     "end": 180,
      "kind": "def",
-     "line": 146,
+     "line": 153,
      "name": "check"
     },
     {
      "doc": "",
-     "end": 182,
+     "end": 192,
      "kind": "def",
-     "line": 173,
+     "line": 183,
      "name": "main"
     }
    ],
    "doc": "Doc <-> code map (architecture/index.json) and its check. Plain code (ast and regular expressions), ",
-   "lines": 186
+   "lines": 196
   },
   "tools/nav_stats.py": {
    "defs": [
@@ -7838,6 +8051,13 @@
      "kind": "def",
      "line": 250,
      "name": "test_compare_to_key_counts_wrong_and_wrongly_unmapped"
+    },
+    {
+     "doc": "W2.16: bill.run wrote estimate.json, then failed on the priced bill: a half set of outputs. Now ever",
+     "end": 272,
+     "kind": "def",
+     "line": 263,
+     "name": "test_a_failed_write_leaves_no_output"
     }
    ],
    "uses": [
@@ -7976,59 +8196,73 @@
     },
     {
      "doc": "",
-     "end": 191,
+     "end": 195,
      "kind": "def",
      "line": 184,
      "name": "test_unknown_system_becomes_a_question_not_a_crash"
     },
     {
      "doc": "",
-     "end": 207,
+     "end": 211,
      "kind": "def",
-     "line": 194,
+     "line": 198,
      "name": "test_bad_inputs_are_refused"
     },
     {
      "doc": "",
-     "end": 215,
+     "end": 219,
      "kind": "def",
-     "line": 210,
+     "line": 214,
      "name": "test_the_mock_library_passes_its_checks_and_covers_every_mock_system"
     },
     {
      "doc": "",
-     "end": 226,
+     "end": 230,
      "kind": "def",
-     "line": 221,
+     "line": 225,
      "name": "test_output_passes_the_schema_checks"
     },
     {
      "doc": "",
-     "end": 243,
+     "end": 247,
      "kind": "def",
-     "line": 230,
+     "line": 234,
      "name": "test_every_number_has_a_trace_entry"
     },
     {
      "doc": "The engine with the mock library against the made-up sent estimates (recorded in engine.md).",
-     "end": 255,
+     "end": 259,
      "kind": "def",
-     "line": 246,
+     "line": 250,
      "name": "test_scores_on_the_mock_jobs"
     },
     {
      "doc": "",
-     "end": 265,
+     "end": 269,
      "kind": "def",
-     "line": 258,
+     "line": 262,
      "name": "test_cli_writes_json_xlsx_and_quote"
     },
     {
      "doc": "",
-     "end": 271,
+     "end": 275,
      "kind": "def",
-     "line": 268,
+     "line": 272,
      "name": "test_dumps_writes_decimals_exactly"
+    },
+    {
+     "doc": "W2.16: J-002 with mapping[0] on a system the library lacks: no line, but a 'not priced' entry the qu",
+     "end": 296,
+     "kind": "def",
+     "line": 278,
+     "name": "test_cli_lists_a_mapped_item_it_cannot_price_in_the_quote_and_exits_3"
+    },
+    {
+     "doc": "W2.16: engine REQ.json -o REQ.json overwrote the request.",
+     "end": 306,
+     "kind": "def",
+     "line": 299,
+     "name": "test_cli_refuses_to_write_over_its_input"
     }
    ],
    "uses": [
@@ -8245,6 +8479,20 @@
      "kind": "def",
      "line": 119,
      "name": "test_trial_script_never_submits_or_emails"
+    },
+    {
+     "doc": "W2.16: made_by took ERPNext's owner field, a user's email. It is never copied.",
+     "end": 130,
+     "kind": "def",
+     "line": 125,
+     "name": "test_made_by_holds_no_email"
+    },
+    {
+     "doc": "W2.16: -o naming the quotation or the request would overwrite it.",
+     "end": 140,
+     "kind": "def",
+     "line": 133,
+     "name": "test_cli_refuses_to_write_over_an_input"
     }
    ],
    "uses": [
@@ -8385,6 +8633,13 @@
      "kind": "def",
      "line": 141,
      "name": "test_check_file_and_cli"
+    },
+    {
+     "doc": "W2.16: NaN passed load_json and crashed check_estimate's penny check with decimal.InvalidOperation.",
+     "end": 160,
+     "kind": "def",
+     "line": 154,
+     "name": "test_nan_and_infinity_are_refused_at_load"
     }
    ],
    "uses": [
@@ -8547,94 +8802,150 @@
      "name": "test_fails_closed_on_timeout_and_errors"
     },
     {
-     "doc": "",
-     "end": 136,
+     "doc": "W2.16: pytest exit 5 (no tests collected) passed the gate; the repo has tests, so it means something",
+     "end": 138,
      "kind": "def",
      "line": 131,
-     "name": "test_no_tests_collected_is_not_a_failure"
+     "name": "test_no_tests_collected_fails_the_gate"
     },
     {
      "doc": "",
-     "end": 149,
+     "end": 151,
      "kind": "def",
-     "line": 139,
+     "line": 141,
      "name": "test_dirty_tree_blocks_the_push"
     },
     {
-     "doc": "",
-     "end": 155,
+     "doc": "W2.16: untracked docs, ADRs, work plan, eval files and root .py/.toml change what the checks see; -z",
+     "end": 164,
      "kind": "def",
-     "line": 152,
+     "line": 158,
+     "name": "test_untracked_files_the_checks_read_and_odd_names_block_the_push"
+    },
+    {
+     "doc": "",
+     "end": 170,
+     "kind": "def",
+     "line": 167,
      "name": "test_the_gate_logs_never_make_the_tree_dirty"
     },
     {
      "doc": "",
-     "end": 161,
+     "end": 176,
      "kind": "def",
-     "line": 158,
+     "line": 173,
      "name": "test_gate_logs_are_not_tracked"
     },
     {
      "doc": "",
-     "end": 178,
+     "end": 193,
      "kind": "def",
-     "line": 164,
+     "line": 179,
      "name": "test_process_log_line_per_push_attempt"
     },
     {
      "doc": "",
-     "end": 200,
+     "end": 215,
      "kind": "def",
-     "line": 181,
+     "line": 196,
      "name": "test_spool_keeps_the_tree_clean_and_the_next_commit_carries_it"
     },
     {
      "doc": "",
-     "end": 205,
+     "end": 220,
      "kind": "def",
-     "line": 203,
+     "line": 218,
      "name": "test_no_spool_move_when_the_same_call_merges"
     },
     {
-     "doc": "",
-     "end": 234,
+     "doc": "W2.16: the old regex only saw git at the start of a command: bash -c, command, env, /usr/bin/git,",
+     "end": 238,
      "kind": "def",
-     "line": 220,
+     "line": 235,
+     "name": "test_a_push_is_found_anywhere_in_the_command"
+    },
+    {
+     "doc": "",
+     "end": 247,
+     "kind": "def",
+     "line": 246,
+     "name": "test_text_that_only_names_a_push_is_not_a_push"
+    },
+    {
+     "doc": "",
+     "end": 253,
+     "kind": "def",
+     "line": 252,
+     "name": "test_a_commit_is_found_anywhere_in_the_command"
+    },
+    {
+     "doc": "",
+     "end": 260,
+     "kind": "def",
+     "line": 256,
+     "name": "test_a_bad_commit_message_behind_a_wrapper_is_blocked"
+    },
+    {
+     "doc": "W2.16: -m \"$(cat <<'EOF' ... EOF)\" was refused: shlex gave the literal $(cat ...), not the message.",
+     "end": 270,
+     "kind": "def",
+     "line": 263,
+     "name": "test_commit_message_from_a_heredoc"
+    },
+    {
+     "doc": "The commands the manager runs, through the real hook entry point: a good message passes; a push runs",
+     "end": 283,
+     "kind": "def",
+     "line": 273,
+     "name": "test_normal_commit_and_push_pass_the_hook_end_to_end"
+    },
+    {
+     "doc": "W2.16: with no upstream, @{u}..HEAD was empty, so the threads check and the items were skipped.",
+     "end": 306,
+     "kind": "def",
+     "line": 301,
+     "name": "test_with_no_upstream_the_pushed_range_falls_back_not_skips"
+    },
+    {
+     "doc": "",
+     "end": 335,
+     "kind": "def",
+     "line": 321,
      "name": "test_threads_files_must_pass_the_schema"
     },
     {
      "doc": "",
-     "end": 244,
+     "end": 345,
      "kind": "def",
-     "line": 237,
+     "line": 338,
      "name": "test_checks_run_in_the_uv_environment_when_the_clone_has_one"
     },
     {
      "doc": "",
-     "end": 255,
+     "end": 356,
      "kind": "def",
-     "line": 247,
+     "line": 348,
      "name": "test_drift_names_code_changed_without_its_doc"
     },
     {
      "doc": "",
-     "end": 261,
+     "end": 362,
      "kind": "def",
-     "line": 258,
+     "line": 359,
      "name": "test_install_writes_both_git_hooks"
     },
     {
      "doc": "",
-     "end": 268,
+     "end": 369,
      "kind": "def",
-     "line": 264,
+     "line": 365,
      "name": "test_settings_wire_the_hook"
     },
     {
      "doc": "",
-     "end": 295,
+     "end": 396,
      "kind": "def",
-     "line": 271,
+     "line": 372,
      "name": "test_process_stats_sums_sessions"
     }
    ],
@@ -9021,6 +9332,13 @@
      "kind": "def",
      "line": 178,
      "name": "test_command_line_runs_one_option"
+    },
+    {
+     "doc": "W2.16: a job id in mock.v1 and mock.v2 gave two rows and one estimate file written over the other.",
+     "end": 200,
+     "kind": "def",
+     "line": 187,
+     "name": "test_a_job_id_in_two_mock_files_is_refused_not_overwritten"
     }
    ],
    "uses": [
@@ -9120,6 +9438,27 @@
      "kind": "def",
      "line": 224,
      "name": "test_schedule_has_no_way_to_send"
+    },
+    {
+     "doc": "W2.16: a substring match let '12', '20 m' and '2' through on a clause that says 120 m2.",
+     "end": 249,
+     "kind": "def",
+     "line": 245,
+     "name": "test_qty_text_must_be_whole_words_and_the_clause_unit_must_agree"
+    },
+    {
+     "doc": "",
+     "end": 259,
+     "kind": "def",
+     "line": 258,
+     "name": "test_qty_text_stated_in_the_clause_passes"
+    },
+    {
+     "doc": "",
+     "end": 270,
+     "kind": "def",
+     "line": 266,
+     "name": "test_number_words_inside_a_bigger_number_are_refused"
     }
    ],
    "uses": [
@@ -9306,59 +9645,66 @@
      "name": "test_index_check_finds_a_missing_function_and_an_uncovered_file"
     },
     {
-     "doc": "",
-     "end": 50,
+     "doc": "W2.16: catch-all rows (src/, tools/) made \"every code file is in the flow map\" never fail. Only test",
+     "end": 59,
      "kind": "def",
      "line": 44,
-     "name": "test_index_check_finds_a_stale_map_and_a_missing_doc"
-    },
-    {
-     "doc": "",
-     "end": 61,
-     "kind": "def",
-     "line": 53,
-     "name": "test_index_records_mentions_adrs_and_what_tests_use"
+     "name": "test_index_check_finds_a_new_code_file_with_no_row_of_its_own"
     },
     {
      "doc": "",
      "end": 68,
      "kind": "def",
-     "line": 64,
+     "line": 62,
+     "name": "test_index_check_finds_a_stale_map_and_a_missing_doc"
+    },
+    {
+     "doc": "",
+     "end": 79,
+     "kind": "def",
+     "line": 71,
+     "name": "test_index_records_mentions_adrs_and_what_tests_use"
+    },
+    {
+     "doc": "",
+     "end": 86,
+     "kind": "def",
+     "line": 82,
      "name": "test_where_finds_the_flow_doc_for_code"
     },
     {
      "doc": "",
-     "end": 77,
+     "end": 95,
      "kind": "def",
-     "line": 71,
+     "line": 89,
      "name": "test_where_file_map_and_phrase"
     },
     {
      "doc": "",
-     "end": 82,
+     "end": 100,
      "kind": "def",
-     "line": 80,
+     "line": 98,
      "name": "test_where_answers_for_this_repo"
     },
     {
      "doc": "",
-     "end": 91,
+     "end": 109,
      "kind": "def",
-     "line": 85,
+     "line": 103,
      "name": "test_next_ids"
     },
     {
      "doc": "",
-     "end": 105,
+     "end": 123,
      "kind": "def",
-     "line": 94,
+     "line": 112,
      "name": "test_next_id_counts_removed_rows_from_history"
     },
     {
      "doc": "",
-     "end": 114,
+     "end": 132,
      "kind": "def",
-     "line": 108,
+     "line": 126,
      "name": "test_pyproject_src_layout_and_dev_extras_match"
     }
    ],
@@ -9425,6 +9771,20 @@
      "kind": "def",
      "line": 106,
      "name": "test_cli_from_an_estimate_file"
+    },
+    {
+     "doc": "W2.16: 40 lines of 0.333 x £1.50 are £0.50 each in the JSON (£20.00); an unrounded D*I formula recal",
+     "end": 143,
+     "kind": "def",
+     "line": 123,
+     "name": "test_line_and_labour_formulas_round_to_the_penny_like_the_json"
+    },
+    {
+     "doc": "W2.16: xlsx EST.json -o EST.json (or --quote EST.json) overwrote the estimate.",
+     "end": 153,
+     "kind": "def",
+     "line": 146,
+     "name": "test_cli_refuses_to_write_over_its_input"
     }
    ],
    "uses": [

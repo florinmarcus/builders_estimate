@@ -17,6 +17,10 @@ trial/estimate_model.py, in Decimal):
     prelims    = the job's lump sums (or a % of measured cost if none are given), marked up the same way
     materials to order: summed over the job first, then rounded up to whole packs (not per line)
 
+A mapped item that cannot be priced (its system is not in the library, or the units differ) is never dropped: it
+gets a "not priced" assumption (so the quote lists it) and a question; the command still writes the draft, prints
+NOT PRICED lines and exits 3. An output path that is an input, or used twice, is refused (exit 2).
+
 Money is Decimal, rounded half up to the penny. Every number in the output has a trace entry saying where it came
 from. The output is a draft for an estimator to check (rule 5). Design: architecture/design/engine.md.
 """
@@ -223,15 +227,15 @@ def price(request: dict, library: dict, prelims: dict | None = None, option: str
     for m in request["mapping"]:
         item = items[m["item"]]
         system = systems.get(m["system"])
+        why = None
         if system is None:
-            questions.append({"item": item["ref"], "to": "estimator",
-                              "text": f"system {m['system']} is not in the library {library['name']} "
-                                      f"v{library['version']}: not priced"})
-            continue
-        if system["unit"] != item["unit"]:
-            questions.append({"item": item["ref"], "to": "estimator",
-                              "text": f"item is in {item['unit']}, system {system['code']} is per "
-                                      f"{system['unit']}: not priced"})
+            why = f"system {m['system']} is not in the library {library['name']} v{library['version']}"
+        elif system["unit"] != item["unit"]:
+            why = f"item is in {item['unit']}, system {system['code']} is per {system['unit']}"
+        if why is not None:  # mapped but cannot be priced: a question and a "not priced" entry, never dropped
+            questions.append({"item": item["ref"], "to": "estimator", "text": f"{why}: not priced"})
+            assumptions.append({"item": item["ref"], "kind": "not priced",
+                                "text": f"{item['description']}: not priced in this draft (mapped, but {why})"})
             continue
         ref, qty = item["ref"], D(item["qty"])
         bu = build_up(system, resources, lib_src)
@@ -426,6 +430,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--option", default="engine v1", help="option name in the estimate (default: engine v1)")
     ap.add_argument("--job", help="job id when REQUEST is a mock.vN.json file")
     a = ap.parse_args(argv)
+    inputs = {Path(x).resolve() for x in (a.request, a.rates, a.prelims) if x}
+    outputs = [Path(x).resolve() for x in (a.out, a.xlsx, a.quote) if x]
+    if inputs & set(outputs) or len(set(outputs)) < len(outputs):
+        print("an output path is an input file or used twice: inputs are never written", file=sys.stderr)
+        return 2
     try:
         req = load_request(a.request, a.job)
         est = price(req, load_json(a.rates), load_json(a.prelims) if a.prelims else None, a.option)
@@ -438,15 +447,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"- {p}", file=sys.stderr)
         return 1
     Path(a.out).write_text(dumps(est))
-    for p in check_estimate_against_request(est, req):
-        print(f"warning: {p}", file=sys.stderr)
     if a.xlsx:
         write_xlsx(est, a.xlsx)
     if a.quote:
         Path(a.quote).write_text(quote_text(est))
     t = est["totals"]
     print(f"{est['estimate']['request']}: {len(est['lines'])} lines, net {_gbp(t['net_total'])} (DRAFT) -> {a.out}")
-    return 0
+    lost = check_estimate_against_request(est, req)
+    for p in lost:
+        print(f"NOT PRICED: {p} (a 'not priced' entry and a question are in the draft)", file=sys.stderr)
+    return 3 if lost else 0
 
 
 if __name__ == "__main__":
