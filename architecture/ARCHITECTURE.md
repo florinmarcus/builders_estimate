@@ -74,6 +74,7 @@ flowchart TB
 | Mock eval jobs | `evals/mock.vN.json` | proposed (W2.4) |
 | Build-up engine, xlsx and quote writer | `src/builders_estimate/` (engine, xlsx), `evals/rates.mock.v1.json`, `evals/prelims.mock.v1.json` | built on mock data (W2.6): [engine](design/engine.md) |
 | Direction 3, case B: mapping checks, priced bill copy | `src/builders_estimate/bill.py`, `prompts/map_bill.v1.md`, `evals/mappings/` | built on mock J-002 (W2.7): [priced bill](design/priced-bill.md) |
+| Case B bill workbook: read the main contractor's xlsx by a layout file, write our rates into a copy of it | `src/builders_estimate/bill_xlsx.py`, `prompts/read_bill_layout.v1.md` | built on made-up workbooks (W2.17): [bill workbook](design/bill-workbook.md) |
 | Direction 3, case C: scope file checks, request, draft with questions and exclusions | `src/builders_estimate/schedule.py`, `prompts/read_schedule.v1.md`, `schemas/schedule.v1.json`, `schemas/scope.v1.json`, `evals/scopes/` | built on mock J-008, J-009, blind (W2.13): [schedule](design/schedule.md) |
 | Take-off bridge: read a builders-takeoff draft, case A request, case C "to measure" fill | `src/builders_estimate/takeoff.py`, `prompts/map_takeoff.v1.md` | built on made-up take-offs (W2.14): [take-off bridge](design/takeoff-bridge.md) |
 | Draft pack: one command over a job folder, any case, writes the estimator's drafts | `src/builders_estimate/pack.py` | built on mock jobs (W2.15): [draft pack](design/draft-pack.md) |
@@ -105,6 +106,7 @@ flowchart LR
 | Job intake: private store, made-up IDs, hashes, split, `evals/jobs.vN.json` | [intake.md](design/intake.md) |
 | Build-up engine, draft xlsx and quote | [engine.md](design/engine.md) |
 | Direction 3, case B: Claude maps the bill, plain code checks, prices, writes a priced copy | [priced-bill.md](design/priced-bill.md) |
+| Case B bill workbook: a layout file in, their own workbook with our rates out | [bill-workbook.md](design/bill-workbook.md) |
 | Direction 3, case C: Claude reads a schedule of works into a scope file, plain code checks, prices what has a qty | [schedule.md](design/schedule.md) |
 | Take-off bridge: a builders-takeoff draft into case A items or case C "to measure" items | [takeoff-bridge.md](design/takeoff-bridge.md) |
 | Draft pack: a job folder in, the estimator's draft pack out (estimate, priced bill, questions, quote); estimator how-to | [draft-pack.md](design/draft-pack.md) |

@@ -34,6 +34,8 @@ flowchart LR
 
 - Claude reads; plain code checks, prices and writes; the estimator decides. Nothing is sent (rule 5).
 - The bill file is read only. The priced bill is a new file. The run refuses an output path that is an input.
+- The bill items come from `request.json`, or from the main contractor's own workbook by a layout file
+  ([bill workbook](bill-workbook.md)); then the priced bill is a copy of their workbook.
 
 ## Steps
 
@@ -85,8 +87,10 @@ system, a note. Unpriced rows keep their place, rate and total blank, note
 "NOT PRICED: <reason>". Below the bill rows: measured items total (SUM formula), prelims, overheads, profit and net
 total, marked as ours, not bill items. A "Questions" sheet lists the questions. Row 1 of each sheet: DRAFT.
 
-For mock jobs the bill is the request's items (no bill file exists, P35). Writing rates into the main contractor's
-own bill file, in its own cells and layout, is not built (P40).
+This copy is made when the bill items come as `request.json` (mock jobs: no bill file exists, P35). When the main
+contractor's own `.xlsx` is in the job folder with a `layout.json`, the items are read from it and the priced bill
+is a copy of **their** workbook with our rates in their own cells, layout kept: [bill workbook](bill-workbook.md)
+(W2.17).
 
 ## Human in the loop
 
@@ -204,5 +208,4 @@ to the private store, not git.
 
 ## Open points
 
-P35 (no mock documents), P39 (unit conversion), P40 (writing into the main contractor's own bill file), P42 (no
-record of the estimator's mapping checks), P46 (the blind test is small and one-model), P20 (no second checker).
+P35 (no mock documents), P39 (unit conversion), P42 (no record of the estimator's mapping checks), P46 (the blind test is small and one-model), P20 (no second checker).

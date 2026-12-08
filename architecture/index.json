@@ -71,6 +71,10 @@
   "decisions/0018-draft-pack-job-folder-and-one-command.md": {
    "status": "Proposed (decided by Claude in W2.15, 8 Dec 2026); waiting for Florin's review",
    "title": "0018: Draft pack: a job folder with fixed file names; one plain-code command finds the case and writes the pack"
+  },
+  "decisions/0019-case-b-bill-workbook-layout-file-and-cell-edits.md": {
+   "status": "Proposed (decided by Claude in W2.17, 8 Dec 2026); waiting for Florin's review",
+   "title": "0019: Case B bill workbook: Claude writes a layout file; plain code reads the items and writes our rates into a copy of their workbook, cell by cell"
   }
  },
  "docs": {
@@ -149,7 +153,7 @@
     },
     {
      "level": 2,
-     "line": 54,
+     "line": 57,
      "text": "`trial/`"
     }
    ],
@@ -202,17 +206,18 @@
     },
     {
      "level": 2,
-     "line": 83,
+     "line": 84,
      "text": "Finding your way"
     },
     {
      "level": 2,
-     "line": 97,
+     "line": 98,
      "text": "Flows"
     }
    ],
    "modules": [
     "src/builders_estimate/bill.py",
+    "src/builders_estimate/bill_xlsx.py",
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/intake.py",
     "src/builders_estimate/pack.py",
@@ -225,6 +230,151 @@
    ],
    "refs": [],
    "title": "Architecture"
+  },
+  "architecture/design/bill-workbook.md": {
+   "adrs": [
+    "0019"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Case B: the main contractor's bill workbook, in and out"
+    },
+    {
+     "level": 2,
+     "line": 43,
+     "text": "Steps"
+    },
+    {
+     "level": 2,
+     "line": 54,
+     "text": "layout.json (`bill_layout.v1`)"
+    },
+    {
+     "level": 2,
+     "line": 70,
+     "text": "Reading (`read_bill`)"
+    },
+    {
+     "level": 2,
+     "line": 94,
+     "text": "Writing into a copy (`write_rates`)"
+    },
+    {
+     "level": 2,
+     "line": 120,
+     "text": "Commands"
+    },
+    {
+     "level": 2,
+     "line": 131,
+     "text": "Tests (made-up workbooks only)"
+    },
+    {
+     "level": 2,
+     "line": 142,
+     "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 157,
+     "text": "Open points"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/bill_xlsx.py",
+    "src/builders_estimate/pack.py",
+    "src/builders_estimate/takeoff.py",
+    "tests/test_bill_xlsx.py"
+   ],
+   "refs": [
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "check_layout"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "read_workbook"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "read_layout"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "check_layout"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "read_bill"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "unit_of"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "to_request"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "load_bill"
+    ],
+    [
+     "src/builders_estimate/takeoff.py",
+     "read_workbook"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "plan_rates"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "write_rates"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "edit_sheet"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "sheet_parts"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "dump"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "main"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "find_case"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "load_job"
+    ],
+    [
+     "src/builders_estimate/pack.py",
+     "write_pack"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_write_changes_only_the_target_cells"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_full_bill_reads_shared_strings_text_qty_units_headings_and_skips"
+    ],
+    [
+     "tests/test_bill_xlsx.py",
+     "test_pack_from_the_bill_workbook_equals_the_typed_request"
+    ]
+   ],
+   "title": "Case B: the main contractor's bill workbook, in and out"
   },
   "architecture/design/constraints.md": {
    "adrs": [
@@ -483,53 +633,55 @@
     },
     {
      "level": 2,
-     "line": 83,
+     "line": 86,
      "text": "The draft pack"
     },
     {
      "level": 2,
-     "line": 101,
+     "line": 104,
      "text": "Unmapped and to-measure items"
     },
     {
      "level": 2,
-     "line": 115,
+     "line": 118,
      "text": "Exit codes"
     },
     {
      "level": 2,
-     "line": 126,
+     "line": 129,
      "text": "How an estimator uses it"
     },
     {
      "level": 2,
-     "line": 153,
+     "line": 161,
      "text": "Command"
     },
     {
      "level": 2,
-     "line": 159,
+     "line": 167,
      "text": "Tests (mock and made up)"
     },
     {
      "level": 2,
-     "line": 173,
+     "line": 184,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 185,
+     "line": 198,
      "text": "Open points"
     }
    ],
    "modules": [
     "src/builders_estimate/bill.py",
+    "src/builders_estimate/bill_xlsx.py",
     "src/builders_estimate/engine.py",
     "src/builders_estimate/pack.py",
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/takeoff.py",
     "src/builders_estimate/xlsx.py",
+    "tests/test_bill_xlsx.py",
     "tests/test_pack.py",
     "tests/test_takeoff.py"
    ],
@@ -545,6 +697,10 @@
     [
      "src/builders_estimate/schema.py",
      "check_estimate"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "write_rates"
     ],
     [
      "src/builders_estimate/bill.py",
@@ -569,6 +725,10 @@
     [
      "src/builders_estimate/pack.py",
      "load_job"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "load_bill"
     ],
     [
      "src/builders_estimate/pack.py",
@@ -613,6 +773,10 @@
     [
      "src/builders_estimate/bill.py",
      "write_priced_bill"
+    ],
+    [
+     "src/builders_estimate/bill_xlsx.py",
+     "write_rates"
     ],
     [
      "src/builders_estimate/pack.py",
@@ -1067,7 +1231,7 @@
     },
     {
      "level": 2,
-     "line": 98,
+     "line": 99,
      "text": "Open points"
     }
    ],
@@ -1423,52 +1587,52 @@
     },
     {
      "level": 2,
-     "line": 38,
+     "line": 40,
      "text": "Steps"
     },
     {
      "level": 2,
-     "line": 51,
+     "line": 53,
      "text": "mapping.json (`mapping.v1`)"
     },
     {
      "level": 2,
-     "line": 71,
+     "line": 73,
      "text": "Checks (`check_mapping`)"
     },
     {
      "level": 2,
-     "line": 80,
+     "line": 82,
      "text": "Priced bill copy"
     },
     {
      "level": 2,
-     "line": 91,
+     "line": 95,
      "text": "Human in the loop"
     },
     {
      "level": 2,
-     "line": 100,
+     "line": 104,
      "text": "Results on the mock jobs (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 120,
+     "line": 124,
      "text": "Blind test"
     },
     {
      "level": 2,
-     "line": 176,
+     "line": 180,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 188,
+     "line": 192,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 205,
+     "line": 209,
      "text": "Open points"
     }
    ],
@@ -2128,6 +2292,7 @@
    "modules": [
     "src/builders_estimate/__init__.py",
     "src/builders_estimate/bill.py",
+    "src/builders_estimate/bill_xlsx.py",
     "src/builders_estimate/engine.py",
     "src/builders_estimate/erpnext_read.py",
     "src/builders_estimate/evals.py",
@@ -2774,6 +2939,39 @@
    "modules": [],
    "refs": [],
    "title": "0018: Draft pack: a job folder with fixed file names; one plain-code command finds the case and writes the pack"
+  },
+  "decisions/0019-case-b-bill-workbook-layout-file-and-cell-edits.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0019: Case B bill workbook: Claude writes a layout file; plain code reads the items and writes our rates into a copy of their workbook, cell by cell"
+    },
+    {
+     "level": 2,
+     "line": 10,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 20,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 39,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 51,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0019: Case B bill workbook: Claude writes a layout file; plain code reads the items and writes our rates into a copy of their workbook, cell by cell"
   },
   "decisions/README.md": {
    "adrs": [],
@@ -4351,6 +4549,44 @@
    "refs": [],
    "title": "Prompt map_takeoff.v1: map take-off lines to the firm's systems"
   },
+  "src/builders_estimate/prompts/read_bill_layout.v1.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Prompt read_bill_layout.v1: say where the items are in a main contractor's bill workbook"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Your job"
+    },
+    {
+     "level": 2,
+     "line": 15,
+     "text": "Steps"
+    },
+    {
+     "level": 2,
+     "line": 39,
+     "text": "What to look for"
+    },
+    {
+     "level": 2,
+     "line": 69,
+     "text": "Output: `layout.json`"
+    },
+    {
+     "level": 2,
+     "line": 89,
+     "text": "Rules"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Prompt read_bill_layout.v1: say where the items are in a main contractor's bill workbook"
+  },
   "src/builders_estimate/prompts/read_schedule.v1.md": {
    "adrs": [],
    "headings": [
@@ -4397,7 +4633,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "4e7a32e5d030d0ed",
+ "fingerprint": "972c828eae81455d",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -4470,6 +4706,10 @@
   {
    "code": "src/builders_estimate/bill.py",
    "doc": "architecture/design/priced-bill.md"
+  },
+  {
+   "code": "src/builders_estimate/bill_xlsx.py",
+   "doc": "architecture/design/bill-workbook.md"
   },
   {
    "code": "src/builders_estimate/schedule.py",
@@ -4578,6 +4818,173 @@
    ],
    "doc": "Direction 3, case B: check Claude's mapping.json, price the bill with the engine, write a priced cop",
    "lines": 256
+  },
+  "src/builders_estimate/bill_xlsx.py": {
+   "defs": [
+    {
+     "doc": "The bill workbook or its layout has a problem; the message lists every one.",
+     "end": 58,
+     "kind": "class",
+     "line": 57,
+     "name": "BillXlsxError"
+    },
+    {
+     "doc": "layout.json as a dict (numbers as Decimal). Raises BillXlsxError when it cannot be read.",
+     "end": 71,
+     "kind": "def",
+     "line": 63,
+     "name": "read_layout"
+    },
+    {
+     "doc": "1-based column number: A -> 1, AA -> 27.",
+     "end": 79,
+     "kind": "def",
+     "line": 74,
+     "name": "col_number"
+    },
+    {
+     "doc": "",
+     "end": 85,
+     "kind": "def",
+     "line": 82,
+     "name": "_cell"
+    },
+    {
+     "doc": "",
+     "end": 93,
+     "kind": "def",
+     "line": 88,
+     "name": "_text"
+    },
+    {
+     "doc": "All checks for one layout.json: shape, dates, unit words, columns. With the workbook (as read by",
+     "end": 130,
+     "kind": "def",
+     "line": 96,
+     "name": "check_layout"
+    },
+    {
+     "doc": "",
+     "end": 137,
+     "kind": "def",
+     "line": 135,
+     "name": "_unit_word"
+    },
+    {
+     "doc": "Our unit for a bill's unit word, or None when not known. extra: the layout's own words (checked firs",
+     "end": 144,
+     "kind": "def",
+     "line": 140,
+     "name": "unit_of"
+    },
+    {
+     "doc": "(qty, problem). Numbers as given; text such as '12.5' or '1,250' read as a number; empty is None.",
+     "end": 159,
+     "kind": "def",
+     "line": 147,
+     "name": "_qty"
+    },
+    {
+     "doc": "",
+     "end": 165,
+     "kind": "def",
+     "line": 162,
+     "name": "_nonzero"
+    },
+    {
+     "doc": "",
+     "end": 169,
+     "kind": "def",
+     "line": 168,
+     "name": "digest_of"
+    },
+    {
+     "doc": "The bill items of a main contractor's workbook, by its layout. Returns {items (request.v1 items, bil",
+     "end": 247,
+     "kind": "def",
+     "line": 172,
+     "name": "read_bill"
+    },
+    {
+     "doc": "A request.v1 (case B, not yet mapped) from a clean read_bill result and its layout's job details.",
+     "end": 261,
+     "kind": "def",
+     "line": 250,
+     "name": "to_request"
+    },
+    {
+     "doc": "(request, places) from the workbook and its layout. Raises BillXlsxError listing every problem.",
+     "end": 269,
+     "kind": "def",
+     "line": 264,
+     "name": "load_bill"
+    },
+    {
+     "doc": "Sheet name -> its part in the zip (xl/worksheets/sheetN.xml), from workbook.xml and its rels.",
+     "end": 282,
+     "kind": "def",
+     "line": 274,
+     "name": "sheet_parts"
+    },
+    {
+     "doc": "",
+     "end": 287,
+     "kind": "def",
+     "line": 285,
+     "name": "_prefix"
+    },
+    {
+     "doc": "",
+     "end": 296,
+     "kind": "def",
+     "line": 290,
+     "name": "_new_cell"
+    },
+    {
+     "doc": "Set cells in one worksheet's XML text, changing nothing else. cells: ref -> (kind, value), kind one ",
+     "end": 334,
+     "kind": "def",
+     "line": 299,
+     "name": "edit_sheet"
+    },
+    {
+     "doc": "workbook.xml with calcPr fullCalcOnLoad=\"1\": Excel recalculates every formula when it opens the copy",
+     "end": 346,
+     "kind": "def",
+     "line": 337,
+     "name": "_full_calc"
+    },
+    {
+     "doc": "The cells to write (sheet name -> ref -> (kind, value)) and a report. Raises BillXlsxError when the ",
+     "end": 397,
+     "kind": "def",
+     "line": 349,
+     "name": "plan_rates"
+    },
+    {
+     "doc": "Write our rates and totals into a copy of the main contractor's workbook. Only the rate and total ce",
+     "end": 443,
+     "kind": "def",
+     "line": 400,
+     "name": "write_rates"
+    },
+    {
+     "doc": "The workbook as text for Claude to read: its sha256, each sheet's merged ranges and first rows, one ",
+     "end": 466,
+     "kind": "def",
+     "line": 448,
+     "name": "dump"
+    },
+    {
+     "doc": "",
+     "end": 521,
+     "kind": "def",
+     "line": 469,
+     "name": "main"
+    }
+   ],
+   "doc": "Case B bill workbook in and out (W2.17, ADR 0019): read a main contractor's bill .xlsx into request ",
+   "lines": 525
   },
   "src/builders_estimate/engine.py": {
    "defs": [
@@ -4985,91 +5392,91 @@
    "defs": [
     {
      "doc": "The job folder or the command is wrong (exit 2), or an input has a problem (exit 1).",
-     "end": 47,
+     "end": 50,
      "kind": "class",
-     "line": 42,
+     "line": 45,
      "name": "PackError"
     },
     {
      "doc": "",
-     "end": 47,
+     "end": 50,
      "kind": "def",
-     "line": 45,
+     "line": 48,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 51,
+     "end": 54,
      "kind": "def",
-     "line": 50,
+     "line": 53,
      "name": "_takeoff_files"
     },
     {
      "doc": "The case (A, B or C) and the input files it uses, from the files in the job folder; or the case name",
-     "end": 91,
+     "end": 108,
      "kind": "def",
-     "line": 54,
+     "line": 57,
      "name": "find_case"
     },
     {
      "doc": "Read the case's input files. Raises PackError (exit 1) when one cannot be read or does not pass its ",
-     "end": 117,
+     "end": 140,
      "kind": "def",
-     "line": 94,
+     "line": 111,
      "name": "load_job"
     },
     {
      "doc": "Price through the case's own code. Returns (estimate as written, the mapped request for the priced b",
-     "end": 140,
+     "end": 163,
      "kind": "def",
-     "line": 120,
+     "line": 143,
      "name": "price_job"
     },
     {
      "doc": "The out folder, made safe: not the job folder, not inside this repo's evals/ or src/, no output over",
-     "end": 163,
+     "end": 186,
      "kind": "def",
-     "line": 143,
+     "line": 166,
      "name": "check_out"
     },
     {
      "doc": "The question list: tender queries for the main contractor, then questions for the estimator; in each",
-     "end": 179,
+     "end": 202,
      "kind": "def",
-     "line": 166,
+     "line": 189,
      "name": "questions_text"
     },
     {
-     "doc": "Write the pack files into out (made if needed). Returns the names written.",
-     "end": 193,
+     "doc": "Write the pack files into out (made if needed). Returns the names written. Case B: bill_book (the bi",
+     "end": 229,
      "kind": "def",
-     "line": 182,
+     "line": 205,
      "name": "write_pack"
     },
     {
      "doc": "priced (lines), not priced, to measure (still), excluded, questions.",
-     "end": 202,
+     "end": 238,
      "kind": "def",
-     "line": 196,
+     "line": 232,
      "name": "counts"
     },
     {
-     "doc": "The short plain summary the command prints.",
-     "end": 213,
+     "doc": "The short plain summary the command prints. bill: write_rates' report, when priced-bill.xlsx is a co",
+     "end": 258,
      "kind": "def",
-     "line": 205,
+     "line": 241,
      "name": "summary"
     },
     {
      "doc": "",
-     "end": 244,
+     "end": 291,
      "kind": "def",
-     "line": 216,
+     "line": 261,
      "name": "main"
     }
    ],
    "doc": "Draft pack: one command takes a job folder and writes the estimator's draft pack (W2.15, ADR 0018). ",
-   "lines": 248
+   "lines": 295
   },
   "src/builders_estimate/run.py": {
    "defs": [
@@ -5430,21 +5837,21 @@
     },
     {
      "doc": "Check one file by its own `schema` field. request.v1, estimate.v1 and schedule.v1 in full; mapping.v",
-     "end": 219,
+     "end": 223,
      "kind": "def",
      "line": 199,
      "name": "check_file"
     },
     {
      "doc": "",
-     "end": 234,
+     "end": 238,
      "kind": "def",
-     "line": 222,
+     "line": 226,
      "name": "main"
     }
    ],
    "doc": "Load and check request.json and estimate.json (W2.3). Plain code, standard library only, no model.",
-   "lines": 238
+   "lines": 242
   },
   "src/builders_estimate/score.py": {
    "defs": [
@@ -8066,6 +8473,123 @@
     "src/builders_estimate/evals.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/score.py"
+   ]
+  },
+  "tests/test_bill_xlsx.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 276,
+     "kind": "def",
+     "line": 267,
+     "name": "test_simple_bill_reads_the_items"
+    },
+    {
+     "doc": "",
+     "end": 297,
+     "kind": "def",
+     "line": 279,
+     "name": "test_full_bill_reads_shared_strings_text_qty_units_headings_and_skips"
+    },
+    {
+     "doc": "",
+     "end": 310,
+     "kind": "def",
+     "line": 300,
+     "name": "test_unknown_unit_is_a_problem_unless_the_layout_names_it"
+    },
+    {
+     "doc": "",
+     "end": 337,
+     "kind": "def",
+     "line": 331,
+     "name": "test_layout_problems_are_found"
+    },
+    {
+     "doc": "",
+     "end": 347,
+     "kind": "def",
+     "line": 340,
+     "name": "test_layout_from_another_file_and_bad_qty_are_problems"
+    },
+    {
+     "doc": "",
+     "end": 357,
+     "kind": "def",
+     "line": 350,
+     "name": "test_layout_file_checks_by_its_schema_field"
+    },
+    {
+     "doc": "",
+     "end": 411,
+     "kind": "def",
+     "line": 373,
+     "name": "test_write_changes_only_the_target_cells"
+    },
+    {
+     "doc": "",
+     "end": 433,
+     "kind": "def",
+     "line": 414,
+     "name": "test_written_rates_totals_formulas_styles_and_notes"
+    },
+    {
+     "doc": "",
+     "end": 442,
+     "kind": "def",
+     "line": 436,
+     "name": "test_write_without_calc_chain_keeps_types_and_rels"
+    },
+    {
+     "doc": "",
+     "end": 465,
+     "kind": "def",
+     "line": 445,
+     "name": "test_write_refuses_its_input_a_given_rate_and_a_formula_rate"
+    },
+    {
+     "doc": "",
+     "end": 476,
+     "kind": "def",
+     "line": 468,
+     "name": "test_edit_sheet_inserts_cells_in_column_order_and_fills_empty_rows"
+    },
+    {
+     "doc": "",
+     "end": 517,
+     "kind": "def",
+     "line": 493,
+     "name": "test_pack_from_the_bill_workbook_equals_the_typed_request"
+    },
+    {
+     "doc": "",
+     "end": 538,
+     "kind": "def",
+     "line": 520,
+     "name": "test_pack_bill_workbook_folder_problems"
+    },
+    {
+     "doc": "",
+     "end": 559,
+     "kind": "def",
+     "line": 543,
+     "name": "test_commands_dump_check_read_write"
+    },
+    {
+     "doc": "",
+     "end": 565,
+     "kind": "def",
+     "line": 562,
+     "name": "test_prompt_exists_and_names_the_commands"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/bill.py",
+    "src/builders_estimate/bill_xlsx.py",
+    "src/builders_estimate/engine.py",
+    "src/builders_estimate/pack.py",
+    "src/builders_estimate/schema.py",
+    "src/builders_estimate/takeoff.py"
    ]
   },
   "tests/test_doccheck.py": {

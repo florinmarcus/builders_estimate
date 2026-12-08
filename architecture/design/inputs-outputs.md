@@ -83,7 +83,8 @@ assumptions, questions and trace are optional, so the firm's sent estimate (line
   ([ADR 0009](../../decisions/0009-draft-estimate-as-xlsx-with-a-json-twin.md)). Layout follows the firm's own
   sheet once seen (P23).
 - **Case B also writes the prices back into a copy of the bill**, in the bill's order, so the estimator can return
-  it: [priced bill](priced-bill.md) (W2.7; the main contractor's own file and layout: P40). The mapping comes from
+  it: [priced bill](priced-bill.md) (W2.7); into a copy of the main contractor's own workbook, layout kept, when it
+  came as `.xlsx`: [bill workbook](bill-workbook.md) (W2.17). The mapping comes from
   Claude as its own `mapping.json`.
 - **Case C** (W2.13): Claude reads the main contractor's schedule into a `scope.json` (items with the qty the
   schedule states, or "to measure", excluded, provisional, unmapped; exclusions and assumptions for the quote);

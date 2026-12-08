@@ -143,7 +143,7 @@ def test_check_file_and_cli(tmp_path, capsys):
     bad = tmp_path / "b.json"
     bad.write_text('{"schema": "quote.v1"}')
     assert schema.check_file(good) == []
-    assert schema.check_file(bad) == ["schema field is 'quote.v1'; expected one of request.v1, estimate.v1, mapping.v1, jobs.v1, schedule.v1, scope.v1"]
+    assert schema.check_file(bad) == ["schema field is 'quote.v1'; expected one of request.v1, estimate.v1, mapping.v1, jobs.v1, schedule.v1, scope.v1, bill_layout.v1"]
     assert schema.check_file(tmp_path / "missing.json")[0].startswith("cannot read")
     assert schema.main([str(good)]) == 0
     assert schema.main([str(good), str(bad)]) == 1

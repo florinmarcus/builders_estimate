@@ -2,12 +2,14 @@
 standard library only, no model, no network.
 
 Claude (on the firm's plan, rule 6) has already read the tender pack into the job folder by the prompt for its case:
-case B request.json + mapping.json (map_bill.v1); case C schedule.json + scope.json (read_schedule.v1), with a
+case B request.json, or the main contractor's bill.xlsx + layout.json (read_bill_layout.v1), + mapping.json
+(map_bill.v1); case C schedule.json + scope.json (read_schedule.v1), with a
 take-off and mapping.json (map_takeoff.v1) to fill "to measure" items; case A a builders-takeoff review.vN.json or
 review.xlsx + mapping.json (map_takeoff.v1) + job.json. This module finds the case from the files (or --case), checks
 them and prices through the existing case code (bill.py, schedule.py, takeoff.py, engine.py), then writes
-estimate.xlsx, estimate.json, priced-bill.xlsx (case B), questions.txt and quote.txt. Every file says DRAFT. It
-never edits an input and never sends anything (rule 5).
+estimate.xlsx, estimate.json, priced-bill.xlsx (case B: a copy of their own bill.xlsx with our rates, or our own
+layout when the bill came as request.json), questions.txt and quote.txt. Every file we lay out says DRAFT. It never
+edits an input and never sends anything (rule 5).
 
   python3 -m builders_estimate.pack JOB_DIR --rates R.json [--prelims P.json] -o OUT_DIR [--case A|B|C] [--replace]
 
@@ -24,6 +26,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from builders_estimate.bill import apply_mapping, price_with_mapping, write_priced_bill
+from builders_estimate.bill_xlsx import BillXlsxError, load_bill, read_layout, write_rates
 from builders_estimate.engine import EngineError, dumps
 from builders_estimate.schedule import price_with_scope
 from builders_estimate.schema import check_estimate, check_request, check_schedule, load_json
@@ -34,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NOT_HERE = (ROOT / "evals", ROOT / "src")      # a pack never goes into the repo's eval files or code
 OUT_FILES = ("estimate.xlsx", "estimate.json", "priced-bill.xlsx", "questions.txt", "quote.txt")
 NEEDS = {"A": ("take-off (review.vN.json or review.xlsx)", "mapping.json", "job.json"),
-         "B": ("request.json", "mapping.json"),
+         "B": ("request.json (or bill.xlsx + layout.json)", "mapping.json"),
          "C": ("schedule.json", "scope.json")}
 _REVIEW = re.compile(r"^review\.v\d+\.json$")
 
@@ -57,21 +60,35 @@ def find_case(job: str | Path, case: str | None = None) -> tuple[str, dict[str, 
     job = Path(job)
     if not job.is_dir():
         raise PackError(f"{job}: no such folder")
-    has = {n: job / n for n in ("request.json", "mapping.json", "schedule.json", "scope.json", "job.json")
-           if (job / n).is_file()}
+    has = {n: job / n for n in ("request.json", "mapping.json", "schedule.json", "scope.json", "job.json",
+                                "layout.json", "bill.xlsx") if (job / n).is_file()}
+    bill = "request.json" in has or "layout.json" in has          # case B: typed items, or the bill workbook
     tk = _takeoff_files(job)
     if case is None:
-        found = [c for c, ok in (("A", tk and "schedule.json" not in has and "request.json" not in has),
-                                 ("B", "request.json" in has and "schedule.json" not in has),
+        found = [c for c, ok in (("A", tk and "schedule.json" not in has and not bill),
+                                 ("B", bill and "schedule.json" not in has),
                                  ("C", "schedule.json" in has)) if ok]
-        if "request.json" in has and "schedule.json" in has:
-            raise PackError(f"{job}: both request.json (case B) and schedule.json (case C): give --case")
+        if bill and "schedule.json" in has:
+            raise PackError(f"{job}: both a bill (case B: request.json or layout.json) and schedule.json (case C): "
+                            f"give --case")
         if not found:
             need = "; ".join(f"case {c}: {', '.join(n)}" for c, n in NEEDS.items())
-            raise PackError(f"{job}: cannot tell the case from the files. A job folder holds {need}")
+            hint = (" (bill.xlsx is here: follow read_bill_layout.v1 for its layout.json)" if "bill.xlsx" in has
+                    else "")
+            raise PackError(f"{job}: cannot tell the case from the files{hint}. A job folder holds {need}")
         case = found[0]
     files: dict[str, Path] = {}
     names = [n for n in NEEDS[case] if n.endswith(".json")]
+    if case == "B":
+        names = ["request.json", "mapping.json"]
+    if case == "B" and "bill.xlsx" in has and "request.json" not in has and "layout.json" not in has:
+        raise PackError(f"{job}: case B has bill.xlsx but no layout.json: follow read_bill_layout.v1 to write it "
+                        f"(or type the items into request.json)")
+    if case == "B" and "layout.json" in has:
+        if "request.json" in has:
+            raise PackError(f"{job}: both request.json and layout.json (the bill workbook's layout): keep one, so the "
+                            f"bill items come from one place")
+        names = ["layout.json", "bill.xlsx", "mapping.json"]
     if case == "C" and tk:
         names.append("mapping.json")             # a take-off fills "to measure" items: its mapping is needed
     missing = [n for n in names if n not in has]
@@ -83,7 +100,7 @@ def find_case(job: str | Path, case: str | None = None) -> tuple[str, dict[str, 
     if case == "C" and not tk and "mapping.json" in has:
         raise PackError(f"{job}: case C has mapping.json but no take-off: a case C mapping maps take-off lines. "
                         f"Add the take-off or move mapping.json out")
-    files.update({n: has[n] for n in names})
+    files.update({n: has[n] for n in names if n in has})
     if case in ("A", "C") and tk:
         files["take-off"] = job                  # read_takeoff takes the highest review.vN.json, else review.xlsx
         if not any(_REVIEW.match(p.name) for p in tk):
@@ -95,11 +112,17 @@ def load_job(case: str, files: dict[str, Path]) -> dict:
     """Read the case's input files. Raises PackError (exit 1) when one cannot be read or does not pass its shape
     check (request, schedule, job.json)."""
     try:
-        job = {n.split(".")[0]: load_json(p) for n, p in files.items() if n.endswith(".json")}
+        job = {n.split(".")[0]: load_json(p) for n, p in files.items() if n.endswith(".json") and n != "layout.json"}
+        if "layout.json" in files:            # case B from the bill workbook: items read by its layout
+            job["layout"] = read_layout(files["layout.json"])
+            job["request"], _ = load_bill(files["bill.xlsx"], job["layout"])
+            job["bill.xlsx"] = files["bill.xlsx"]
         if "take-off" in files:
             job["takeoff"] = read_takeoff(files["take-off"])
     except TakeoffError as e:
         raise PackError(f"cannot read the take-off: {e}", 1) from None
+    except BillXlsxError as e:
+        raise PackError(f"bill.xlsx and layout.json: {e}", 1) from None
     except (OSError, ValueError) as e:
         raise PackError(f"cannot read: {e}", 1) from None
     if case == "B":
@@ -179,13 +202,26 @@ def questions_text(est: dict) -> str:
     return "\n".join(out)
 
 
-def write_pack(est: dict, out: Path, bill_req: dict | None = None) -> list[str]:
-    """Write the pack files into out (made if needed). Returns the names written."""
+def write_pack(est: dict, out: Path, bill_req: dict | None = None, bill_book: tuple[Path, dict] | None = None,
+               report: dict | None = None) -> list[str]:
+    """Write the pack files into out (made if needed). Returns the names written. Case B: bill_book (the bill
+    workbook and its layout) gives priced-bill.xlsx as a copy of their own bill (bill_xlsx.write_rates; written
+    first, as it is the one that can still refuse, and its report goes into report); else bill_req gives our own
+    layout (bill.write_priced_bill)."""
     out.mkdir(parents=True, exist_ok=True)
+    if bill_book is not None:
+        try:
+            r = write_rates(bill_book[0], bill_book[1], est, out / "priced-bill.xlsx")
+        except BillXlsxError as e:
+            raise PackError(f"cannot write the priced bill: {e}", 1) from None
+        if report is not None:
+            report.update(r)
     write_xlsx(est, out / "estimate.xlsx")
     (out / "estimate.json").write_text(dumps(est))
     names = ["estimate.xlsx", "estimate.json"]
-    if bill_req is not None:
+    if bill_book is not None:
+        names.append("priced-bill.xlsx")
+    elif bill_req is not None:
         write_priced_bill(bill_req, est, out / "priced-bill.xlsx")
         names.append("priced-bill.xlsx")
     (out / "questions.txt").write_text(questions_text(est))
@@ -202,14 +238,23 @@ def counts(est: dict) -> dict[str, int]:
             "excluded": kinds.count("exclusion"), "questions": len(qs)}
 
 
-def summary(est: dict, case: str, out: Path, names: list[str]) -> str:
-    """The short plain summary the command prints."""
-    n, net = counts(est), est["totals"]["net_total"]
+def summary(est: dict, case: str, out: Path, names: list[str], bill: dict | None = None) -> str:
+    """The short plain summary the command prints. bill: write_rates' report, when priced-bill.xlsx is a copy of
+    the main contractor's own workbook."""
+    n, t = counts(est), est["totals"]
+    net = t["net_total"]
     exc = f", {n['excluded']} excluded" if n["excluded"] else ""
     q = "question" if n["questions"] == 1 else "questions"
+    extra = ""
+    if bill:
+        rest = Decimal(net) - Decimal(t["lines"])
+        extra = (f"  priced-bill.xlsx is a copy of their bill.xlsx: {bill['priced']} rates written, measured items "
+                 f"£{bill['measured']:,.2f}. Our prelims, overheads and profit (£{rest:,.2f}) are not in its totals: "
+                 f"the estimator adds them where the bill asks. It has no DRAFT line (their layout is kept).\n")
+        extra += "".join(f"  - not written: {s}\n" for s in bill["skipped"])
     return (f"DRAFT pack for {est['estimate']['request']} (case {case}): net £{Decimal(net):,.2f}; {n['priced']} "
             f"priced, {n['not priced']} not priced ({n['to measure']} to measure){exc}; {n['questions']} {q}\n"
-            f"  -> {out}/{', '.join(names)}\n"
+            f"  -> {out}/{', '.join(names)}\n{extra}"
             f"  Nothing is sent. An estimator checks every line, question and the quote text, and sends it himself.\n")
 
 
@@ -236,11 +281,13 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as e:
             raise PackError(f"cannot read: {e}", 1) from None
         est, bill_req = price_job(case, job, library, prelims)
-        names = write_pack(est, out, bill_req)
+        book = (job["bill.xlsx"], job["layout"]) if "layout" in job else None
+        report: dict = {}
+        names = write_pack(est, out, bill_req, book, report)
     except PackError as e:
         print(f"no pack written: {e}", file=sys.stderr)
         return e.code
-    print(summary(est, case, out, names), end="")
+    print(summary(est, case, out, names, report or None), end="")
     return 0
 
 
