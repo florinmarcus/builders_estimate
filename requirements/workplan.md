@@ -49,5 +49,5 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.29 | Live test of the 3D input level: a past job's Revit model read without Revit, rooms, doors and walls checked against schedules and plan PDFs ([Revit model test](../research/model-test-revit.md)) | manager | done |
 | W2.30 | Bidwright agent run, longer, on one past job's sheet: about $5 of AI spend (cap $50, $43.29 spent); Florin said yes 9 Dec 2026 | manager | in progress |
 | W2.31 | ERPNext pricing test: price one past job's quote lines in ERPNext from the firm's own rates, compare with the sent quote; results kept out of git except % deltas | manager | planned |
-| W2.32 | ERPNext plugin scan: apps or plugins that help estimating or AI estimating; if none fit, what a small one of our own would need | research worker | planned |
+| W2.32 | ERPNext plugin scan: apps or plugins that help estimating or AI estimating; if none fit, what a small one of our own would need ([ERPNext apps](../research/erpnext-apps-estimating.md)) | research worker | done: no app fits; build our own about 6-10 items (guess) |
 | W2.33 | ADR 0024 proposal: "build our own, small"; a few lines for Florin, wait for his yes before writing it | manager | waiting on Florin |

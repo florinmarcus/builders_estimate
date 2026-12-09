@@ -1,12 +1,46 @@
 {
-  "role": "manager",
-  "updated": "2026-12-09T12:00Z",
-  "items": [
-    {"id": "w2.30-bidwright-agent", "kind": "promise", "with": "Florin", "next": "Run Bidwright agent longer on one past sheet, about $5; report m of wall found vs quote", "since": "2026-12-09", "ref": "W2.30"},
-    {"id": "w2.31-erpnext-pricing", "kind": "promise", "with": "Florin", "next": "Price one past job's quote lines in ERPNext; % delta vs sent quote", "since": "2026-12-09", "ref": "W2.31"},
-    {"id": "w2.32-erpnext-plugins", "kind": "promise", "with": "Florin", "next": "Scan ERPNext apps for estimating or AI estimating; if none, outline our own small app", "since": "2026-12-09", "ref": "W2.32"},
-    {"id": "adr-0024-own-small", "kind": "decision_for_florin", "with": "Florin", "next": "Pitch given in chat; write ADR 0024 only after his yes", "since": "2026-12-09", "ref": "W2.33"},
-    {"id": "second-job-model", "kind": "waiting_on", "with": "the firm", "next": "Second past job with 3D model and quote with quantities; nothing to do until it arrives", "since": "2026-12-08", "ref": "Q7"},
-    {"id": "loop-keepalive", "kind": "promise", "with": "Florin", "next": "Keep the loop going until all four items are done or waiting on Florin", "since": "2026-12-09", "ref": "W2.30"}
-  ]
+ "role": "manager",
+ "updated": "2026-12-09T23:10Z",
+ "items": [
+  {
+   "id": "w2.30-bidwright-agent",
+   "kind": "promise",
+   "with": "Florin",
+   "next": "Run Bidwright agent longer on one past sheet, about $5; report m of wall found vs quote",
+   "since": "2026-12-09",
+   "ref": "W2.30"
+  },
+  {
+   "id": "w2.31-erpnext-pricing",
+   "kind": "promise",
+   "with": "Florin",
+   "next": "Price one past job's quote lines in ERPNext; % delta vs sent quote",
+   "since": "2026-12-09",
+   "ref": "W2.31"
+  },
+  {
+   "id": "adr-0024-own-small",
+   "kind": "decision_for_florin",
+   "with": "Florin",
+   "next": "Pitch given in chat; write ADR 0024 only after his yes",
+   "since": "2026-12-09",
+   "ref": "W2.33"
+  },
+  {
+   "id": "second-job-model",
+   "kind": "waiting_on",
+   "with": "the firm",
+   "next": "Second past job with 3D model and quote with quantities; nothing to do until it arrives",
+   "since": "2026-12-08",
+   "ref": "Q7"
+  },
+  {
+   "id": "loop-keepalive",
+   "kind": "promise",
+   "with": "Florin",
+   "next": "Keep the loop going until all four items are done or waiting on Florin",
+   "since": "2026-12-09",
+   "ref": "W2.30"
+  }
+ ]
 }

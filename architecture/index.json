@@ -4724,6 +4724,49 @@
    "refs": [],
    "title": "ERPNext vs Odoo for a UK fit-out specialist subcontractor"
   },
+  "research/erpnext-apps-estimating.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "ERPNext apps for estimating and AI estimating (W2.32)"
+    },
+    {
+     "level": 2,
+     "line": 12,
+     "text": "1. Summary"
+    },
+    {
+     "level": 2,
+     "line": 39,
+     "text": "2. Construction and estimating apps (new since W1.6)"
+    },
+    {
+     "level": 2,
+     "line": 74,
+     "text": "3. AI and LLM apps for Frappe (new facts)"
+    },
+    {
+     "level": 2,
+     "line": 107,
+     "text": "4. Where I looked"
+    },
+    {
+     "level": 2,
+     "line": 117,
+     "text": "5. If none fits: what a small app of our own would need"
+    },
+    {
+     "level": 2,
+     "line": 167,
+     "text": "Sources"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "ERPNext apps for estimating and AI estimating (W2.32)"
+  },
   "research/estimating-tools.md": {
    "adrs": [],
    "headings": [
@@ -5589,7 +5632,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "9eee1ea4da13f8cf",
+ "fingerprint": "464f036df2bcf44c",
  "flows": [
   {
    "code": "tools/doccheck.py",
