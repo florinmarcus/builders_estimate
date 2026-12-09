@@ -85,10 +85,31 @@ sources), but its geometry limits are set for small, simple sheets.
   real problem; unlabelled UK dimensions and walls joined to everything else are.
 - *Agent effort.* OCE got 4 tuned AI steps (about $15) on 30 sheets. Bidwright's agent got 3 untuned runs
   (about $11) on 2 sheets and was cut off by our caps and the daily token limit, not by Bidwright. It used
-  prompt caching. So the agent is **not proven unable**; it is proven slow and costly: $5 and 12 minutes on a
-  small sheet with about 8 m of quoted wall, and still measuring.
-- *Not tested.* A longer agent run; Gemini; Azure OCR; Bidwright's own web chat (it would run an agent on the
-  trial server).
+  prompt caching. A longer run (W2.30, below) got $5 and no turn cap on the small sheet: it saved 47% of the
+  quoted metres. So the agent **can measure some walls** once it finds its way, but slowly and at more than $5
+  a sheet.
+- *Not tested.* Gemini; Azure OCR; Bidwright's own web chat (it would run an agent on the trial server); a run
+  with no cost cap, to see if it finishes the sheet.
+
+### Longer agent run (W2.30)
+
+Same emulated agent and sheet as step 6 (job A, the small sheet, about 8.2 m quoted in two wall types). Caps:
+$5 for the whole run, 60 minutes. Turn caps lifted.
+
+| Step | Cost | Result |
+|---|---:|---|
+| First try, stopped by our cost guard (its bound was too loose) | $0.76 | 15 turns, 0 walls |
+| Main run | $3.50 | 55 turns, 73 tool calls (35 tile reads, 29 test measures, 4 traces), 6 minutes. 1 wall saved, then deleted |
+| Resumed from the saved chat | $0.27 | 5 turns, 4 walls saved, then stopped by the $5 cap |
+| Total | $4.53 | 8 minutes. 47% of quoted metres saved: first wall type 59%, second 0% (never mentioned) |
+
+- 2 of the 4 saved walls match our own measure to 0.2% or better. The other 2 (a short leg and a door stub) are
+  not in our measure.
+- Where it went wrong: 35 tile reads before it measured. Trace found nothing (the sheet is over the density
+  limits), and the agent took that to mean the lines were a picture. The page is turned 90°, and it took until
+  turn 52 to map tile positions to page positions, so most test measures ran along the wrong axis. It leaned on
+  printed dimensions. Two cache misses after old pictures were dropped cost $0.32 and $0.39.
+- It never said it was done. At this rate a sheet costs more than $5; how much more is not known.
 
 ## 3. Lessons
 
@@ -115,5 +136,5 @@ sources), but its geometry limits are set for small, simple sheets.
   `packages/vision/python/tools/pdf_takeoff.py`; scale text parser in
   `apps/api/src/services/titleblock-scale-service.ts`; takeoff skill in
   `apps/api/src/services/agent-skills/pdf-takeoff.md`.
-- Bedrock Sonnet 4.6, eu-west-2, 9 Dec 2026, prompt caching on for the agent. Cost from token counts at list price; Bedrock price not confirmed.
+- Bedrock Sonnet 4.6, eu-west-2, 9 Dec 2026, prompt caching on for the agent. W2.30 run on 9 Dec 2026, same set-up. Cost from token counts at list price; Bedrock price not confirmed.
 - Results: private S3, prefix above.

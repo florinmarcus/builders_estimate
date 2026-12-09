@@ -5238,13 +5238,18 @@
      "text": "2. How the investigation went"
     },
     {
+     "level": 3,
+     "line": 94,
+     "text": "Longer agent run (W2.30)"
+    },
+    {
      "level": 2,
-     "line": 93,
+     "line": 114,
      "text": "3. Lessons"
     },
     {
      "level": 2,
-     "line": 110,
+     "line": 131,
      "text": "Sources"
     }
    ],
@@ -5632,7 +5637,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "464f036df2bcf44c",
+ "fingerprint": "125d370273e1139c",
  "flows": [
   {
    "code": "tools/doccheck.py",
