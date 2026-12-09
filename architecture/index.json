@@ -91,6 +91,10 @@
   "decisions/0023-source-documents-transcribed-by-a-versioned-prompt-checked-against-a-text-export.md": {
    "status": "Proposed (decided by Claude in W2.24, 8 Dec 2026); waiting for Florin's review",
    "title": "0023: Source documents to JSON: Claude transcribes by a versioned prompt; plain code checks the copy against a text export"
+  },
+  "decisions/0024-build-our-own-small-estimating-app-inside-erpnext.md": {
+   "status": "Accepted (pitched in chat 9 Dec 2026, W2.33; Florin said yes the same day)",
+   "title": "0024: Build our own small estimating app inside ERPNext"
   }
  },
  "docs": {
@@ -3650,6 +3654,41 @@
    "refs": [],
    "title": "0023: Source documents to JSON: Claude transcribes by a versioned prompt; plain code checks the copy against a text export"
   },
+  "decisions/0024-build-our-own-small-estimating-app-inside-erpnext.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0024: Build our own small estimating app inside ERPNext"
+    },
+    {
+     "level": 2,
+     "line": 22,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 33,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 48,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 59,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/engine.py"
+   ],
+   "refs": [],
+   "title": "0024: Build our own small estimating app inside ERPNext"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -5639,7 +5678,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "dff40aaf3730e9ba",
+ "fingerprint": "f16ffc6a4a7767df",
  "flows": [
   {
    "code": "tools/doccheck.py",
