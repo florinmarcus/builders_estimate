@@ -46,3 +46,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.26 | Mark "the firm has build-ups" as a guess; ask how it gets its £ per m2 (Q20) | manager | done |
 | W2.27 | Live test of OpenConstructionERP's take-off on 4 past jobs: its flow, the human check, our test steps and results, lessons for our take-off ([OCE test](../research/oss-test-oce-drawings.md)) | manager | done |
 | W2.28 | Live test of Bidwright's drawing AI and scale code on 4 past jobs: its flow, test steps and results, lessons for our take-off ([Bidwright test](../research/oss-test-bidwright-drawings.md)) | manager | done |
+| W2.29 | Live test of the 3D input level: a past job's Revit model read without Revit, rooms, doors and walls checked against schedules and plan PDFs ([Revit model test](../research/model-test-revit.md)) | manager | done |

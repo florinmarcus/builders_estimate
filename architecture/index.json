@@ -4890,6 +4890,59 @@
    "refs": [],
    "title": "Interiors tools landscape: quantities to materials, AI estimating, open ERPs with AI"
   },
+  "research/model-test-revit.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Can we read a Revit model without Revit? A live test on a past job"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "1. Flow"
+    },
+    {
+     "level": 2,
+     "line": 34,
+     "text": "2. Steps"
+    },
+    {
+     "level": 2,
+     "line": 46,
+     "text": "3. Results"
+    },
+    {
+     "level": 3,
+     "line": 48,
+     "text": "3.1 Rooms"
+    },
+    {
+     "level": 3,
+     "line": 58,
+     "text": "3.2 Doors"
+    },
+    {
+     "level": 3,
+     "line": 63,
+     "text": "3.3 Walls"
+    },
+    {
+     "level": 2,
+     "line": 88,
+     "text": "4. What this means for the three input levels"
+    },
+    {
+     "level": 2,
+     "line": 97,
+     "text": "5. Next (not started)"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Can we read a Revit model without Revit? A live test on a past job"
+  },
   "research/oss-study-erpnext.md": {
    "adrs": [],
    "headings": [
@@ -5536,7 +5589,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "d03626050ce6fb62",
+ "fingerprint": "be8508720eca6463",
  "flows": [
   {
    "code": "tools/doccheck.py",
