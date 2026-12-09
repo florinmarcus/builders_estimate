@@ -5143,12 +5143,12 @@
     },
     {
      "level": 2,
-     "line": 71,
+     "line": 93,
      "text": "3. Lessons"
     },
     {
      "level": 2,
-     "line": 86,
+     "line": 110,
      "text": "Sources"
     }
    ],
@@ -5536,7 +5536,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "12fbac5754b0aeb6",
+ "fingerprint": "d03626050ce6fb62",
  "flows": [
   {
    "code": "tools/doccheck.py",
