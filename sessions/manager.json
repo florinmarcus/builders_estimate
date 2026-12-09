@@ -1,15 +1,7 @@
 {
  "role": "manager",
- "updated": "2026-12-09T23:10Z",
+ "updated": "2026-12-09T23:25Z",
  "items": [
-  {
-   "id": "w2.30-bidwright-agent",
-   "kind": "promise",
-   "with": "Florin",
-   "next": "Run Bidwright agent longer on one past sheet, about $5; report m of wall found vs quote",
-   "since": "2026-12-09",
-   "ref": "W2.30"
-  },
   {
    "id": "w2.31-erpnext-pricing",
    "kind": "promise",
@@ -40,7 +32,7 @@
    "with": "Florin",
    "next": "Keep the loop going until all four items are done or waiting on Florin",
    "since": "2026-12-09",
-   "ref": "W2.30"
+   "ref": "W2.31"
   }
  ]
 }
