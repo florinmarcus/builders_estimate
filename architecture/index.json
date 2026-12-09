@@ -5589,7 +5589,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "be8508720eca6463",
+ "fingerprint": "d6dec30b363c64e0",
  "flows": [
   {
    "code": "tools/doccheck.py",
