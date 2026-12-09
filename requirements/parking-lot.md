@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P88
+Next free: P89
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -77,3 +77,4 @@ Next free: P88
 | P85 | Transcript blind check small: one 2-page schedule PDF made by a program (clean text, no columns), one reader of the same model as the setter; no Word file, email or PDF bill run blind | a real pack (Q14), or a set of made-up files in each format |
 | P86 | Bill transcript: a left-out line is refused only when it holds a qty and one of our units; an item with no qty, or a unit outside our list (`pair`, `day`), can be left out unseen. Headings are not joined to items ("ditto" not expanded, as P69) | the first real PDF bill (Q9) |
 | P87 | The draft pack and `schedule.py` read `schedule.v2` and `request.v2` by their shape and source block only; the word check runs in `python3 -m builders_estimate.transcribe check`, which the prompt has Claude run, not in the pack | if a pack is ever built from an unchecked transcript: have the pack ask for the text export too |
+| P88 | Our own ERPNext app (ADR 0024) will hold a port of `engine.py`'s pricing rules: two copies that can drift; one shared set of test cases must pass on both | when the app work starts |

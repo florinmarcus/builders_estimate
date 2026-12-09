@@ -13,7 +13,7 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0005](0005-tuning-and-held-out-split.md) | Tuning and held-out jobs: split by date at intake; real jobs outside git | proposed (W2.2), waiting for Florin's review | |
 | [0006](0006-input-cases-and-priced-bill-first.md) | Three input cases; the priced bill (case B) first | proposed (W2.2), waiting for Florin's review | |
 | [0007](0007-one-internal-form-for-all-input-cases.md) | One internal form for all input cases | proposed (W2.2), waiting for Florin's review | |
-| [0008](0008-rate-build-up-engine-in-our-own-code.md) | The rate build-up engine lives in our own code (P13) | proposed (W2.2), waiting for Florin's review | |
+| [0008](0008-rate-build-up-engine-in-our-own-code.md) | The rate build-up engine lives in our own code (P13) | proposed (W2.2), waiting for Florin's review | [0024](0024-build-our-own-small-estimating-app-inside-erpnext.md) (build-up may live in our own ERPNext app) |
 | [0009](0009-draft-estimate-as-xlsx-with-a-json-twin.md) | The draft estimate is an Excel file with a JSON twin | proposed (W2.2), waiting for Florin's review | |
 | [0010](0010-eval-harness-file-checks-and-score-definitions.md) | Eval harness: own checker for the v1 schemas; exact score definitions | proposed (W2.3), waiting for Florin's review | |
 | [0011](0011-engine-v1-stdlib-xlsx-mock-library-in-evals.md) | Engine v1: xlsx by the standard library; mock library and prelims as eval files; markups in rates | proposed (W2.6), waiting for Florin's review | |
@@ -29,6 +29,7 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0021](0021-bill-layout-v2-our-prelims-overheads-and-profit-into-their-bill.md) | Bill layout v2: our prelims, overheads and profit go into their bill where the layout names an item or a cell | proposed (W2.20), waiting for Florin's review | |
 | [0022](0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md) | Direction 2 blind: the reader chooses ERPNext items through a small tool; items not quoted ride in the quotation terms | proposed (W2.22), waiting for Florin's review | |
 | [0023](0023-source-documents-transcribed-by-a-versioned-prompt-checked-against-a-text-export.md) | Source documents to JSON: Claude transcribes by a versioned prompt; plain code checks the copy against a text export | proposed (W2.24), waiting for Florin's review | |
+| [0024](0024-build-our-own-small-estimating-app-inside-erpnext.md) | Build our own small estimating app inside ERPNext: Claude fills Draft lines, plain code recomputes | accepted (W2.33, Florin 9 Dec 2026) | |
 
 ## For Florin's review
 
