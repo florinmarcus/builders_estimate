@@ -44,3 +44,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W2.24 | Source documents to JSON: versioned prompts for Claude to transcribe a schedule (PDF, Word, email) into schedule.json and a non-workbook bill (PDF) into request.json, with plain-code checks that the transcript is faithful (counts, refs, quoted text, numbers) | worker | done |
 | W2.25 | Small fixes from the runbook: pack summary list (P78), score errors as plain messages (P82), one option name for pack and runner (P83), intake exit codes per ADR 0020 | worker | done |
 | W2.26 | Mark "the firm has build-ups" as a guess; ask how it gets its £ per m2 (Q20) | manager | done |
+| W2.27 | Live test of OpenConstructionERP's take-off on 4 past jobs: its flow, the human check, our test steps and results, lessons for our take-off ([OCE test](../research/oss-test-oce-drawings.md)) | manager | done |

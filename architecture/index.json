@@ -5123,6 +5123,39 @@
    "refs": [],
    "title": "How two open-source estimating projects work: Bidwright and OpenConstructionERP"
   },
+  "research/oss-test-oce-drawings.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Can OpenConstructionERP read our drawings? A live test"
+    },
+    {
+     "level": 2,
+     "line": 17,
+     "text": "1. How OCE turns a drawing into a quantity"
+    },
+    {
+     "level": 2,
+     "line": 55,
+     "text": "2. How the investigation went"
+    },
+    {
+     "level": 2,
+     "line": 89,
+     "text": "3. Lessons"
+    },
+    {
+     "level": 2,
+     "line": 105,
+     "text": "Sources"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Can OpenConstructionERP read our drawings? A live test"
+  },
   "research/trials-and-anthropic-lists.md": {
    "adrs": [],
    "headings": [
@@ -5470,7 +5503,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "cb61f399de237b75",
+ "fingerprint": "4fa6f340e3c6d5df",
  "flows": [
   {
    "code": "tools/doccheck.py",
