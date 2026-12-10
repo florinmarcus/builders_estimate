@@ -1,0 +1,22 @@
+{
+ "role": "manager",
+ "updated": "2026-12-10T18:00Z",
+ "items": [
+  {
+   "id": "w238-price-ok",
+   "kind": "decision_for_florin",
+   "with": "Florin",
+   "next": "OK t3a.large on-demand ~$69/\u00a353 a month for the real-data server; IAM role by an AWS admin (P103); extras P104 (budget alert $80, 2FA, backup lifecycle). Asked 10 Dec in chat",
+   "since": "2026-12-10",
+   "ref": "W2.38"
+  },
+  {
+   "id": "second-job-model",
+   "kind": "waiting_on",
+   "with": "the firm",
+   "next": "Second past job with 3D model and quote with quantities; nothing to do until it arrives",
+   "since": "2026-12-08",
+   "ref": "Q7"
+  }
+ ]
+}

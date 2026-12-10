@@ -1,0 +1,203 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:code",
+ "creation": "2026-12-10 00:00:01.000000",
+ "description": "One priced resource: a material, labour, plant or subcontract rate (W2.34, ADR 0024).",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "code",
+  "item_name",
+  "kind",
+  "unit",
+  "rate",
+  "column_break_1",
+  "pack_size",
+  "pack_name",
+  "item",
+  "section_break_1",
+  "source",
+  "effective_date",
+  "disabled",
+  "note"
+ ],
+ "fields": [
+  {
+   "description": "Our code, e.g. MAT-BRD125",
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Code",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kind",
+   "options": "material\nlabour\nplant\nsubcontract",
+   "reqd": 1
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Unit",
+   "options": "m\nm2\nm3\nnr\nitem\nhour\nweek\nkg\nt",
+   "reqd": 1
+  },
+  {
+   "description": "Cost per unit, 3 decimal places",
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate",
+   "non_negative": 1,
+   "precision": "3",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "description": "Units per pack, e.g. 2.88 m2 a sheet. Empty: no packs",
+   "fieldname": "pack_size",
+   "fieldtype": "Float",
+   "label": "Pack size",
+   "non_negative": 1,
+   "precision": "3"
+  },
+  {
+   "description": "e.g. sheet, length, box of 50",
+   "fieldname": "pack_name",
+   "fieldtype": "Data",
+   "label": "Pack name"
+  },
+  {
+   "description": "Optional: the stock or purchase item",
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "ERPNext Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Source"
+  },
+  {
+   "description": "Price list or supplier quote ref",
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Source"
+  },
+  {
+   "fieldname": "effective_date",
+   "fieldtype": "Date",
+   "label": "Effective date"
+  },
+  {
+   "default": "0",
+   "description": "Old rate, kept for old estimates",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-12-10 00:00:01.000000",
+ "modified_by": "Administrator",
+ "module": "BE Estimating",
+ "name": "Rate Library Item",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Estimator",
+   "share": 0,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Estimate Assistant",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "item_name,kind",
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "item_name",
+ "track_changes": 1
+}

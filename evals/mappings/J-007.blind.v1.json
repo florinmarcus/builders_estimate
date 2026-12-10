@@ -1,0 +1,30 @@
+{
+ "schema": "mapping.v1",
+ "request": "J-007",
+ "library": {"name": "mock rates", "version": 1},
+ "prompt": "map_bill.v1",
+ "made_by": "Claude (blind reader, fresh headless Claude Code session), following prompt map_bill.v1",
+ "made_on": "2026-12-08",
+ "note": "Read the request file J-007.bill.json (7 bill items, descriptions and units) and the library rates.mock.v1.json. Did not read the invitation, the room layout or the pricing document itself: they were not given. Mock data only.",
+ "items": [
+  {"item": "7.1", "status": "mapped", "unit": "m2", "system": "EST-LINDD", "confidence": "sure",
+   "why": "12.5 mm plasterboard dot and dab to masonry walls matches the dab lining system."},
+  {"item": "7.2", "status": "mapped", "unit": "m2", "system": "EST-PAR70", "confidence": "sure",
+   "why": "70 mm metal studs, one 12.5 mm board each side, 2.7 m high is within the 70 mm partition's 3.0 m limit.",
+   "considered": ["EST-PAR92D"]},
+  {"item": "7.3", "status": "mapped", "unit": "m2", "system": "EST-PAR70", "confidence": "guess",
+   "why": "Same studs and layers as 7.2, but moisture resistant board costs more than the standard board in the system; the estimator must check.",
+   "considered": ["EST-PAR92D"]},
+  {"item": "7.4", "status": "mapped", "unit": "m2", "system": "EST-CEIGR", "confidence": "sure",
+   "why": "600 x 600 mineral tiles in an exposed lay-in grid matches the grid ceiling system.",
+   "considered": ["EST-CEIMF"]},
+  {"item": "7.5", "status": "mapped", "unit": "nr", "system": "EST-DOOR", "confidence": "guess",
+   "why": "Frame, leaf and ironmongery supply and fix matches the FD30 door system, but FD30S with smoke seals is a higher spec than plain FD30 and the ironmongery content is not stated."},
+  {"item": "7.6", "status": "mapped", "unit": "m2", "system": "EST-SKMDEC", "confidence": "likely",
+   "why": "Skim to new board and two coats emulsion match the skim and decorate system; the extra mist coat is not in the system but adds little."},
+  {"item": "7.7", "status": "unmapped", "unit": "item",
+   "reason": "Provisional sum for builder's work in connection with M&E services, with no quantity.",
+   "question": "7.7 is a provisional sum with no amount or quantity: do we carry the sum the main contractor sets, or leave it out of our price?",
+   "to": "estimator"}
+ ]
+}

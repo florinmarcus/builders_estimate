@@ -1,0 +1,394 @@
+{
+ "schema": "mock.v3",
+ "note": "Made-up mock eval jobs for the blind case C test (W2.13). made-up mock data: no real firm, client, job or price. Holds only the new jobs J-008 and J-009 (case C); mock.v1.json and mock.v2.json stay the record of J-002 to J-007. Each job holds the schedule as the main contractor sent it (schedule.v1: numbered clauses of prose; no items, no mapping) instead of a request: the request is made from a scope.json (schedule.py). Sent lines use the clause refs (6/a, 6/b where a clause holds two items). The answer key is evals/answers/case-c-key.v1.json. Systems (EST-...), rates and totals are invented; document hashes are sha256 of the text 'mock file: <name>' (no file exists). Never edit: a change is mock.v4.json.",
+ "jobs": [
+  {
+   "id": "J-008",
+   "case": "C",
+   "title": "Dental practice refurbishment, first floor (mock)",
+   "schedule": {
+    "schema": "schedule.v1",
+    "job": "J-008",
+    "return_by": "2026-12-21",
+    "vat_treatment": "not confirmed",
+    "form_of_contract": "subcontract (mock)",
+    "note": "made-up mock data: no real firm, client, job or price. J-008 Dental practice refurbishment, first floor (mock): the main contractor's schedule of works, in prose",
+    "documents": [
+     {
+      "name": "J-008 schedule of works.pdf",
+      "kind": "schedule",
+      "sha256": "8b3ddddda259a0ae7da3cd3043c0ba424692ac5a7f73dab8f80902e7777cf08c",
+      "pages": 2
+     },
+     {
+      "name": "J-008 drawing A-201.pdf",
+      "kind": "drawing",
+      "sha256": "8a461728388aab81282b3827d1977a394eb82c8a9b923b26b4d6d09586a8cf86",
+      "pages": 1
+     }
+    ],
+    "clauses": [
+     {
+      "ref": "1",
+      "text": "General: this schedule covers the drylining, ceilings and doors package for the refurbishment of the first floor of a dental practice (mock). The ground floor stays open to patients, so the work is in two phases. Programme: five weeks on site."
+     },
+     {
+      "ref": "2.1",
+      "text": "Surgery partitions: new partitions between surgeries 1 to 4 in 70 mm metal studs with a single layer of 12.5 mm plasterboard to each face, height up to 2.7 m. Our QS has measured 96 m2."
+     },
+     {
+      "ref": "2.2",
+      "text": "Plant room enclosure: to give 60 minutes fire resistance, 92 mm studs with two layers of 15 mm fire-rated board each side. Allow approximately one hundred and twelve square metres."
+     },
+     {
+      "ref": "2.3",
+      "text": "Dry line the external walls of surgeries 1 to 4 with 12.5 mm board on adhesive dabs. Quantity to be taken from drawing A-201."
+     },
+     {
+      "ref": "3.1",
+      "text": "Corridor and reception ceiling: MF suspended plasterboard ceiling, single layer 12.5 mm board, 64 m2."
+     },
+     {
+      "ref": "3.2",
+      "text": "Form a 300 x 300 mm plasterboard bulkhead on MF framing around the reception ceiling; approx 22 m2 of board."
+     },
+     {
+      "ref": "3.3",
+      "text": "Surgery ceilings: the 600 x 600 grid ceilings in surgeries 1 to 4 will be installed by the client's own ceiling contractor under a direct order. Not in your package."
+     },
+     {
+      "ref": "4.1",
+      "text": "Doors: supply and fix six FD30 single door sets complete with ironmongery to the surgeries and the plant room."
+     },
+     {
+      "ref": "4.2",
+      "text": "Decorations: skim all new partitions and linings, then a mist coat and two full coats of emulsion."
+     },
+     {
+      "ref": "5.1",
+      "text": "Allow the provisional sum of £1,500 for making good existing walls after the M&E strip out, to be spent as instructed."
+     },
+     {
+      "ref": "5.2",
+      "text": "Fire stopping to service penetrations through your partitions will be done by the M&E contractor."
+     },
+     {
+      "ref": "6",
+      "text": "Your quotation is to state all exclusions and qualifications. Work is in normal hours, 08:00 to 17:00 Monday to Friday. Scaffold and access towers over 3 m high are by the main contractor. Your price is to be open for acceptance for 60 days."
+     }
+    ]
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-008",
+     "case": "C",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "2.1",
+      "system": "EST-PAR70",
+      "description": "Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+      "qty": 96,
+      "unit": "m2",
+      "unit_rate": 32.07,
+      "total": 3078.72
+     },
+     {
+      "ref": "2.2",
+      "system": "EST-PAR92D",
+      "description": "Metal stud partition 92 mm, two layers 15 mm fire board each side, 60 min (mock)",
+      "qty": 112,
+      "unit": "m2",
+      "unit_rate": 56.79,
+      "total": 6360.48
+     },
+     {
+      "ref": "2.3",
+      "system": "EST-LINDD",
+      "description": "Wall lining, 12.5 mm board on dabs (mock)",
+      "qty": 148,
+      "unit": "m2",
+      "unit_rate": 18.31,
+      "total": 2709.88
+     },
+     {
+      "ref": "3.1",
+      "system": "EST-CEIMF",
+      "description": "MF suspended plasterboard ceiling, one layer 12.5 mm (mock)",
+      "qty": 64,
+      "unit": "m2",
+      "unit_rate": 33.79,
+      "total": 2162.56
+     },
+     {
+      "ref": "3.2",
+      "system": "EST-BLKHD",
+      "description": "Plasterboard bulkhead 300 x 300 mm on MF sections, per m run (mock)",
+      "qty": 26,
+      "unit": "m",
+      "unit_rate": 39.13,
+      "total": 1017.38
+     },
+     {
+      "ref": "4.1",
+      "system": "EST-DOOR",
+      "description": "Door set FD30 with ironmongery, supply and fix (mock)",
+      "qty": 6,
+      "unit": "nr",
+      "unit_rate": 389.23,
+      "total": 2335.38
+     },
+     {
+      "ref": "4.2",
+      "system": "EST-SKMDEC",
+      "description": "Skim coat and two coats emulsion on board (mock)",
+      "qty": 564,
+      "unit": "m2",
+      "unit_rate": 17.42,
+      "total": 9824.88
+     },
+     {
+      "ref": "5.1",
+      "description": "Provisional sum: making good after M&E strip out, as stated (mock)",
+      "qty": 1,
+      "unit": "item",
+      "unit_rate": 1500.00,
+      "total": 1500.00
+     }
+    ],
+    "totals": {
+     "lines": 28989.28,
+     "prelims": 4407.48,
+     "overheads": 0.0,
+     "profit": 0.0,
+     "net_total": 33396.76,
+     "vat_note": "VAT treatment not confirmed by the main contractor (mock)"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "measure",
+      "text": "items with no qty in the schedule measured by the estimator from the drawings (mock)"
+     },
+     {
+      "kind": "exclusion",
+      "item": "3.3",
+      "text": "surgery grid ceilings by the client's contractor (mock)"
+     },
+     {
+      "kind": "exclusion",
+      "item": "5.2",
+      "text": "fire stopping by the M&E contractor (mock)"
+     },
+     {
+      "kind": "exclusion",
+      "item": "6",
+      "text": "scaffold and towers over 3 m by the main contractor (mock)"
+     }
+    ]
+   },
+   "matches": {}
+  },
+  {
+   "id": "J-009",
+   "case": "C",
+   "title": "Office tenant fit-out, part level 4 (mock)",
+   "schedule": {
+    "schema": "schedule.v1",
+    "job": "J-009",
+    "return_by": "2026-12-18",
+    "vat_treatment": "domestic reverse charge",
+    "note": "made-up mock data: no real firm, client, job or price. J-009 Office tenant fit-out, part level 4 (mock): the main contractor's tender letter, scope in numbered paragraphs",
+    "documents": [
+     {
+      "name": "J-009 tender letter.pdf",
+      "kind": "invitation",
+      "sha256": "13773da8f23976f17e56334721e77face9acb9fc0313713bacc2d9923889a81c",
+      "pages": 2
+     },
+     {
+      "name": "J-009 drawings L4-100 to L4-104.pdf",
+      "kind": "drawing",
+      "sha256": "287807b0870ed4ef67dae72b3772d00a32b23cd9985420288a0ae08228f73349",
+      "pages": 5
+     }
+    ],
+    "clauses": [
+     {
+      "ref": "1",
+      "text": "Further to our call, we invite you to quote for the drylining, ceilings and joinery works for the tenant fit-out of part of level 4 of an office building (mock). Tender drawings L4-100 to L4-104 are attached."
+     },
+     {
+      "ref": "2",
+      "text": "Meeting rooms 1 to 3: form new partitions in 70 mm metal studs, one layer of 12.5 mm plasterboard each side, 2.8 m high. The total partition run is 38 metres on plan."
+     },
+     {
+      "ref": "3",
+      "text": "Comms room: 60 minute fire-rated partition, 92 mm studs with two layers of 15 mm fire board to each face, 45 m2."
+     },
+     {
+      "ref": "4",
+      "text": "Ceilings to meeting rooms 1 to 3: 600 x 600 mineral fibre tiles on exposed grid, 85 m2. The open plan area keeps its existing grid ceiling and is not to be touched."
+     },
+     {
+      "ref": "5",
+      "text": "Plasterboard bulkhead on MF framing, 300 x 300 mm, along the edge of the open plan area: 24 linear metres."
+     },
+     {
+      "ref": "6",
+      "text": "Supply and fix 4 nr FD30 door sets to the meeting rooms and comms room, and make good the existing walls where the old partitions are taken out (allow one item)."
+     },
+     {
+      "ref": "7",
+      "text": "Decorations will be carried out by the client's decorator. Leave all new board taped and jointed ready for paint."
+     },
+     {
+      "ref": "8",
+      "text": "Include for two days of dayworks for a labourer to attend on the M&E contractor, to be used only on our instruction."
+     },
+     {
+      "ref": "9",
+      "text": "Line the comms room perimeter walls with plasterboard on dabs: twenty-eight square metres."
+     },
+     {
+      "ref": "10",
+      "text": "Acoustic wall panels to meeting room 2 to the interior designer's detail (to follow)."
+     },
+     {
+      "ref": "11",
+      "text": "Your price is to be a lump sum, excluding VAT; the domestic reverse charge applies. Working hours are 08:00 to 18:00 on weekdays, and the building is occupied above and below. Please return your quote by 18 December."
+     }
+    ]
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-009",
+     "case": "C",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "2",
+      "system": "EST-PAR70",
+      "description": "Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+      "qty": 101,
+      "unit": "m2",
+      "unit_rate": 32.07,
+      "total": 3239.07
+     },
+     {
+      "ref": "3",
+      "system": "EST-PAR92D",
+      "description": "Metal stud partition 92 mm, two layers 15 mm fire board each side, 60 min (mock)",
+      "qty": 45,
+      "unit": "m2",
+      "unit_rate": 56.79,
+      "total": 2555.55
+     },
+     {
+      "ref": "4",
+      "system": "EST-CEIGR",
+      "description": "Suspended grid ceiling, 600 x 600 mineral tile (mock)",
+      "qty": 85,
+      "unit": "m2",
+      "unit_rate": 21.13,
+      "total": 1796.05
+     },
+     {
+      "ref": "5",
+      "system": "EST-BLKHD",
+      "description": "Plasterboard bulkhead 300 x 300 mm on MF sections, per m run (mock)",
+      "qty": 24,
+      "unit": "m",
+      "unit_rate": 39.13,
+      "total": 939.12
+     },
+     {
+      "ref": "6/a",
+      "system": "EST-DOOR",
+      "description": "Door set FD30 with ironmongery, supply and fix (mock)",
+      "qty": 4,
+      "unit": "nr",
+      "unit_rate": 389.23,
+      "total": 1556.92
+     },
+     {
+      "ref": "6/b",
+      "system": "EST-MKGD",
+      "description": "Make good walls after M&E first fix, per item (mock)",
+      "qty": 1,
+      "unit": "item",
+      "unit_rate": 439.90,
+      "total": 439.90
+     },
+     {
+      "ref": "8",
+      "description": "Dayworks: labourer attendance, 16 hours (mock)",
+      "qty": 16,
+      "unit": "hour",
+      "unit_rate": 28.00,
+      "total": 448.00
+     },
+     {
+      "ref": "9",
+      "system": "EST-LINDD",
+      "description": "Wall lining, 12.5 mm board on dabs (mock)",
+      "qty": 28,
+      "unit": "m2",
+      "unit_rate": 18.31,
+      "total": 512.68
+     }
+    ],
+    "totals": {
+     "lines": 11487.29,
+     "prelims": 3090.96,
+     "overheads": 0.0,
+     "profit": 0.0,
+     "net_total": 14578.25,
+     "vat_note": "domestic reverse charge (mock)"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "measure",
+      "text": "items with no qty in the schedule measured by the estimator from the drawings (mock)"
+     },
+     {
+      "kind": "exclusion",
+      "item": "7",
+      "text": "decorations by the client's decorator (mock)"
+     },
+     {
+      "kind": "exclusion",
+      "item": "10",
+      "text": "acoustic wall panels: no detail given, excluded (mock)"
+     }
+    ]
+   },
+   "matches": {}
+  }
+ ]
+}

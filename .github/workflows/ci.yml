@@ -1,0 +1,21 @@
+# The same checks as the push gate (tools/gates.py), on every push. No secrets, no deploy: nothing here runs a model.
+name: ci
+on: [push, pull_request, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }                       # the push's range, for the doc drift warning
+      - uses: actions/setup-python@v5                  # the system Python uv uses (python-preference only-system)
+        with: { python-version-file: ".python-version" }
+      - uses: astral-sh/setup-uv@v6                    # uv, the pinned version (pyproject.toml required-version)
+        with: { version: "0.11.32" }
+      - run: uv lock --check                           # uv.lock matches pyproject.toml, else fail
+      - run: uv sync --frozen                          # exactly uv.lock, with the dev group
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen python tools/render_diagrams.py --check   # phone PNGs drawn from the current Mermaid
+      - run: uv run --frozen python tools/index.py --check             # architecture/index.json current, links real
+      - run: uv run --frozen python tools/gates.py drift "${{ github.event.before }}..${{ github.sha }}" || uv run --frozen python tools/gates.py drift   # a warning, never fails
+      - run: uvx --from shellcheck-py shellcheck -S warning trial/*.sh

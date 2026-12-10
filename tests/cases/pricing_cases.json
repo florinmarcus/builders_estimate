@@ -1,0 +1,651 @@
+{
+ "schema": "pricing-cases.v1",
+ "note": "Shared pricing cases (W2.35, P88; ADR 0026): each runs on src/builders_estimate/engine.py and on the app's erpnext_app/be_estimating/pricing.py (tests/test_pricing_cases.py). Made-up numbers only. One answer for both: unit rates to 3 decimals, amounts and totals to the penny, every half rounded up.",
+ "cases": [
+  {
+   "id": "mock-job",
+   "note": "The app's mock job MOCK-J01-R0 (erpnext_app/be_estimating/mock/mock_job.json): every line status, a rate-only line, a provisional sum, a 3-decimal resource rate, prelims as a priced line",
+   "markups": {
+    "overheads_pct": 8,
+    "profit_pct": 6,
+    "show": "in rates"
+   },
+   "items": [
+    {
+     "code": "MAT-BRD125",
+     "kind": "material",
+     "unit": "m2",
+     "rate": 3.2,
+     "pack_size": 2.88,
+     "pack_name": "sheet"
+    },
+    {
+     "code": "MAT-STD70",
+     "kind": "material",
+     "unit": "m",
+     "rate": 1.3,
+     "pack_size": 3.0,
+     "pack_name": "length"
+    },
+    {
+     "code": "MAT-TRK72",
+     "kind": "material",
+     "unit": "m",
+     "rate": 1.15,
+     "pack_size": 3.0,
+     "pack_name": "length"
+    },
+    {
+     "code": "MAT-MFSEC",
+     "kind": "material",
+     "unit": "m",
+     "rate": 1.05,
+     "pack_size": 3.6,
+     "pack_name": "length"
+    },
+    {
+     "code": "MAT-MFHNG",
+     "kind": "material",
+     "unit": "nr",
+     "rate": 0.4,
+     "pack_size": 50,
+     "pack_name": "box of 50"
+    },
+    {
+     "code": "MAT-SUNDRY",
+     "kind": "material",
+     "unit": "m2",
+     "rate": 0.9
+    },
+    {
+     "code": "LAB-DRY",
+     "kind": "labour",
+     "unit": "hour",
+     "rate": 30.0
+    },
+    {
+     "code": "MAT-FIXP",
+     "kind": "material",
+     "unit": "m2",
+     "rate": 0.125
+    },
+    {
+     "code": "LAB-SUP",
+     "kind": "labour",
+     "unit": "week",
+     "rate": 950.0
+    },
+    {
+     "code": "PLT-TOWER",
+     "kind": "plant",
+     "unit": "week",
+     "rate": 85.5
+    }
+   ],
+   "build_ups": [
+    {
+     "code": "EST-PAR70",
+     "unit": "m2",
+     "rows": [
+      {
+       "item": "MAT-BRD125",
+       "qty_per_unit": 2.0,
+       "waste_pct": 10
+      },
+      {
+       "item": "MAT-STD70",
+       "qty_per_unit": 2.0,
+       "waste_pct": 5
+      },
+      {
+       "item": "MAT-TRK72",
+       "qty_per_unit": 0.7,
+       "waste_pct": 5
+      },
+      {
+       "item": "MAT-SUNDRY",
+       "qty_per_unit": 1.0,
+       "waste_pct": 0
+      },
+      {
+       "item": "LAB-DRY",
+       "qty_per_unit": 0.55,
+       "waste_pct": 0
+      },
+      {
+       "item": "MAT-FIXP",
+       "qty_per_unit": 1.0,
+       "waste_pct": 0
+      }
+     ]
+    },
+    {
+     "code": "EST-CEIMF",
+     "unit": "m2",
+     "rows": [
+      {
+       "item": "MAT-BRD125",
+       "qty_per_unit": 1.0,
+       "waste_pct": 12
+      },
+      {
+       "item": "MAT-MFSEC",
+       "qty_per_unit": 3.2,
+       "waste_pct": 5
+      },
+      {
+       "item": "MAT-MFHNG",
+       "qty_per_unit": 1.2,
+       "waste_pct": 5
+      },
+      {
+       "item": "MAT-SUNDRY",
+       "qty_per_unit": 1.0,
+       "waste_pct": 0
+      },
+      {
+       "item": "LAB-DRY",
+       "qty_per_unit": 0.7,
+       "waste_pct": 0
+      }
+     ]
+    },
+    {
+     "code": "PRE-SUP",
+     "unit": "week",
+     "rows": [
+      {
+       "item": "LAB-SUP",
+       "qty_per_unit": 1.0,
+       "waste_pct": 0
+      },
+      {
+       "item": "PLT-TOWER",
+       "qty_per_unit": 2.0,
+       "waste_pct": 0
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "line_ref": "1.1",
+     "line_status": "priced",
+     "qty": 120.0,
+     "unit": "m2",
+     "build_up": "EST-PAR70",
+     "provisional_sum": 0
+    },
+    {
+     "line_ref": "1.2",
+     "line_status": "rate only",
+     "qty": 0,
+     "unit": "m2",
+     "build_up": "EST-PAR70",
+     "provisional_sum": 0
+    },
+    {
+     "line_ref": "2.1",
+     "line_status": "priced",
+     "qty": 85.5,
+     "unit": "m2",
+     "build_up": "EST-CEIMF",
+     "provisional_sum": 0
+    },
+    {
+     "line_ref": "2.2",
+     "line_status": "TBC",
+     "qty": 4,
+     "unit": "nr",
+     "provisional_sum": 0
+    },
+    {
+     "line_ref": "3.1",
+     "line_status": "excluded",
+     "qty": 0,
+     "unit": "item",
+     "provisional_sum": 0
+    },
+    {
+     "line_ref": "3.2",
+     "line_status": "included",
+     "qty": 0,
+     "unit": "item",
+     "provisional_sum": 0
+    },
+    {
+     "line_ref": "P1",
+     "line_status": "priced",
+     "qty": 6,
+     "unit": "week",
+     "build_up": "PRE-SUP",
+     "provisional_sum": 0
+    },
+    {
+     "line_ref": "P2",
+     "line_status": "priced",
+     "qty": 1,
+     "unit": "item",
+     "provisional_sum": 1,
+     "provisional_amount": 1500.0
+    }
+   ],
+   "expect": {
+    "lines": [
+     [
+      "32.215",
+      "3865.80"
+     ],
+     [
+      "32.215",
+      "0.00"
+     ],
+     [
+      "33.790",
+      "2889.05"
+     ],
+     [
+      "0.000",
+      "0.00"
+     ],
+     [
+      "0.000",
+      "0.00"
+     ],
+     [
+      "0.000",
+      "0.00"
+     ],
+     [
+      "1283.321",
+      "7699.93"
+     ],
+     [
+      "0.000",
+      "1500.00"
+     ]
+    ],
+    "lines_total": "15954.78",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "15954.78",
+    "materials": {
+     "MAT-BRD125": [
+      "360.000",
+      "1152.00"
+     ],
+     "MAT-FIXP": [
+      "120.000",
+      "15.00"
+     ],
+     "MAT-MFHNG": [
+      "150.000",
+      "60.00"
+     ],
+     "MAT-MFSEC": [
+      "288.000",
+      "302.40"
+     ],
+     "MAT-STD70": [
+      "252.000",
+      "327.60"
+     ],
+     "MAT-SUNDRY": [
+      "205.500",
+      "184.95"
+     ],
+     "MAT-TRK72": [
+      "90.000",
+      "103.50"
+     ]
+    }
+   }
+  },
+  {
+   "id": "apart-packs-over-job",
+   "note": "Markups apart: overheads and profit as two totals; one board used by two lines, so packs are summed over the job before rounding up",
+   "markups": {
+    "overheads_pct": 10,
+    "profit_pct": 5,
+    "show": "apart"
+   },
+   "items": [
+    {
+     "code": "B",
+     "kind": "material",
+     "unit": "m2",
+     "rate": 3.2,
+     "pack_size": 2.88,
+     "pack_name": "sheet"
+    },
+    {
+     "code": "L",
+     "kind": "labour",
+     "unit": "hour",
+     "rate": 30
+    },
+    {
+     "code": "P",
+     "kind": "plant",
+     "unit": "week",
+     "rate": 12.5
+    },
+    {
+     "code": "SC",
+     "kind": "subcontract",
+     "unit": "m2",
+     "rate": 4
+    }
+   ],
+   "build_ups": [
+    {
+     "code": "WALL",
+     "unit": "m2",
+     "rows": [
+      {
+       "item": "B",
+       "qty_per_unit": 1,
+       "waste_pct": 10
+      },
+      {
+       "item": "L",
+       "qty_per_unit": 0.5,
+       "waste_pct": 0
+      },
+      {
+       "item": "P",
+       "qty_per_unit": 0.01,
+       "waste_pct": 0
+      },
+      {
+       "item": "SC",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "line_ref": "1",
+     "line_status": "priced",
+     "qty": 0.6,
+     "unit": "m2",
+     "build_up": "WALL"
+    },
+    {
+     "line_ref": "2",
+     "line_status": "priced",
+     "qty": 0.6,
+     "unit": "m2",
+     "build_up": "WALL"
+    },
+    {
+     "line_ref": "3",
+     "line_status": "priced",
+     "qty": 37.25,
+     "build_up": "WALL"
+    }
+   ],
+   "expect": {
+    "lines": [
+     [
+      "22.645",
+      "13.59"
+     ],
+     [
+      "22.645",
+      "13.59"
+     ],
+     [
+      "22.645",
+      "843.53"
+     ]
+    ],
+    "lines_total": "870.71",
+    "overheads": "87.07",
+    "profit": "47.89",
+    "grand_total": "1005.67",
+    "materials": {
+     "B": [
+      "43.200",
+      "138.24"
+     ]
+    }
+   }
+  },
+  {
+   "id": "three-decimal-rate",
+   "note": "A resource at 0.333 a unit: the rate stays 0.333 (3 decimals), so 1,000 m2 is 333.00, not 330.00 at a penny rate (ADR 0026, was P91)",
+   "markups": {
+    "overheads_pct": 0,
+    "profit_pct": 0,
+    "show": "in rates"
+   },
+   "items": [
+    {
+     "code": "S",
+     "kind": "material",
+     "unit": "m2",
+     "rate": 0.333
+    }
+   ],
+   "build_ups": [
+    {
+     "code": "SUND",
+     "unit": "m2",
+     "rows": [
+      {
+       "item": "S",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "line_ref": "1",
+     "line_status": "priced",
+     "qty": 1000,
+     "unit": "m2",
+     "build_up": "SUND"
+    }
+   ],
+   "expect": {
+    "lines": [
+     [
+      "0.333",
+      "333.00"
+     ]
+    ],
+    "lines_total": "333.00",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "333.00",
+    "materials": {
+     "S": [
+      "1000.000",
+      "333.00"
+     ]
+    }
+   }
+  },
+  {
+   "id": "half-up-rounding",
+   "note": "Costs that land on a half: 0.0125 rounds up to 0.013 (3 places) and 1.005 x 3 = 3.015 up to 3.02; never banker's rounding",
+   "markups": {
+    "overheads_pct": 0,
+    "profit_pct": 0,
+    "show": "in rates"
+   },
+   "items": [
+    {
+     "code": "A",
+     "kind": "plant",
+     "unit": "nr",
+     "rate": 1.005
+    },
+    {
+     "code": "C",
+     "kind": "material",
+     "unit": "nr",
+     "rate": 0.0125
+    }
+   ],
+   "build_ups": [
+    {
+     "code": "HALF",
+     "unit": "nr",
+     "rows": [
+      {
+       "item": "A",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    },
+    {
+     "code": "TINY",
+     "unit": "nr",
+     "rows": [
+      {
+       "item": "C",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "line_ref": "1",
+     "line_status": "priced",
+     "qty": 3,
+     "unit": "nr",
+     "build_up": "HALF"
+    },
+    {
+     "line_ref": "2",
+     "line_status": "priced",
+     "qty": 200,
+     "unit": "nr",
+     "build_up": "TINY"
+    },
+    {
+     "line_ref": "3",
+     "line_status": "rate only",
+     "qty": 0,
+     "unit": "nr",
+     "build_up": "TINY"
+    }
+   ],
+   "expect": {
+    "lines": [
+     [
+      "1.005",
+      "3.02"
+     ],
+     [
+      "0.013",
+      "2.60"
+     ],
+     [
+      "0.013",
+      "0.00"
+     ]
+    ],
+    "lines_total": "5.62",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "5.62",
+    "materials": {
+     "C": [
+      "200.000",
+      "2.50"
+     ]
+    }
+   }
+  },
+  {
+   "id": "half-penny-amount",
+   "note": "Amounts that land on exactly half a penny: 3 x 0.835 = 2.505 rounds up to 2.51 and 1 x 0.125 = 0.125 up to 0.13 (banker's rounding would give 2.50 and 0.12, as a site on the default rounding did, P93)",
+   "markups": {
+    "overheads_pct": 0,
+    "profit_pct": 0,
+    "show": "in rates"
+   },
+   "items": [
+    {
+     "code": "H",
+     "kind": "labour",
+     "unit": "hour",
+     "rate": 0.835
+    },
+    {
+     "code": "E",
+     "kind": "subcontract",
+     "unit": "nr",
+     "rate": 0.125
+    }
+   ],
+   "build_ups": [
+    {
+     "code": "HALFP",
+     "unit": "nr",
+     "rows": [
+      {
+       "item": "H",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    },
+    {
+     "code": "EIGHTH",
+     "unit": "nr",
+     "rows": [
+      {
+       "item": "E",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "line_ref": "1",
+     "line_status": "priced",
+     "qty": 3,
+     "unit": "nr",
+     "build_up": "HALFP"
+    },
+    {
+     "line_ref": "2",
+     "line_status": "priced",
+     "qty": 1,
+     "unit": "nr",
+     "build_up": "EIGHTH"
+    }
+   ],
+   "expect": {
+    "lines": [
+     [
+      "0.835",
+      "2.51"
+     ],
+     [
+      "0.125",
+      "0.13"
+     ]
+    ],
+    "lines_total": "2.64",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "2.64",
+    "materials": {}
+   }
+  }
+ ]
+}

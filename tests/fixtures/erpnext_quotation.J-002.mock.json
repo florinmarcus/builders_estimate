@@ -1,0 +1,79 @@
+{
+ "_note": "Recorded read-back of a draft ERPNext v16 Quotation from the mock trial site (W2.8), trimmed to the fields the reader uses. Made-up mock data: no real firm, client or price.",
+ "name": "SAL-QTN-2026-00002",
+ "doctype": "Quotation",
+ "docstatus": 0,
+ "status": "Draft",
+ "title": "W2.8 mock J-002 estimate",
+ "owner": "estimator@example.com",
+ "party_name": "W2.8 mock main contractor",
+ "company": "Mock Interiors Ltd",
+ "currency": "GBP",
+ "transaction_date": "2026-12-08",
+ "net_total": 36455.24,
+ "grand_total": 36455.24,
+ "discount_amount": 0.0,
+ "terms": "VAT: domestic reverse charge (mock). Draft for an estimator to check, not sent.",
+ "items": [
+  {
+   "idx": 1,
+   "item_code": "W28-EST-CEIMF",
+   "item_name": "W2.8 mock: MF suspended plasterboard ceiling, one layer 12.5 mm (mock)",
+   "description": "2/B/1: MF suspended plasterboard ceiling, one layer 12.5 mm board (mock)",
+   "qty": 180.0,
+   "uom": "Square Meter",
+   "rate": 33.78,
+   "amount": 6080.4
+  },
+  {
+   "idx": 2,
+   "item_code": "W28-EST-LINDD",
+   "item_name": "W2.8 mock: Wall lining, 12.5 mm board on dabs (mock)",
+   "description": "2/B/2: Wall lining, 12.5 mm board on dabs to blockwork (mock)",
+   "qty": 150.0,
+   "uom": "Square Meter",
+   "rate": 18.31,
+   "amount": 2746.5
+  },
+  {
+   "idx": 3,
+   "item_code": "W28-EST-SKMDEC",
+   "item_name": "W2.8 mock: Skim coat and two coats emulsion on board (mock)",
+   "description": "2/B/3: Skim coat and two coats emulsion to board (mock)",
+   "qty": 570.0,
+   "uom": "Square Meter",
+   "rate": 17.45,
+   "amount": 9946.5
+  },
+  {
+   "idx": 4,
+   "item_code": "W28-EST-PAR70",
+   "item_name": "W2.8 mock: Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+   "description": "2/B/4: Partition type P1, 70 mm metal stud, one layer 12.5 mm board each side, to 3.0 m (mock)",
+   "qty": 240.0,
+   "uom": "Square Meter",
+   "rate": 32.08,
+   "amount": 7699.2
+  },
+  {
+   "idx": 5,
+   "item_code": "W28-EST-DOOR",
+   "item_name": "W2.8 mock: Door set FD30 with ironmongery, supply and fix (mock)",
+   "description": "2/B/5: Door set FD30, frame, leaf and ironmongery, supply and fix (mock)",
+   "qty": 8.0,
+   "uom": "Nos",
+   "rate": 389.23,
+   "amount": 3113.84
+  },
+  {
+   "idx": 6,
+   "item_code": "W28-PRELIMS",
+   "item_name": "W2.8 mock: Preliminaries (mock)",
+   "description": "Preliminaries (mock)",
+   "qty": 1.0,
+   "uom": "Unit",
+   "rate": 6868.8,
+   "amount": 6868.8
+  }
+ ]
+}

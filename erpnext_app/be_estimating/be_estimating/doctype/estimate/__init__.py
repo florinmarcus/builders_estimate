@@ -1,0 +1,1 @@
+"""Estimate doctype package."""

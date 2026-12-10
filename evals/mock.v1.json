@@ -1,0 +1,693 @@
+{
+ "schema": "mock.v1",
+ "note": "Made-up mock eval jobs (W2.4). made-up mock data: no real firm, client, job or price. Systems (EST-...), rates and totals are invented; document hashes are sha256 of the text 'mock file: <name>' (no file exists). Never edit: a change is mock.v2.json.",
+ "jobs": [
+  {
+   "id": "J-002",
+   "case": "B",
+   "title": "Office fit-out, Level 2 (mock)",
+   "request": {
+    "schema": "request.v1",
+    "request": {
+     "id": "J-002",
+     "case": "B",
+     "return_by": "2026-11-20",
+     "form_of_contract": "subcontract (mock)",
+     "vat_treatment": "domestic reverse charge",
+     "note": "made-up mock data: no real firm, client, job or price. J-002 Office fit-out, Level 2: the ERP trial job (trial/estimate_model.py), as a bill"
+    },
+    "documents": [
+     {
+      "name": "J-002 invitation.pdf",
+      "kind": "invitation",
+      "sha256": "d9e6146a9ab87fd5fd8c8fe5ba25bbea99d44bc99c594c52014245bf7b770193",
+      "pages": 1
+     },
+     {
+      "name": "J-002 L2 plan.pdf",
+      "kind": "drawing",
+      "sha256": "33fbe98b68beb779ee831d1fed328df9a1e6ed30616d3e46fa331e006f38e3e4",
+      "pages": 1
+     },
+     {
+      "name": "J-002 L2 RCP.pdf",
+      "kind": "drawing",
+      "sha256": "099657dea1e0362ea1dec354ceb1e8a967f772f17a5e2a7c1a9c1130d6759555",
+      "pages": 1
+     },
+     {
+      "name": "J-002 spec.pdf",
+      "kind": "specification",
+      "sha256": "901516f7d667b3a83ca9db85c6251725114954302bf19ef7f7c411879fddeaa8",
+      "pages": 12
+     },
+     {
+      "name": "J-002 bill.xlsx",
+      "kind": "bill",
+      "sha256": "975b07089ce9c8c2d09dc0aa69156bb661617fa02751bc29e8b98851a0401223",
+      "pages": 3
+     }
+    ],
+    "items": [
+     {
+      "ref": "2/B/1",
+      "source": "bill",
+      "description": "MF suspended plasterboard ceiling, one layer 12.5 mm board (mock)",
+      "qty": 180,
+      "unit": "m2",
+      "location": "Level 2 offices",
+      "document": "J-002 bill.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "2/B/2",
+      "source": "bill",
+      "description": "Wall lining, 12.5 mm board on dabs to blockwork (mock)",
+      "qty": 150,
+      "unit": "m2",
+      "location": "Level 2 core walls",
+      "document": "J-002 bill.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "2/B/3",
+      "source": "bill",
+      "description": "Skim coat and two coats emulsion to board (mock)",
+      "qty": 570,
+      "unit": "m2",
+      "location": "Level 2",
+      "document": "J-002 bill.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "2/B/4",
+      "source": "bill",
+      "description": "Partition type P1, 70 mm metal stud, one layer 12.5 mm board each side, to 3.0 m (mock)",
+      "qty": 240,
+      "unit": "m2",
+      "location": "Level 2",
+      "document": "J-002 bill.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "2/B/5",
+      "source": "bill",
+      "description": "Door set FD30, frame, leaf and ironmongery, supply and fix (mock)",
+      "qty": 8,
+      "unit": "nr",
+      "location": "Level 2",
+      "document": "J-002 bill.xlsx",
+      "page": 3
+     },
+     {
+      "ref": "2/B/6",
+      "source": "bill",
+      "description": "Provisional sum: builders work in connection with services (mock)",
+      "qty": null,
+      "unit": "item",
+      "document": "J-002 bill.xlsx",
+      "page": 3
+     }
+    ],
+    "mapping": [
+     {
+      "item": "2/B/1",
+      "system": "EST-CEIMF",
+      "confidence": "sure",
+      "why": "ceiling type C1 in spec (mock)"
+     },
+     {
+      "item": "2/B/2",
+      "system": "EST-LINDD",
+      "confidence": "sure"
+     },
+     {
+      "item": "2/B/3",
+      "system": "EST-SKMDEC",
+      "confidence": "likely",
+      "why": "two coats named in spec, paint make not (mock)"
+     },
+     {
+      "item": "2/B/4",
+      "system": "EST-PAR70",
+      "confidence": "sure",
+      "why": "partition type P1 in spec (mock)"
+     },
+     {
+      "item": "2/B/5",
+      "system": "EST-DOOR",
+      "confidence": "likely",
+      "why": "ironmongery schedule not in the pack (mock)"
+     }
+    ],
+    "unpriced": [
+     {
+      "item": "2/B/6",
+      "reason": "provisional sum: the main contractor's figure, not priced by us"
+     }
+    ]
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-002",
+     "case": "B",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "2/B/1",
+      "system": "EST-CEIMF",
+      "description": "MF suspended plasterboard ceiling (mock)",
+      "qty": 180,
+      "unit": "m2",
+      "unit_rate": 33.79,
+      "total": 6082.20
+     },
+     {
+      "ref": "2/B/2",
+      "system": "EST-LINDD",
+      "description": "Wall lining on dabs (mock)",
+      "qty": 150,
+      "unit": "m2",
+      "unit_rate": 18.31,
+      "total": 2746.50
+     },
+     {
+      "ref": "2/B/3",
+      "system": "EST-SKMDEC",
+      "description": "Skim and two coats emulsion (mock)",
+      "qty": 570,
+      "unit": "m2",
+      "unit_rate": 17.42,
+      "total": 9929.40
+     },
+     {
+      "ref": "2/B/4",
+      "system": "EST-PAR70",
+      "description": "Partition P1, 70 mm stud (mock)",
+      "qty": 240,
+      "unit": "m2",
+      "unit_rate": 32.07,
+      "total": 7696.80
+     },
+     {
+      "ref": "2/B/5",
+      "system": "EST-DOOR",
+      "description": "Door set FD30 with ironmongery (mock)",
+      "qty": 8,
+      "unit": "nr",
+      "unit_rate": 389.23,
+      "total": 3113.84
+     }
+    ],
+    "totals": {
+     "lines": 29568.74,
+     "prelims": 6868.80,
+     "overheads": 0.00,
+     "profit": 0.00,
+     "net_total": 36437.54,
+     "vat_note": "domestic reverse charge: the main contractor accounts for VAT"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "mock",
+      "text": "same rates and total as the ERP trial model trial/estimate_model.py (net 36,437.54, mock)"
+     }
+    ]
+   },
+   "matches": {}
+  },
+  {
+   "id": "J-003",
+   "case": "A",
+   "title": "Ground floor clinic fit-out (mock)",
+   "request": {
+    "schema": "request.v1",
+    "request": {
+     "id": "J-003",
+     "case": "A",
+     "return_by": "2026-10-16",
+     "form_of_contract": "subcontract (mock)",
+     "vat_treatment": "domestic reverse charge",
+     "note": "made-up mock data: no real firm, client, job or price. J-003 Ground floor clinic fit-out: drawings and spec only; quantities from a made-up take-off"
+    },
+    "documents": [
+     {
+      "name": "J-003 invitation email.pdf",
+      "kind": "invitation",
+      "sha256": "192348e53495997d47e231b3e0f7cad09e7e1376f761f37a4d7edbc3a059697c",
+      "pages": 1
+     },
+     {
+      "name": "J-003 GF plan.pdf",
+      "kind": "drawing",
+      "sha256": "777004df32ca86138b872d4e7966e577d1951ce6b45480b1b56fbaf751c3ea14",
+      "pages": 1
+     },
+     {
+      "name": "J-003 GF RCP.pdf",
+      "kind": "drawing",
+      "sha256": "528d1f61048895ddac36b1c546d270b6e52a79e73c29436c76e13b3bf7c720b4",
+      "pages": 1
+     },
+     {
+      "name": "J-003 door schedule.pdf",
+      "kind": "schedule",
+      "sha256": "0218cc9098afc12d7c617f28bf277190b215c8d7c2756a672a26f6a13d46f8dd",
+      "pages": 1
+     },
+     {
+      "name": "J-003 spec.pdf",
+      "kind": "specification",
+      "sha256": "aaf382465067f14a30b886cca966682783049ecfae8939aaac2c83326959d252",
+      "pages": 9
+     }
+    ],
+    "items": [
+     {
+      "ref": "T-001",
+      "source": "take-off",
+      "description": "Partition type P1, 70 mm stud, one layer 12.5 mm board each side, to 3.0 m (mock)",
+      "qty": 128,
+      "unit": "m2",
+      "location": "ground floor rooms",
+      "document": "J-003 GF plan.pdf",
+      "page": 1
+     },
+     {
+      "ref": "T-002",
+      "source": "take-off",
+      "description": "Partition type P2, 92 mm stud, two layers 15 mm board each side, 60 min fire (mock)",
+      "qty": 48,
+      "unit": "m2",
+      "location": "ground floor corridor",
+      "document": "J-003 GF plan.pdf",
+      "page": 1
+     },
+     {
+      "ref": "T-003",
+      "source": "take-off",
+      "description": "MF suspended plasterboard ceiling, one layer 12.5 mm board (mock)",
+      "qty": 205,
+      "unit": "m2",
+      "location": "ground floor",
+      "document": "J-003 GF RCP.pdf",
+      "page": 1
+     },
+     {
+      "ref": "T-004",
+      "source": "take-off",
+      "description": "Plasterboard bulkhead, 300 x 300 mm (mock)",
+      "qty": 36,
+      "unit": "m",
+      "location": "corridor",
+      "document": "J-003 GF RCP.pdf",
+      "page": 1
+     },
+     {
+      "ref": "T-005",
+      "source": "take-off",
+      "description": "Door set FD30, frame, leaf and ironmongery (mock)",
+      "qty": 6,
+      "unit": "nr",
+      "location": "ground floor",
+      "document": "J-003 door schedule.pdf",
+      "page": 1
+     },
+     {
+      "ref": "T-006",
+      "source": "take-off",
+      "description": "Access panels in ceiling (mock)",
+      "qty": null,
+      "unit": "nr",
+      "location": "ground floor",
+      "document": "J-003 GF RCP.pdf",
+      "page": 1
+     }
+    ],
+    "mapping": [
+     {
+      "item": "T-001",
+      "system": "EST-PAR70",
+      "confidence": "sure"
+     },
+     {
+      "item": "T-002",
+      "system": "EST-PAR92D",
+      "confidence": "likely",
+      "why": "fire rating from spec, board make not named (mock)"
+     },
+     {
+      "item": "T-003",
+      "system": "EST-CEIMF",
+      "confidence": "sure"
+     },
+     {
+      "item": "T-004",
+      "system": "EST-BLKHD",
+      "confidence": "guess",
+      "why": "bulkhead size read from one section only (mock)"
+     },
+     {
+      "item": "T-005",
+      "system": "EST-DOOR",
+      "confidence": "sure"
+     }
+    ],
+    "unpriced": [
+     {
+      "item": "T-006",
+      "reason": "number and size of access panels not shown; ask the main contractor"
+     }
+    ]
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-003",
+     "case": "A",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "E-01",
+      "system": "EST-PAR70",
+      "description": "Partition P1 (mock)",
+      "qty": 132,
+      "unit": "m2",
+      "unit_rate": 32.07,
+      "total": 4233.24
+     },
+     {
+      "ref": "E-02",
+      "system": "EST-PAR92D",
+      "description": "Partition P2, 60 min (mock)",
+      "qty": 48,
+      "unit": "m2",
+      "unit_rate": 54.60,
+      "total": 2620.80
+     },
+     {
+      "ref": "E-03",
+      "system": "EST-CEIMF",
+      "description": "MF ceiling (mock)",
+      "qty": 210,
+      "unit": "m2",
+      "unit_rate": 33.79,
+      "total": 7095.90
+     },
+     {
+      "ref": "E-04",
+      "system": "EST-BLKHD",
+      "description": "Bulkhead (mock)",
+      "qty": 36,
+      "unit": "m",
+      "unit_rate": 41.50,
+      "total": 1494.00
+     },
+     {
+      "ref": "E-05",
+      "system": "EST-DOOR",
+      "description": "Door set FD30 (mock)",
+      "qty": 6,
+      "unit": "nr",
+      "unit_rate": 389.23,
+      "total": 2335.38
+     }
+    ],
+    "totals": {
+     "lines": 17779.32,
+     "prelims": 3200.00,
+     "overheads": 0.00,
+     "profit": 0.00,
+     "net_total": 20979.32,
+     "vat_note": "domestic reverse charge: the main contractor accounts for VAT"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "mock",
+      "text": "the firm's own measure (made up) differs from our take-off on E-01 and E-03"
+     }
+    ]
+   },
+   "matches": {
+    "T-001": "E-01",
+    "T-002": "E-02",
+    "T-003": "E-03",
+    "T-004": "E-04",
+    "T-005": "E-05"
+   }
+  },
+  {
+   "id": "J-004",
+   "case": "C",
+   "title": "Retail unit fit-out (mock)",
+   "request": {
+    "schema": "request.v1",
+    "request": {
+     "id": "J-004",
+     "case": "C",
+     "return_by": "2026-11-06",
+     "vat_treatment": "not confirmed",
+     "note": "made-up mock data: no real firm, client, job or price. J-004 Retail unit fit-out: the main contractor's schedule of works, some lines without qty"
+    },
+    "documents": [
+     {
+      "name": "J-004 scope email.pdf",
+      "kind": "invitation",
+      "sha256": "dfeeb44f4978ba2d70ae154c4a46938367ac8561514346275417b4df749835a6",
+      "pages": 1
+     },
+     {
+      "name": "J-004 schedule of works.xlsx",
+      "kind": "scope",
+      "sha256": "079f74af592db0074f384cd8cab5bdf50afd43e9a71f1c64475b09bf58e8c952",
+      "pages": 2
+     },
+     {
+      "name": "J-004 plan.pdf",
+      "kind": "drawing",
+      "sha256": "bff50f0605af6daefbcd21e7643262232310410f1720d3cbd5e143e59df093fb",
+      "pages": 1
+     }
+    ],
+    "items": [
+     {
+      "ref": "4.1",
+      "source": "schedule",
+      "description": "Form stud partitions to stockroom, to 3.0 m (mock)",
+      "qty": 64,
+      "unit": "m2",
+      "location": "stockroom",
+      "document": "J-004 schedule of works.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "4.2",
+      "source": "schedule",
+      "description": "Dry line party wall (mock)",
+      "qty": null,
+      "unit": "m2",
+      "location": "sales area",
+      "document": "J-004 schedule of works.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "4.3",
+      "source": "schedule",
+      "description": "Suspended grid ceiling, 600 x 600 mineral tile (mock)",
+      "qty": 140,
+      "unit": "m2",
+      "location": "sales area",
+      "document": "J-004 schedule of works.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "4.4",
+      "source": "schedule",
+      "description": "Single doors to stockroom and WC, FD30 (mock)",
+      "qty": 3,
+      "unit": "nr",
+      "location": "rear",
+      "document": "J-004 schedule of works.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "4.5",
+      "source": "schedule",
+      "description": "Make good walls after M&E first fix (mock)",
+      "qty": 1,
+      "unit": "item",
+      "document": "J-004 schedule of works.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "4.6",
+      "source": "schedule",
+      "description": "Fire stopping to service penetrations (mock)",
+      "qty": null,
+      "unit": "item",
+      "document": "J-004 schedule of works.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "T-001",
+      "source": "take-off",
+      "description": "Wall lining on dabs to party wall, measured for schedule line 4.2 (mock)",
+      "qty": 54,
+      "unit": "m2",
+      "location": "sales area",
+      "document": "J-004 plan.pdf",
+      "page": 1
+     }
+    ],
+    "mapping": [
+     {
+      "item": "4.1",
+      "system": "EST-PAR70",
+      "confidence": "likely",
+      "why": "board and stud size not given; usual type assumed (mock)"
+     },
+     {
+      "item": "4.3",
+      "system": "EST-CEIGR",
+      "confidence": "sure"
+     },
+     {
+      "item": "4.4",
+      "system": "EST-DOOR",
+      "confidence": "likely"
+     },
+     {
+      "item": "4.5",
+      "system": "EST-MKGD",
+      "confidence": "guess",
+      "why": "extent of making good not known (mock)"
+     },
+     {
+      "item": "T-001",
+      "system": "EST-LINDD",
+      "confidence": "likely"
+     }
+    ],
+    "unpriced": [
+     {
+      "item": "4.2",
+      "reason": "no qty in the schedule: measured from the plan as T-001"
+     },
+     {
+      "item": "4.6",
+      "reason": "scope unclear, may be by others; ask the main contractor"
+     }
+    ]
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-004",
+     "case": "C",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "4.1",
+      "system": "EST-PAR70",
+      "description": "Stud partitions (mock)",
+      "qty": 64,
+      "unit": "m2",
+      "unit_rate": 32.07,
+      "total": 2052.48
+     },
+     {
+      "ref": "4.2",
+      "system": "EST-LINDD",
+      "description": "Dry lining to party wall (mock)",
+      "qty": 56,
+      "unit": "m2",
+      "unit_rate": 18.31,
+      "total": 1025.36
+     },
+     {
+      "ref": "4.3",
+      "system": "EST-CEIGR",
+      "description": "Grid ceiling (mock)",
+      "qty": 140,
+      "unit": "m2",
+      "unit_rate": 24.60,
+      "total": 3444.00
+     },
+     {
+      "ref": "4.4",
+      "system": "EST-DOOR",
+      "description": "Doors FD30 (mock)",
+      "qty": 3,
+      "unit": "nr",
+      "unit_rate": 389.23,
+      "total": 1167.69
+     },
+     {
+      "ref": "4.5",
+      "system": "EST-MKGD",
+      "description": "Making good (mock)",
+      "qty": 1,
+      "unit": "item",
+      "unit_rate": 450.00,
+      "total": 450.00
+     }
+    ],
+    "totals": {
+     "lines": 8139.53,
+     "prelims": 1450.00,
+     "overheads": 0.00,
+     "profit": 0.00,
+     "net_total": 9589.53,
+     "vat_note": "VAT treatment not confirmed by the main contractor (mock)"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "exclusion",
+      "item": "4.6",
+      "text": "fire stopping excluded (mock)"
+     }
+    ]
+   },
+   "matches": {
+    "T-001": "4.2"
+   }
+  }
+ ]
+}

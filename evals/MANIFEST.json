@@ -1,0 +1,22 @@
+{
+ "note": "sha256 of every eval file (name.vN.json). Eval files are never edited: a change is a new version file plus a new line here. Holdout files are never tuned on. tests/test_evals_manifest.py checks this.",
+ "files": {
+  "mock.v1.json": "2a42bac8a7ed9be18787d44285607a8b890c03bcbc42775e826fcd5d8975040d",
+  "rates.mock.v1.json": "bf1a5fa943c1b3fefa0a07c118f9c29f2815a231963c2ac9386e6aac3936009d",
+  "prelims.mock.v1.json": "b89a2dcfddffc796609f4fa071e7a12602b86e314938c5557b215bb0923f24ea",
+  "mappings/J-002.mock.v1.json": "61864bba11349bfd99a193071fe5a980df896f171570fce7abd4bd9ae44128c4",
+  "mock.v2.json": "764eaa7945d329d03c52947f6bd77acc86b8ed9b2f57f2d046faada44c1c8cbe",
+  "prelims.mock.v2.json": "e26e44db492b113bd527ca2ed79d6bb4e47ce50b61dc913266aa5bb8a03a04a8",
+  "answers/case-b-key.v1.json": "d1c256e34b969674790ee6e3a02e7a6b856d047ee2863976394fcdde5e6abe26",
+  "mappings/J-005.blind.v1.json": "4914252c6598d67930e753db9ffc6ffd37f32055b241a51fc4959e1f19d1e4dc",
+  "mappings/J-006.blind.v1.json": "330db80cbea150e61184ad24ec4a77a1fb65e15619994d00f1c025e6860c0a09",
+  "mappings/J-007.blind.v1.json": "e25821963737300bbf77909360d9e0817dae0035ae596d5811653d6f18cf5e76",
+  "recorded/erpnext.mock.v1.json": "cab15aa915399eb1d53af34d07ec31ca28715b9f2b41cb12500534b6e4bdfa12",
+  "mock.v3.json": "4557a5337d35c04be151e9c2e5f465fe20d95a0791681cc2eb36d3b83020f115",
+  "prelims.mock.v3.json": "f54880dc9f7134675d4cded1b999fb7ffd617cbb99344e7be3a699c98e47fe40",
+  "answers/case-c-key.v1.json": "c60d5e9d508b245f05ec250577d29eb486ab7470d59e6d246b9817a7065b04c9",
+  "scopes/J-008.blind.v1.json": "60ad1da7450cbed946b2a6fe46495dd8cc99c7051682f57e754b9ccc4a88774c",
+  "scopes/J-009.blind.v1.json": "6a22b1561d88d8f837c6e470dd73cce61bcd48dcbebe2ba0848df9af02e237be",
+  "recorded/erpnext.mock.v2.json": "9cd5fc0a455d194aff2dde30a39cec3a429f3e58608dc440b22481af113ff91c"
+ }
+}

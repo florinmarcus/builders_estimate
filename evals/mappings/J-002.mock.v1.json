@@ -1,0 +1,27 @@
+{
+ "schema": "mapping.v1",
+ "request": "J-002",
+ "library": {"name": "mock rates", "version": 1},
+ "prompt": "map_bill.v1",
+ "made_by": "Claude (Claude Code session, W2.7 worker), following prompt map_bill.v1, on mock data",
+ "made_on": "2026-12-08",
+ "note": "made-up mock data: no real firm, client, job or price. Read: the six bill items of J-002 in evals/mock.v1.json (ref, description, qty, unit) and the system codes, names and units in evals/rates.mock.v1.json. Not read: any bill file, specification or drawing (none exist for mock jobs, P35). Not blind: the mock request already holds a hand-written mapping from W2.4, which was visible (P41). Never edit: a change is J-002.mock.v2.json.",
+ "items": [
+  {"item": "2/B/1", "status": "mapped", "unit": "m2", "system": "EST-CEIMF", "confidence": "sure",
+   "why": "MF suspended plasterboard ceiling with one layer of 12.5 mm board: the same build-up as the system; both per m2",
+   "considered": ["EST-CEIGR"]},
+  {"item": "2/B/2", "status": "mapped", "unit": "m2", "system": "EST-LINDD", "confidence": "sure",
+   "why": "wall lining in 12.5 mm board on dabs: the same build-up; the blockwork backing is the usual case for dabs; both per m2"},
+  {"item": "2/B/3", "status": "mapped", "unit": "m2", "system": "EST-SKMDEC", "confidence": "likely",
+   "why": "skim coat and two coats of emulsion on board, as the system; paint make and colour not stated in the item and the spec could not be read"},
+  {"item": "2/B/4", "status": "mapped", "unit": "m2", "system": "EST-PAR70", "confidence": "sure",
+   "why": "type P1: 70 mm metal stud, one layer 12.5 mm board each side, to 3.0 m: every part matches the system; both per m2",
+   "considered": ["EST-PAR92D"]},
+  {"item": "2/B/5", "status": "mapped", "unit": "nr", "system": "EST-DOOR", "confidence": "likely",
+   "why": "FD30 door set with frame, leaf and ironmongery, supply and fix, per nr, as the system; the ironmongery content is not stated, so the system's allowance may differ"},
+  {"item": "2/B/6", "status": "unmapped", "unit": "item",
+   "reason": "provisional sum for builders work in connection with services: the main contractor's figure, no quantity",
+   "question": "Leave the provisional sum to the main contractor's figure, or price builders work for the services ourselves once the services drawings are in?",
+   "to": "estimator"}
+ ]
+}

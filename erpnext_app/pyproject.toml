@@ -1,0 +1,16 @@
+[project]
+name = "be_estimating"
+authors = [{ name = "builders_estimate" }]
+description = "Small estimating app inside ERPNext: rate library, build-ups, draft estimates (ADR 0024)"
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "Proprietary: all rights reserved (ADR 0025)" }
+dynamic = ["version"]
+dependencies = []   # frappe and erpnext come from the bench
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"

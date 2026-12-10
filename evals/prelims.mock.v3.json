@@ -1,0 +1,127 @@
+{
+ "schema": "prelims.v1",
+ "note": "made-up mock data: no real firm, job or price. Preliminaries per mock job as lump sums at cost (before overheads and profit). J-002 to J-007 copy prelims.mock.v2.json unchanged; J-008 and J-009 are new and made up for the blind case C test (W2.13). Never edit: a change is prelims.mock.v4.json.",
+ "jobs": {
+  "J-002": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 120 h at 35.00 (mock)",
+    "cost": 4200.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Welfare, waste and skips (mock)",
+    "cost": 1200.0
+   },
+   {
+    "code": "PRE-ACCS",
+    "name": "Access towers hire (mock)",
+    "cost": 600.0
+   }
+  ],
+  "J-003": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 60 h at 35.00 (mock)",
+    "cost": 2100.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Welfare, waste and skips (mock)",
+    "cost": 500.0
+   },
+   {
+    "code": "PRE-ACCS",
+    "name": "Access towers hire (mock)",
+    "cost": 300.0
+   }
+  ],
+  "J-004": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 30 h at 35.00 (mock)",
+    "cost": 1050.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Waste removal (mock)",
+    "cost": 250.0
+   }
+  ],
+  "J-005": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 90 h at 35.00 (mock)",
+    "cost": 3150.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Welfare, waste and skips (mock)",
+    "cost": 900.0
+   },
+   {
+    "code": "PRE-ACCS",
+    "name": "Access towers hire (mock)",
+    "cost": 450.0
+   }
+  ],
+  "J-006": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 100 h at 35.00 (mock)",
+    "cost": 3500.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Waste removal and skips (mock)",
+    "cost": 800.0
+   },
+   {
+    "code": "PRE-ACCS",
+    "name": "Access towers hire (mock)",
+    "cost": 500.0
+   }
+  ],
+  "J-007": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 70 h at 35.00 (mock)",
+    "cost": 2450.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Waste removal (mock)",
+    "cost": 400.0
+   }
+  ],
+  "J-008": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 80 h at 35.00 (mock)",
+    "cost": 2800.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Welfare, waste and skips (mock)",
+    "cost": 700.0
+   },
+   {
+    "code": "PRE-ACCS",
+    "name": "Access towers hire (mock)",
+    "cost": 350.0
+   }
+  ],
+  "J-009": [
+   {
+    "code": "PRE-SUPV",
+    "name": "Site supervision, 60 h at 35.00 (mock)",
+    "cost": 2100.0
+   },
+   {
+    "code": "PRE-WELF",
+    "name": "Waste removal (mock)",
+    "cost": 600.0
+   }
+  ]
+ }
+}

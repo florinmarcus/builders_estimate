@@ -1,0 +1,95 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-10 00:00:01.000000",
+ "description": "One row of a build-up: a rate library item and how much of it one unit needs.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "rate_library_item",
+  "kind",
+  "unit",
+  "qty_per_unit",
+  "waste_pct",
+  "pack_size",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "rate_library_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Rate library item",
+   "options": "Rate Library Item",
+   "reqd": 1
+  },
+  {
+   "description": "From the rate library item, set on save",
+   "fetch_from": "rate_library_item.kind",
+   "fieldname": "kind",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Kind",
+   "read_only": 1
+  },
+  {
+   "description": "From the rate library item, set on save",
+   "fetch_from": "rate_library_item.unit",
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Unit",
+   "read_only": 1
+  },
+  {
+   "description": "Per one unit of the build-up; labour in hours",
+   "fieldname": "qty_per_unit",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty per unit",
+   "non_negative": 1,
+   "precision": "3",
+   "reqd": 1
+  },
+  {
+   "description": "Materials only",
+   "fieldname": "waste_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Waste %",
+   "non_negative": 1,
+   "precision": "3"
+  },
+  {
+   "description": "From the rate library item, set on save; empty: no pack rounding",
+   "fetch_from": "rate_library_item.pack_size",
+   "fieldname": "pack_size",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Pack size",
+   "non_negative": 1,
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "description": "Why, e.g. 2 people x day rate",
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-10 00:00:02.000000",
+ "modified_by": "Administrator",
+ "module": "BE Estimating",
+ "name": "Build-up Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

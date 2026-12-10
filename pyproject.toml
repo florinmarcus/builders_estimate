@@ -1,0 +1,35 @@
+[project]
+name = "builders-estimate"
+version = "0.1.0"
+description = "Estimating and bidding for UK building firms: draft estimates and quotes for an estimator to check"
+requires-python = ">=3.11"
+# The one list of dependencies: exact versions and hashes are in uv.lock (uv sync --frozen). None yet: the trial
+# scripts use the standard library only.
+dependencies = []
+
+[project.optional-dependencies]
+# For `pip install -e ".[dev]"` where uv is not installed; must equal dependency-groups.dev (tests/test_tools.py).
+dev = ["pytest>=8", "pillow>=10", "pyyaml>=6"]
+trial = ["playwright>=1.40"]   # trial/screenshots.py only; browsers are installed apart (not by this file)
+
+[dependency-groups]
+dev = ["pytest>=8", "pillow>=10", "pyyaml>=6"]   # uv sync / uv run include it. pillow: tools/render_diagrams.py
+                                                 # shrinks wide PNGs; pyyaml: tests read knowledge/*.yaml
+
+[tool.uv]
+required-version = "==0.11.32"   # the same uv everywhere: CI pins this version too
+python-preference = "only-system" # the machine's own Python (.python-version), never one uv downloads
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+builders_estimate = ["schemas/*.json"]   # request.v1.json, estimate.v1.json: the eval harness contract (W2.3)
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

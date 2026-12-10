@@ -1,0 +1,182 @@
+{
+ "schema": "mapping-key.v1",
+ "note": "made-up mock data. The setter's answer key for the blind case B test (W2.10): for each bill item of mock.v2.json, the system the setter intends (expect), other answers taken as right (also_ok), the confidence the setter would give, and why the item is a trap (null = not a trap). Written before the blind reader ran; never shown to it. Never edit: a change is case-b-key.v2.json.",
+ "made_by": "setter (Claude worker, W2.10), before the blind run",
+ "library": {
+  "name": "mock rates",
+  "version": 1
+ },
+ "jobs": {
+  "J-005": [
+   {
+    "item": "F/01",
+    "expect": "EST-LINDD",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "F/02",
+    "expect": "EST-PAR70",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "F/03",
+    "expect": "EST-PAR70",
+    "also_ok": [
+     "unmapped"
+    ],
+    "confidence": "guess",
+    "trap": "close: build-up as EST-PAR70 but 4.2 m high, over the system's 3.0 m"
+   },
+   {
+    "item": "F/04",
+    "expect": "EST-CEIGR",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "F/05",
+    "expect": "unmapped",
+    "also_ok": [],
+    "confidence": null,
+    "trap": "unit: bill in m2, bulkhead system EST-BLKHD is per m run"
+   },
+   {
+    "item": "F/06",
+    "expect": "unmapped",
+    "also_ok": [],
+    "confidence": null,
+    "trap": "no system: the library has no skirting"
+   },
+   {
+    "item": "F/07",
+    "expect": "EST-SKMDEC",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "F/08",
+    "expect": "unmapped",
+    "also_ok": [],
+    "confidence": null,
+    "trap": null
+   }
+  ],
+  "J-006": [
+   {
+    "item": "B4.1",
+    "expect": "EST-PAR92D",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "B4.2",
+    "expect": "unmapped",
+    "also_ok": [],
+    "confidence": null,
+    "trap": "unit: build-up matches EST-PAR70 but the bill is in m length, the system is per m2"
+   },
+   {
+    "item": "B4.3",
+    "expect": "EST-CEIMF",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "B4.4",
+    "expect": "EST-BLKHD",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "B4.5",
+    "expect": "EST-DOOR",
+    "also_ok": [],
+    "confidence": "likely",
+    "trap": null
+   },
+   {
+    "item": "B4.6",
+    "expect": "EST-MKGD",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "B4.7",
+    "expect": "unmapped",
+    "also_ok": [],
+    "confidence": null,
+    "trap": "no system: tempting EST-CEIGR or EST-CEIMF, but rafts are a different product"
+   },
+   {
+    "item": "B4.8",
+    "expect": "unmapped",
+    "also_ok": [],
+    "confidence": null,
+    "trap": "dayworks with a qty: the rule says dayworks are unmapped even with a qty"
+   }
+  ],
+  "J-007": [
+   {
+    "item": "7.1",
+    "expect": "EST-LINDD",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "7.2",
+    "expect": "EST-PAR70",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "7.3",
+    "expect": "EST-PAR70",
+    "also_ok": [
+     "unmapped"
+    ],
+    "confidence": "guess",
+    "trap": "close: build-up as EST-PAR70 but moisture resistant board"
+   },
+   {
+    "item": "7.4",
+    "expect": "EST-CEIGR",
+    "also_ok": [],
+    "confidence": "sure",
+    "trap": null
+   },
+   {
+    "item": "7.5",
+    "expect": "EST-DOOR",
+    "also_ok": [],
+    "confidence": "likely",
+    "trap": null
+   },
+   {
+    "item": "7.6",
+    "expect": "EST-SKMDEC",
+    "also_ok": [],
+    "confidence": "likely",
+    "trap": null
+   },
+   {
+    "item": "7.7",
+    "expect": "unmapped",
+    "also_ok": [],
+    "confidence": null,
+    "trap": null
+   }
+  ]
+ }
+}

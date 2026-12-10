@@ -4,3 +4,16 @@ __pycache__/
 *.pyc
 .env
 trial/out/
+*.egg-info/
+.cache/
+nav_stats.csv
+
+# The advisory doc check log is local to each clone (a push must leave the tree clean)
+evals/results/doccheck.jsonl
+# Push attempts spool here until the next commit moves them into process/<session>.jsonl (tools/gates.py)
+process/.spool/
+# This clone's session role for tools/threads.py
+sessions/.role
+
+# Eval runner output (W2.12): estimates in pounds, even for mock jobs; the score sheet in git is 0nly
+runs/

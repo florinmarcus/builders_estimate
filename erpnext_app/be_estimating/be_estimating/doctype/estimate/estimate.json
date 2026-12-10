@@ -1,0 +1,280 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:{job_ref}-R{revision}",
+ "creation": "2026-12-10 00:00:01.000000",
+ "description": "A draft estimate for one job revision. Drafts only: never sent (W2.34, ADR 0024).",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "job_ref",
+  "job_title",
+  "revision",
+  "status",
+  "column_break_1",
+  "estimate_date",
+  "customer",
+  "currency",
+  "quotation",
+  "revised_from",
+  "section_break_1",
+  "overheads_pct",
+  "profit_pct",
+  "markups_shown",
+  "section_break_2",
+  "lines",
+  "section_break_3",
+  "lines_total",
+  "overheads_amount",
+  "profit_amount",
+  "grand_total",
+  "materials_to_order",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "job_ref",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Job ref",
+   "reqd": 1
+  },
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job title"
+  },
+  {
+   "default": "0",
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Revision",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nApproved\nIssued",
+   "reqd": 1,
+   "description": "Only the Estimator role moves it out of Draft. Approved and Issued are frozen (W2.36)"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "default": "Today",
+   "fieldname": "estimate_date",
+   "fieldtype": "Date",
+   "label": "Estimate date"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "default": "GBP",
+   "description": "GBP: the rate library holds GBP rates; set on save (W2.35)",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Draft Quotation",
+   "options": "Quotation",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Made by Make draft Quotation on an Approved Estimate; never sent by the app (W2.36)"
+  },
+  {
+   "fieldname": "revised_from",
+   "fieldtype": "Link",
+   "label": "Revised from",
+   "options": "Estimate",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The Issued revision this one was copied from (W2.36)"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Markups"
+  },
+  {
+   "fieldname": "overheads_pct",
+   "fieldtype": "Percent",
+   "label": "Overheads %",
+   "non_negative": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "profit_pct",
+   "fieldtype": "Percent",
+   "label": "Profit %",
+   "non_negative": 1,
+   "precision": "3"
+  },
+  {
+   "default": "in rates",
+   "description": "in rates: overheads and profit go into each rate. apart: two totals",
+   "fieldname": "markups_shown",
+   "fieldtype": "Select",
+   "label": "Markups shown",
+   "options": "in rates\napart"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Lines"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Lines",
+   "options": "Estimate Line"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Totals (set by the server)"
+  },
+  {
+   "fieldname": "lines_total",
+   "fieldtype": "Currency",
+   "label": "Lines total",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "overheads_amount",
+   "fieldtype": "Currency",
+   "label": "Overheads",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "profit_amount",
+   "fieldtype": "Currency",
+   "label": "Profit",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "label": "Grand total",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "description": "Summed over the priced lines, then whole packs (W2.35)",
+   "fieldname": "materials_to_order",
+   "fieldtype": "Small Text",
+   "label": "Materials to Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-12-10 00:00:03.000000",
+ "modified_by": "Administrator",
+ "module": "BE Estimating",
+ "name": "Estimate",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Estimator",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Estimate Assistant",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "job_ref,status",
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "job_title",
+ "track_changes": 1
+}

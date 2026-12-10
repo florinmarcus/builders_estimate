@@ -1,11 +1,15 @@
-"""Doc <-> code map (architecture/index.json) and its check. Plain code, no model.
+"""Doc <-> code map (architecture/index.json) and its check. Plain code (ast and regular expressions), no model.
+Deterministic: sorted keys, no times, so CI can check it.
 
   python3 tools/index.py           # rebuild architecture/index.json
   python3 tools/index.py --check   # fail if the map is stale or a link is broken
 
-The map holds: Python files with their functions and classes, tests, docs with headings, ADRs, and the flow map
-rows (architecture/flows.md). The check fails when a Python file has no flow-map row, a row's doc is missing, or a
-doc names `path.py:name` that does not exist.
+The map holds: code files (Python: lines, first docstring line, functions and classes with start-end lines; shell
+and JavaScript: lines), tests (test functions, the code modules they import), docs (headings with lines, the
+`path.py:name` refs, the code files and ADRs they mention), ADRs (title, status) and the flow map rows
+(architecture/flows.md). The check fails when a code file has no flow-map row of its own (folder rows only for
+FOLDER_ROWS: tests/ and trial/), a row's doc is missing, a doc names `path.py:name` (in backticks) that does not
+exist, or the saved map is out of date.
 """
 from __future__ import annotations
 
@@ -20,11 +24,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "architecture/index.json"
 SKIP = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
+CODE = (".py", ".sh", ".js")
 REF = re.compile(r"`([\w./-]+\.py):(\w+)`")
+MENTION = re.compile(r"(?<![\w/.-])((?:src|tools|tests|trial|deploy)/[\w./-]+\.(?:py|sh|js))\b")
+ADR_LINK = re.compile(r"decisions/(\d{4})-")
 
 
 def selected(root: Path = ROOT) -> list[Path]:
-    """Files the map is built from: Python and Markdown that git tracks or has staged (so another session's
+    """Files the map is built from: code and Markdown that git tracks or has staged (so another session's
     unstaged work does not change the map); every such file when the folder is not a git repo."""
     try:
         r = subprocess.run(["git", "ls-files", "--cached"], cwd=root, capture_output=True, text=True, timeout=30)
@@ -32,7 +39,7 @@ def selected(root: Path = ROOT) -> list[Path]:
     except (OSError, subprocess.SubprocessError):
         names = None
     paths = [root / n for n in names if n] if names is not None else root.rglob("*")
-    return sorted(p for p in paths if p.is_file() and p.suffix in (".py", ".md")
+    return sorted(p for p in paths if p.is_file() and p.suffix in CODE + (".md",)
                   and not SKIP.intersection(p.relative_to(root).parts))
 
 
@@ -45,10 +52,14 @@ def fingerprint(root: Path, files: list[Path]) -> str:
 
 
 def _module(path: Path) -> dict:
+    text = path.read_text()
+    lines = len(text.splitlines())
+    if path.suffix != ".py":
+        return {"doc": "", "defs": [], "lines": lines}
     try:
-        tree = ast.parse(path.read_text())
+        tree = ast.parse(text)
     except SyntaxError:
-        return {"doc": "(syntax error)", "defs": []}
+        return {"doc": "(syntax error)", "defs": [], "lines": lines}
     defs = []
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -56,14 +67,31 @@ def _module(path: Path) -> dict:
             defs.append({"name": node.name, "kind": "class" if isinstance(node, ast.ClassDef) else "def",
                          "line": node.lineno, "end": node.end_lineno, "doc": doc})
     doc = (ast.get_docstring(tree) or "").strip().split("\n")[0][:100]
-    return {"doc": doc, "defs": sorted(defs, key=lambda d: d["line"])}
+    return {"doc": doc, "defs": sorted(defs, key=lambda d: (d["line"], d["name"])), "lines": lines}
+
+
+def _imports(path: Path) -> list[str]:
+    """Top names a test imports (import x, from x import y, from x.y import z -> x)."""
+    try:
+        tree = ast.parse(path.read_text())
+    except SyntaxError:
+        return []
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {a.name.split(".")[-1] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module.split(".")[-1])
+            names |= {a.name for a in node.names}
+    return sorted(names)
 
 
 def _doc(path: Path) -> dict:
     text = path.read_text()
     heads = [{"level": len(m.group(1)), "text": m.group(2).strip(), "line": text[:m.start()].count("\n") + 1}
              for m in re.finditer(r"^(#{1,6})\s+(.+)$", text, re.M)]
-    return {"title": heads[0]["text"] if heads else path.stem, "headings": heads, "refs": REF.findall(text)}
+    return {"title": heads[0]["text"] if heads else path.stem, "headings": heads, "refs": REF.findall(text),
+            "modules": sorted(set(MENTION.findall(text))), "adrs": sorted(set(ADR_LINK.findall(text)))}
 
 
 def flows(root: Path = ROOT) -> list[dict]:
@@ -77,14 +105,16 @@ def flows(root: Path = ROOT) -> list[dict]:
 
 def build(root: Path = ROOT) -> dict:
     files = selected(root)
-    idx = {"version": 1, "fingerprint": fingerprint(root, files), "modules": {}, "tests": {}, "docs": {},
-           "adrs": {}, "flows": flows(root)}
+    idx = {"version": 2, "note": "Built by tools/index.py; do not edit. Ask it with tools/where.py.",
+           "fingerprint": fingerprint(root, files), "modules": {}, "tests": {}, "docs": {}, "adrs": {},
+           "flows": flows(root)}
     for p in files:
         rel = str(p.relative_to(root))
-        if p.suffix == ".py":
+        if p.suffix in CODE:
             m = _module(p)
             if rel.startswith("tests/"):
-                idx["tests"][rel] = {"tests": [d for d in m["defs"] if d["name"].startswith("test_")]}
+                idx["tests"][rel] = {"tests": [d for d in m["defs"] if d["name"].startswith("test_")],
+                                     "uses": _imports(p) if p.suffix == ".py" else []}
             else:
                 idx["modules"][rel] = m
         else:
@@ -93,18 +123,31 @@ def build(root: Path = ROOT) -> dict:
             if rel.startswith("decisions/") and re.match(r"\d{4}-", p.name):
                 st = re.search(r"^\*?\*?Status:?\*?\*?:?\s*(.+)$", p.read_text(), re.M | re.I)
                 idx["adrs"][rel] = {"title": d["title"], "status": st.group(1).strip() if st else ""}
+    stems = {Path(m).stem: m for m in idx["modules"]}
+    for t in idx["tests"].values():                        # imported names -> code paths (where.py uses them)
+        t["uses"] = sorted({stems[n] for n in t["uses"] if n in stems})
     return idx
+
+
+def dump(idx: dict) -> str:
+    return json.dumps(idx, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def write(root: Path = ROOT) -> dict:
     idx = build(root)
     (root / INDEX).parent.mkdir(parents=True, exist_ok=True)
-    (root / INDEX).write_text(json.dumps(idx, indent=1, sort_keys=True) + "\n")
+    (root / INDEX).write_text(dump(idx))
     return idx
 
 
+# Folders that are one flow each, so one row covers every file in them: tests (each test file is tied to its code
+# by what it imports) and the ERP trial scripts (architecture/design/trial.md). Every other code file needs its own
+# row, so a new file with no row fails the check.
+FOLDER_ROWS = ("tests/", "trial/")
+
+
 def covered(path: str, rows: list[dict]) -> bool:
-    return any(path == r["code"] or (r["code"].endswith("/") and path.startswith(r["code"])) for r in rows)
+    return any(path == r["code"] or (r["code"] in FOLDER_ROWS and path.startswith(r["code"])) for r in rows)
 
 
 def check(root: Path = ROOT) -> list[str]:
@@ -114,6 +157,9 @@ def check(root: Path = ROOT) -> list[str]:
     for r in idx["flows"]:
         if not (root / r["doc"]).exists():
             out.append(f"flow map: doc {r['doc']} for {r['code']} does not exist")
+        if r["code"].endswith("/") and r["code"] not in FOLDER_ROWS:
+            out.append(f"flow map: folder row {r['code']} is not allowed (only {', '.join(FOLDER_ROWS)}): "
+                       f"give each code file its own row")
     for path in list(idx["modules"]) + list(idx["tests"]):
         if not covered(path, idx["flows"]):
             out.append(f"{path}: no row in architecture/flows.md")
@@ -127,10 +173,9 @@ def check(root: Path = ROOT) -> list[str]:
             elif name not in {x["name"] for x in m["defs"]}:
                 out.append(f"{doc}: names {path}:{name}, which does not exist")
     try:
-        saved = json.loads((root / INDEX).read_text())
-        if saved.get("fingerprint") != idx["fingerprint"]:
+        if (root / INDEX).read_text() != dump(idx):
             out.append(f"{INDEX} is out of date: run python3 tools/index.py")
-    except (OSError, ValueError):
+    except OSError:
         out.append(f"{INDEX} missing: run python3 tools/index.py")
     return out
 
@@ -143,7 +188,7 @@ def main(argv: list[str]) -> int:
         print("index check:", "ok" if not problems else f"{len(problems)} problem(s)")
         return 1 if problems else 0
     idx = write()
-    print(f"wrote {INDEX}: {len(idx['modules'])} modules, {len(idx['docs'])} docs")
+    print(f"wrote {INDEX}: {len(idx['modules'])} code files, {len(idx['tests'])} test files, {len(idx['docs'])} docs")
     return 0
 
 

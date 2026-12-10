@@ -1,0 +1,649 @@
+{
+ "schema": "mock.v2",
+ "note": "Made-up mock eval jobs for the blind case B mapping test (W2.10). made-up mock data: no real firm, client, job or price. Holds only the new jobs J-005, J-006, J-007 (case B); mock.v1.json stays the record of J-002, J-003, J-004. Each request is the bill as the main contractor sent it: mapping and unpriced are empty (the mapping comes from a mapping.json). The answer key is evals/answers/case-b-key.v1.json. Systems (EST-...), rates and totals are invented; document hashes are sha256 of the text 'mock file: <name>' (no file exists). Never edit: a change is mock.v3.json.",
+ "jobs": [
+  {
+   "id": "J-005",
+   "case": "B",
+   "title": "Retail unit fit-out, ground floor (mock)",
+   "request": {
+    "schema": "request.v1",
+    "request": {
+     "id": "J-005",
+     "case": "B",
+     "return_by": "2026-12-18",
+     "form_of_contract": "subcontract (mock)",
+     "vat_treatment": "domestic reverse charge",
+     "note": "made-up mock data: no real firm, client, job or price. J-005 Retail unit fit-out, ground floor (mock): a bill of quantities in the main contractor's own wording"
+    },
+    "documents": [
+     {
+      "name": "J-005 tender letter.pdf",
+      "kind": "invitation",
+      "sha256": "481c7e462565e8ad91938fc5589b06ac8f8a51f57c3a0144750a448f094cfbb5",
+      "pages": 1
+     },
+     {
+      "name": "J-005 GA plan.pdf",
+      "kind": "drawing",
+      "sha256": "2440443c0a6e1c201499147d7b5d811207c7e1ed657ea6867b25df42ba222470",
+      "pages": 1
+     },
+     {
+      "name": "J-005 BQ section F.xlsx",
+      "kind": "bill",
+      "sha256": "eb8c0897071b842f86f821ed49cb62151122f8d578fbd85226aa1fa8776526ef",
+      "pages": 2
+     }
+    ],
+    "items": [
+     {
+      "ref": "F/01",
+      "source": "bill",
+      "description": "Dry lining to blockwork perimeter walls: 12.5 mm tapered edge gypsum board fixed on adhesive dabs, taped and filled (mock)",
+      "qty": 210,
+      "unit": "m2",
+      "location": "Sales floor perimeter",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "F/02",
+      "source": "bill",
+      "description": "Stud wall Type A: 70 mm steel C studs at 600 mm centres, single 12.5 mm board each face, height not exceeding 3.0 m (mock)",
+      "qty": 165,
+      "unit": "m2",
+      "location": "Back of house",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "F/03",
+      "source": "bill",
+      "description": "Stud wall Type B: as Type A but full height to soffit, 4.2 m high (mock)",
+      "qty": 40,
+      "unit": "m2",
+      "location": "Stockroom",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "F/04",
+      "source": "bill",
+      "description": "Suspended ceiling to sales area: 600 x 600 mm lay-in mineral fibre tiles on 24 mm exposed tee grid (mock)",
+      "qty": 310,
+      "unit": "m2",
+      "location": "Sales floor",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "F/05",
+      "source": "bill",
+      "description": "Perimeter bulkhead in plasterboard on MF framing, 300 x 300 mm, measured on the area of board (mock)",
+      "qty": 36,
+      "unit": "m2",
+      "location": "Sales floor perimeter",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "F/06",
+      "source": "bill",
+      "description": "Skirting: MDF pencil round 18 x 119 mm, primed, plugged and screwed to walls (mock)",
+      "qty": 128,
+      "unit": "m",
+      "location": "Throughout",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "F/07",
+      "source": "bill",
+      "description": "Decorations: skim coat to new board, mist coat and two full coats matt emulsion (mock)",
+      "qty": 420,
+      "unit": "m2",
+      "location": "Throughout",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "F/08",
+      "source": "bill",
+      "description": "Provisional sum: backing boards for tenant signage (mock)",
+      "qty": null,
+      "unit": "item",
+      "document": "J-005 BQ section F.xlsx",
+      "page": 2
+     }
+    ],
+    "mapping": [],
+    "unpriced": []
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-005",
+     "case": "B",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "F/01",
+      "system": "EST-LINDD",
+      "description": "Wall lining, 12.5 mm board on dabs (mock)",
+      "qty": 210,
+      "unit": "m2",
+      "unit_rate": 18.31,
+      "total": 3845.10
+     },
+     {
+      "ref": "F/02",
+      "system": "EST-PAR70",
+      "description": "Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+      "qty": 165,
+      "unit": "m2",
+      "unit_rate": 32.07,
+      "total": 5291.55
+     },
+     {
+      "ref": "F/03",
+      "description": "Stud wall Type B, 4.2 m high, heavier studs (mock)",
+      "qty": 40,
+      "unit": "m2",
+      "unit_rate": 37.84,
+      "total": 1513.60
+     },
+     {
+      "ref": "F/04",
+      "system": "EST-CEIGR",
+      "description": "Suspended grid ceiling, 600 x 600 mineral tile (mock)",
+      "qty": 310,
+      "unit": "m2",
+      "unit_rate": 21.13,
+      "total": 6550.30
+     },
+     {
+      "ref": "F/05",
+      "description": "Perimeter bulkhead, priced per m2 of board (mock)",
+      "qty": 36,
+      "unit": "m2",
+      "unit_rate": 61.5,
+      "total": 2214.00
+     },
+     {
+      "ref": "F/06",
+      "description": "MDF skirting, primed (mock)",
+      "qty": 128,
+      "unit": "m",
+      "unit_rate": 14.2,
+      "total": 1817.60
+     },
+     {
+      "ref": "F/07",
+      "system": "EST-SKMDEC",
+      "description": "Skim coat and two coats emulsion on board (mock)",
+      "qty": 420,
+      "unit": "m2",
+      "unit_rate": 17.42,
+      "total": 7316.40
+     }
+    ],
+    "totals": {
+     "lines": 28548.55,
+     "prelims": 5151.60,
+     "overheads": 0,
+     "profit": 0,
+     "net_total": 33700.15,
+     "vat_note": "domestic reverse charge: the main contractor accounts for VAT"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "mock",
+      "text": "lines with a system use the rates of rates.mock.v1.json; lines without one were priced by hand by the made-up estimator; provisional sums are not priced"
+     }
+    ]
+   },
+   "matches": {}
+  },
+  {
+   "id": "J-006",
+   "case": "B",
+   "title": "Office refurbishment, Level 4 (mock)",
+   "request": {
+    "schema": "request.v1",
+    "request": {
+     "id": "J-006",
+     "case": "B",
+     "return_by": "2027-01-08",
+     "form_of_contract": "subcontract (mock)",
+     "vat_treatment": "domestic reverse charge",
+     "note": "made-up mock data: no real firm, client, job or price. J-006 Office refurbishment, Level 4 (mock): a bill of quantities in the main contractor's own wording"
+    },
+    "documents": [
+     {
+      "name": "J-006 enquiry.pdf",
+      "kind": "invitation",
+      "sha256": "dd40b9cd8ab16242a1872d04c77d74a2ee723f94dc1b9a357b002dab33ed0f9b",
+      "pages": 1
+     },
+     {
+      "name": "J-006 L4 layout.pdf",
+      "kind": "drawing",
+      "sha256": "baa9abff8bc688e1669a79b08a3994ad2a48b0310d3d4a1fad36f764f0646c1a",
+      "pages": 1
+     },
+     {
+      "name": "J-006 L4 ceiling plan.pdf",
+      "kind": "drawing",
+      "sha256": "951cceed32e204d356bef9aeedfc4dd925c828c8588961383fe3e3249c400533",
+      "pages": 1
+     },
+     {
+      "name": "J-006 bill of quantities.xlsx",
+      "kind": "bill",
+      "sha256": "466b5da245ed06c840b189a034091f3029aa65d3bc546037281aac292a916f91",
+      "pages": 3
+     }
+    ],
+    "items": [
+     {
+      "ref": "B4.1",
+      "source": "bill",
+      "description": "Fire-rated partition, 60 minutes: 92 mm steel studs, two layers 15 mm fire-resisting board to each side (mock)",
+      "qty": 120,
+      "unit": "m2",
+      "location": "Stair and riser walls",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "B4.2",
+      "source": "bill",
+      "description": "Partition type P1: 70 mm metal studs, one layer 12.5 mm board both sides, 3.0 m high; measured as length on plan (mock)",
+      "qty": 48,
+      "unit": "m",
+      "location": "Meeting rooms",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "B4.3",
+      "source": "bill",
+      "description": "Plasterboard ceiling on MF suspension system, one layer 12.5 mm board, joints taped (mock)",
+      "qty": 260,
+      "unit": "m2",
+      "location": "Open plan office",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "B4.4",
+      "source": "bill",
+      "description": "Bulkhead to perimeter, 300 x 300 mm, plasterboard on MF sections with angle beads, measured linear (mock)",
+      "qty": 64,
+      "unit": "m",
+      "location": "Open plan office",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "B4.5",
+      "source": "bill",
+      "description": "Single leaf FD30 doorset complete with frame, architraves and ironmongery to schedule IR-01 (mock)",
+      "qty": 6,
+      "unit": "nr",
+      "location": "Meeting rooms",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "B4.6",
+      "source": "bill",
+      "description": "Make good existing walls after mechanical and electrical first fix (mock)",
+      "qty": 1,
+      "unit": "item",
+      "location": "Level 4",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 3
+     },
+     {
+      "ref": "B4.7",
+      "source": "bill",
+      "description": "Acoustic raft ceiling panels, 1200 x 1200 mm wool core, hung on wires (mock)",
+      "qty": 40,
+      "unit": "m2",
+      "location": "Breakout area",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 3
+     },
+     {
+      "ref": "B4.8",
+      "source": "bill",
+      "description": "Provisional dayworks: labour, 40 hours (mock)",
+      "qty": 40,
+      "unit": "hour",
+      "document": "J-006 bill of quantities.xlsx",
+      "page": 3
+     }
+    ],
+    "mapping": [],
+    "unpriced": []
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-006",
+     "case": "B",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "B4.1",
+      "system": "EST-PAR92D",
+      "description": "Metal stud partition 92 mm, two layers 15 mm fire board each side, 60 min (mock)",
+      "qty": 120,
+      "unit": "m2",
+      "unit_rate": 56.79,
+      "total": 6814.80
+     },
+     {
+      "ref": "B4.2",
+      "description": "Partition P1 per m run, 3.0 m high (mock)",
+      "qty": 48,
+      "unit": "m",
+      "unit_rate": 96.21,
+      "total": 4618.08
+     },
+     {
+      "ref": "B4.3",
+      "system": "EST-CEIMF",
+      "description": "MF suspended plasterboard ceiling, one layer 12.5 mm (mock)",
+      "qty": 260,
+      "unit": "m2",
+      "unit_rate": 33.79,
+      "total": 8785.40
+     },
+     {
+      "ref": "B4.4",
+      "system": "EST-BLKHD",
+      "description": "Plasterboard bulkhead 300 x 300 mm on MF sections, per m run (mock)",
+      "qty": 64,
+      "unit": "m",
+      "unit_rate": 39.13,
+      "total": 2504.32
+     },
+     {
+      "ref": "B4.5",
+      "system": "EST-DOOR",
+      "description": "Door set FD30 with ironmongery, supply and fix (mock)",
+      "qty": 6,
+      "unit": "nr",
+      "unit_rate": 389.23,
+      "total": 2335.38
+     },
+     {
+      "ref": "B4.6",
+      "system": "EST-MKGD",
+      "description": "Make good walls after M&E first fix, per item (mock)",
+      "qty": 1,
+      "unit": "item",
+      "unit_rate": 439.90,
+      "total": 439.90
+     },
+     {
+      "ref": "B4.7",
+      "description": "Acoustic rafts, supply and hang (mock)",
+      "qty": 40,
+      "unit": "m2",
+      "unit_rate": 142.0,
+      "total": 5680.00
+     },
+     {
+      "ref": "B4.8",
+      "description": "Dayworks labour (mock)",
+      "qty": 40,
+      "unit": "hour",
+      "unit_rate": 38.0,
+      "total": 1520.00
+     }
+    ],
+    "totals": {
+     "lines": 32697.88,
+     "prelims": 5495.04,
+     "overheads": 0,
+     "profit": 0,
+     "net_total": 38192.92,
+     "vat_note": "domestic reverse charge: the main contractor accounts for VAT"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "mock",
+      "text": "lines with a system use the rates of rates.mock.v1.json; lines without one were priced by hand by the made-up estimator; provisional sums are not priced"
+     }
+    ]
+   },
+   "matches": {}
+  },
+  {
+   "id": "J-007",
+   "case": "B",
+   "title": "Clinic consulting rooms (mock)",
+   "request": {
+    "schema": "request.v1",
+    "request": {
+     "id": "J-007",
+     "case": "B",
+     "return_by": "2027-01-15",
+     "form_of_contract": "subcontract (mock)",
+     "vat_treatment": "domestic reverse charge",
+     "note": "made-up mock data: no real firm, client, job or price. J-007 Clinic consulting rooms (mock): a bill of quantities in the main contractor's own wording"
+    },
+    "documents": [
+     {
+      "name": "J-007 invitation.pdf",
+      "kind": "invitation",
+      "sha256": "ac677fe7860259a36c986be3121c62112dd7f5446cadd17ea2355298f5619d76",
+      "pages": 1
+     },
+     {
+      "name": "J-007 room layout.pdf",
+      "kind": "drawing",
+      "sha256": "538a653f0b959d9d5326057d61e949b04789b9af4a9b5d6a9a1828523aec736b",
+      "pages": 1
+     },
+     {
+      "name": "J-007 pricing document.xlsx",
+      "kind": "bill",
+      "sha256": "31adb0757d1c02c47f1b293fa48214a251c1f0a4db967bcb8e5cbe795c3840e8",
+      "pages": 2
+     }
+    ],
+    "items": [
+     {
+      "ref": "7.1",
+      "source": "bill",
+      "description": "Lining to existing masonry walls, 12.5 mm plasterboard dot and dab (mock)",
+      "qty": 95,
+      "unit": "m2",
+      "location": "Corridor",
+      "document": "J-007 pricing document.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "7.2",
+      "source": "bill",
+      "description": "Partitions between consulting rooms: 70 mm metal stud, 12.5 mm board one layer each side, 2.7 m high (mock)",
+      "qty": 110,
+      "unit": "m2",
+      "location": "Consulting rooms",
+      "document": "J-007 pricing document.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "7.3",
+      "source": "bill",
+      "description": "As item 7.2 but moisture resistant board both sides, to shower rooms (mock)",
+      "qty": 24,
+      "unit": "m2",
+      "location": "Shower rooms",
+      "document": "J-007 pricing document.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "7.4",
+      "source": "bill",
+      "description": "Lay-in grid ceiling, 600 x 600 mineral tiles, white exposed grid (mock)",
+      "qty": 150,
+      "unit": "m2",
+      "location": "Consulting rooms",
+      "document": "J-007 pricing document.xlsx",
+      "page": 1
+     },
+     {
+      "ref": "7.5",
+      "source": "bill",
+      "description": "Doorset FD30S with intumescent and smoke seals, frame, leaf and ironmongery, supply and fix (mock)",
+      "qty": 9,
+      "unit": "nr",
+      "location": "Consulting rooms",
+      "document": "J-007 pricing document.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "7.6",
+      "source": "bill",
+      "description": "Plaster skim to new board, then mist coat and two coats vinyl emulsion (mock)",
+      "qty": 380,
+      "unit": "m2",
+      "location": "Throughout",
+      "document": "J-007 pricing document.xlsx",
+      "page": 2
+     },
+     {
+      "ref": "7.7",
+      "source": "bill",
+      "description": "Provisional sum: builder's work in connection with mechanical and electrical services (mock)",
+      "qty": null,
+      "unit": "item",
+      "document": "J-007 pricing document.xlsx",
+      "page": 2
+     }
+    ],
+    "mapping": [],
+    "unpriced": []
+   },
+   "sent": {
+    "schema": "estimate.v1",
+    "estimate": {
+     "request": "J-007",
+     "case": "B",
+     "option": "sent",
+     "version": 1,
+     "made_by": "mock estimator (made up)",
+     "rates_as_at": "2026-12-01"
+    },
+    "lines": [
+     {
+      "ref": "7.1",
+      "system": "EST-LINDD",
+      "description": "Wall lining, 12.5 mm board on dabs (mock)",
+      "qty": 95,
+      "unit": "m2",
+      "unit_rate": 18.31,
+      "total": 1739.45
+     },
+     {
+      "ref": "7.2",
+      "system": "EST-PAR70",
+      "description": "Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+      "qty": 110,
+      "unit": "m2",
+      "unit_rate": 32.07,
+      "total": 3527.70
+     },
+     {
+      "ref": "7.3",
+      "description": "Partition with moisture resistant board (mock)",
+      "qty": 24,
+      "unit": "m2",
+      "unit_rate": 35.57,
+      "total": 853.68
+     },
+     {
+      "ref": "7.4",
+      "system": "EST-CEIGR",
+      "description": "Suspended grid ceiling, 600 x 600 mineral tile (mock)",
+      "qty": 150,
+      "unit": "m2",
+      "unit_rate": 21.13,
+      "total": 3169.50
+     },
+     {
+      "ref": "7.5",
+      "system": "EST-DOOR",
+      "description": "Door set FD30 with ironmongery, supply and fix (mock)",
+      "qty": 9,
+      "unit": "nr",
+      "unit_rate": 389.23,
+      "total": 3503.07
+     },
+     {
+      "ref": "7.6",
+      "system": "EST-SKMDEC",
+      "description": "Skim coat and two coats emulsion on board (mock)",
+      "qty": 380,
+      "unit": "m2",
+      "unit_rate": 17.42,
+      "total": 6619.60
+     }
+    ],
+    "totals": {
+     "lines": 19413.00,
+     "prelims": 3262.68,
+     "overheads": 0,
+     "profit": 0,
+     "net_total": 22675.68,
+     "vat_note": "domestic reverse charge: the main contractor accounts for VAT"
+    },
+    "assumptions": [
+     {
+      "kind": "mock",
+      "text": "made-up mock data: no real firm, client, job or price; all rates and totals are made up"
+     },
+     {
+      "kind": "pricing",
+      "text": "unit rates and prelims include overheads 8% and profit 6% (mock), so overheads and profit are 0 here"
+     },
+     {
+      "kind": "mock",
+      "text": "lines with a system use the rates of rates.mock.v1.json; lines without one were priced by hand by the made-up estimator; provisional sums are not priced"
+     }
+    ]
+   },
+   "matches": {}
+  }
+ ]
+}
