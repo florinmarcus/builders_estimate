@@ -4,14 +4,18 @@ writes records. A rate or amount sent by the client is never kept: each is overw
 
 W2.36: validate first asks be_estimating/states.py whether the save may go ahead (Estimator role, frozen states);
 make_quotation turns an Approved Estimate into a draft ERPNext Quotation with be_estimating/quoting.py (docstatus 0,
-never submitted, never emailed); new_revision copies an Issued Estimate to the next revision as Draft."""
+never submitted, never emailed); new_revision copies an Issued Estimate to the next revision as Draft.
+
+W2.40 (ADR 0026): a user with the Estimate Assistant role (Claude's API user) also meets states.check_assistant on
+every save, cannot delete, and is refused by both whitelisted methods, which check the Estimator role themselves."""
 import frappe
 from frappe.model.document import Document
 from frappe.utils import escape_html, nowdate
 
 from be_estimating.pricing import PricingError, materials_text, price_estimate, round_to
 from be_estimating.quoting import ITEM_CODE, STOCK_UOM, UOM, QuotingError, quotation_doc
-from be_estimating.states import FROZEN, ROLE, can_delete, check_change, next_revision, snapshot
+from be_estimating.states import (ASSISTANT, FROZEN, ROLE, can_delete, check_assistant, check_change, next_revision,
+                                  rights, snapshot)
 
 CURRENCY = "GBP"  # the rate library holds GBP rates only (P92)
 
@@ -22,8 +26,13 @@ class Estimate(Document):
 
     def validate(self):
         old = None if self.is_new() else self.get_doc_before_save()
+        is_estimator, is_assistant = user_rights()
         problems = check_change(old.status if old else None, self.status, snap(old) if old else None, snap(self),
-                                ROLE in frappe.get_roles())
+                                is_estimator)
+        if is_assistant:
+            problems += check_assistant(old.status if old else None, self.status, old.as_dict() if old else None,
+                                        self.as_dict(), [ln.as_dict() for ln in old.lines] if old else None,
+                                        [ln.as_dict() for ln in self.lines])
         if problems:
             frappe.throw("<br>".join(escape_html(p) for p in problems), title="Not allowed")
         if old and old.status in FROZEN:
@@ -34,6 +43,8 @@ class Estimate(Document):
         self.recompute()
 
     def on_trash(self):
+        if user_rights()[1]:
+            frappe.throw(f"The {ASSISTANT} role cannot delete an Estimate", frappe.PermissionError)
         if not can_delete(self.status):
             frappe.throw(f"An {self.status} Estimate cannot be deleted", title="Not allowed")
 
@@ -79,6 +90,17 @@ def load_items(codes: set) -> dict:
     return {r.name: dict(r) for r in rows}
 
 
+def user_rights() -> tuple[bool, bool]:
+    """(is_estimator, is_assistant) for the session user, from states.rights."""
+    return rights(frappe.get_roles(), frappe.session.user)
+
+
+def require_estimator(what: str):
+    """frappe.PermissionError unless the session user is an Estimator (and not the assistant)."""
+    if not user_rights()[0]:
+        frappe.throw(f"Only the {ROLE} role can {what}", frappe.PermissionError)
+
+
 def snap(doc) -> dict:
     """states.snapshot of a saved or unsaved Estimate document."""
     return snapshot(doc.as_dict(), [ln.as_dict() for ln in doc.lines])
@@ -86,12 +108,12 @@ def snap(doc) -> dict:
 
 @frappe.whitelist()
 def make_quotation(name: str) -> str:
-    """Approved Estimate -> draft ERPNext Quotation (docstatus 0; never submitted, never emailed). Estimator only.
+    """Approved Estimate -> draft ERPNext Quotation (docstatus 0; never submitted, never emailed). Estimator only,
+    checked before the Estimate is read (W2.40).
     A draft Quotation already made from this Estimate is updated in place, not duplicated. Returns its name."""
+    require_estimator("make a Quotation from an Estimate")
     est = frappe.get_doc("Estimate", name)
     est.check_permission("write")
-    if ROLE not in frappe.get_roles():
-        frappe.throw(f"Only the {ROLE} role can make a Quotation from an Estimate", frappe.PermissionError)
     company = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults",
                                                                                         "default_company")
     if not company:
@@ -131,7 +153,9 @@ def site_rounding() -> str:
 
 @frappe.whitelist()
 def new_revision(name: str) -> str:
-    """Issued Estimate -> a new Draft: the next revision of the job, lines copied, no Quotation, priced on insert."""
+    """Issued Estimate -> a new Draft: the next revision of the job, lines copied, no Quotation, priced on insert.
+    Estimator only (W2.40)."""
+    require_estimator("make a new revision")
     src = frappe.get_doc("Estimate", name)
     src.check_permission("read")
     frappe.has_permission("Estimate", "create", throw=True)

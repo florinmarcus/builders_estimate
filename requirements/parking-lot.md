@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P100
+Next free: P102
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -79,7 +79,7 @@ Next free: P100
 | P87 | The draft pack and `schedule.py` read `schedule.v2` and `request.v2` by their shape and source block only; the word check runs in `python3 -m builders_estimate.transcribe check`, which the prompt has Claude run, not in the pack | if a pack is ever built from an unchecked transcript: have the pack ask for the text export too |
 | P94 | Quotation shape (W2.36), to confirm: a provisional sum is a Quotation item (qty 1) and also named in the terms, so the Quotation total equals the Estimate's; sections are headings with subtotals in the terms, not item groups; one Item `BE-EST-LINE` (own stock unit `Estimate unit`) is made by the app without the user's Item permission; the company must be in GBP | when an estimator first uses a draft Quotation |
 | P95 | Draft Quotation freshness (W2.36): nothing stops a user editing the linked draft Quotation by hand after it is made, and Issued only checks that a Quotation is linked, not that it still matches the Estimate | before the first real job goes through the app |
-| P96 | Estimator role (W2.37) has no read permission on Build-up, so an estimator user also needs Sales User to list Build-ups; the role's permissions in `install.py` could add Build-up and Rate Library Item read | before the first estimator gets a login |
 | P97 | Claude saves an Estimate's whole lines list (W2.37, child table): if the estimator edits the form while Claude saves, the later save wins (Frappe's modified-time check was not tested on this path) | before an estimator and Claude work on one Draft at the same time |
 | P98 | Only API key login tested for Claude (W2.37); OAuth with scope `mcp`, which the site advertises, not tried; API keys do not expire until regenerated | before a real estimator's login is set up |
-| P99 | A direct MCP connection gives Claude the user's full desk rights (W2.37): all 13 tools, including `delete_document` and `call_method`, on by default (`enable_mcp`). The tested path is the client, which only lists, reads, creates and updates | decide before an estimator connects Claude to a real site: client only, MCP off, or a narrower role |
+| P100 | The setup wizard was not re-run after install in W2.40: it saves System Settings and should keep the "Additional Allowed MCP Roles" row, but that is not seen. If it drops it, Claude's MCP login gets HTTP 403 (REST still works) | before the first real site's wizard; check the list after it |
+| P101 | The assistant user can edit its own User record, as every Frappe user can (W2.40: giving itself System Manager was ignored); not checked whether it can regenerate its own API key or change other profile fields | before Claude's user is set up on a real site |

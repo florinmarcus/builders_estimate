@@ -99,6 +99,14 @@ default 1 (`frappe/mcp/__init__.py` → `handle` returns Not Found when it is of
 user. No login gave HTTP 401. A refused save came back as `isError: true` with the server's message. OAuth was
 not tried. Run and results: [estimating app, Claude fills Draft lines](../architecture/design/estimating-app.md#claude-fills-draft-lines-w237).
 
+**Checked live (W2.40, 10 Dec 2026, source F5 and the frappe 16.65.0 image).** There is no setting to choose
+which tools a user may call, or to turn off `delete_document` or `call_method` alone. `frappe/mcp/access.py` →
+`allows` lets a user in if they hold "Desk User" (the role behind "System User" in v16) or a role listed in System
+Settings "Additional Allowed MCP Roles" (`additional_mcp_roles`, child doctype MCP Access Role). Such a user
+without "Desk User" sees 8 tools, not 13. On a test site, a role with no desk access, added to that list, saw 8
+tools; role permissions refused `delete_document` and other doctypes. Run and results:
+[estimating app, who can do what](../architecture/design/estimating-app.md#who-can-do-what-w240).
+
 ## 4. Frappe Flow
 
 **What.** In-site AI assistant and agent framework. Two parts: site code in `frappe/flow/` (doctypes, tools,

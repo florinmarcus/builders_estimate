@@ -9,6 +9,9 @@ architecture/design/estimating-app.md, "Approve, quote, freeze".
     Approved -> Issued    Estimator only, the status only, and a Quotation must be linked
     Approved or Issued -> the same: nothing may change (frozen, never repriced)
     Issued   -> anything else: refused; make a new revision
+
+W2.40 (ADR 0026): the Estimate Assistant role (Claude's own API user) also passes check_assistant: Draft only, no
+header input changed, no provisional sum amount set. rights() tells an Estimator from an assistant.
 """
 from __future__ import annotations
 
@@ -27,6 +30,19 @@ ESTIMATE_FIELDS = ("job_ref", "job_title", "revision", "estimate_date", "custome
                    "materials_to_order", "notes", "quotation", "revised_from")
 LINE_FIELDS = ("section", "line_ref", "description", "qty", "unit", "build_up", "line_status", "provisional_sum",
                "provisional_amount", "source_ref", "confidence", "note", "cost_rate", "rate", "amount")
+
+# W2.40, ADR 0026: Claude's own API user has the assistant role. It reads Build-ups, rates and Estimates and writes
+# Draft lines only (role permissions in the doctype JSON; these checks in Estimate.validate).
+ASSISTANT = "Estimate Assistant"
+# Header fields the server sets on every save (never an input): currency is always GBP, the rest are computed
+COMPUTED = ("currency", "lines_total", "overheads_amount", "profit_amount", "grand_total", "materials_to_order")
+HEADER_INPUTS = tuple(f for f in ESTIMATE_FIELDS if f not in COMPUTED)
+# What the assistant may set in the header of a new Estimate (app_client.new_estimate); the rest stay at defaults
+ASSISTANT_NEW_FIELDS = ("job_ref", "job_title", "revision", "estimate_date", "notes")
+HEADER_DEFAULTS = {"markups_shown": "in rates"}
+# What the assistant may change on a line: what a line is, never money (rates and amounts are recomputed anyway)
+ASSISTANT_LINE_FIELDS = ("section", "line_ref", "description", "qty", "unit", "build_up", "line_status",
+                         "provisional_sum", "source_ref", "confidence", "note")
 
 
 def _norm(v):
@@ -89,6 +105,46 @@ def check_change(old_status: str | None, new_status: str, old: dict | None, new:
             out.append(f"{old_status} Estimate: only the status may change, not {', '.join(diff)}")
     if new_status == "Issued" and not new["fields"]["quotation"]:
         out.append("make the draft Quotation before Issued")
+    return out
+
+
+def rights(roles, user: str) -> tuple[bool, bool]:
+    """(is_estimator, is_assistant) for a user and their roles (W2.40). The assistant role narrows a user even when
+    other roles are added, so a user with both is an assistant, not an Estimator. Administrator holds every role in
+    Frappe, so it is an Estimator, never an assistant (bench import-doc, set-up)."""
+    roles = set(roles)
+    if user == "Administrator":
+        return True, False
+    assistant = ASSISTANT in roles
+    return (ROLE in roles and not assistant), assistant
+
+
+def check_assistant(old_status: str | None, new_status: str, old_est: dict | None, new_est: dict,
+                    old_lines: list[dict] | None, new_lines: list[dict]) -> list[str]:
+    """Problems with one save of an Estimate by the assistant role (Claude's API user, ADR 0026); an empty list means
+    it may go ahead. Raw field dicts, as the controller has them (old_* are None for a new Estimate).
+
+    A new Estimate: Draft, only ASSISTANT_NEW_FIELDS set in the header (markups, customer and links stay the
+    estimator's). An existing one: Draft before and after, no header input changed. Lines: any ASSISTANT_LINE_FIELDS
+    may change; a provisional sum amount stays the estimator's (unchanged on a kept row, empty on a new one). Rates,
+    amounts and totals are not checked here: the server overwrites them on every save (W2.35)."""
+    out = []
+    if old_status is not None and old_status != "Draft":
+        return [f"the {ASSISTANT} role writes Draft Estimates only; this one is {old_status}"]
+    if new_status != "Draft":
+        out.append(f"the {ASSISTANT} role cannot set status {new_status}")
+    if old_est is None:
+        bad = [f for f in HEADER_INPUTS if f not in ASSISTANT_NEW_FIELDS
+               and _norm(new_est.get(f)) not in ("", _norm(HEADER_DEFAULTS.get(f)))]
+    else:
+        bad = [f for f in HEADER_INPUTS if _norm(old_est.get(f)) != _norm(new_est.get(f))]
+    if bad:
+        out.append(f"the {ASSISTANT} role cannot set {', '.join(bad)}: the estimator's fields")
+    kept = {ln.get("name"): ln for ln in old_lines or [] if ln.get("name")}
+    for n, ln in enumerate(new_lines, 1):
+        before = _norm(kept[ln["name"]].get("provisional_amount")) if ln.get("name") in kept else ""
+        if _norm(ln.get("provisional_amount")) != before:
+            out.append(f"the {ASSISTANT} role cannot set line {n} provisional_amount: the estimator's sum")
     return out
 
 

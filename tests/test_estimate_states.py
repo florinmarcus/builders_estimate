@@ -256,11 +256,18 @@ def test_controller_methods_and_hooks():
     assert hooks["setup_wizard_complete"] == "be_estimating.install.after_setup_wizard"  # the wizard sets banker's
     install = ast.parse((APP / "install.py").read_text())
     funcs = {n.name: n for n in install.body if isinstance(n, ast.FunctionDef)}
-    assert {"ensure_setup", "after_install", "after_setup_wizard", "set_half_up_rounding"} <= set(funcs)
+    assert {"ensure_setup", "after_install", "after_setup_wizard", "set_half_up_rounding",
+            "allow_assistant_mcp"} <= set(funcs)
     calls = {f: [ast.unparse(c.func) for c in ast.walk(funcs[f]) if isinstance(c, ast.Call)] for f in funcs}
-    assert calls["after_install"] == ["ensure_setup", "set_half_up_rounding", "frappe.db.commit"]
+    assert calls["after_install"] == ["ensure_setup", "set_half_up_rounding", "allow_assistant_mcp",
+                                      "frappe.db.commit"]
     assert calls["after_setup_wizard"] == ["set_half_up_rounding"]  # no commit inside a wizard stage
     assert "frappe.db.commit" not in calls["set_half_up_rounding"]
+    # W2.40, seen live on v16.65.0: the doctype sync makes the role with desk access first, so it is set, not only
+    # created; and a System Settings save fails before the wizard, so the MCP row goes in directly
+    assert "frappe.db.set_value" in calls["ensure_setup"]
+    assert not {"settings.save", "frappe.get_single"} & set(calls["allow_assistant_mcp"])
+    assert "db_insert" in " ".join(calls["allow_assistant_mcp"])
     consts = {t.id: n.value.value for n in install.body if isinstance(n, ast.Assign) for t in n.targets
               if isinstance(n.value, ast.Constant)}
     assert consts["ROUNDING_METHOD"] == "Commercial Rounding"  # quoting.row_amount's "half-up"
@@ -274,3 +281,116 @@ def test_estimator_role_has_estimate_permissions():
     f = {x["fieldname"]: x for x in d["fields"]}
     for name in ("quotation", "revised_from"):
         assert f[name]["read_only"] == 1 and f[name]["no_copy"] == 1
+
+
+# ---------------------------------------------------------------- the assistant role (W2.40, ADR 0026)
+
+def assistant(old_status="Draft", new_status="Draft", est_change=None, line_change=None, add_line=None, new=False):
+    """check_assistant on the mock Estimate (rows named r1, r2, ...) with one change."""
+    est, lines = mock_estimate(quotation=None)
+    lines = [{**ln, "name": f"r{n}"} for n, ln in enumerate(lines, 1)]
+    est2, lines2 = {**est, **(est_change or {})}, [dict(ln) for ln in lines]
+    if line_change:
+        lines2[0].update(line_change)
+    if add_line:
+        lines2.append(add_line)
+    if new:
+        return states.check_assistant(None, new_status, None, est2, None, lines2)
+    return states.check_assistant(old_status, new_status, est, est2, lines, lines2)
+
+
+def test_rights_assistant_narrows_and_administrator_is_estimator():
+    assert states.rights(["Estimator", "All"], "e@example.com") == (True, False)
+    assert states.rights([states.ASSISTANT, "All"], "c@example.com") == (False, True)
+    assert states.rights(["Estimator", states.ASSISTANT], "c@example.com") == (False, True)  # both: the narrow one
+    assert states.rights(["Sales User"], "s@example.com") == (False, False)
+    assert states.rights(["Estimator", states.ASSISTANT], "Administrator") == (True, False)  # holds every role
+
+
+def test_assistant_writes_draft_lines():
+    assert assistant(line_change={"qty": 99, "build_up": "EST-CEIMF", "description": "x", "section": "S",
+                                  "line_status": "TBC", "source_ref": "p3", "unit": "m2", "provisional_sum": 0}) == []
+    assert assistant(add_line={"name": "new1", "description": "new", "line_status": "TBC", "qty": 1}) == []
+    assert assistant(line_change={"rate": 1, "amount": 1, "cost_rate": 1}) == []  # overwritten by pricing anyway
+    assert assistant(est_change={"grand_total": 1, "lines_total": 1, "currency": "USD"}) == []  # set by the server
+
+
+@pytest.mark.parametrize("field,value", [("overheads_pct", 99), ("profit_pct", 0), ("markups_shown", "apart"),
+                                         ("customer", "Other (mock)"), ("job_title", "x"), ("revision", 7),
+                                         ("quotation", "SAL-QTN-1"), ("notes", "x")])
+def test_assistant_cannot_change_the_header(field, value):
+    out = assistant(est_change={field: value})
+    assert out and field in out[0] and states.ASSISTANT in out[0]
+
+
+@pytest.mark.parametrize("status", ["Approved", "Issued"])
+def test_assistant_cannot_approve_or_touch_a_frozen_estimate(status):
+    assert any("cannot set status" in p for p in assistant(new_status=status))
+    assert "Draft Estimates only" in assistant(old_status=status, new_status=status)[0]
+    assert "Draft Estimates only" in assistant(old_status=status)[0]
+
+
+def test_assistant_never_sets_a_provisional_sum_amount():
+    assert "provisional_amount" in assistant(line_change={"provisional_amount": 5})[0]
+    assert "line 9 provisional_amount" in assistant(add_line={"name": "n", "provisional_amount": 5})[0]
+    est, lines = mock_estimate(quotation=None)
+    ps = next(n for n, ln in enumerate(lines) if ln.get("provisional_sum"))
+    old = [{**ln, "name": f"r{n}"} for n, ln in enumerate(lines)]
+    moved = [old[ps]] + [ln for n, ln in enumerate(old) if n != ps]  # rows matched by name, not by place
+    assert states.check_assistant("Draft", "Draft", est, est, old, moved) == []
+
+
+def test_assistant_new_estimate_only_its_own_header_fields():
+    est = {"job_ref": "J-1", "job_title": "T", "revision": 0, "status": "Draft", "estimate_date": "2026-12-10",
+           "currency": "GBP", "markups_shown": "in rates", "lines": []}
+    assert states.check_assistant(None, "Draft", None, est, None, []) == []
+    assert "overheads_pct" in states.check_assistant(None, "Draft", None, {**est, "overheads_pct": 10}, None, [])[0]
+    assert "markups_shown" in states.check_assistant(None, "Draft", None, {**est, "markups_shown": "apart"},
+                                                     None, [])[0]
+    assert any("cannot set status" in p for p in states.check_assistant(None, "Approved", None, est, None, []))
+
+
+def test_assistant_field_lists_match_the_doctypes_and_the_client():
+    assert set(states.HEADER_INPUTS) | set(states.COMPUTED) == set(states.ESTIMATE_FIELDS)
+    assert set(states.ASSISTANT_NEW_FIELDS) <= set(states.HEADER_INPUTS)
+    assert set(states.ASSISTANT_LINE_FIELDS) == set(states.LINE_FIELDS) - {"provisional_amount", "cost_rate", "rate",
+                                                                           "amount"}
+    from builders_estimate import app_client
+    assert set(app_client.LINE_FIELDS) <= set(states.ASSISTANT_LINE_FIELDS)  # the client sends less, never more
+    assert set(app_client.new_estimate("J", "T")) - {"status", "lines"} <= set(states.ASSISTANT_NEW_FIELDS)
+
+
+def doctype_perms(folder):
+    d = json.loads((APP / "be_estimating" / "doctype" / folder / f"{folder}.json").read_text())
+    return {p["role"]: p for p in d["permissions"]}
+
+
+def test_role_permissions():
+    est = doctype_perms("estimate")[states.ASSISTANT]
+    assert est["read"] == est["write"] == est["create"] == 1
+    assert not any(est[k] for k in ("delete", "share", "email", "export", "print", "report"))
+    assert not est.get("submit") and not est.get("amend") and not est.get("cancel")
+    for folder in ("build_up", "rate_library_item"):
+        perms = doctype_perms(folder)
+        a = perms[states.ASSISTANT]
+        assert a["read"] == 1 and not any(a[k] for k in ("write", "create", "delete", "share", "email", "export"))
+        e = perms[states.ROLE]  # P96: an estimator lists Build-ups and rates without Sales User
+        assert e["read"] == 1 and not any(e[k] for k in ("write", "create", "delete"))
+    for folder in ("build_up_item", "estimate_line"):  # child tables: read with their parent
+        assert json.loads((APP / "be_estimating" / "doctype" / folder / f"{folder}.json").read_text())["istable"] == 1
+    for folder in ("rate_library_item", "build_up", "build_up_item", "estimate", "estimate_line"):
+        roles = set(doctype_perms(folder)) if folder not in ("build_up_item", "estimate_line") else set()
+        assert roles <= {"System Manager", "Sales Manager", "Sales User", states.ROLE, states.ASSISTANT}
+
+
+def test_whitelisted_methods_check_the_estimator_first():
+    tree = ast.parse((EST / "estimate.py").read_text())
+    funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    for name in ("make_quotation", "new_revision"):
+        first = funcs[name].body[1] if isinstance(funcs[name].body[0].value, ast.Constant) else funcs[name].body[0]
+        assert ast.unparse(first).startswith("require_estimator("), name
+    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef))
+    body = {n.name: ast.unparse(n) for n in cls.body if isinstance(n, ast.FunctionDef)}
+    assert "check_assistant(" in body["validate"] and "user_rights()" in body["on_trash"]
+    install = (APP / "install.py").read_text()
+    assert '(ASSISTANT, 0)' in install  # no desk access: not a System User, so no MCP method tools

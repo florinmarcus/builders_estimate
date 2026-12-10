@@ -1142,51 +1142,61 @@
     {
      "level": 1,
      "line": 1,
-     "text": "Estimating app inside ERPNext (W2.34 to W2.37)"
+     "text": "Estimating app inside ERPNext (W2.34 to W2.40)"
     },
     {
      "level": 2,
-     "line": 65,
+     "line": 66,
      "text": "The doctypes"
     },
     {
      "level": 2,
-     "line": 86,
+     "line": 87,
      "text": "Pricing on save (W2.35)"
     },
     {
      "level": 2,
-     "line": 145,
+     "line": 146,
      "text": "Approve, quote, freeze (W2.36)"
     },
     {
      "level": 2,
-     "line": 236,
+     "line": 237,
      "text": "Claude fills Draft lines (W2.37)"
     },
     {
      "level": 3,
-     "line": 292,
+     "line": 295,
      "text": "The run (10 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 337,
+     "line": 341,
+     "text": "Who can do what (W2.40)"
+    },
+    {
+     "level": 3,
+     "line": 396,
+     "text": "The run (10 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 414,
      "text": "Why Estimate Line is a child table"
     },
     {
      "level": 2,
-     "line": 349,
+     "line": 426,
      "text": "The mock job"
     },
     {
      "level": 2,
-     "line": 376,
+     "line": 453,
      "text": "Not yet (later items)"
     },
     {
      "level": 2,
-     "line": 380,
+     "line": 457,
      "text": "Where in the code"
     }
    ],
@@ -1196,7 +1206,8 @@
     "tests/test_app_client.py",
     "tests/test_estimate_states.py",
     "tests/test_estimating_app.py",
-    "tests/test_pricing_cases.py"
+    "tests/test_pricing_cases.py",
+    "tools/__init__.py"
    ],
    "refs": [
     [
@@ -1257,6 +1268,14 @@
     ],
     [
      "erpnext_app/be_estimating/states.py",
+     "rights"
+    ],
+    [
+     "erpnext_app/be_estimating/states.py",
+     "check_assistant"
+    ],
+    [
+     "erpnext_app/be_estimating/states.py",
      "snapshot"
     ],
     [
@@ -1304,6 +1323,14 @@
      "site_rounding"
     ],
     [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "user_rights"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "require_estimator"
+    ],
+    [
      "erpnext_app/be_estimating/install.py",
      "ensure_setup"
     ],
@@ -1318,6 +1345,10 @@
     [
      "erpnext_app/be_estimating/install.py",
      "set_half_up_rounding"
+    ],
+    [
+     "erpnext_app/be_estimating/install.py",
+     "allow_assistant_mcp"
     ],
     [
      "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
@@ -1384,7 +1415,7 @@
      "main"
     ]
    ],
-   "title": "Estimating app inside ERPNext (W2.34 to W2.37)"
+   "title": "Estimating app inside ERPNext (W2.34 to W2.40)"
   },
   "architecture/design/evals.md": {
    "adrs": [
@@ -5461,82 +5492,82 @@
     },
     {
      "level": 2,
-     "line": 102,
+     "line": 110,
      "text": "4. Frappe Flow"
     },
     {
      "level": 2,
-     "line": 153,
+     "line": 161,
      "text": "5. EPCForge"
     },
     {
      "level": 3,
-     "line": 158,
+     "line": 166,
      "text": "5.1 Data model (`epcforge/epcforge/doctype/`)"
     },
     {
      "level": 3,
-     "line": 168,
+     "line": 176,
      "text": "5.2 Estimating method (`boq.py`, class `BOQ`)"
     },
     {
      "level": 3,
-     "line": 180,
+     "line": 188,
      "text": "5.3 BoQ to budget"
     },
     {
      "level": 3,
-     "line": 187,
+     "line": 195,
      "text": "5.4 Quality and safety (static first look)"
     },
     {
      "level": 2,
-     "line": 195,
+     "line": 203,
      "text": "6. BuildSuite Core"
     },
     {
      "level": 3,
-     "line": 201,
+     "line": 209,
      "text": "6.1 Data model (`buildsuite_core/buildsuite_core/doctype/`)"
     },
     {
      "level": 3,
-     "line": 217,
+     "line": 225,
      "text": "6.2 Estimating method, step by step"
     },
     {
      "level": 3,
-     "line": 247,
+     "line": 255,
      "text": "6.3 Subcontract bill (a CIS-like pattern)"
     },
     {
      "level": 3,
-     "line": 252,
+     "line": 260,
      "text": "6.4 Quality and safety (static first look)"
     },
     {
      "level": 2,
-     "line": 263,
+     "line": 271,
      "text": "7. Frappe Assistant Core (FAC)"
     },
     {
      "level": 2,
-     "line": 299,
+     "line": 307,
      "text": "8. UK fit"
     },
     {
      "level": 2,
-     "line": 311,
+     "line": 319,
      "text": "9. Licence meaning for us"
     },
     {
      "level": 2,
-     "line": 320,
+     "line": 328,
      "text": "10. What we could learn or reuse"
     },
     {
      "level": 2,
-     "line": 353,
+     "line": 361,
      "text": "Sources"
     }
    ],
@@ -6087,7 +6118,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "547070503cb176b9",
+ "fingerprint": "61c88efa6f5b8e37",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -6359,84 +6390,98 @@
    "defs": [
     {
      "doc": "validate: states.check_change (role and freeze), then currency GBP and every line's unit, cost rate,",
-     "end": 59,
+     "end": 70,
      "kind": "class",
-     "line": 19,
+     "line": 23,
      "name": "Estimate"
     },
     {
      "doc": "",
-     "end": 34,
+     "end": 43,
      "kind": "def",
-     "line": 23,
+     "line": 27,
      "name": "validate"
     },
     {
      "doc": "",
-     "end": 38,
+     "end": 49,
      "kind": "def",
-     "line": 36,
+     "line": 45,
      "name": "on_trash"
     },
     {
      "doc": "Price the lines with pricing.price_estimate and write every computed field; frappe.throw on a proble",
-     "end": 59,
+     "end": 70,
      "kind": "def",
-     "line": 40,
+     "line": 51,
      "name": "recompute"
     },
     {
      "doc": "The Build-ups a set of codes names, as pricing.price_estimate takes them; a missing one is left out.",
-     "end": 70,
+     "end": 81,
      "kind": "def",
-     "line": 62,
+     "line": 73,
      "name": "load_build_ups"
     },
     {
      "doc": "The Rate Library Items a set of codes names: kind, unit, rate, pack size and name, read from the ite",
-     "end": 79,
+     "end": 90,
      "kind": "def",
-     "line": 73,
+     "line": 84,
      "name": "load_items"
     },
     {
-     "doc": "states.snapshot of a saved or unsaved Estimate document.",
-     "end": 84,
+     "doc": "(is_estimator, is_assistant) for the session user, from states.rights.",
+     "end": 95,
      "kind": "def",
-     "line": 82,
+     "line": 93,
+     "name": "user_rights"
+    },
+    {
+     "doc": "frappe.PermissionError unless the session user is an Estimator (and not the assistant).",
+     "end": 101,
+     "kind": "def",
+     "line": 98,
+     "name": "require_estimator"
+    },
+    {
+     "doc": "states.snapshot of a saved or unsaved Estimate document.",
+     "end": 106,
+     "kind": "def",
+     "line": 104,
      "name": "snap"
     },
     {
      "doc": "Approved Estimate -> draft ERPNext Quotation (docstatus 0; never submitted, never emailed). Estimato",
-     "end": 123,
+     "end": 145,
      "kind": "def",
-     "line": 88,
+     "line": 110,
      "name": "make_quotation"
     },
     {
      "doc": "The site's rounding method (System Settings) as quoting.row_amount names it.",
-     "end": 129,
+     "end": 151,
      "kind": "def",
-     "line": 126,
+     "line": 148,
      "name": "site_rounding"
     },
     {
      "doc": "Issued Estimate -> a new Draft: the next revision of the job, lines copied, no Quotation, priced on ",
-     "end": 145,
+     "end": 169,
      "kind": "def",
-     "line": 133,
+     "line": 155,
      "name": "new_revision"
     },
     {
      "doc": "The one non-stock ERPNext Item every Quotation row uses (quoting.ITEM_CODE), with each unit the app ",
-     "end": 175,
+     "end": 199,
      "kind": "def",
-     "line": 148,
+     "line": 172,
      "name": "ensure_line_item"
     }
    ],
    "doc": "Estimate: one job revision, Draft, Approved or Issued; holds its Estimate Lines (W2.34). validate re",
-   "lines": 175
+   "lines": 199
   },
   "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/__init__.py": {
    "defs": [],
@@ -6483,35 +6528,42 @@
    "defs": [
     {
      "doc": "A new site: the set-up, then half-up rounding. Not on migrate, so a firm that sets the site back kee",
-     "end": 23,
+     "end": 28,
      "kind": "def",
-     "line": 18,
+     "line": 22,
      "name": "after_install"
     },
     {
      "doc": "The setup wizard sets \"Banker's Rounding\" first, then runs the apps' setup_wizard_complete hooks: se",
-     "end": 29,
+     "end": 34,
      "kind": "def",
-     "line": 26,
+     "line": 31,
      "name": "after_setup_wizard"
     },
     {
      "doc": "System Settings rounding_method = Commercial Rounding (half up), the app's own rounding. No commit.",
-     "end": 36,
+     "end": 41,
      "kind": "def",
-     "line": 32,
+     "line": 37,
      "name": "set_half_up_rounding"
     },
     {
-     "doc": "Estimator role, Quotation.be_estimate (read-only link to the Estimate revision) and the rate precisi",
-     "end": 50,
+     "doc": "System Settings additional_mcp_roles += the assistant role (Frappe v16 frappe/mcp/access.py: a user ",
+     "end": 58,
      "kind": "def",
-     "line": 39,
+     "line": 44,
+     "name": "allow_assistant_mcp"
+    },
+    {
+     "doc": "Estimator role, Estimate Assistant role (no desk access: not a System User, W2.40), Quotation.be_est",
+     "end": 78,
+     "kind": "def",
+     "line": 61,
      "name": "ensure_setup"
     }
    ],
    "doc": "Install and migrate set-up for be_estimating (W2.36): the Estimator role, a link from Quotation back",
-   "lines": 50
+   "lines": 78
   },
   "erpnext_app/be_estimating/pricing.py": {
    "defs": [
@@ -6683,49 +6735,63 @@
    "defs": [
     {
      "doc": "One field value in a form that compares the same from the database and from a client: empty, None an",
-     "end": 43,
+     "end": 59,
      "kind": "def",
-     "line": 32,
+     "line": 48,
      "name": "_norm"
     },
     {
      "doc": "What a save may not change on a frozen Estimate: every field in ESTIMATE_FIELDS, and every line (in ",
-     "end": 50,
+     "end": 66,
      "kind": "def",
-     "line": 46,
+     "line": 62,
      "name": "snapshot"
     },
     {
      "doc": "The names of what differs between two snapshots: field names, 'lines' (count), 'line N field'.",
-     "end": 61,
+     "end": 77,
      "kind": "def",
-     "line": 53,
+     "line": 69,
      "name": "changed"
     },
     {
      "doc": "Problems with one save of an Estimate; an empty list means it may go ahead. old_status and old are N",
-     "end": 92,
+     "end": 108,
      "kind": "def",
-     "line": 64,
+     "line": 80,
      "name": "check_change"
     },
     {
-     "doc": "Only a Draft Estimate may be deleted; Approved and Issued ones are kept as they are.",
-     "end": 97,
+     "doc": "(is_estimator, is_assistant) for a user and their roles (W2.40). The assistant role narrows a user e",
+     "end": 119,
      "kind": "def",
-     "line": 95,
+     "line": 111,
+     "name": "rights"
+    },
+    {
+     "doc": "Problems with one save of an Estimate by the assistant role (Claude's API user, ADR 0026); an empty ",
+     "end": 148,
+     "kind": "def",
+     "line": 122,
+     "name": "check_assistant"
+    },
+    {
+     "doc": "Only a Draft Estimate may be deleted; Approved and Issued ones are kept as they are.",
+     "end": 153,
+     "kind": "def",
+     "line": 151,
      "name": "can_delete"
     },
     {
      "doc": "The next revision number for a job: one above the highest it has (R n+1 when n is the latest).",
-     "end": 102,
+     "end": 158,
      "kind": "def",
-     "line": 100,
+     "line": 156,
      "name": "next_revision"
     }
    ],
    "doc": "Estimate states of the be_estimating app (W2.36, ADR 0024): who may move an Estimate from Draft to A",
-   "lines": 102
+   "lines": 158
   },
   "src/builders_estimate/__init__.py": {
    "defs": [],
@@ -6736,147 +6802,147 @@
    "defs": [
     {
      "doc": "A change refused before anything is sent, or a refusal from the server (its message, no secrets).",
-     "end": 50,
+     "end": 52,
      "kind": "class",
-     "line": 49,
+     "line": 51,
      "name": "ClientError"
     },
     {
      "doc": "The fields of one line change that may be sent; ClientError on a money field, an unknown field or a ",
-     "end": 74,
+     "end": 76,
      "kind": "def",
-     "line": 55,
+     "line": 57,
      "name": "clean_line"
     },
     {
      "doc": "The whole lines list to save (Estimate Line is a child table, so a save sends every row). Existing r",
-     "end": 92,
+     "end": 94,
      "kind": "def",
-     "line": 77,
+     "line": 79,
      "name": "merge_lines"
     },
     {
      "doc": "A new Draft Estimate with no lines. Markups and customer are the estimator's, set in the form.",
-     "end": 99,
+     "end": 101,
      "kind": "def",
-     "line": 95,
+     "line": 97,
      "name": "new_estimate"
     },
     {
      "doc": "An Estimate as Claude reads it back: status, the server's totals, and each line with its row name.",
-     "end": 106,
+     "end": 108,
      "kind": "def",
-     "line": 102,
+     "line": 104,
      "name": "summary"
     },
     {
      "doc": "(HTTP method, path with query, JSON body) for one operation over Frappe REST v1.",
-     "end": 125,
+     "end": 127,
      "kind": "def",
-     "line": 111,
+     "line": 113,
      "name": "rest_request"
     },
     {
      "doc": "The JSON-RPC body for one operation over Frappe's built-in MCP server (tools/call).",
-     "end": 141,
+     "end": 143,
      "kind": "def",
-     "line": 128,
+     "line": 130,
      "name": "mcp_request"
     },
     {
      "doc": "The tool's value from a tools/call answer; ClientError with the server's message on a refusal.",
-     "end": 154,
+     "end": 156,
      "kind": "def",
-     "line": 144,
+     "line": 146,
      "name": "mcp_result"
     },
     {
      "doc": "The server's message from a Frappe REST error body (exception and _server_messages), no traceback.",
-     "end": 169,
+     "end": 171,
      "kind": "def",
-     "line": 157,
+     "line": 159,
      "name": "rest_error"
     },
     {
-     "doc": "One ERPNext site and the estimator's API key. The secret is held, never printed or logged.",
-     "end": 207,
+     "doc": "One ERPNext site and the assistant user's API key (Claude's own user, W2.40). The secret is held, ne",
+     "end": 211,
      "kind": "class",
-     "line": 174,
+     "line": 176,
      "name": "Site"
-    },
-    {
-     "doc": "",
-     "end": 180,
-     "kind": "def",
-     "line": 177,
-     "name": "__init__"
     },
     {
      "doc": "",
      "end": 183,
      "kind": "def",
-     "line": 182,
+     "line": 180,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 186,
+     "kind": "def",
+     "line": 185,
      "name": "__repr__"
     },
     {
      "doc": "",
-     "end": 190,
+     "end": 194,
      "kind": "def",
-     "line": 186,
+     "line": 189,
      "name": "from_env"
     },
     {
      "doc": "",
-     "end": 201,
+     "end": 205,
      "kind": "def",
-     "line": 192,
+     "line": 196,
      "name": "_http"
     },
     {
      "doc": "",
-     "end": 207,
+     "end": 211,
      "kind": "def",
-     "line": 203,
+     "line": 207,
      "name": "call"
     },
     {
      "doc": "The Build-ups Claude may put on a line: code, title, output unit, version (disabled ones left out).",
-     "end": 212,
+     "end": 216,
      "kind": "def",
-     "line": 210,
+     "line": 214,
      "name": "list_build_ups"
     },
     {
      "doc": "An Estimate as the server holds it, trimmed by `summary`.",
-     "end": 217,
+     "end": 221,
      "kind": "def",
-     "line": 215,
+     "line": 219,
      "name": "get_estimate"
     },
     {
      "doc": "A new, empty Draft Estimate; returns its summary (its name is job_ref-Rrevision).",
-     "end": 222,
+     "end": 226,
      "kind": "def",
-     "line": 220,
+     "line": 224,
      "name": "create_estimate"
     },
     {
      "doc": "Add or update Draft lines and save; the server prices them. Refused here if the Estimate is not Draf",
-     "end": 231,
+     "end": 235,
      "kind": "def",
-     "line": 225,
+     "line": 229,
      "name": "put_lines"
     },
     {
      "doc": "",
-     "end": 270,
+     "end": 274,
      "kind": "def",
-     "line": 234,
+     "line": 238,
      "name": "main"
     }
    ],
    "doc": "Client tool for the be_estimating app (W2.37): the small functions Claude calls, on the estimator's ",
-   "lines": 274
+   "lines": 278
   },
   "src/builders_estimate/bill.py": {
    "defs": [
@@ -12055,23 +12121,87 @@
     },
     {
      "doc": "",
-     "end": 266,
+     "end": 273,
      "kind": "def",
      "line": 242,
      "name": "test_controller_methods_and_hooks"
     },
     {
      "doc": "",
-     "end": 276,
+     "end": 283,
      "kind": "def",
-     "line": 269,
+     "line": 276,
      "name": "test_estimator_role_has_estimate_permissions"
+    },
+    {
+     "doc": "",
+     "end": 307,
+     "kind": "def",
+     "line": 302,
+     "name": "test_rights_assistant_narrows_and_administrator_is_estimator"
+    },
+    {
+     "doc": "",
+     "end": 315,
+     "kind": "def",
+     "line": 310,
+     "name": "test_assistant_writes_draft_lines"
+    },
+    {
+     "doc": "",
+     "end": 323,
+     "kind": "def",
+     "line": 321,
+     "name": "test_assistant_cannot_change_the_header"
+    },
+    {
+     "doc": "",
+     "end": 330,
+     "kind": "def",
+     "line": 327,
+     "name": "test_assistant_cannot_approve_or_touch_a_frozen_estimate"
+    },
+    {
+     "doc": "",
+     "end": 340,
+     "kind": "def",
+     "line": 333,
+     "name": "test_assistant_never_sets_a_provisional_sum_amount"
+    },
+    {
+     "doc": "",
+     "end": 350,
+     "kind": "def",
+     "line": 343,
+     "name": "test_assistant_new_estimate_only_its_own_header_fields"
+    },
+    {
+     "doc": "",
+     "end": 360,
+     "kind": "def",
+     "line": 353,
+     "name": "test_assistant_field_lists_match_the_doctypes_and_the_client"
+    },
+    {
+     "doc": "",
+     "end": 383,
+     "kind": "def",
+     "line": 368,
+     "name": "test_role_permissions"
+    },
+    {
+     "doc": "",
+     "end": 396,
+     "kind": "def",
+     "line": 386,
+     "name": "test_whitelisted_methods_check_the_estimator_first"
     }
    ],
    "uses": [
     "erpnext_app/be_estimating/pricing.py",
     "erpnext_app/be_estimating/quoting.py",
     "erpnext_app/be_estimating/states.py",
+    "src/builders_estimate/app_client.py",
     "src/builders_estimate/engine.py"
    ]
   },

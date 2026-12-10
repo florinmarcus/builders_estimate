@@ -1,6 +1,6 @@
 """Client tool for the be_estimating app (W2.37): the small functions Claude calls, on the estimator's machine, to
-fill Draft Estimate Lines in ERPNext with the estimator's own login. The server prices every line; this tool never
-sends a rate, a cost rate, an amount or a provisional sum (rules 5, 6).
+fill Draft Estimate Lines in ERPNext. The server prices every line; this tool never sends a rate, a cost rate, an
+amount or a provisional sum (rules 5, 6).
 
   python3 -m builders_estimate.app_client build-ups [--via rest|mcp]
   python3 -m builders_estimate.app_client estimate NAME [--via ...]
@@ -14,8 +14,10 @@ Lines not named are kept as they are. Only LINE_FIELDS may be sent; a money fiel
 and the server overwrites any rate or amount anyway (W2.35).
 
 Two ways in, same rules on the server: --via rest (default; /api/resource, Frappe REST v1) or --via mcp (Frappe's
-built-in MCP server, /api/v2/mcp, tools/call). Login: the estimator's own API key and secret, read from the
-environment (BE_APP_URL, BE_APP_API_KEY, BE_APP_API_SECRET), never printed, never written to a file (rule 7).
+built-in MCP server, /api/v2/mcp, tools/call). Login (W2.40, ADR 0026): Claude's own API user, which has only the
+Estimate Assistant role, never the estimator's login. The server then refuses delete, approve, header changes
+(overheads, profit, status), Quotations and every other doctype. Its API key and secret are read from the environment
+(BE_APP_URL, BE_APP_API_KEY, BE_APP_API_SECRET), never printed, never written to a file (rule 7).
 Design: architecture/design/estimating-app.md#claude-fills-draft-lines-w237."""
 from __future__ import annotations
 
@@ -172,7 +174,8 @@ def rest_error(body: str) -> str:
 # ---------------------------------------------------------------- network (the estimator's machine only)
 
 class Site:
-    """One ERPNext site and the estimator's API key. The secret is held, never printed or logged."""
+    """One ERPNext site and the assistant user's API key (Claude's own user, W2.40). The secret is held, never printed
+    or logged."""
 
     def __init__(self, url: str, key: str, secret: str, via: str = "rest"):
         if via not in ("rest", "mcp"):
@@ -186,7 +189,8 @@ class Site:
     def from_env(cls, via: str = "rest") -> "Site":
         missing = [k for k in ENV if not os.environ.get(k)]
         if missing:
-            raise ClientError(f"set {', '.join(missing)} (the estimator's own API key; never in git or chat)")
+            raise ClientError(f"set {', '.join(missing)} (Claude's own assistant user's API key, not the "
+                              "estimator's; never in git or chat)")
         return cls(*(os.environ[k] for k in ENV), via=via)
 
     def _http(self, method: str, path: str, body) -> dict:

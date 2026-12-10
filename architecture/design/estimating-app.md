@@ -1,4 +1,4 @@
-# Estimating app inside ERPNext (W2.34 to W2.37)
+# Estimating app inside ERPNext (W2.34 to W2.40)
 
 Our own small Frappe app, `be_estimating`, for ERPNext v16
 ([ADR 0024](../../decisions/0024-build-our-own-small-estimating-app-inside-erpnext.md)). Step 1 of 5: the four
@@ -6,7 +6,8 @@ doctypes and a made-up mock job (W2.34). Step 2: a `validate` hook that sets eve
 each save (W2.35, [pricing on save](#pricing-on-save-w235)). Step 3: an Estimator role, a draft ERPNext Quotation
 from an approved Estimate, and issued revisions frozen (W2.36, [approve, quote, freeze](#approve-quote-freeze-w236)).
 Step 4: Claude, on the estimator's own machine and with the estimator's own login, fills Draft lines and the server
-prices them (W2.37, [Claude fills Draft lines](#claude-fills-draft-lines-w237)).
+prices them (W2.37, [Claude fills Draft lines](#claude-fills-draft-lines-w237)). Since W2.40 Claude logs in as its
+own API user with a narrow role, enforced on the server ([who can do what](#who-can-do-what-w240)).
 No model on the server, no outbound calls, never sends anything (rules 5, 6).
 
 ```mermaid
@@ -271,19 +272,21 @@ both (`--via rest`, the default, or `--via mcp`) and the server applies the same
 **Two ways for Claude to use it.**
 1. Claude runs the client (`python3 -m builders_estimate.app_client ...`). The client refuses money fields before
    anything is sent. This is the way tested here.
-2. Claude connects straight to the site's MCP server. Claude then sees all 13 tools, not our four, and the client's
-   checks do not run. The server still prices every line and still enforces the role and freeze rules. Example
-   Claude Code `.mcp.json`, placeholders only, with the key on the estimator's machine and never in git:
+2. Claude connects straight to the site's MCP server. The client's checks do not run. The server still prices every
+   line and enforces the role and freeze rules. As the assistant user (W2.40) Claude sees 8 tools, not 13: no
+   `call_method` or other method tools, and the role refuses delete and other doctypes. Example Claude Code
+   `.mcp.json`, placeholders only, with the assistant user's key on the estimator's machine and never in git:
 
 ```json
 {"mcpServers": {"erpnext": {"type": "http", "url": "https://SITE.example/api/v2/mcp",
   "headers": {"Authorization": "token ${BE_APP_API_KEY}:${BE_APP_API_SECRET}"}}}}
 ```
 
-**Login.** Each estimator has a user with the Estimator role, plus Sales User to read Build-ups (P96), and their
-own API key and secret (User, API Access, Generate Keys). The client reads them from `BE_APP_URL`, `BE_APP_API_KEY`
-and `BE_APP_API_SECRET`. It never prints or writes them (rule 7). OAuth (scope `mcp`) is advertised by the site
-but was not tried (P98).
+**Login.** In W2.37 Claude used the estimator's own API key. Since W2.40 Claude has its own user with only the
+Estimate Assistant role and its own API key and secret (User, API Access, Generate Keys); the estimator keeps their
+login for the desk ([who can do what](#who-can-do-what-w240)). The client reads the key from `BE_APP_URL`,
+`BE_APP_API_KEY` and `BE_APP_API_SECRET`. It never prints or writes them (rule 7). OAuth (scope `mcp`) is advertised
+by the site but was not tried (P98).
 
 **Lines are sent whole.** Estimate Line is a child table, so `put_lines` reads the Estimate, merges the changes
 (`merge_lines`: keep each row's name, inputs and provisional sum; drop rates and amounts) and saves the whole list.
@@ -332,7 +335,81 @@ guessing a Build-up. The server also filled the materials to order (7 items, fro
 
 **Not shown here.** The tender was read by the session that ran the client: one model, not a blind test of how well
 Claude reads tenders (that is the evals' job, `architecture/design/evals.md`). Through a direct MCP connection,
-Claude would have the user's full desk rights, including `delete_document` and `call_method` (P99).
+Claude would have had the user's full desk rights, including `delete_document` and `call_method` (P99, closed by
+W2.40).
+
+## Who can do what (W2.40)
+
+ADR 0026: Claude gets its own API user with one role, **Estimate Assistant**, and the server enforces it. The
+estimator keeps their own login; Claude never uses it.
+
+```mermaid
+flowchart LR
+    C[Claude<br/>assistant user] -->|REST or MCP| S{Server:<br/>role permissions,<br/>Estimate.validate,<br/>on_trash}
+    E[Estimator] -->|desk, REST, MCP| S
+    O[Sales User,<br/>Sales Manager] -->|desk| S
+    S -->|read| L[Rate Library Item,<br/>Build-up]
+    S -->|Draft lines only| D[Estimate: Draft]
+    S -->|estimator only| A[Approve, overheads,<br/>profit, Quotation,<br/>new revision]
+    S -.->|refused| X[delete, other doctypes,<br/>call_method]
+```
+
+| Action | Estimator | Estimate Assistant (Claude) | Sales User, Sales Manager |
+|---|---|---|---|
+| Read Rate Library Item, Build-up | yes (since W2.40, P96) | yes | as before |
+| Create or change a Rate Library Item or Build-up | no | no | as before |
+| Read an Estimate | yes | yes | yes |
+| New Draft Estimate | yes | yes: job ref, title, revision, date, notes and lines only | yes |
+| Add or change Draft lines | yes | yes: qty, unit, build-up, section, ref, description, status, provisional-sum flag, source ref, confidence, note | yes |
+| Provisional sum amount | yes | no | yes |
+| Overheads %, profit %, markups shown, status | yes | no | Draft only, no status move |
+| Change an Approved or Issued Estimate | back to Draft only | no | no |
+| Delete an Estimate | Draft only | no | no |
+| Make a Quotation, new revision | yes | no | no |
+| Any other doctype (Customer, User, Quotation...) | as their other roles | no (only its own User record, as every Frappe user) | as their roles |
+| MCP tools | 13 | 8: no `call_method` or other method tools | 13 if they have desk access |
+
+**How each is refused.**
+- Role permissions (doctype JSON): Estimate Assistant has read, write and create on Estimate, read on Rate Library
+  Item and Build-up, nothing else. Child tables (Estimate Line, Build-up Item) follow their parent. No delete,
+  submit, email, print or other doctype.
+- `Estimate.validate`: `check_assistant` refuses a change to a header field the estimator sets, a status other than
+  Draft, a change to a non-Draft Estimate, and a provisional sum amount. `on_trash` refuses the assistant even on a
+  Draft.
+- `make_quotation` and `new_revision` check the Estimator role first, before reading the Estimate.
+- The role has no desk access, so its user is a Website User. Frappe's MCP server lets such a user in only through
+  the System Settings list "Additional Allowed MCP Roles", which the install fills, and then hides the 5 method
+  tools.
+
+**Can MCP tools be limited per user?** No setting for it. Seen on 10 Dec 2026 in frappe `version-16`
+(in its `mcp` folder, `access.py` and `tools/__init__.py` → `registry`, read on raw.githubusercontent.com) and in the
+running frappe 16.65.0: `enable_mcp` turns the whole server on or off; a user with "Desk User" gets all 13 tools;
+a user let in only by an extra MCP role gets 8 (no `search_methods`, `get_method_schema`, `list_document_methods`,
+`call_method`, `call_document_method`). `delete_document` cannot be turned off; role permissions refuse it.
+
+**Install.** `ensure_setup` makes both roles and sets their desk access on install and migrate: Frappe's doctype
+sync makes any role named in a doctype's permissions first, with desk access on (seen live). `allow_assistant_mcp`
+adds the role to the MCP list on install only, by inserting the row: a System Settings save fails before the setup
+wizard (language and time zone empty, seen live). The firm then makes the assistant user (only the Estimate
+Assistant role) and its API key in the desk.
+
+### The run (10 Dec 2026)
+
+Local ERPNext v16.63.0 Docker site (frappe 16.65.0, port bound to 127.0.0.1), app and mock job loaded. Two made-up
+users: `assistant@example.com` (Estimate Assistant only: Website User, no Desk User) and `estimator@example.com`
+(Estimator only, no Sales User). Keys in a scratch file outside the repo, mode 600, deleted after. 39 checks, all as
+expected:
+
+| Who, how | Allowed | Refused (HTTP, message) |
+|---|---|---|
+| Assistant, REST | list Build-up, Rate Library Item, Estimate; read `MOCK-J01-R0`; add a Draft line; change its qty; new Draft Estimate `MOCK-J02` | overheads %, profit %, status Approved, markups shown, a line's provisional amount, profit % on a new Estimate (417, "the Estimate Assistant role cannot set ..."); delete (403, role permission); `make_quotation`, `new_revision` (403, "Only the Estimator role can ..."); create Build-up, Quotation, Customer; list Customer; read User Administrator (403) |
+| Assistant, REST, User | lists only its own record | giving itself System Manager: ignored, Customer still 403 |
+| Assistant, MCP | `tools/list`: 8 tools; `get_document` Estimate, `list_documents` Build-up, `update_document` a Draft line qty | `update_document` overheads % or status (`isError`, same messages); `delete_document`, `get_document` User, `create_document` Customer (`isError`, PermissionError); `list_documents` Customer (Insufficient Permission); `call_method` (404, "Unknown MCP tool") |
+| Estimator (no Sales User), REST | list Build-up and Rate Library Item; read `EST-PAR70`; set profit % | none; MCP shows 13 tools |
+
+Two install bugs were found and fixed in this run (above). Then, on a second new site (`bench new-site` with
+erpnext and be_estimating): Estimate Assistant desk access 0, Estimator 1, the MCP list holds Estimate Assistant,
+rounding Commercial. Containers, volumes and images were removed after.
 
 ## Why Estimate Line is a child table
 
@@ -392,6 +469,8 @@ volumes and images were removed after.
   `erpnext_app/be_estimating/pricing.py:cost_per_unit`, `erpnext_app/be_estimating/pricing.py:check_build_up`,
   `erpnext_app/be_estimating/pricing.py:materials_text`.
 - States and freeze (pure, no `frappe`): `erpnext_app/be_estimating/states.py:check_change` (who may change what),
+  `erpnext_app/be_estimating/states.py:rights` and `erpnext_app/be_estimating/states.py:check_assistant` (W2.40,
+  what the Estimate Assistant may not change),
   `erpnext_app/be_estimating/states.py:snapshot` (the fields compared), `erpnext_app/be_estimating/states.py:can_delete`,
   `erpnext_app/be_estimating/states.py:next_revision`.
 - Quotation (pure, no `frappe`): `erpnext_app/be_estimating/quoting.py:quotation_doc` (items and expected total),
@@ -402,12 +481,15 @@ volumes and images were removed after.
   `check_change` before pricing, `on_trash`), `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:make_quotation`,
   `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:new_revision`,
   `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:ensure_line_item`,
-  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:site_rounding`; the two buttons in
-  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.js`; install and migrate set-up (Estimator role,
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:site_rounding`,
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:user_rights`,
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:require_estimator` (W2.40); the two buttons in
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.js`; install and migrate set-up (Estimator and Estimate Assistant roles,
   `Quotation.be_estimate` custom field, 3-decimal Quotation Item rates) in
   `erpnext_app/be_estimating/install.py:ensure_setup`; on install only, also Commercial Rounding:
   `erpnext_app/be_estimating/install.py:after_install`, `erpnext_app/be_estimating/install.py:after_setup_wizard`,
-  `erpnext_app/be_estimating/install.py:set_half_up_rounding`.
+  `erpnext_app/be_estimating/install.py:set_half_up_rounding`, and the assistant's MCP access
+  `erpnext_app/be_estimating/install.py:allow_assistant_mcp` (W2.40). Role permissions: each doctype's JSON.
 - Thin controllers: `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:Estimate` (`validate`,
   `recompute`), with `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:load_build_ups` and
   `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:load_items`;
