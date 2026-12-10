@@ -31,6 +31,8 @@ rewritten; a change is a new ADR, and "Changed by" points from the old one to it
 | [0023](0023-source-documents-transcribed-by-a-versioned-prompt-checked-against-a-text-export.md) | Source documents to JSON: Claude transcribes by a versioned prompt; plain code checks the copy against a text export | proposed (W2.24), waiting for Florin's review | |
 | [0024](0024-build-our-own-small-estimating-app-inside-erpnext.md) | Build our own small estimating app inside ERPNext: Claude fills Draft lines, plain code recomputes | accepted (W2.33, Florin 9 Dec 2026) | |
 | [0025](0025-closed-licence-all-rights-reserved.md) | Closed licence: all rights reserved (P90) | accepted (Florin 10 Dec 2026) | |
+| [0026](0026-app-pricing-rules-and-a-narrow-role-for-claude.md) | App pricing rules (3 dp rates, half up, provisional sums, GBP) and a narrow role for Claude | accepted (Florin 10 Dec 2026) | |
+| [0027](0027-real-data-runs-on-its-own-small-aws-server.md) | Real data runs on its own small AWS server | accepted (Florin 10 Dec 2026) | |
 
 ## For Florin's review
 

@@ -1,38 +1,14 @@
 {
  "role": "manager",
- "updated": "2026-12-10T14:00Z",
+ "updated": "2026-12-10T15:00Z",
  "items": [
   {
-   "id": "p92-provsum",
-   "kind": "decision_for_florin",
-   "with": "Florin",
-   "next": "Provisional sums added at estimator's amount, never marked up; currency forced GBP (P92). Asked 10 Dec in chat",
+   "id": "w239-w240-w238",
+   "kind": "pending_review",
+   "with": "workers",
+   "next": "Run and review W2.39, then W2.40, then W2.38 (new real-data AWS server; worker states price before launch)",
    "since": "2026-12-10",
-   "ref": "P92"
-  },
-  {
-   "id": "p91-rate-dp",
-   "kind": "decision_for_florin",
-   "with": "Florin",
-   "next": "Rates 3dp (app) or 2dp (engine.py)? Mock job differs 61p (P91); also half-penny rounding (P93). Asked 10 Dec in chat",
-   "since": "2026-12-10",
-   "ref": "P91"
-  },
-  {
-   "id": "p99-mcp-rights",
-   "kind": "decision_for_florin",
-   "with": "Florin",
-   "next": "Direct MCP gives Claude the estimator's full desk rights incl. delete (P99); limit to a narrow role/tool set before a real site? Asked 10 Dec in chat",
-   "since": "2026-12-10",
-   "ref": "P99"
-  },
-  {
-   "id": "w238-where",
-   "kind": "decision_for_florin",
-   "with": "Florin",
-   "next": "W2.38: where does the app run with real rates (not the mock-only trial server)? Asked 10 Dec in chat",
-   "since": "2026-12-10",
-   "ref": "W2.38"
+   "ref": "W2.39"
   },
   {
    "id": "second-job-model",
