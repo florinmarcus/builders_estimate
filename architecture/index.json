@@ -1115,6 +1115,70 @@
    ],
    "title": "Build-up engine and xlsx writer"
   },
+  "architecture/design/estimating-app.md": {
+   "adrs": [
+    "0024"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Estimating app inside ERPNext (W2.34)"
+    },
+    {
+     "level": 2,
+     "line": 54,
+     "text": "The doctypes"
+    },
+    {
+     "level": 2,
+     "line": 75,
+     "text": "Why Estimate Line is a child table"
+    },
+    {
+     "level": 2,
+     "line": 87,
+     "text": "The mock job"
+    },
+    {
+     "level": 2,
+     "line": 107,
+     "text": "Not yet (later items)"
+    },
+    {
+     "level": 2,
+     "line": 115,
+     "text": "Where in the code"
+    }
+   ],
+   "modules": [
+    "src/builders_estimate/engine.py",
+    "tests/test_estimating_app.py"
+   ],
+   "refs": [
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/rate_library_item.py",
+     "RateLibraryItem"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py",
+     "Buildup"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/build_up_item/build_up_item.py",
+     "BuildupItem"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "Estimate"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/estimate_line.py",
+     "EstimateLine"
+    ]
+   ],
+   "title": "Estimating app inside ERPNext (W2.34)"
+  },
   "architecture/design/evals.md": {
    "adrs": [
     "0003",
@@ -3710,6 +3774,21 @@
    "refs": [],
    "title": "Decisions"
   },
+  "erpnext_app/README.md": {
+   "adrs": [
+    "0024"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "be_estimating"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "be_estimating"
+  },
   "evals/README.md": {
    "adrs": [],
    "headings": [
@@ -5721,7 +5800,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "24e55edaf175fd43",
+ "fingerprint": "cc689fe7e8cbbd7d",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -5897,6 +5976,116 @@
   }
  ],
  "modules": {
+  "erpnext_app/be_estimating/__init__.py": {
+   "defs": [],
+   "doc": "be_estimating: our small estimating app inside ERPNext (W2.34, ADR 0024). Mock data only in git.",
+   "lines": 3
+  },
+  "erpnext_app/be_estimating/be_estimating/__init__.py": {
+   "defs": [],
+   "doc": "BE Estimating module: the four doctypes (W2.34). Design: architecture/design/estimating-app.md.",
+   "lines": 1
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/__init__.py": {
+   "defs": [],
+   "doc": "Doctypes of the BE Estimating module.",
+   "lines": 1
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/build_up/__init__.py": {
+   "defs": [],
+   "doc": "Build-up doctype package.",
+   "lines": 1
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py": {
+   "defs": [
+    {
+     "doc": "No logic yet: the recompute comes in W2.35.",
+     "end": 6,
+     "kind": "class",
+     "line": 5,
+     "name": "Buildup"
+    }
+   ],
+   "doc": "Build-up: how one unit of work is made up from rate library items, with waste % and pack size (W2.34",
+   "lines": 6
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/build_up_item/__init__.py": {
+   "defs": [],
+   "doc": "Build-up Item doctype package.",
+   "lines": 1
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/build_up_item/build_up_item.py": {
+   "defs": [
+    {
+     "doc": "A child table row; no logic of its own.",
+     "end": 6,
+     "kind": "class",
+     "line": 5,
+     "name": "BuildupItem"
+    }
+   ],
+   "doc": "Build-up Item: child row of a Build-up (rate library item, qty per unit, waste %, pack size) (W2.34)",
+   "lines": 6
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/estimate/__init__.py": {
+   "defs": [],
+   "doc": "Estimate doctype package.",
+   "lines": 1
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py": {
+   "defs": [
+    {
+     "doc": "No logic yet: W2.35 adds validate (recompute every line and total in plain code); W2.36 the Quotatio",
+     "end": 6,
+     "kind": "class",
+     "line": 5,
+     "name": "Estimate"
+    }
+   ],
+   "doc": "Estimate: one job revision, Draft, Approved or Issued; holds its Estimate Lines (W2.34).",
+   "lines": 6
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/__init__.py": {
+   "defs": [],
+   "doc": "Estimate Line doctype package.",
+   "lines": 1
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/estimate_line.py": {
+   "defs": [
+    {
+     "doc": "A child table row; its rate and amount are read-only and set by the Estimate's validate (W2.35).",
+     "end": 6,
+     "kind": "class",
+     "line": 5,
+     "name": "EstimateLine"
+    }
+   ],
+   "doc": "Estimate Line: child row of an Estimate (section, qty, unit, Build-up, line status, provisional sum)",
+   "lines": 6
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/__init__.py": {
+   "defs": [],
+   "doc": "Rate Library Item doctype package.",
+   "lines": 1
+  },
+  "erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/rate_library_item.py": {
+   "defs": [
+    {
+     "doc": "No logic yet: the rate checks come in W2.35.",
+     "end": 6,
+     "kind": "class",
+     "line": 5,
+     "name": "RateLibraryItem"
+    }
+   ],
+   "doc": "Rate Library Item: one priced resource (material, labour, plant, subcontract), rate to 3 places (W2.",
+   "lines": 6
+  },
+  "erpnext_app/be_estimating/hooks.py": {
+   "defs": [],
+   "doc": "Frappe hooks for be_estimating (W2.34). No fixtures hook on purpose: the mock job in mock/ loads onl",
+   "lines": 10
+  },
   "src/builders_estimate/__init__.py": {
    "defs": [],
    "doc": "builders_estimate: pricing for UK building firms, from a draft take-off to a draft estimate and quot",
@@ -10806,6 +10995,76 @@
    "uses": [
     "src/builders_estimate/erpnext_read.py",
     "trial/erpnext_tool.py"
+   ]
+  },
+  "tests/test_estimating_app.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 45,
+     "kind": "def",
+     "line": 34,
+     "name": "test_doctype_header_and_controller"
+    },
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "def",
+     "line": 49,
+     "name": "test_field_order_and_links"
+    },
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "def",
+     "line": 70,
+     "name": "test_rates_three_decimals_amounts_two"
+    },
+    {
+     "doc": "",
+     "end": 87,
+     "kind": "def",
+     "line": 81,
+     "name": "test_price_fields_read_only"
+    },
+    {
+     "doc": "",
+     "end": 100,
+     "kind": "def",
+     "line": 90,
+     "name": "test_selects_match_engine_and_brief"
+    },
+    {
+     "doc": "",
+     "end": 109,
+     "kind": "def",
+     "line": 103,
+     "name": "test_app_files"
+    },
+    {
+     "doc": "",
+     "end": 139,
+     "kind": "def",
+     "line": 116,
+     "name": "test_mock_fields_exist_and_links_resolve"
+    },
+    {
+     "doc": "",
+     "end": 152,
+     "kind": "def",
+     "line": 142,
+     "name": "test_mock_estimate"
+    },
+    {
+     "doc": "",
+     "end": 160,
+     "kind": "def",
+     "line": 155,
+     "name": "test_mock_rates_three_decimals"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/engine.py"
    ]
   },
   "tests/test_eval_mock.py": {
