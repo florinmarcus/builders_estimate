@@ -6,5 +6,5 @@ app_title = "BE Estimating"
 app_publisher = "builders_estimate"
 app_description = "Small estimating app inside ERPNext: rate library, build-ups, draft estimates (ADR 0024)"
 app_email = "noreply@example.com"
-app_license = "UNLICENSED"  # not chosen yet: the repo has no licence file (P90)
+app_license = "Proprietary"  # all rights reserved, see LICENSE and ADR 0025
 required_apps = ["erpnext"]

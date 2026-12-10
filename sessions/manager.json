@@ -1,14 +1,30 @@
 {
  "role": "manager",
- "updated": "2026-12-10T00:35Z",
+ "updated": "2026-12-10T12:00Z",
  "items": [
   {
-   "id": "adr-0024-app-go",
+   "id": "p92-provsum",
    "kind": "decision_for_florin",
    "with": "Florin",
-   "next": "Start building the ADR 0024 app (W2.34-W2.37 on mock data)? Asked 10 Dec in chat",
+   "next": "Provisional sums added at estimator's amount, never marked up; currency forced GBP (P92). Asked 10 Dec in chat",
    "since": "2026-12-10",
-   "ref": "W2.34"
+   "ref": "P92"
+  },
+  {
+   "id": "p91-rate-dp",
+   "kind": "decision_for_florin",
+   "with": "Florin",
+   "next": "Rates 3dp (app) or 2dp (engine.py)? Mock job differs 61p (P91). Asked 10 Dec in chat",
+   "since": "2026-12-10",
+   "ref": "P91"
+  },
+  {
+   "id": "w236-worker",
+   "kind": "pending_review",
+   "with": "W2.36 worker",
+   "next": "Review W2.36 (Estimate to draft Quotation, frozen revisions, estimator role) when it reports",
+   "since": "2026-12-10",
+   "ref": "W2.36"
   },
   {
    "id": "second-job-model",

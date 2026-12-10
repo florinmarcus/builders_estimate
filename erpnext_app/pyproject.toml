@@ -4,7 +4,7 @@ authors = [{ name = "builders_estimate" }]
 description = "Small estimating app inside ERPNext: rate library, build-ups, draft estimates (ADR 0024)"
 requires-python = ">=3.10"
 readme = "README.md"
-license = { text = "UNLICENSED: not chosen yet" }
+license = { text = "Proprietary: all rights reserved (ADR 0025)" }
 dynamic = ["version"]
 dependencies = []   # frappe and erpnext come from the bench
 

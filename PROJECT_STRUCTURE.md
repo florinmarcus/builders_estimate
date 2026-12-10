@@ -5,6 +5,7 @@ Where a topic lives: `python3 tools/where.py <topic>`.
 
 ```
 AGENTS.md              purpose, rules, links (CLAUDE.md imports it)
+LICENSE                closed: all rights reserved (ADR 0025)
 PROJECT_STRUCTURE.md   this file
 README.md              one-paragraph summary for visitors
 architecture/          ARCHITECTURE.md (context, containers, layers, flow per case, options and evals, status by
