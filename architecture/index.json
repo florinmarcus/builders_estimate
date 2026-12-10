@@ -4808,6 +4808,49 @@
    "refs": [],
    "title": "ERPNext apps for estimating and AI estimating (W2.32)"
   },
+  "research/erpnext-pricing-test.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Can ERPNext hold the firm's own pricing? A live test on a past job"
+    },
+    {
+     "level": 2,
+     "line": 20,
+     "text": "1. Flow"
+    },
+    {
+     "level": 2,
+     "line": 40,
+     "text": "2. Which job, and why"
+    },
+    {
+     "level": 2,
+     "line": 56,
+     "text": "3. Steps"
+    },
+    {
+     "level": 2,
+     "line": 69,
+     "text": "4. Results"
+    },
+    {
+     "level": 2,
+     "line": 79,
+     "text": "5. What ERPNext can and cannot hold"
+    },
+    {
+     "level": 2,
+     "line": 99,
+     "text": "6. Lessons for direction 2 vs our own small app"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "Can ERPNext hold the firm's own pricing? A live test on a past job"
+  },
   "research/estimating-tools.md": {
    "adrs": [],
    "headings": [
@@ -5678,7 +5721,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "53644e8440a6c42f",
+ "fingerprint": "cdeddebf4b6d6f86",
  "flows": [
   {
    "code": "tools/doccheck.py",

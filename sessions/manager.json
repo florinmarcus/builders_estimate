@@ -1,30 +1,14 @@
 {
  "role": "manager",
- "updated": "2026-12-09T23:40Z",
+ "updated": "2026-12-10T00:35Z",
  "items": [
   {
-   "id": "w2.31-erpnext-pricing",
-   "kind": "promise",
+   "id": "adr-0024-app-go",
+   "kind": "decision_for_florin",
    "with": "Florin",
-   "next": "Price one past job's quote lines in ERPNext; % delta vs sent quote",
-   "since": "2026-12-09",
-   "ref": "W2.31"
-  },
-  {
-   "id": "w2.31-worker",
-   "kind": "pending_review",
-   "with": "W2.31 worker",
-   "next": "Review its commit (no names, % only), push, mark W2.31 done; AI cap now $100, $47.82 spent",
-   "since": "2026-12-09",
-   "ref": "W2.31"
-  },
-  {
-   "id": "app-work-items",
-   "kind": "promise",
-   "with": "Florin",
-   "next": "After W2.31 reports: add ADR 0024 app work items to the work plan, gaps from W2.31 as fields",
-   "since": "2026-12-09",
-   "ref": "ADR 0024"
+   "next": "Start building the ADR 0024 app (W2.34-W2.37 on mock data)? Asked 10 Dec in chat",
+   "since": "2026-12-10",
+   "ref": "W2.34"
   },
   {
    "id": "second-job-model",
@@ -35,11 +19,11 @@
    "ref": "Q7"
   },
   {
-   "id": "loop-keepalive",
+   "id": "loop-stop",
    "kind": "promise",
    "with": "Florin",
-   "next": "Keep the loop going until all four items are done or waiting on Florin",
-   "since": "2026-12-09",
+   "next": "All four items done; loop keeper trig_01ELexnghDNWwcKNA6EtZnKn to delete, no re-arm",
+   "since": "2026-12-10",
    "ref": "W2.31"
   }
  ]
