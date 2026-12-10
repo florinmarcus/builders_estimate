@@ -1,14 +1,14 @@
 {
  "role": "manager",
- "updated": "2026-12-10T15:00Z",
+ "updated": "2026-12-10T18:00Z",
  "items": [
   {
-   "id": "w239-w240-w238",
-   "kind": "pending_review",
-   "with": "workers",
-   "next": "Run and review W2.39, then W2.40, then W2.38 (new real-data AWS server; worker states price before launch)",
+   "id": "w238-price-ok",
+   "kind": "decision_for_florin",
+   "with": "Florin",
+   "next": "OK t3a.large on-demand ~$69/\u00a353 a month for the real-data server; IAM role by an AWS admin (P103); extras P104 (budget alert $80, 2FA, backup lifecycle). Asked 10 Dec in chat",
    "since": "2026-12-10",
-   "ref": "W2.39"
+   "ref": "W2.38"
   },
   {
    "id": "second-job-model",
