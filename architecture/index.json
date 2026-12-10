@@ -185,7 +185,7 @@
     },
     {
      "level": 2,
-     "line": 71,
+     "line": 73,
      "text": "`trial/`"
     }
    ],
@@ -259,7 +259,7 @@
     },
     {
      "level": 2,
-     "line": 173,
+     "line": 174,
      "text": "Finding your way"
     }
    ],
@@ -3135,6 +3135,7 @@
     }
    ],
    "modules": [
+    "deploy/realdata_aws.py",
     "src/builders_estimate/__init__.py",
     "src/builders_estimate/app_client.py",
     "src/builders_estimate/bill.py",
@@ -5077,7 +5078,9 @@
      "text": "Work plan"
     }
    ],
-   "modules": [],
+   "modules": [
+    "deploy/realdata_aws.py"
+   ],
    "refs": [],
    "title": "Work plan"
   },
@@ -6118,7 +6121,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "61c88efa6f5b8e37",
+ "fingerprint": "fe9ceff137f512e3",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -6163,6 +6166,10 @@
   {
    "code": "trial/",
    "doc": "architecture/design/trial.md"
+  },
+  {
+   "code": "deploy/realdata_aws.py",
+   "doc": "architecture/design/realdata-server.md"
   },
   {
    "code": "src/builders_estimate/schema.py",

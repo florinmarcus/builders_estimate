@@ -69,7 +69,7 @@ GIT_SUBS_KNOWN = {"add", "blame", "branch", "checkout", "cherry-pick", "clean", 
                   "show-ref", "stash", "status", "switch", "tag", "worktree", "cat-file", "check-ignore"}
 BLOCK = 2
 BUDGET = 600              # seconds for all push checks; below the hook's own 900 s limit (.claude/settings.json)
-CODE_DIRS = ("src/", "tests/", "tools/", "trial/")
+CODE_DIRS = ("src/", "tests/", "tools/", "trial/", "deploy/")
 CHECKED = CODE_DIRS + ("architecture/", "decisions/", "requirements/", "evals/")   # untracked files the checks read
 DRIFT_DIRS = ("src/", "tools/", "trial/")                        # code whose doc should move with it
 LOGS = ("process/", "evals/results/doccheck.jsonl")   # written by the gate itself: never "uncommitted changes"

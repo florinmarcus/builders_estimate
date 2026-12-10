@@ -31,7 +31,7 @@ MODEL = "haiku"
 TIMEOUT = 60
 MAX_FLOWS = 2
 MAX_DIFF = 12000
-CODE_DIRS = ("src/", "tools/", "trial/")
+CODE_DIRS = ("src/", "tools/", "trial/", "deploy/")
 NO_TOOLS = ["Bash", "Edit", "Write", "Read", "Glob", "Grep", "WebFetch", "WebSearch", "Task", "NotebookEdit"]
 
 

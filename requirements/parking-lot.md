@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P102
+Next free: P105
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -83,3 +83,6 @@ Next free: P102
 | P98 | Only API key login tested for Claude (W2.37); OAuth with scope `mcp`, which the site advertises, not tried; API keys do not expire until regenerated | before a real estimator's login is set up |
 | P100 | The setup wizard was not re-run after install in W2.40: it saves System Settings and should keep the "Additional Allowed MCP Roles" row, but that is not seen. If it drops it, Claude's MCP login gets HTTP 403 (REST still works) | before the first real site's wizard; check the list after it |
 | P101 | The assistant user can edit its own User record, as every Frappe user can (W2.40: giving itself System Manager was ignored); not checked whether it can regenerate its own API key or change other profile fields | before Claude's user is set up on a real site |
+| P102 | Real-data server not tried on AWS (W2.38 part 1): the app by read-only mount and PYTHONPATH (locally a `.pth` file), `bench backup --backup-path`, the encrypted S3 backup and the restore into a throwaway site are written but not run | at launch, after Florin's OK of the price; run `backup` and `restore-check` before any real data goes in |
+| P103 | Real-data server needs an account admin first: instance profile `builders-estimate-realdata` (SSM core, read `/builders-lab/realdata/*`, S3 on the bucket's `realdata-backups/` prefix), `iam:PassRole` and `ssm:SendCommand` for our user, and the `/builders-lab/realdata/backup-bucket` parameter | our AWS user cannot make IAM roles (as P10) |
+| P104 | Real-data server: proposed, not applied: the firm's own domain instead of sslip.io (a third-party DNS name), Frappe's per-user IP limit and two-factor login, an AWS Budgets alert at $80 and a 90-day lifecycle rule on the backups | Florin's call, at launch |

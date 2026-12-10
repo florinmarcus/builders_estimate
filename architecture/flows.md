@@ -17,6 +17,7 @@ fails when a code file (`.py`, `.sh`, `.js`) has no row, a row's doc is missing,
 | tools/where.py | architecture/design/loop.md |
 | tests/ | architecture/design/loop.md |
 | trial/ | architecture/design/trial.md |
+| deploy/realdata_aws.py | architecture/design/realdata-server.md |
 | src/builders_estimate/schema.py | architecture/design/evals.md |
 | src/builders_estimate/score.py | architecture/design/evals.md |
 | src/builders_estimate/sheet.py | architecture/design/evals.md |

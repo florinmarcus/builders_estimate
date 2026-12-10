@@ -49,7 +49,7 @@ flowchart TB
     trial -. "d2: recorded read-back" .-> ev
 ```
 
-- Job intake: [intake](design/intake.md). Trial server: [trial](design/trial.md). Runner: [evals](design/evals.md#runner).
+- Job intake: [intake](design/intake.md). Trial server: [trial](design/trial.md). Real-data server: [realdata-server](design/realdata-server.md). Runner: [evals](design/evals.md#runner).
 
 ## 3. Layers
 
@@ -165,6 +165,7 @@ Code paths without a folder are in `src/builders_estimate/`.
 | [first-real-job](design/first-real-job.md) | Runbook: the first real past job from the firm's pack to a % score, every command |
 | [direction2](design/direction2.md) | ERPNext agent prices; plain code reads the quotation back |
 | [trial](design/trial.md) | ERP and estimating tool trials, trial server |
+| [realdata-server](design/realdata-server.md) | The real-data AWS server (ADR 0027): plan, price, security, backups |
 | [estimating-app](design/estimating-app.md) | Our own Frappe app in ERPNext (ADR 0024): doctypes, mock job |
 | [loop](design/loop.md) | Hooks, gates and repo tools |
 

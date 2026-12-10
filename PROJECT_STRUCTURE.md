@@ -23,6 +23,8 @@ erpnext_app/           be_estimating: our own small Frappe app for ERPNext v16 (
                        states.py (Estimator role, frozen revisions) and quoting.py (draft Quotation and terms), no
                        frappe import; mock/mock_job.json loaded by hand only
 trial/                 ERP and estimating-tool trial scripts (mock data only); out/ is local and git-ignored
+deploy/                servers for real data: realdata_aws.py plans, launches, backs up and tears down the real-data
+                       ERPNext server (W2.38, ADR 0027); kept apart from trial/, which is mock data only
 src/builders_estimate/ the product code: eval harness (schema.py checks request.json and estimate.json against
                        schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet;
                        evals.py checks the mock jobs file); engine.py prices request.json with a rate library

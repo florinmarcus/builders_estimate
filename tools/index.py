@@ -26,7 +26,7 @@ INDEX = "architecture/index.json"
 SKIP = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
 CODE = (".py", ".sh", ".js")
 REF = re.compile(r"`([\w./-]+\.py):(\w+)`")
-MENTION = re.compile(r"(?<![\w/.-])((?:src|tools|tests|trial)/[\w./-]+\.(?:py|sh|js))\b")
+MENTION = re.compile(r"(?<![\w/.-])((?:src|tools|tests|trial|deploy)/[\w./-]+\.(?:py|sh|js))\b")
 ADR_LINK = re.compile(r"decisions/(\d{4})-")
 
 
