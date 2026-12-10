@@ -17,14 +17,6 @@
    "next": "Second past job with 3D model and quote with quantities; nothing to do until it arrives",
    "since": "2026-12-08",
    "ref": "Q7"
-  },
-  {
-   "id": "loop-stop",
-   "kind": "promise",
-   "with": "Florin",
-   "next": "All four items done; loop keeper trig_01ELexnghDNWwcKNA6EtZnKn to delete, no re-arm",
-   "since": "2026-12-10",
-   "ref": "W2.31"
   }
  ]
 }
