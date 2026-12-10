@@ -154,11 +154,13 @@ def test_j002_end_to_end_reproduces_the_sent_net(j002, tmp_path):
                     "--xlsx", str(tmp_path / "d.xlsx"), "--quote", str(tmp_path / "q.txt")]) == 3  # 2/B/6 not priced
     est = load_json(out)
     assert check_file(out) == []
-    assert est["totals"]["net_total"] == D("36437.54") == j002["sent"]["totals"]["net_total"]
+    # ADR 0026: 3 dp rates, 47p over the sent net (the trial model's 2 dp rates)
+    assert (est["totals"]["net_total"], j002["sent"]["totals"]["net_total"]) == (D("36438.01"), D("36437.54"))
     assert est["estimate"]["option"] == bl.OPTION
     from builders_estimate.score import score
     s = score(est, j002["sent"])
-    assert (s.price_delta_pct, s.matched, s.missed, s.extra, s.rate_delta_pct) == (0, 5, 0, 0, 0)
+    assert (round(s.price_delta_pct, 2), s.matched, s.missed, s.extra, round(s.rate_delta_pct, 2)) == \
+        (0, 5, 0, 0, D("0.01"))
     assert {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in before} == before  # inputs never edited
 
 
@@ -217,9 +219,9 @@ MOCK2 = EVALS / "mock.v2.json"
 PRELIMS2 = EVALS / "prelims.mock.v2.json"
 KEY = EVALS / "answers" / "case-b-key.v1.json"
 # recorded in architecture/design/priced-bill.md#blind-test: net, price delta (1 dp), matched, missed, key counts
-BLIND = {"J-005": ("29437.75", "-12.6", 5, 2, (5, 0, 3, 0)),
-         "J-006": ("26374.84", "-30.9", 5, 3, (5, 0, 3, 0)),
-         "J-007": ("22591.68", "-0.4", 6, 0, (6, 0, 1, 0))}
+BLIND = {"J-005": ("29436.50", "-12.7", 5, 2, (5, 0, 3, 0)),
+         "J-006": ("26374.75", "-30.9", 5, 3, (5, 0, 3, 0)),
+         "J-007": ("22591.37", "-0.4", 6, 0, (6, 0, 1, 0))}
 
 
 @pytest.fixture(scope="module")

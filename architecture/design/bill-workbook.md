@@ -172,7 +172,7 @@ priced, bill 3 on a second sheet, a collection sheet and calcChain.xml. Checked:
 column, missing sheet, page total not skipped, repeated refs, another file's layout, bad qty are problems; the copy
 changes only the target cells (every other zip entry byte for byte, every other cell read the same, the edited
 sheets equal once the target cells are taken out); formulas and styles kept; totals; the input's sha256 unchanged;
-the pack from the bill workbook gives the same totals as the typed `request.json` (mock J-002: net £36,437.54).
+the pack from the bill workbook gives the same totals as the typed `request.json` (mock J-002: net £36,438.01).
 Additions (W2.20), on a made-up bill with a preliminaries bill and a summary page: prelims into an item with no qty,
 overheads and profit summed into one summary cell, an item of qty 1 (rate and total, formula kept); their value,
 "Incl", a formula, qty 2 or their own total never written over; not named keeps the old summary; £0 parts in our

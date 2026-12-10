@@ -29,7 +29,7 @@ from pathlib import Path
 from builders_estimate.engine import EngineError, dumps, load_request, not_priced_exit, option_name, price
 from builders_estimate.schema import (_duplicates, check_estimate, check_request, check_shape, load_json,
                                       load_schema)
-from builders_estimate.xlsx import BOLD, DRAFT, MONEY, Cell, write_workbook
+from builders_estimate.xlsx import BOLD, DRAFT, MONEY, RATE, Cell, write_workbook
 
 OPTION = option_name("d3")
 NOT_PRICED = "NOT PRICED"
@@ -129,7 +129,7 @@ def priced_bill_rows(request: dict, est: dict) -> dict[str, list[list]]:
                          f"{NOT_PRICED}: {reason}"])
             continue
         conf = ln.get("confidence", "")
-        rows.append([it["ref"], it["description"], it["qty"], it["unit"], Cell(ln["unit_rate"], style=MONEY),
+        rows.append([it["ref"], it["description"], it["qty"], it["unit"], Cell(ln["unit_rate"], style=RATE),
                      Cell(ln["total"], f"ROUND(C{r}*E{r},2)", MONEY), ln.get("system", ""),
                      "" if conf == "sure" else f"mapping {conf}: estimator to check"])
     last = len(rows)

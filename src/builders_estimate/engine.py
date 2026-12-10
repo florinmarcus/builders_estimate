@@ -11,8 +11,8 @@ trial/estimate_model.py, in Decimal):
         material:           qty per unit x (1 + waste %) x price
         labour:             hours per unit x rate
         plant, subcontract: qty per unit x price (no waste)
-    unit rate  = cost per unit x (1 + overheads %) x (1 + profit %), to the penny (markups "in rates"),
-                 or cost per unit to the penny (markups "apart": overheads and profit become two totals)
+    unit rate  = cost per unit x (1 + overheads %) x (1 + profit %), to 3 decimals (markups "in rates"),
+                 or cost per unit to 3 decimals (markups "apart": overheads and profit become two totals)
     line total = qty x unit rate, to the penny
     prelims    = the job's lump sums (or a % of measured cost if none are given), marked up the same way
     materials to order: summed over the job first, then rounded up to whole packs (not per line)
@@ -22,7 +22,8 @@ gets a "not priced" assumption (so the quote lists it) and a question. The comma
 NOT PRICED line per item not priced (that one, or an item the request leaves unpriced) and exits 3 (ADR 0020).
 An output path that is an input, or used twice, is refused (exit 2).
 
-Money is Decimal, rounded half up to the penny. Every number in the output has a trace entry saying where it came
+Money is Decimal, rounded half up: unit rates to 3 decimals, amounts and totals to the penny (ADR 0026, as the
+be_estimating app's pricing.py). Every number in the output has a trace entry saying where it came
 from. The output is a draft for an estimator to check (rule 5). Design: architecture/design/engine.md.
 """
 from __future__ import annotations
@@ -37,6 +38,7 @@ from pathlib import Path
 from builders_estimate.schema import check_estimate, check_estimate_against_request, check_request, load_json
 
 PENNY = Decimal("0.01")
+RATE_PLACES = Decimal("0.001")  # unit rates to 3 decimals, half up (ADR 0026; the app's pricing.py rate_places=3)
 # Option names (W2.25, P83; ADR 0015): one name per option and version, the same in every case and from every command
 # (pack, bill, schedule, takeoff, engine, runner). The case has its own column on the score sheet, so it is never in
 # the name: a real job's row lines up with the mock rows. A new version of an option changes its name here.
@@ -66,6 +68,11 @@ def money(x: Decimal) -> Decimal:
     return D(x).quantize(PENNY, rounding=ROUND_HALF_UP)
 
 
+def rate_round(x: Decimal) -> Decimal:
+    """Round a unit rate half up to 3 decimals (ADR 0026)."""
+    return D(x).quantize(RATE_PLACES, rounding=ROUND_HALF_UP)
+
+
 def qround(x: Decimal, places: str = "0.001") -> Decimal:
     """Round a quantity half up (default 3 places)."""
     return D(x).quantize(Decimal(places), rounding=ROUND_HALF_UP)
@@ -87,6 +94,10 @@ def _num(x) -> str:
 
 def _gbp(x) -> str:
     return f"£{money(x):,.2f}"
+
+
+def _rate(x) -> str:
+    return f"£{rate_round(x):,.3f}"
 
 
 # ---- library and prelims ------------------------------------------------------------------------------------------
@@ -262,19 +273,19 @@ def price(request: dict, library: dict, prelims: dict | None = None, option: str
         tr(ref, "cost_rate", f"materials £{_num(bu['material'])} + labour £{_num(bu['labour'])} + plant "
                              f"£{_num(bu['plant'])} + subcontract £{_num(bu['subcontract'])} = £{_num(cost_rate)}")
         if in_rates:
-            rate = money(cost_rate * uplift)
+            rate = rate_round(cost_rate * uplift)
             tr(ref, "unit_rate", f"cost £{_num(cost_rate)} x (1 + {_num(oh)}% overheads) x (1 + {_num(pr)}% "
-                                 f"profit) = £{_num(cost_rate * uplift)}, to the penny = {_gbp(rate)}")
+                                 f"profit) = £{_num(cost_rate * uplift)}, to 3 decimals = {_rate(rate)}")
         else:
-            rate = money(cost_rate)
-            tr(ref, "unit_rate", f"cost £{_num(cost_rate)}, to the penny = {_gbp(rate)} (overheads and profit "
+            rate = rate_round(cost_rate)
+            tr(ref, "unit_rate", f"cost £{_num(cost_rate)}, to 3 decimals = {_rate(rate)} (overheads and profit "
                                  f"shown apart)")
         total = money(qty * rate)
         tr(ref, "qty", f"{_num(qty)} {item['unit']} as given", _item_source(request, item))
         tr(ref, "materials_per_unit", f"sum of material lines = £{_num(bu['material'])}, to the penny")
         tr(ref, "labour_hours_per_unit", f"sum of labour hours = {_num(bu['hours'])} h")
         tr(ref, "labour_per_unit", f"sum of labour lines = £{_num(bu['labour'])}, to the penny")
-        tr(ref, "total", f"{_num(qty)} x {_gbp(rate)} = {_gbp(total)}")
+        tr(ref, "total", f"{_num(qty)} x {_rate(rate)} = {_gbp(total)}, to the penny")
         lines.append({"ref": ref, "system": system["code"], "description": item["description"], "qty": item["qty"],
                       "unit": item["unit"], "materials_per_unit": money(bu["material"]),
                       "labour_hours_per_unit": qround(bu["hours"]), "labour_per_unit": money(bu["labour"]),

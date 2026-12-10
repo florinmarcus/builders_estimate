@@ -9,6 +9,9 @@ app_email = "noreply@example.com"
 app_license = "Proprietary"  # all rights reserved, see LICENSE and ADR 0025
 required_apps = ["erpnext"]
 
-# W2.36: the Estimator role, Quotation.be_estimate and 3-decimal Quotation Item rates (be_estimating/install.py)
-after_install = "be_estimating.install.ensure_setup"
+# W2.36: the Estimator role, Quotation.be_estimate and 3-decimal Quotation Item rates (be_estimating/install.py);
+# W2.39: on install and after the setup wizard only (it sets Banker's Rounding), the site's rounding set to
+# Commercial Rounding (half up, as the app)
+after_install = "be_estimating.install.after_install"
+setup_wizard_complete = "be_estimating.install.after_setup_wizard"
 after_migrate = "be_estimating.install.ensure_setup"

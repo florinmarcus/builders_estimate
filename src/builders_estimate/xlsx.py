@@ -21,17 +21,18 @@ from xml.sax.saxutils import escape
 DRAFT = "DRAFT - for an estimator to check. Not sent: builders_estimate never sends a price or quote."
 SHEETS = ("Summary", "Lines", "Build-ups", "Materials", "Labour", "Assumptions", "Questions", "Trace", "Quote draft")
 VALIDITY_DAYS = 30  # our guess until the firm's own quote is seen (P23)
-MONEY, BOLD = 1, 2  # style ids in STYLES
+MONEY, BOLD, RATE = 1, 2, 3  # style ids in STYLES; RATE shows a unit rate to 3 decimals (ADR 0026)
 STAMP = (2026, 1, 1, 0, 0, 0)  # fixed zip time: the same estimate gives the same bytes
 _BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.000"/></numFmts>
 <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
 <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
 <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
+<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>"""
 
@@ -105,7 +106,8 @@ def sheets(est: dict) -> dict[str, list[list]]:
         r = len(rows) + 1
         rows.append([ln["ref"], ln.get("system", ""), ln["description"], ln["qty"], ln["unit"],
                      _m(ln.get("materials_per_unit")), ln.get("labour_hours_per_unit"), _m(ln.get("labour_per_unit")),
-                     _m(ln["unit_rate"]), Cell(ln["total"], f"ROUND(D{r}*I{r},2)", MONEY), ln.get("confidence", "")])
+                     Cell(ln["unit_rate"], style=RATE), Cell(ln["total"], f"ROUND(D{r}*I{r},2)", MONEY),
+                     ln.get("confidence", "")])
     last = len(rows)
     rows.append([Cell("Total", style=BOLD)] + [None] * 8 + [Cell(t["lines"], f"SUM(J{first}:J{last})", MONEY)])
     out["Lines"] = rows

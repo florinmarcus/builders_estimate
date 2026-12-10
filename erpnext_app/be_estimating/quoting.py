@@ -118,8 +118,9 @@ def quotation_doc(est: dict, lines: list[dict], company: str, rounding: str = "h
     """An approved Estimate (its stored fields and lines, numbers as saved; never repriced) -> {doc, total,
     erpnext_total}. doc is a Quotation dict, docstatus 0, for frappe.get_doc(doc).insert(); total is the Estimate's
     grand total; erpnext_total is what ERPNext will add the items up to with the site's rounding (row_amount). The
-    two differ only by half pennies on a site set to banker's rounding: the terms then say so. Raises QuotingError
-    listing every problem."""
+    app's install sets Commercial Rounding (W2.39), so the two are equal; they differ only by half pennies if the
+    site is set back to banker's rounding, and the terms then say so (a guard, kept on purpose). Raises
+    QuotingError listing every problem."""
     problems = []
     if est.get("status") != "Approved":
         problems.append(f"only an Approved Estimate makes a Quotation (this one is {est.get('status')})")

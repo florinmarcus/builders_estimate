@@ -1,5 +1,6 @@
 """Shared pricing cases (W2.35, P88): tests/cases/pricing_cases.json runs on src/builders_estimate/engine.py and on
-the be_estimating app's pricing module (erpnext_app/be_estimating/pricing.py); they must agree to the penny. Also the
+the be_estimating app's pricing module (erpnext_app/be_estimating/pricing.py); one answer for both, rates to 3 decimals
+(ADR 0026), and they must agree to the penny. Also the
 app's own rules (line status, provisional sums, forged rates) and its controllers' shape. No Frappe needed."""
 
 import ast
@@ -29,11 +30,10 @@ def load_cases(parse_float=Decimal):
 CASE_LIST = load_cases()
 
 
-def app_price(case, rate_places):
+def app_price(case):
     m = case["markups"]
     return pm.price_estimate(case["lines"], {b["code"]: b for b in case["build_ups"]},
-                             {i["code"]: i for i in case["items"]}, m["overheads_pct"], m["profit_pct"], m["show"],
-                             rate_places)
+                             {i["code"]: i for i in case["items"]}, m["overheads_pct"], m["profit_pct"], m["show"])
 
 
 def as_expect(res):
@@ -72,14 +72,13 @@ NO_PRELIMS = {"schema": "prelims.v1", "jobs": {"J-990": []}}  # the app's prelim
 
 @pytest.mark.parametrize("case", CASE_LIST, ids=[c["id"] for c in CASE_LIST])
 def test_app_matches_the_expected_numbers(case):
-    assert as_expect(app_price(case, 3)) == case["expect"]["app"]
-    assert as_expect(app_price(case, 2)) == case["expect"]["engine"]
+    assert as_expect(app_price(case)) == case["expect"]
 
 
 @pytest.mark.parametrize("case", CASE_LIST, ids=[c["id"] for c in CASE_LIST])
 def test_engine_agrees_with_the_app_to_the_penny(case):
-    """engine.py on the same case, rates to the penny, gives the same rates, amounts, totals and packs."""
-    exp = case["expect"]["engine"]
+    """engine.py on the same case gives the same rates (3 decimals), amounts, totals and packs, to the penny."""
+    exp = case["expect"]
     lib = engine_library(case)
     priced = [(n, ln) for n, ln in enumerate(case["lines"])
               if ln["line_status"] == "priced" and not ln.get("provisional_sum")]
@@ -105,15 +104,16 @@ def test_engine_agrees_with_the_app_to_the_penny(case):
 def test_floats_from_frappe_give_the_same_numbers():
     """Frappe hands the controller floats: 0.1 as a float must price as 0.1, as in engine.py D."""
     for case in load_cases(parse_float=float):
-        assert as_expect(app_price(case, 3)) == case["expect"]["app"]
+        assert as_expect(app_price(case)) == case["expect"]
 
 
-def test_three_decimal_rates_differ_from_the_engine_only_where_parked():
-    """engine.py rounds rates to the penny, the app to 3 places (P91): the cases show where the totals move."""
-    moved = {c["id"] for c in CASE_LIST if c["expect"]["app"]["grand_total"] != c["expect"]["engine"]["grand_total"]}
-    assert moved == {"mock-job", "apart-packs-over-job", "three-decimal-rate", "half-up-rounding"}
-    three = next(c for c in CASE_LIST if c["id"] == "three-decimal-rate")["expect"]
-    assert (three["engine"]["lines"][0], three["app"]["lines"][0]) == (["0.33", "330.00"], ["0.333", "333.00"])
+def test_rates_at_three_decimals_and_half_pennies_round_up():
+    """ADR 0026: a rate keeps 3 decimals (0.333, not 0.33) and an amount on half a penny rounds up, never to even."""
+    by_id = {c["id"]: c["expect"] for c in CASE_LIST}
+    assert by_id["three-decimal-rate"]["lines"][0] == ["0.333", "333.00"]
+    assert by_id["half-penny-amount"]["lines"] == [["0.835", "2.51"], ["0.125", "0.13"]]
+    assert en.rate_round(Decimal("0.0125")) == pm.round_to(Decimal("0.0125"), 3) == Decimal("0.013")
+    assert en.money(Decimal("2.505")) == pm.round_to(Decimal("2.505"), 2) == Decimal("2.51")
 
 
 def test_mock_job_case_is_the_mock_file():
@@ -136,7 +136,7 @@ def test_mock_job_case_is_the_mock_file():
 def test_mock_job_by_hand():
     """MOCK-J01-R0 worked by hand: EST-PAR70 costs 7.04 + 2.73 + 0.84525 + 0.90 + 16.50 + 0.125 = 28.14025 a m2;
     x 1.08 x 1.06 = 32.2149...; to 3 places 32.215; 120 m2 = 3,865.80."""
-    exp = next(c for c in CASE_LIST if c["id"] == "mock-job")["expect"]["app"]
+    exp = next(c for c in CASE_LIST if c["id"] == "mock-job")["expect"]
     assert exp["lines"][0] == ["32.215", "3865.80"]
     assert exp["lines"][1] == ["32.215", "0.00"]  # rate only
     assert exp["lines"][3:6] == [["0.000", "0.00"]] * 3  # TBC, excluded, included

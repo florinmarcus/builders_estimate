@@ -73,9 +73,10 @@ def tiny_request(qty=100):
 # ---- the trial model's job -------------------------------------------------------------------------------------
 
 def test_j002_reproduces_the_trial_model_net(mock, lib, pre):
+    """ADR 0026: rates to 3 decimals, so 47p over the trial model's 2 dp rates (£36,437.54)."""
     est = en.price(job(mock, "J-002")["request"], lib, pre)
-    assert est["totals"]["net_total"] == D("36437.54")
-    assert est["totals"]["lines"] == D("29568.74")
+    assert est["totals"]["net_total"] == D("36438.01")
+    assert est["totals"]["lines"] == D("29569.21")
     assert est["totals"]["prelims"] == D("6868.80")
     assert (est["totals"]["overheads"], est["totals"]["profit"]) == (0, 0)
 
@@ -84,8 +85,9 @@ def test_j002_rates_match_the_trial_model_line_by_line(mock, lib, pre):
     from trial import estimate_model as tm  # the test may read the trial; the engine never imports it
     trial = {u["item"]: D(str(u["sell_rate"])) for u in (tm.build_up(i) for i in tm.ITEMS)}
     est = en.price(job(mock, "J-002")["request"], lib, pre)
-    assert {ln["system"]: ln["unit_rate"] for ln in est["lines"]} == trial
-    assert D(str(tm.estimate()["net_total"])) == est["totals"]["net_total"]
+    # ADR 0026: the engine keeps 3 decimals; to the penny each rate is the trial's
+    assert {ln["system"]: en.money(ln["unit_rate"]) for ln in est["lines"]} == trial
+    assert D(str(tm.estimate()["net_total"])) == D("36437.54")
 
 
 def test_j002_packs_match_the_trial_model(mock, lib, pre):
@@ -103,7 +105,8 @@ def test_j002_packs_match_the_trial_model(mock, lib, pre):
 def test_j002_is_scored_equal_to_the_sent_estimate(mock, lib, pre):
     j = job(mock, "J-002")
     s = sc.score(reread(en.price(j["request"], lib, pre)), j["sent"])
-    assert (s.price_delta_pct, s.matched, s.missed, s.extra, s.rate_delta_pct) == (0, 5, 0, 0, 0)
+    assert (round(s.price_delta_pct, 2), s.matched, s.missed, s.extra, round(s.rate_delta_pct, 2)) == \
+        (0, 5, 0, 0, D("0.01"))  # ADR 0026: 3 dp rates vs the sent 2 dp rates
 
 
 # ---- rules ------------------------------------------------------------------------------------------------------
@@ -154,23 +157,23 @@ def test_rate_is_rounded_once_then_line_total_to_the_penny():
     req = tiny_request(D("12.5"))
     est = en.price(req, tiny_lib(), None)
     ln = est["lines"][0]
-    # cost per unit: 2 x 1.1 x 3.20 + 0.333 + 0.5 x 30 + 0.01 x 12.5 + 4 = 26.498 -> 26.50
-    assert ln["unit_rate"] == D("26.50")
-    assert ln["total"] == D("331.25")
+    # cost per unit: 2 x 1.1 x 3.20 + 0.333 + 0.5 x 30 + 0.01 x 12.5 + 4 = 26.498 (3 decimals, ADR 0026)
+    assert ln["unit_rate"] == D("26.498")
+    assert ln["total"] == D("331.23")  # 12.5 x 26.498 = 331.225 -> 331.23, half up
     assert ln["materials_per_unit"] == D("7.37") and ln["labour_per_unit"] == D("15.00")
     assert ln["labour_hours_per_unit"] == D("0.500")
 
 
 def test_markups_in_rates_and_apart():
     inr = en.price(tiny_request(100), tiny_lib(overheads_pct=8, profit_pct=6), None)
-    # 26.498 x 1.08 x 1.06 = 30.3349... -> 30.33
-    assert inr["lines"][0]["unit_rate"] == D("30.33")
+    # 26.498 x 1.08 x 1.06 = 30.33491... -> 30.335
+    assert inr["lines"][0]["unit_rate"] == D("30.335")
     assert (inr["totals"]["overheads"], inr["totals"]["profit"]) == (0, 0)
     apart = en.price(tiny_request(100), tiny_lib(overheads_pct=8, profit_pct=6, show="apart"), None)
     t = apart["totals"]
-    assert apart["lines"][0]["unit_rate"] == D("26.50") and t["lines"] == D("2650.00")
-    assert t["overheads"] == D("212.00") and t["profit"] == D("171.72")
-    assert t["net_total"] == D("3033.72")
+    assert apart["lines"][0]["unit_rate"] == D("26.498") and t["lines"] == D("2649.80")
+    assert t["overheads"] == D("211.98") and t["profit"] == D("171.71")
+    assert t["net_total"] == D("3033.49")
     assert check_estimate(reread(apart)) == []
 
 
@@ -254,9 +257,9 @@ def test_scores_on_the_mock_jobs(mock, lib, pre):
         s = sc.score(reread(en.price(j["request"], lib, pre)), j["sent"], j["matches"] or None)
         got[j["id"]] = (round(s.price_delta_pct, 2), s.matched, s.missed, s.extra, round(s.rate_delta_pct, 2),
                         None if s.qty_delta_pct is None else round(s.qty_delta_pct, 2))
-    assert got == {"J-002": (0, 5, 0, 0, 0, None),
-                   "J-003": (D("-0.75"), 5, 0, 0, 0, 0),
-                   "J-004": (D("-5.15"), 5, 0, 0, 0, 0)}
+    assert got == {"J-002": (0, 5, 0, 0, D("0.01"), None),
+                   "J-003": (D("-0.75"), 5, 0, 0, D("0.01"), 0),
+                   "J-004": (D("-5.16"), 5, 0, 0, D("0.02"), 0)}
 
 
 def test_cli_writes_json_xlsx_and_quote(tmp_path, capsys):
@@ -265,7 +268,7 @@ def test_cli_writes_json_xlsx_and_quote(tmp_path, capsys):
                   "--prelims", str(PRELIMS), "-o", str(out), "--xlsx", str(x), "--quote", str(q)])
     assert rc == 3                                       # ADR 0020 (W2.20): 2/B/6 is unpriced in the request
     out_text, err = capsys.readouterr()
-    assert "36,437.54" in out_text and err.count("NOT PRICED: ") == 1 and "NOT PRICED: 2/B/6: " in err
+    assert "36,438.01" in out_text and err.count("NOT PRICED: ") == 1 and "NOT PRICED: 2/B/6: " in err
     assert check_estimate(load_json(out)) == []
     assert x.stat().st_size > 0 and "DRAFT" in q.read_text()
 

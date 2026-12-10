@@ -50,11 +50,11 @@ Logged in as `estimator@example.com` (its roles were enough: Item, BOM, Customer
 `W2.8 mock main contractor`, draft quotations SAL-QTN-2026-00002 (J-002), -00003 (J-003), -00004 (J-004), all
 docstatus 0, status Draft. A re-run creates nothing new. Made-up data on both sides: this tests the plumbing, not an option (P16).
 
-| Job | Case | ERPNext net | Engine net (W2.6) | Sent net | Price delta | Matched / missed / extra | Rate delta (median) | Qty delta |
+| Job | Case | ERPNext net | Engine net (W2.6; 3-dp rates, W2.39) | Sent net | Price delta | Matched / missed / extra | Rate delta (median) | Qty delta |
 |---|---|---|---|---|---|---|---|---|
-| J-002 | B | £36,455.24 | £36,437.54 | £36,437.54 | +0.05% | 5 / 0 / 0 | 0.03% | n/a |
-| J-003 | A | £20,821.40 | £20,821.81 | £20,979.32 | -0.75% | 5 / 0 / 0 | 0.03% | 0.0% |
-| J-004 | C | £9,095.89 | £9,095.25 | £9,589.53 | -5.15% | 5 / 0 / 0 | 0.03% | 0.0% |
+| J-002 | B | £36,455.24 | £36,438.01 | £36,437.54 | +0.05% | 5 / 0 / 0 | 0.03% | n/a |
+| J-003 | A | £20,821.40 | £20,822.08 | £20,979.32 | -0.75% | 5 / 0 / 0 | 0.03% | 0.0% |
+| J-004 | C | £9,095.89 | £9,094.61 | £9,589.53 | -5.15% | 5 / 0 / 0 | 0.03% | 0.0% |
 
 All three read back with no problems and pass the schema checks. The scores equal direction 3's to the rounding:
 same mapping, same library, same prelims. The small gaps are ERPNext's BOM rounding (below).

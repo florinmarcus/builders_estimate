@@ -228,10 +228,11 @@ flowchart LR
 
 | Job | Items | Right | Wrong | Missing / extra | Traps caught | Net (ours) | Price delta | Matched / missed / extra | Missed value |
 |---|---|---|---|---|---|---|---|---|---|
-| J-008 dental practice | 10 | 10 | 0 | 0 / 0 | 8 of 8 | £18,344.62 | -45.1% | 4 / 4 / 0 | 51.9% |
-| J-009 office level 4 | 10 | 10 | 0 | 0 / 0 | 8 of 8 | £10,891.18 | -25.3% | 6 / 2 / 0 | 32.1% |
+| J-008 dental practice | 10 | 10 | 0 | 0 / 0 | 8 of 8 | £18,344.48 | -45.1% | 4 / 4 / 0 | 51.9% |
+| J-009 office level 4 | 10 | 10 | 0 | 0 / 0 | 8 of 8 | £10,890.71 | -25.3% | 6 / 2 / 0 | 32.1% |
 
-Rate and qty delta (median) 0.0% on each job: every priced qty is the schedule's own. Made-up data on both sides
+Rate and qty delta (median) 0.0% on each job (J-009 rate delta 0.01% since W2.39's 3-decimal rates; nets re-run
+on 10 Dec 2026): every priced qty is the schedule's own. Made-up data on both sides
 (P16).
 
 - **Reading: 20 of 20 as the key**, status, system and qty. Every trap caught: all three number-word quantities read

@@ -978,7 +978,8 @@
     "0008",
     "0009",
     "0011",
-    "0020"
+    "0020",
+    "0026"
    ],
    "headings": [
     {
@@ -1003,32 +1004,32 @@
     },
     {
      "level": 2,
-     "line": 70,
+     "line": 76,
      "text": "Trace"
     },
     {
      "level": 2,
-     "line": 77,
+     "line": 83,
      "text": "xlsx and quote"
     },
     {
      "level": 2,
-     "line": 101,
+     "line": 107,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 115,
+     "line": 121,
      "text": "Results on the mock jobs (8 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 133,
+     "line": 143,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 149,
+     "line": 160,
      "text": "Open points"
     }
    ],
@@ -1059,6 +1060,10 @@
     [
      "src/builders_estimate/engine.py",
      "money"
+    ],
+    [
+     "src/builders_estimate/engine.py",
+     "rate_round"
     ],
     [
      "src/builders_estimate/engine.py",
@@ -1130,7 +1135,8 @@
   "architecture/design/estimating-app.md": {
    "adrs": [
     "0022",
-    "0024"
+    "0024",
+    "0026"
    ],
    "headings": [
     {
@@ -1150,37 +1156,37 @@
     },
     {
      "level": 2,
-     "line": 146,
+     "line": 145,
      "text": "Approve, quote, freeze (W2.36)"
     },
     {
      "level": 2,
-     "line": 233,
+     "line": 236,
      "text": "Claude fills Draft lines (W2.37)"
     },
     {
      "level": 3,
-     "line": 289,
+     "line": 292,
      "text": "The run (10 Dec 2026)"
     },
     {
      "level": 2,
-     "line": 334,
+     "line": 337,
      "text": "Why Estimate Line is a child table"
     },
     {
      "level": 2,
-     "line": 346,
+     "line": 349,
      "text": "The mock job"
     },
     {
      "level": 2,
-     "line": 366,
+     "line": 376,
      "text": "Not yet (later items)"
     },
     {
      "level": 2,
-     "line": 370,
+     "line": 380,
      "text": "Where in the code"
     }
    ],
@@ -1196,6 +1202,14 @@
     [
      "erpnext_app/be_estimating/quoting.py",
      "row_amount"
+    ],
+    [
+     "erpnext_app/be_estimating/install.py",
+     "set_half_up_rounding"
+    ],
+    [
+     "erpnext_app/be_estimating/install.py",
+     "after_setup_wizard"
     ],
     [
      "erpnext_app/be_estimating/pricing.py",
@@ -1292,6 +1306,18 @@
     [
      "erpnext_app/be_estimating/install.py",
      "ensure_setup"
+    ],
+    [
+     "erpnext_app/be_estimating/install.py",
+     "after_install"
+    ],
+    [
+     "erpnext_app/be_estimating/install.py",
+     "after_setup_wizard"
+    ],
+    [
+     "erpnext_app/be_estimating/install.py",
+     "set_half_up_rounding"
     ],
     [
      "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
@@ -1429,17 +1455,17 @@
     },
     {
      "level": 2,
-     "line": 279,
+     "line": 280,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 307,
+     "line": 308,
      "text": "Open points"
     },
     {
      "level": 2,
-     "line": 311,
+     "line": 312,
      "text": "Decisions"
     }
    ],
@@ -2302,17 +2328,17 @@
     },
     {
      "level": 2,
-     "line": 210,
+     "line": 211,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 227,
+     "line": 228,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 247,
+     "line": 248,
      "text": "Open points"
     }
    ],
@@ -2508,17 +2534,17 @@
     },
     {
      "level": 2,
-     "line": 260,
+     "line": 261,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 282,
+     "line": 283,
      "text": "Where in the code"
     },
     {
      "level": 2,
-     "line": 298,
+     "line": 299,
      "text": "Open points"
     }
    ],
@@ -6061,7 +6087,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "1a5301ddd3c0c83d",
+ "fingerprint": "547070503cb176b9",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -6382,35 +6408,35 @@
     },
     {
      "doc": "Approved Estimate -> draft ERPNext Quotation (docstatus 0; never submitted, never emailed). Estimato",
-     "end": 122,
+     "end": 123,
      "kind": "def",
      "line": 88,
      "name": "make_quotation"
     },
     {
      "doc": "The site's rounding method (System Settings) as quoting.row_amount names it.",
-     "end": 128,
+     "end": 129,
      "kind": "def",
-     "line": 125,
+     "line": 126,
      "name": "site_rounding"
     },
     {
      "doc": "Issued Estimate -> a new Draft: the next revision of the job, lines copied, no Quotation, priced on ",
-     "end": 144,
+     "end": 145,
      "kind": "def",
-     "line": 132,
+     "line": 133,
      "name": "new_revision"
     },
     {
      "doc": "The one non-stock ERPNext Item every Quotation row uses (quoting.ITEM_CODE), with each unit the app ",
-     "end": 174,
+     "end": 175,
      "kind": "def",
-     "line": 147,
+     "line": 148,
      "name": "ensure_line_item"
     }
    ],
    "doc": "Estimate: one job revision, Draft, Approved or Issued; holds its Estimate Lines (W2.34). validate re",
-   "lines": 174
+   "lines": 175
   },
   "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/__init__.py": {
    "defs": [],
@@ -6451,20 +6477,41 @@
   "erpnext_app/be_estimating/hooks.py": {
    "defs": [],
    "doc": "Frappe hooks for be_estimating (W2.34). No fixtures hook on purpose: the mock job in mock/ loads onl",
-   "lines": 14
+   "lines": 17
   },
   "erpnext_app/be_estimating/install.py": {
    "defs": [
     {
-     "doc": "Estimator role, Quotation.be_estimate (read-only link to the Estimate revision) and the rate precisi",
-     "end": 25,
+     "doc": "A new site: the set-up, then half-up rounding. Not on migrate, so a firm that sets the site back kee",
+     "end": 23,
      "kind": "def",
-     "line": 14,
+     "line": 18,
+     "name": "after_install"
+    },
+    {
+     "doc": "The setup wizard sets \"Banker's Rounding\" first, then runs the apps' setup_wizard_complete hooks: se",
+     "end": 29,
+     "kind": "def",
+     "line": 26,
+     "name": "after_setup_wizard"
+    },
+    {
+     "doc": "System Settings rounding_method = Commercial Rounding (half up), the app's own rounding. No commit.",
+     "end": 36,
+     "kind": "def",
+     "line": 32,
+     "name": "set_half_up_rounding"
+    },
+    {
+     "doc": "Estimator role, Quotation.be_estimate (read-only link to the Estimate revision) and the rate precisi",
+     "end": 50,
+     "kind": "def",
+     "line": 39,
      "name": "ensure_setup"
     }
    ],
    "doc": "Install and migrate set-up for be_estimating (W2.36): the Estimator role, a link from Quotation back",
-   "lines": 25
+   "lines": 50
   },
   "erpnext_app/be_estimating/pricing.py": {
    "defs": [
@@ -6623,14 +6670,14 @@
     },
     {
      "doc": "An approved Estimate (its stored fields and lines, numbers as saved; never repriced) -> {doc, total,",
-     "end": 177,
+     "end": 178,
      "kind": "def",
      "line": 117,
      "name": "quotation_doc"
     }
    ],
    "doc": "An approved Estimate as a draft ERPNext Quotation (W2.36, ADR 0024): the items, the terms text and t",
-   "lines": 177
+   "lines": 178
   },
   "erpnext_app/be_estimating/states.py": {
    "defs": [
@@ -7106,147 +7153,161 @@
    "defs": [
     {
      "doc": "The request, library or prelims cannot be priced; the message lists every problem.",
-     "end": 52,
+     "end": 54,
      "kind": "class",
-     "line": 51,
+     "line": 53,
      "name": "EngineError"
     },
     {
      "doc": "A number as Decimal; floats through their text, so 0.1 stays 0.1.",
-     "end": 61,
+     "end": 63,
      "kind": "def",
-     "line": 55,
+     "line": 57,
      "name": "D"
     },
     {
      "doc": "Round half up to the penny.",
-     "end": 66,
+     "end": 68,
      "kind": "def",
-     "line": 64,
+     "line": 66,
      "name": "money"
     },
     {
-     "doc": "Round a quantity half up (default 3 places).",
-     "end": 71,
+     "doc": "Round a unit rate half up to 3 decimals (ADR 0026).",
+     "end": 73,
      "kind": "def",
-     "line": 69,
+     "line": 71,
+     "name": "rate_round"
+    },
+    {
+     "doc": "Round a quantity half up (default 3 places).",
+     "end": 78,
+     "kind": "def",
+     "line": 76,
      "name": "qround"
     },
     {
      "doc": "Whole packs to buy for a need: the need divided by the pack size, rounded up. 0 need is 0 packs.",
-     "end": 78,
+     "end": 85,
      "kind": "def",
-     "line": 74,
+     "line": 81,
      "name": "packs_needed"
     },
     {
      "doc": "Plain text of a number for formulas: no exponent, no trailing zeros past the point.",
-     "end": 85,
+     "end": 92,
      "kind": "def",
-     "line": 81,
+     "line": 88,
      "name": "_num"
     },
     {
      "doc": "",
-     "end": 89,
+     "end": 96,
      "kind": "def",
-     "line": 88,
+     "line": 95,
      "name": "_gbp"
     },
     {
-     "doc": "Plain checks for a rates.v1 library: header, unique codes, kinds and units known, numbers not negati",
-     "end": 152,
+     "doc": "",
+     "end": 100,
      "kind": "def",
-     "line": 94,
+     "line": 99,
+     "name": "_rate"
+    },
+    {
+     "doc": "Plain checks for a rates.v1 library: header, unique codes, kinds and units known, numbers not negati",
+     "end": 163,
+     "kind": "def",
+     "line": 105,
      "name": "check_library"
     },
     {
      "doc": "The lump sums for one job from a prelims.v1 file, or None if the file or the job is not there.",
-     "end": 168,
+     "end": 179,
      "kind": "def",
-     "line": 155,
+     "line": 166,
      "name": "job_prelims"
     },
     {
      "doc": "Cost of one unit of a system, unrounded, with one trace formula per line. Returns materials, labour,",
-     "end": 197,
+     "end": 208,
      "kind": "def",
-     "line": 173,
+     "line": 184,
      "name": "build_up"
     },
     {
      "doc": "",
-     "end": 204,
+     "end": 215,
      "kind": "def",
-     "line": 200,
+     "line": 211,
      "name": "_item_source"
     },
     {
      "doc": "The name an estimate and the score sheet give an option: d3 (our engine) or d2 (ERPNext), see OPTION",
-     "end": 209,
+     "end": 220,
      "kind": "def",
-     "line": 207,
+     "line": 218,
      "name": "option_name"
     },
     {
      "doc": "Price one checked request.json with a library into an estimate.json (a dict, numbers as Decimal).",
-     "end": 393,
+     "end": 404,
      "kind": "def",
-     "line": 212,
+     "line": 223,
      "name": "price"
     },
     {
      "doc": "",
-     "end": 232,
+     "end": 243,
      "kind": "def",
-     "line": 231,
+     "line": 242,
      "name": "tr"
     },
     {
      "doc": "JSON text with Decimal written exactly as a number (never through float).",
-     "end": 414,
+     "end": 425,
      "kind": "def",
-     "line": 398,
+     "line": 409,
      "name": "dumps"
     },
     {
      "doc": "",
-     "end": 411,
+     "end": 422,
      "kind": "def",
-     "line": 402,
+     "line": 413,
      "name": "walk"
     },
     {
      "doc": "The items a draft does not price (its \"not priced\" entries), one \"ref: why\" each, in the draft's ord",
-     "end": 419,
+     "end": 430,
      "kind": "def",
-     "line": 417,
+     "line": 428,
      "name": "not_priced"
     },
     {
      "doc": "Print one NOT PRICED line (stderr) per item the draft does not price. 3 when there is any, else 0 (A",
-     "end": 428,
+     "end": 439,
      "kind": "def",
-     "line": 422,
+     "line": 433,
      "name": "not_priced_exit"
     },
     {
      "doc": "A request.v1 file, or the request of one job in a mock.vN.json file.",
-     "end": 441,
+     "end": 452,
      "kind": "def",
-     "line": 431,
+     "line": 442,
      "name": "load_request"
     },
     {
      "doc": "",
-     "end": 486,
+     "end": 497,
      "kind": "def",
-     "line": 444,
+     "line": 455,
      "name": "main"
     }
    ],
    "doc": "Build-up engine: price a request.json with a rate library into an estimate.json (W2.6, ADR 0008, 001",
-   "lines": 490
+   "lines": 501
   },
   "src/builders_estimate/erpnext_read.py": {
    "defs": [
@@ -8522,98 +8583,98 @@
    "defs": [
     {
      "doc": "One cell: a value (text or number), an optional formula (its cached value is `value`) and a style id",
-     "end": 44,
+     "end": 45,
      "kind": "class",
-     "line": 39,
+     "line": 40,
      "name": "Cell"
     },
     {
      "doc": "",
-     "end": 44,
+     "end": 45,
      "kind": "def",
-     "line": 43,
+     "line": 44,
      "name": "__init__"
     },
     {
      "doc": "Column letters for a 1-based column number: 1 -> A, 27 -> AA.",
-     "end": 53,
+     "end": 54,
      "kind": "def",
-     "line": 47,
+     "line": 48,
      "name": "col"
     },
     {
      "doc": "",
-     "end": 66,
+     "end": 67,
      "kind": "def",
-     "line": 56,
+     "line": 57,
      "name": "_cell_xml"
     },
     {
      "doc": "One worksheet from rows of cells (plain values or Cell).",
-     "end": 77,
+     "end": 78,
      "kind": "def",
-     "line": 69,
+     "line": 70,
      "name": "sheet_xml"
     },
     {
      "doc": "",
-     "end": 81,
+     "end": 82,
      "kind": "def",
-     "line": 80,
+     "line": 81,
      "name": "_head"
     },
     {
      "doc": "",
-     "end": 85,
+     "end": 86,
      "kind": "def",
-     "line": 84,
+     "line": 85,
      "name": "_m"
     },
     {
      "doc": "The rows of every sheet, by name (SHEETS order). Only from the estimate.json.",
-     "end": 139,
+     "end": 141,
      "kind": "def",
-     "line": 88,
+     "line": 89,
      "name": "sheets"
     },
     {
      "doc": "Write the draft estimate workbook. Same estimate, same bytes.",
-     "end": 144,
+     "end": 146,
      "kind": "def",
-     "line": 142,
+     "line": 144,
      "name": "write_xlsx"
     },
     {
      "doc": "Write a workbook from rows of cells per sheet name (in order). Plain zip and XML; same rows, same by",
-     "end": 182,
+     "end": 184,
      "kind": "def",
-     "line": 147,
+     "line": 149,
      "name": "write_workbook"
     },
     {
      "doc": "",
-     "end": 186,
+     "end": 188,
      "kind": "def",
-     "line": 185,
+     "line": 187,
      "name": "_gbp"
     },
     {
      "doc": "The draft quote: cover, price, inclusions, exclusions, qualifications, questions, validity. Plain te",
-     "end": 217,
+     "end": 219,
      "kind": "def",
-     "line": 189,
+     "line": 191,
      "name": "quote_text"
     },
     {
      "doc": "",
-     "end": 246,
+     "end": 248,
      "kind": "def",
-     "line": 220,
+     "line": 222,
      "name": "main"
     }
    ],
    "doc": "Draft estimate .xlsx and draft quote text from an estimate.json (W2.6, ADR 0009, 0011). Plain code, ",
-   "lines": 250
+   "lines": 252
   },
   "tools/doccheck.py": {
    "defs": [
@@ -11030,79 +11091,79 @@
     },
     {
      "doc": "",
-     "end": 162,
+     "end": 164,
      "kind": "def",
      "line": 149,
      "name": "test_j002_end_to_end_reproduces_the_sent_net"
     },
     {
      "doc": "ADR 0020 (W2.20, P72): the draft is written either way; 3 tells Claude some items are not priced.",
-     "end": 182,
+     "end": 184,
      "kind": "def",
-     "line": 165,
+     "line": 167,
      "name": "test_cli_exits_3_naming_items_not_priced_and_0_when_all_are"
     },
     {
      "doc": "",
-     "end": 194,
+     "end": 196,
      "kind": "def",
-     "line": 185,
+     "line": 187,
      "name": "test_cli_check_and_refuses_to_write_over_an_input"
     },
     {
      "doc": "",
-     "end": 200,
+     "end": 202,
      "kind": "def",
-     "line": 197,
+     "line": 199,
      "name": "test_same_inputs_same_bill_bytes"
     },
     {
      "doc": "Rules 5 and 6: no mail, network, HTTP or model client imported; no send function.",
-     "end": 211,
+     "end": 213,
      "kind": "def",
-     "line": 203,
+     "line": 205,
      "name": "test_bill_has_no_way_to_send"
     },
     {
      "doc": "",
-     "end": 233,
+     "end": 235,
      "kind": "def",
-     "line": 230,
+     "line": 232,
      "name": "test_mock_v2_checks_clean_and_ids_are_new"
     },
     {
      "doc": "",
-     "end": 241,
+     "end": 243,
      "kind": "def",
-     "line": 236,
+     "line": 238,
      "name": "test_blind_bills_carry_no_answer"
     },
     {
      "doc": "",
-     "end": 250,
+     "end": 252,
      "kind": "def",
-     "line": 244,
+     "line": 246,
      "name": "test_answer_key_covers_every_bill_item"
     },
     {
      "doc": "",
-     "end": 267,
+     "end": 269,
      "kind": "def",
-     "line": 254,
+     "line": 256,
      "name": "test_blind_mapping_passes_checks_and_scores_reproduce"
     },
     {
      "doc": "",
-     "end": 280,
+     "end": 282,
      "kind": "def",
-     "line": 270,
+     "line": 272,
      "name": "test_compare_to_key_counts_wrong_and_wrongly_unmapped"
     },
     {
      "doc": "W2.16: bill.run wrote estimate.json, then failed on the priced bill: a half set of outputs. Now ever",
-     "end": 292,
+     "end": 294,
      "kind": "def",
-     "line": 283,
+     "line": 285,
      "name": "test_a_failed_write_leaves_no_output"
     }
    ],
@@ -11407,157 +11468,157 @@
   "tests/test_engine.py": {
    "tests": [
     {
-     "doc": "",
-     "end": 80,
+     "doc": "ADR 0026: rates to 3 decimals, so 47p over the trial model's 2 dp rates (£36,437.54).",
+     "end": 81,
      "kind": "def",
      "line": 75,
      "name": "test_j002_reproduces_the_trial_model_net"
     },
     {
      "doc": "",
-     "end": 88,
+     "end": 90,
      "kind": "def",
-     "line": 83,
+     "line": 84,
      "name": "test_j002_rates_match_the_trial_model_line_by_line"
     },
     {
      "doc": "",
-     "end": 100,
+     "end": 102,
      "kind": "def",
-     "line": 91,
+     "line": 93,
      "name": "test_j002_packs_match_the_trial_model"
     },
     {
      "doc": "",
-     "end": 106,
+     "end": 109,
      "kind": "def",
-     "line": 103,
+     "line": 105,
      "name": "test_j002_is_scored_equal_to_the_sent_estimate"
     },
     {
      "doc": "",
-     "end": 120,
+     "end": 123,
      "kind": "def",
-     "line": 111,
+     "line": 114,
      "name": "test_waste_goes_into_the_rate_and_packs_are_rounded_up_per_job"
     },
     {
      "doc": "",
-     "end": 134,
+     "end": 137,
      "kind": "def",
-     "line": 123,
+     "line": 126,
      "name": "test_packs_are_summed_over_the_job_before_rounding"
     },
     {
      "doc": "",
-     "end": 143,
+     "end": 146,
      "kind": "def",
-     "line": 137,
+     "line": 140,
      "name": "test_packs_needed"
     },
     {
      "doc": "",
-     "end": 150,
+     "end": 153,
      "kind": "def",
-     "line": 146,
+     "line": 149,
      "name": "test_money_rounds_half_up_to_the_penny"
     },
     {
      "doc": "",
-     "end": 161,
+     "end": 164,
      "kind": "def",
-     "line": 153,
+     "line": 156,
      "name": "test_rate_is_rounded_once_then_line_total_to_the_penny"
     },
     {
      "doc": "",
-     "end": 174,
+     "end": 177,
      "kind": "def",
-     "line": 164,
+     "line": 167,
      "name": "test_markups_in_rates_and_apart"
     },
     {
      "doc": "",
-     "end": 181,
+     "end": 184,
      "kind": "def",
-     "line": 177,
+     "line": 180,
      "name": "test_prelims_default_rule_when_the_job_has_none"
     },
     {
      "doc": "",
-     "end": 195,
+     "end": 198,
      "kind": "def",
-     "line": 184,
+     "line": 187,
      "name": "test_unknown_system_becomes_a_question_not_a_crash"
     },
     {
      "doc": "",
-     "end": 211,
+     "end": 214,
      "kind": "def",
-     "line": 198,
+     "line": 201,
      "name": "test_bad_inputs_are_refused"
     },
     {
      "doc": "",
-     "end": 219,
+     "end": 222,
      "kind": "def",
-     "line": 214,
+     "line": 217,
      "name": "test_the_mock_library_passes_its_checks_and_covers_every_mock_system"
     },
     {
      "doc": "",
-     "end": 230,
+     "end": 233,
      "kind": "def",
-     "line": 225,
+     "line": 228,
      "name": "test_output_passes_the_schema_checks"
     },
     {
      "doc": "",
-     "end": 247,
+     "end": 250,
      "kind": "def",
-     "line": 234,
+     "line": 237,
      "name": "test_every_number_has_a_trace_entry"
     },
     {
      "doc": "The engine with the mock library against the made-up sent estimates (recorded in engine.md).",
-     "end": 259,
+     "end": 262,
      "kind": "def",
-     "line": 250,
+     "line": 253,
      "name": "test_scores_on_the_mock_jobs"
     },
     {
      "doc": "",
-     "end": 270,
+     "end": 273,
      "kind": "def",
-     "line": 262,
+     "line": 265,
      "name": "test_cli_writes_json_xlsx_and_quote"
     },
     {
      "doc": "ADR 0020: 0 only when nothing is left not priced (J-002 without its unpriced provisional sum).",
-     "end": 283,
+     "end": 286,
      "kind": "def",
-     "line": 273,
+     "line": 276,
      "name": "test_cli_exits_0_when_every_item_is_priced"
     },
     {
      "doc": "",
-     "end": 289,
+     "end": 292,
      "kind": "def",
-     "line": 286,
+     "line": 289,
      "name": "test_dumps_writes_decimals_exactly"
     },
     {
      "doc": "W2.16: J-002 with mapping[0] on a system the library lacks: no line, but a 'not priced' entry the qu",
-     "end": 311,
+     "end": 314,
      "kind": "def",
-     "line": 292,
+     "line": 295,
      "name": "test_cli_lists_a_mapped_item_it_cannot_price_in_the_quote_and_exits_3"
     },
     {
      "doc": "W2.16: engine REQ.json -o REQ.json overwrote the request.",
-     "end": 321,
+     "end": 324,
      "kind": "def",
-     "line": 314,
+     "line": 317,
      "name": "test_cli_refuses_to_write_over_its_input"
     }
    ],
@@ -11994,16 +12055,16 @@
     },
     {
      "doc": "",
-     "end": 256,
+     "end": 266,
      "kind": "def",
      "line": 242,
      "name": "test_controller_methods_and_hooks"
     },
     {
      "doc": "",
-     "end": 266,
+     "end": 276,
      "kind": "def",
-     "line": 259,
+     "line": 269,
      "name": "test_estimator_role_has_estimate_permissions"
     }
    ],
@@ -12856,31 +12917,31 @@
    "tests": [
     {
      "doc": "",
-     "end": 76,
+     "end": 75,
      "kind": "def",
      "line": 74,
      "name": "test_app_matches_the_expected_numbers"
     },
     {
-     "doc": "engine.py on the same case, rates to the penny, gives the same rates, amounts, totals and packs.",
-     "end": 102,
+     "doc": "engine.py on the same case gives the same rates (3 decimals), amounts, totals and packs, to the penn",
+     "end": 101,
      "kind": "def",
-     "line": 80,
+     "line": 79,
      "name": "test_engine_agrees_with_the_app_to_the_penny"
     },
     {
      "doc": "Frappe hands the controller floats: 0.1 as a float must price as 0.1, as in engine.py D.",
-     "end": 108,
+     "end": 107,
      "kind": "def",
-     "line": 105,
+     "line": 104,
      "name": "test_floats_from_frappe_give_the_same_numbers"
     },
     {
-     "doc": "engine.py rounds rates to the penny, the app to 3 places (P91): the cases show where the totals move",
+     "doc": "ADR 0026: a rate keeps 3 decimals (0.333, not 0.33) and an amount on half a penny rounds up, never t",
      "end": 116,
      "kind": "def",
-     "line": 111,
-     "name": "test_three_decimal_rates_differ_from_the_engine_only_where_parked"
+     "line": 110,
+     "name": "test_rates_at_three_decimals_and_half_pennies_round_up"
     },
     {
      "doc": "The mock-job case holds the same inputs as erpnext_app/be_estimating/mock/mock_job.json.",
@@ -12987,107 +13048,107 @@
    "tests": [
     {
      "doc": "",
-     "end": 64,
+     "end": 65,
      "kind": "def",
-     "line": 50,
+     "line": 51,
      "name": "test_runner_reproduces_the_recorded_scores"
     },
     {
      "doc": "",
-     "end": 75,
+     "end": 76,
      "kind": "def",
-     "line": 67,
+     "line": 68,
      "name": "test_every_job_has_a_row_per_option"
     },
     {
      "doc": "",
-     "end": 86,
+     "end": 87,
      "kind": "def",
-     "line": 78,
+     "line": 79,
      "name": "test_d2_without_a_recording_for_a_job_is_not_run"
     },
     {
      "doc": "",
-     "end": 100,
+     "end": 101,
      "kind": "def",
-     "line": 89,
+     "line": 90,
      "name": "test_sheet_is_percent_only"
     },
     {
      "doc": "",
-     "end": 111,
+     "end": 112,
      "kind": "def",
-     "line": 103,
+     "line": 104,
      "name": "test_output_is_deterministic"
     },
     {
      "doc": "",
-     "end": 131,
+     "end": 132,
      "kind": "def",
-     "line": 120,
+     "line": 121,
      "name": "test_missing_inputs_give_not_run_rows"
     },
     {
      "doc": "",
-     "end": 144,
+     "end": 145,
      "kind": "def",
-     "line": 134,
+     "line": 135,
      "name": "test_schedule_job_without_a_scope_file_or_with_a_bad_one_is_not_run"
     },
     {
      "doc": "",
-     "end": 158,
+     "end": 159,
      "kind": "def",
-     "line": 147,
+     "line": 148,
      "name": "test_no_rates_and_a_bad_mapping_are_not_run_with_the_problems_kept"
     },
     {
      "doc": "",
-     "end": 170,
+     "end": 171,
      "kind": "def",
-     "line": 161,
+     "line": 162,
      "name": "test_two_mapping_files_at_the_same_version_are_a_problem_not_a_guess"
     },
     {
      "doc": "",
-     "end": 187,
+     "end": 188,
      "kind": "def",
-     "line": 173,
+     "line": 174,
      "name": "test_not_run_rows_stay_out_of_held_out_summaries"
     },
     {
      "doc": "",
-     "end": 193,
+     "end": 194,
      "kind": "def",
-     "line": 190,
+     "line": 191,
      "name": "test_versions_sort_by_number"
     },
     {
      "doc": "",
-     "end": 198,
+     "end": 199,
      "kind": "def",
-     "line": 196,
+     "line": 197,
      "name": "test_out_inside_evals_is_refused"
     },
     {
      "doc": "The runner's own rule (evals.md, W2.20): 0 when it ran and wrote the sheet, even with \"not run\" rows",
-     "end": 207,
+     "end": 208,
      "kind": "def",
-     "line": 201,
+     "line": 202,
      "name": "test_exit_codes_scores_written_0_no_jobs_1"
     },
     {
      "doc": "",
-     "end": 216,
+     "end": 217,
      "kind": "def",
-     "line": 210,
+     "line": 211,
      "name": "test_command_line_runs_one_option"
     },
     {
      "doc": "W2.16: a job id in mock.v1 and mock.v2 gave two rows and one estimate file written over the other.",
-     "end": 232,
+     "end": 233,
      "kind": "def",
-     "line": 219,
+     "line": 220,
      "name": "test_a_job_id_in_two_mock_files_is_refused_not_overwritten"
     }
    ],
@@ -13100,128 +13161,128 @@
    "tests": [
     {
      "doc": "",
-     "end": 67,
+     "end": 68,
      "kind": "def",
-     "line": 65,
+     "line": 66,
      "name": "test_read_qty_digits_and_words"
     },
     {
      "doc": "",
-     "end": 78,
+     "end": 79,
      "kind": "def",
-     "line": 70,
+     "line": 71,
      "name": "test_mock_v3_checks_clean_ids_new_and_schedules_hold_no_answer"
     },
     {
      "doc": "",
-     "end": 91,
+     "end": 92,
      "kind": "def",
-     "line": 81,
+     "line": 82,
      "name": "test_answer_key_uses_clause_refs_and_library_codes"
     },
     {
      "doc": "",
-     "end": 111,
+     "end": 112,
      "kind": "def",
-     "line": 95,
+     "line": 96,
      "name": "test_blind_scope_passes_checks_and_scores_reproduce"
     },
     {
      "doc": "",
-     "end": 126,
+     "end": 127,
      "kind": "def",
-     "line": 114,
+     "line": 115,
      "name": "test_compare_to_key_counts_wrong_missing_and_extra"
     },
     {
      "doc": "",
-     "end": 162,
+     "end": 163,
      "kind": "def",
-     "line": 159,
+     "line": 160,
      "name": "test_each_scope_problem_is_found"
     },
     {
      "doc": "Clause 2 gives 38 m on plan: priced as EST-PAR70 per m2 at 38 is caught by the unit in the words.",
-     "end": 171,
+     "end": 172,
      "kind": "def",
-     "line": 165,
+     "line": 166,
      "name": "test_a_qty_in_a_unit_the_check_reads_is_refused_even_if_the_system_unit_agrees"
     },
     {
      "doc": "",
-     "end": 181,
+     "end": 182,
      "kind": "def",
-     "line": 174,
+     "line": 175,
      "name": "test_request_from_scope_leaves_out_exclusions_and_checks_clean"
     },
     {
      "doc": "",
-     "end": 194,
+     "end": 195,
      "kind": "def",
-     "line": 184,
+     "line": 185,
      "name": "test_draft_carries_questions_exclusions_and_assumptions"
     },
     {
      "doc": "",
-     "end": 200,
+     "end": 201,
      "kind": "def",
-     "line": 197,
+     "line": 198,
      "name": "test_bad_scope_prices_nothing"
     },
     {
      "doc": "",
-     "end": 206,
+     "end": 207,
      "kind": "def",
-     "line": 203,
+     "line": 204,
      "name": "test_inputs_are_not_changed"
     },
     {
      "doc": "",
-     "end": 222,
+     "end": 223,
      "kind": "def",
-     "line": 209,
+     "line": 210,
      "name": "test_cli_check_run_and_refuses_to_write_over_an_input"
     },
     {
      "doc": "Rules 5 and 6: no mail, network, HTTP or model client imported; no send function.",
-     "end": 233,
+     "end": 234,
      "kind": "def",
-     "line": 225,
+     "line": 226,
      "name": "test_schedule_has_no_way_to_send"
     },
     {
      "doc": "W2.16: a substring match let '12', '20 m' and '2' through on a clause that says 120 m2.",
-     "end": 250,
+     "end": 251,
      "kind": "def",
-     "line": 246,
+     "line": 247,
      "name": "test_qty_text_must_be_whole_words_and_the_clause_unit_must_agree"
     },
     {
      "doc": "",
-     "end": 260,
+     "end": 261,
      "kind": "def",
-     "line": 259,
+     "line": 260,
      "name": "test_qty_text_stated_in_the_clause_passes"
     },
     {
      "doc": "W2.19: \"12,\" was one token, so \"12\" in \"Doors: 12, all FD30\" was refused; only the first \"3\" was che",
-     "end": 272,
+     "end": 273,
      "kind": "def",
-     "line": 270,
+     "line": 271,
      "name": "test_w219_qty_regressions_pass"
     },
     {
      "doc": "",
-     "end": 283,
+     "end": 284,
      "kind": "def",
-     "line": 282,
+     "line": 283,
      "name": "test_w219_wrong_qty_is_refused"
     },
     {
      "doc": "",
-     "end": 294,
+     "end": 295,
      "kind": "def",
-     "line": 290,
+     "line": 291,
      "name": "test_number_words_inside_a_bigger_number_are_refused"
     }
    ],
@@ -13657,59 +13718,66 @@
      "name": "test_lines_sheet_holds_every_line_with_a_total_formula"
     },
     {
-     "doc": "",
-     "end": 67,
+     "doc": "ADR 0026: the rate cell keeps and shows 3 decimals; totals stay to the penny.",
+     "end": 72,
      "kind": "def",
      "line": 65,
+     "name": "test_unit_rates_show_3_decimals_and_money_2"
+    },
+    {
+     "doc": "",
+     "end": 77,
+     "kind": "def",
+     "line": 75,
      "name": "test_same_estimate_same_bytes"
     },
     {
      "doc": "",
-     "end": 76,
+     "end": 86,
      "kind": "def",
-     "line": 70,
+     "line": 80,
      "name": "test_opens_in_openpyxl_if_installed"
     },
     {
      "doc": "",
-     "end": 83,
+     "end": 93,
      "kind": "def",
-     "line": 79,
+     "line": 89,
      "name": "test_text_is_escaped_and_control_characters_dropped"
     },
     {
      "doc": "",
-     "end": 92,
+     "end": 102,
      "kind": "def",
-     "line": 86,
+     "line": 96,
      "name": "test_quote_is_a_draft_with_the_price_and_no_send_action"
     },
     {
      "doc": "Rule 5: no mail, network or HTTP modules imported by the engine or the writer.",
-     "end": 103,
+     "end": 113,
      "kind": "def",
-     "line": 95,
+     "line": 105,
      "name": "test_engine_and_writer_have_no_way_to_send"
     },
     {
      "doc": "",
-     "end": 110,
+     "end": 120,
      "kind": "def",
-     "line": 106,
+     "line": 116,
      "name": "test_cli_from_an_estimate_file"
     },
     {
      "doc": "W2.16: 40 lines of 0.333 x £1.50 are £0.50 each in the JSON (£20.00); an unrounded D*I formula recal",
-     "end": 143,
+     "end": 153,
      "kind": "def",
-     "line": 123,
+     "line": 133,
      "name": "test_line_and_labour_formulas_round_to_the_penny_like_the_json"
     },
     {
      "doc": "W2.16: xlsx EST.json -o EST.json (or --quote EST.json) overwrote the estimate.",
-     "end": 153,
+     "end": 163,
      "kind": "def",
-     "line": 146,
+     "line": 156,
      "name": "test_cli_refuses_to_write_over_its_input"
     }
    ],

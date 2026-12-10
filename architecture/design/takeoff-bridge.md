@@ -119,7 +119,7 @@ notes. Removed lines are left out; quantities are number cells.
 
 | Test | Take-off | Result |
 |---|---|---|
-| Case A | made-up office floor, v2 (8 lines: one removed, one qty changed, one guess, one provisional sum) | request passes `check_request`; 6 lines priced, 2 unmapped with questions; net £19,519.37 (mock); JSON and xlsx price the same |
+| Case A | made-up office floor, v2 (8 lines: one removed, one qty changed, one guess, one provisional sum) | request passes `check_request`; 6 lines priced, 2 unmapped with questions; net £19,519.74 (mock; £19,519.37 before W2.39's 3-dp rates); JSON and xlsx price the same |
 | Case C | made-up take-off of mock J-008's drawing (10 lines), scope `J-008.blind.v1` unchanged | 2.3, 3.2, 4.2 filled; 2.1 kept at 96 m2 with a question (take-off 98.4); grid ceiling lines unused (excluded); price delta -45.1% to -5.3%, matched 4 to 7, missed value 51.9% to 5.2% (only the provisional sum) |
 
 The case C take-off was written after seeing J-008's sent estimate, so it is not a blind test (P56).

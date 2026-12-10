@@ -216,7 +216,7 @@ A tuning job may be changed and run again later, but then it is a new run: say s
 python3 -m builders_estimate.pack "$BE_JOB_STORE/work/J-1NN" --rates RATES -o "$BE_JOB_STORE/out/J-1NN"
 ```
 
-Add `--prelims P.json` when there is a `prelims.v1` file for the job. Expected (made-up case B bill, exit 3):
+Add `--prelims P.json` when there is a `prelims.v1` file for the job. Expected (made-up case B bill, exit 3; run before W2.39, so 3-dp rates may move the totals by pennies):
 
 ```
 DRAFT pack for J-101 (case B): net £35,482.57; 5 priced, 3 not priced (0 to measure); 4 questions

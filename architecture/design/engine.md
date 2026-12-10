@@ -9,7 +9,7 @@ estimator to check; it never sends anything (rule 5).
 
 ```mermaid
 flowchart LR
-    req[("request.json<br/>items, mapping, unpriced")] --> eng["engine.price<br/>build-ups, waste, packs,<br/>prelims, OH&P, Decimal"]
+    req[("request.json<br/>items, mapping, unpriced")] --> eng["engine.price<br/>build-ups, waste, packs,<br/>prelims, OH&P, Decimal<br/>rates 3 dp, money to the penny,<br/>half up"]
     lib[("rate library<br/>resources, systems<br/>rates.mock.v1.json")] --> eng
     pre[("prelims per job<br/>prelims.mock.v1.json")] -. "optional" .-> eng
     eng --> est[("estimate.json<br/>+ trace for every number")]
@@ -63,8 +63,14 @@ mock jobs use: EST-PAR92D, EST-BLKHD, EST-CEIGR, EST-MKGD. A firm's real library
 ## Rounding
 
 - Decimal everywhere; numbers read from JSON as Decimal, written back exactly (never through float).
-- Round half up to the penny, twice: the unit rate, then the line total. Prelims, overheads and profit to the penny.
-  Per-unit materials and labour on a line are shown to the penny but the rate is made from the unrounded values.
+- Round half up, twice: the unit rate to 3 decimals, then the line total (qty x that rate) to the penny. Prelims,
+  overheads, profit and every total to the penny. The same as the app's `pricing.py`, so the two agree to the penny
+  on every shared case (`tests/cases/pricing_cases.json`;
+  [ADR 0026](../../decisions/0026-app-pricing-rules-and-a-narrow-role-for-claude.md), W2.39). Before W2.39 the rate went to the penny: a
+  0.333 resource priced 1,000 m2 at £330.00, not £333.00 (P91).
+- Per-unit materials and labour on a line are shown to the penny but the rate is made from the unrounded values.
+- The xlsx shows the unit rate to 3 decimals (`#,##0.000`) and money to 2, so qty x the shown rate is the shown
+  total.
 - Quantities to 0.001; labour hours per grade to 0.01 h; effective waste % to 0.01.
 
 ## Trace
@@ -115,25 +121,30 @@ not git.
 ## Results on the mock jobs (8 Dec 2026)
 
 Engine v1 with `rates.mock.v1.json` and `prelims.mock.v1.json`, scored against the made-up sent estimates by
-`score.py`. Made-up data on both sides: this tests the plumbing, not an option (P16).
+`score.py`. Made-up data on both sides: this tests the plumbing, not an option (P16). Re-run on 10 Dec 2026 with
+rates to 3 decimals (W2.39).
 
 | Job | Case | Engine net | Sent net | Price delta | Matched / missed / extra | Rate delta (median) | Qty delta |
 |---|---|---|---|---|---|---|---|
-| J-002 | B | £36,437.54 | £36,437.54 | 0.0% | 5 / 0 / 0 | 0.0% | n/a |
-| J-003 | A | £20,821.81 | £20,979.32 | -0.75% | 5 / 0 / 0 | 0.0% | 0.0% |
-| J-004 | C | £9,095.25 | £9,589.53 | -5.15% | 5 / 0 / 0 | 0.0% | 0.0% |
+| J-002 | B | £36,438.01 | £36,437.54 | 0.0% | 5 / 0 / 0 | 0.01% | n/a |
+| J-003 | A | £20,822.08 | £20,979.32 | -0.75% | 5 / 0 / 0 | 0.01% | 0.0% |
+| J-004 | C | £9,094.61 | £9,589.53 | -5.16% | 5 / 0 / 0 | 0.02% | 0.0% |
 
-- J-002 equals the trial model to the penny: same five sell rates, same prelims (£6,000 at cost), same packs.
-  Paint is per 10 litre tub here (the v1 unit list has no litre), per litre in the trial: same money.
+- J-002: the same five sell rates as the trial model once rounded to the penny, same prelims (£6,000 at cost),
+  same packs. The engine keeps 3 decimals (e.g. EST-PAR70 £32.072, the trial's £32.07), so its net is 47p over the
+  trial's £36,437.54 (W2.39; before it was equal). Paint is per 10 litre tub here (the v1 unit list has no litre),
+  per litre in the trial: same money.
 - J-003 and J-004 differ where the sent estimate used other quantities or rates: the four new made-up systems
-  (EST-PAR92D £56.79 vs £54.60; EST-BLKHD £39.13 vs £41.50; EST-CEIGR £21.13 vs £24.60; EST-MKGD £439.90 vs
+  (EST-PAR92D £56.787 vs £54.60; EST-BLKHD £39.134 vs £41.50; EST-CEIGR £21.126 vs £24.60; EST-MKGD £439.901 vs
   £450.00), the firm's own measure (J-003 E-01, E-03; J-004 4.2) and the made-up prelims. The median rate delta is
-  0 because three of five lines per job use the trial systems the sent estimates also used.
+  near 0 because three of five lines per job use the trial systems the sent estimates also used; it is not 0 since
+  W2.39 because the engine's rates have 3 decimals and the sent ones 2.
 
 ## Where in the code
 
 - Engine: `src/builders_estimate/engine.py:price`, `src/builders_estimate/engine.py:build_up`,
   `src/builders_estimate/engine.py:packs_needed`, `src/builders_estimate/engine.py:money`,
+  `src/builders_estimate/engine.py:rate_round`,
   `src/builders_estimate/engine.py:check_library`, `src/builders_estimate/engine.py:job_prelims`,
   `src/builders_estimate/engine.py:load_request`, `src/builders_estimate/engine.py:dumps`,
   `src/builders_estimate/engine.py:main`.

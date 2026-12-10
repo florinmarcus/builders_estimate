@@ -7,7 +7,7 @@ The rules are engine.py's (src/builders_estimate/engine.py), in the same order a
     cost per unit = sum over Build-up rows of qty per unit x (1 + waste %) x rate   (waste on materials only)
     rate          = cost x (1 + overheads %) x (1 + profit %)   markups "in rates"
                   = cost                                         markups "apart"
-                    rounded half up to rate_places (3 in the app; engine.py rounds to the penny: rate_places=2)
+                    rounded half up to rate_places (3, as engine.py since ADR 0026)
     amount        = qty x rate, to the penny, for a priced line
     overheads     = 0 "in rates"; "apart": measured lines x overheads %, to the penny
     profit        = 0 "in rates"; "apart": (measured lines + overheads) x profit %, to the penny

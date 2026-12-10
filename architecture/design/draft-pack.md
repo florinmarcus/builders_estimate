@@ -96,7 +96,7 @@ that makes no sense for it (`mapping.json` in case C with no take-off), is refus
 The command prints a short summary, for example (mock J-002):
 
 ```
-DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced (0 to measure); 1 question
+DRAFT pack for J-002 (case B): net £36,438.01; 5 priced, 1 not priced (0 to measure); 1 question
   -> OUT/estimate.xlsx, estimate.json, priced-bill.xlsx, questions.txt, quote.txt
   Nothing is sent. An estimator checks every line, question and the quote text, and sends it himself.
 ```
@@ -182,13 +182,13 @@ own command writes. Bad folders give a clear message and exit 1 or 2, with nothi
 the typed `request.json`, and `priced-bill.xlsx` is their workbook with our rates; and on a made-up bill with a
 preliminaries bill, our prelims written into its lump-sum item and named in the summary (W2.20).
 
-| Job folder | Summary (mock £, 8 Dec 2026) | Equals |
+| Job folder | Summary (mock £, 8 Dec 2026; re-run 10 Dec 2026 with 3-dp rates, W2.39) | Equals |
 |---|---|---|
-| B: mock J-002, `mappings/J-002.mock.v1.json` | net £36,437.54; 5 priced, 1 not priced (0 to measure); 1 question | `bill` command |
-| B: made-up J-002-like `bill.xlsx` + `layout.json`, the same mapping | net £36,437.54; 5 priced, 1 not priced; priced-bill.xlsx: 5 rates written in their workbook | the typed request |
-| C: mock J-008, `scopes/J-008.blind.v1.json` | net £18,344.62; 4 priced, 4 not priced (3 to measure), 3 excluded; 5 questions | `schedule` command |
-| C with the made-up take-off of J-008 | net £31,616.28; 7 priced, 1 not priced (0 to measure), 3 excluded; 4 questions | `takeoff fill` |
-| A: made-up office take-off (JSON, and its xlsx) | net £19,519.37; 6 priced, 2 not priced (0 to measure); 5 questions | `takeoff price` |
+| B: mock J-002, `mappings/J-002.mock.v1.json` | net £36,438.01; 5 priced, 1 not priced (0 to measure); 1 question | `bill` command |
+| B: made-up J-002-like `bill.xlsx` + `layout.json`, the same mapping | net £36,438.01; 5 priced, 1 not priced; priced-bill.xlsx: 5 rates written in their workbook | the typed request |
+| C: mock J-008, `scopes/J-008.blind.v1.json` | net £18,344.48; 4 priced, 4 not priced (3 to measure), 3 excluded; 5 questions | `schedule` command |
+| C with the made-up take-off of J-008 | net £31,616.24; 7 priced, 1 not priced (0 to measure), 3 excluded; 4 questions | `takeoff fill` |
+| A: made-up office take-off (JSON, and its xlsx) | net £19,519.74; 6 priced, 2 not priced (0 to measure); 5 questions | `takeoff price` |
 
 ## Where in the code
 

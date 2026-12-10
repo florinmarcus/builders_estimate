@@ -117,7 +117,8 @@ def make_quotation(name: str) -> str:
                      title="Cannot make the Quotation")
     if res["erpnext_total"] != res["total"]:
         frappe.msgprint(f"The Quotation adds up to {res['erpnext_total']}, the Estimate to {res['total']}: this site "
-                        "rounds half pennies to even. The Quotation's terms say so.", title="Pennies differ")
+                        "rounds half pennies to even (System Settings, Rounding Method; the app installs "
+                        "Commercial Rounding). The Quotation's terms say so.", title="Pennies differ")
     est.db_set("quotation", q.name)
     return q.name
 

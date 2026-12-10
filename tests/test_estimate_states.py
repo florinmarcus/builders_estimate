@@ -251,9 +251,19 @@ def test_controller_methods_and_hooks():
     assert "make_quotation" in js and "new_revision" in js and 'has_role("Estimator")' in js
     hooks = {t.id: ast.literal_eval(n.value) for n in ast.parse((APP / "hooks.py").read_text()).body
              if isinstance(n, ast.Assign) for t in n.targets}
-    assert hooks["after_install"] == hooks["after_migrate"] == "be_estimating.install.ensure_setup"
+    assert hooks["after_install"] == "be_estimating.install.after_install"
+    assert hooks["after_migrate"] == "be_estimating.install.ensure_setup"  # a later site choice is kept
+    assert hooks["setup_wizard_complete"] == "be_estimating.install.after_setup_wizard"  # the wizard sets banker's
     install = ast.parse((APP / "install.py").read_text())
-    assert "ensure_setup" in {n.name for n in install.body if isinstance(n, ast.FunctionDef)}
+    funcs = {n.name: n for n in install.body if isinstance(n, ast.FunctionDef)}
+    assert {"ensure_setup", "after_install", "after_setup_wizard", "set_half_up_rounding"} <= set(funcs)
+    calls = {f: [ast.unparse(c.func) for c in ast.walk(funcs[f]) if isinstance(c, ast.Call)] for f in funcs}
+    assert calls["after_install"] == ["ensure_setup", "set_half_up_rounding", "frappe.db.commit"]
+    assert calls["after_setup_wizard"] == ["set_half_up_rounding"]  # no commit inside a wizard stage
+    assert "frappe.db.commit" not in calls["set_half_up_rounding"]
+    consts = {t.id: n.value.value for n in install.body if isinstance(n, ast.Assign) for t in n.targets
+              if isinstance(n.value, ast.Constant)}
+    assert consts["ROUNDING_METHOD"] == "Commercial Rounding"  # quoting.row_amount's "half-up"
 
 
 def test_estimator_role_has_estimate_permissions():

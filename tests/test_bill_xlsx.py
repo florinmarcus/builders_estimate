@@ -548,7 +548,7 @@ def test_pack_from_the_bill_workbook_equals_the_typed_request(tmp_path, capsys):
     out = tmp_path / "pack"
     assert pack.main([str(job), "--rates", str(RATES), "--prelims", str(PRELIMS), "-o", str(out)]) == 3  # ADR 0020
     text = capsys.readouterr().out
-    assert "DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced" in text
+    assert "DRAFT pack for J-002 (case B): net £36,438.01; 5 priced, 1 not priced" in text
     assert "priced-bill.xlsx is a copy of their bill.xlsx: 5 rates written" in text
     assert {p.name: p.read_bytes() for p in job.iterdir()} == before            # the job folder is not written
     est = load_json(out / "estimate.json")

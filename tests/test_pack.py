@@ -88,8 +88,8 @@ def test_case_b_pack_equals_the_bill_command(tmp_path, capsys):
     assert bill.main([str(job / "request.json"), "--mapping", str(job / "mapping.json"), "--rates", str(RATES),
                       "--prelims", str(PRELIMS1), "-o", str(tmp_path / "b.json"), "--bill",
                       str(tmp_path / "b.xlsx")]) == 3  # same code as the pack
-    assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "b.json") == D("36437.54")
-    assert printed.startswith("DRAFT pack for J-002 (case B): net £36,437.54; 5 priced, 1 not priced "
+    assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "b.json") == D("36438.01")
+    assert printed.startswith("DRAFT pack for J-002 (case B): net £36,438.01; 5 priced, 1 not priced "
                               "(0 to measure); 1 question")
     assert "Nothing is sent" in printed
     rows = takeoff.read_workbook(tmp_path / "out" / "priced-bill.xlsx")["Priced bill"]
@@ -132,8 +132,8 @@ def test_case_a_pack_equals_the_takeoff_price_command(tmp_path, capsys, xlsx):
     assert takeoff.main(["price", str(tk), "--job", "J-010", "--return-by", "2026-12-22", "--vat",
                          "domestic reverse charge", "--mapping", str(job / "mapping.json"), "--rates", str(RATES),
                          "-o", str(tmp_path / "a.json")]) == 3
-    assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "a.json") == D("19519.37")
-    assert printed.startswith("DRAFT pack for J-010 (case A): net £19,519.37; 6 priced, 2 not priced")
+    assert _net(tmp_path / "out" / "estimate.json") == _net(tmp_path / "a.json") == D("19519.74")
+    assert printed.startswith("DRAFT pack for J-010 (case A): net £19,519.74; 6 priced, 2 not priced")
 
 
 # ---- the case from the files ---------------------------------------------------------------------------------------

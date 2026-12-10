@@ -62,6 +62,16 @@ def test_lines_sheet_holds_every_line_with_a_total_formula(est, tmp_path):
         assert ln["ref"] in text
 
 
+def test_unit_rates_show_3_decimals_and_money_2(est, tmp_path):
+    """ADR 0026: the rate cell keeps and shows 3 decimals; totals stay to the penny."""
+    path = xl.write_xlsx(est, tmp_path / "d.xlsx")
+    with zipfile.ZipFile(path) as z:
+        styles, sheet = z.read("xl/styles.xml").decode(), z.read("xl/worksheets/sheet2.xml").decode()
+    assert '<numFmt numFmtId="164" formatCode="#,##0.000"/>' in styles
+    assert sheet.count(f's="{xl.RATE}"') == len(est["lines"])
+    assert any(ln["unit_rate"] != ln["unit_rate"].quantize(D("0.01")) for ln in est["lines"])
+
+
 def test_same_estimate_same_bytes(est, tmp_path):
     a, b = xl.write_xlsx(est, tmp_path / "a.xlsx"), xl.write_xlsx(est, tmp_path / "b.xlsx")
     assert a.read_bytes() == b.read_bytes()
@@ -86,7 +96,7 @@ def test_text_is_escaped_and_control_characters_dropped(tmp_path):
 def test_quote_is_a_draft_with_the_price_and_no_send_action(est):
     q = xl.quote_text(est)
     assert q.startswith("DRAFT QUOTE - NOT SENT")
-    assert "£9,095.25" in q
+    assert "£9,094.61" in q
     for part in ("Inclusions:", "Exclusions", "Qualifications:", "Validity:"):
         assert part in q
     assert "4.6" in q  # the unpriced fire stopping is listed, not silently dropped

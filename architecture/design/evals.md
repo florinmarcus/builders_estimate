@@ -256,9 +256,9 @@ the request's own mapping. J-005 to J-009: each option's own blind reader (d3: W
 | d2 erpnext v1 | J-004 | C | mock | -5.1% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d2 erpnext v1 | J-008 | C | mock | -45.1% | 4, 51.9% | 0, 0.0% | 0.0% | 0.0% |  |
 | d2 erpnext v1 | J-009 | C | mock | -25.3% | 2, 32.1% | 0, 0.0% | 0.0% | 0.0% |  |
-| d3 v1 | J-003 | A | mock | -0.8% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
+| d3 v1 | J-003 | A | mock | -0.7% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
 | d3 v1 | J-002 | B | mock | 0.0% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
-| d3 v1 | J-005 | B | mock | -12.6% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
+| d3 v1 | J-005 | B | mock | -12.7% | 2, 14.1% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-006 | B | mock | -30.9% | 3, 36.1% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-007 | B | mock | -0.4% | 0, 0.0% | 0, 0.0% | 0.0% | n/a |  |
 | d3 v1 | J-004 | C | mock | -5.2% | 0, 0.0% | 0, 0.0% | 0.0% | 0.0% |  |
@@ -267,8 +267,9 @@ the request's own mapping. J-005 to J-009: each option's own blind reader (d3: W
 
 - Every score equals the one recorded by hand: [engine](engine.md#results-on-the-mock-jobs-8-dec-2026),
   [blind test](priced-bill.md#blind-test), [case C blind test](schedule.md#blind-test), [direction 2](direction2.md#results-on-the-mock-jobs-8-dec-2026-live-trial-site). To
-  0.01% (run.json): d2 J-002 +0.05%, d2 rate delta 0.03% on J-002 to J-004; J-004 -5.15% on both (shown -5.1% and -5.2%,
-  either side of the half).
+  0.01% (run.json): d2 J-002 +0.05%, d2 rate delta 0.03% on J-002 to J-004; J-004 -5.15% (d2) and -5.16% (d3).
+  Since W2.39 (rates to 3 decimals, 10 Dec 2026) d3 moved by pennies: J-003 -0.75% shows as -0.7% (was -0.8%),
+  J-005 -12.65% as -12.7% (was -12.6%), and d3 rate deltas are 0.01% to 0.02% on J-002 to J-005, J-007, J-009.
 - No summary rows: those are for held-out jobs only, and every job here is mock.
 - d2 on J-005 to J-009 is the W2.22 blind ERPNext run (`recorded/erpnext.mock.v2.json`; [blind
   run](direction2.md#blind-run)): 43 of 43 choices as the keys, as d3's. It differs from d3 on J-005 and J-007 only:

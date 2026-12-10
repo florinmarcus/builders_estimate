@@ -1,6 +1,6 @@
 {
  "schema": "pricing-cases.v1",
- "note": "Shared pricing cases (W2.35, P88): each runs on src/builders_estimate/engine.py and on the app's erpnext_app/be_estimating/pricing.py (tests/test_pricing_cases.py). Made-up numbers only. expect.engine: rates to the penny (rate_places 2), as engine.py; expect.app: rates to 3 places, as the app stores them.",
+ "note": "Shared pricing cases (W2.35, P88; ADR 0026): each runs on src/builders_estimate/engine.py and on the app's erpnext_app/be_estimating/pricing.py (tests/test_pricing_cases.py). Made-up numbers only. One answer for both: unit rates to 3 decimals, amounts and totals to the penny, every half rounded up.",
  "cases": [
   {
    "id": "mock-job",
@@ -231,145 +231,73 @@
     }
    ],
    "expect": {
-    "engine": {
-     "lines": [
-      [
-       "32.21",
-       "3865.20"
-      ],
-      [
-       "32.21",
-       "0.00"
-      ],
-      [
-       "33.79",
-       "2889.05"
-      ],
-      [
-       "0.00",
-       "0.00"
-      ],
-      [
-       "0.00",
-       "0.00"
-      ],
-      [
-       "0.00",
-       "0.00"
-      ],
-      [
-       "1283.32",
-       "7699.92"
-      ],
-      [
-       "0.00",
-       "1500.00"
-      ]
+    "lines": [
+     [
+      "32.215",
+      "3865.80"
      ],
-     "lines_total": "15954.17",
-     "overheads": "0.00",
-     "profit": "0.00",
-     "grand_total": "15954.17",
-     "materials": {
-      "MAT-BRD125": [
-       "360.000",
-       "1152.00"
-      ],
-      "MAT-FIXP": [
-       "120.000",
-       "15.00"
-      ],
-      "MAT-MFHNG": [
-       "150.000",
-       "60.00"
-      ],
-      "MAT-MFSEC": [
-       "288.000",
-       "302.40"
-      ],
-      "MAT-STD70": [
-       "252.000",
-       "327.60"
-      ],
-      "MAT-SUNDRY": [
-       "205.500",
-       "184.95"
-      ],
-      "MAT-TRK72": [
-       "90.000",
-       "103.50"
-      ]
-     }
-    },
-    "app": {
-     "lines": [
-      [
-       "32.215",
-       "3865.80"
-      ],
-      [
-       "32.215",
-       "0.00"
-      ],
-      [
-       "33.790",
-       "2889.05"
-      ],
-      [
-       "0.000",
-       "0.00"
-      ],
-      [
-       "0.000",
-       "0.00"
-      ],
-      [
-       "0.000",
-       "0.00"
-      ],
-      [
-       "1283.321",
-       "7699.93"
-      ],
-      [
-       "0.000",
-       "1500.00"
-      ]
+     [
+      "32.215",
+      "0.00"
      ],
-     "lines_total": "15954.78",
-     "overheads": "0.00",
-     "profit": "0.00",
-     "grand_total": "15954.78",
-     "materials": {
-      "MAT-BRD125": [
-       "360.000",
-       "1152.00"
-      ],
-      "MAT-FIXP": [
-       "120.000",
-       "15.00"
-      ],
-      "MAT-MFHNG": [
-       "150.000",
-       "60.00"
-      ],
-      "MAT-MFSEC": [
-       "288.000",
-       "302.40"
-      ],
-      "MAT-STD70": [
-       "252.000",
-       "327.60"
-      ],
-      "MAT-SUNDRY": [
-       "205.500",
-       "184.95"
-      ],
-      "MAT-TRK72": [
-       "90.000",
-       "103.50"
-      ]
-     }
+     [
+      "33.790",
+      "2889.05"
+     ],
+     [
+      "0.000",
+      "0.00"
+     ],
+     [
+      "0.000",
+      "0.00"
+     ],
+     [
+      "0.000",
+      "0.00"
+     ],
+     [
+      "1283.321",
+      "7699.93"
+     ],
+     [
+      "0.000",
+      "1500.00"
+     ]
+    ],
+    "lines_total": "15954.78",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "15954.78",
+    "materials": {
+     "MAT-BRD125": [
+      "360.000",
+      "1152.00"
+     ],
+     "MAT-FIXP": [
+      "120.000",
+      "15.00"
+     ],
+     "MAT-MFHNG": [
+      "150.000",
+      "60.00"
+     ],
+     "MAT-MFSEC": [
+      "288.000",
+      "302.40"
+     ],
+     "MAT-STD70": [
+      "252.000",
+      "327.60"
+     ],
+     "MAT-SUNDRY": [
+      "205.500",
+      "184.95"
+     ],
+     "MAT-TRK72": [
+      "90.000",
+      "103.50"
+     ]
     }
    }
   },
@@ -460,63 +388,35 @@
     }
    ],
    "expect": {
-    "engine": {
-     "lines": [
-      [
-       "22.65",
-       "13.59"
-      ],
-      [
-       "22.65",
-       "13.59"
-      ],
-      [
-       "22.65",
-       "843.71"
-      ]
+    "lines": [
+     [
+      "22.645",
+      "13.59"
      ],
-     "lines_total": "870.89",
-     "overheads": "87.09",
-     "profit": "47.90",
-     "grand_total": "1005.88",
-     "materials": {
-      "B": [
-       "43.200",
-       "138.24"
-      ]
-     }
-    },
-    "app": {
-     "lines": [
-      [
-       "22.645",
-       "13.59"
-      ],
-      [
-       "22.645",
-       "13.59"
-      ],
-      [
-       "22.645",
-       "843.53"
-      ]
+     [
+      "22.645",
+      "13.59"
      ],
-     "lines_total": "870.71",
-     "overheads": "87.07",
-     "profit": "47.89",
-     "grand_total": "1005.67",
-     "materials": {
-      "B": [
-       "43.200",
-       "138.24"
-      ]
-     }
+     [
+      "22.645",
+      "843.53"
+     ]
+    ],
+    "lines_total": "870.71",
+    "overheads": "87.07",
+    "profit": "47.89",
+    "grand_total": "1005.67",
+    "materials": {
+     "B": [
+      "43.200",
+      "138.24"
+     ]
     }
    }
   },
   {
    "id": "three-decimal-rate",
-   "note": "A resource at 0.333 a unit: engine.py rounds the rate to 0.33, the app keeps 0.333, so the amounts differ (P91)",
+   "note": "A resource at 0.333 a unit: the rate stays 0.333 (3 decimals), so 1,000 m2 is 333.00, not 330.00 at a penny rate (ADR 0026, was P91)",
    "markups": {
     "overheads_pct": 0,
     "profit_pct": 0,
@@ -553,47 +453,27 @@
     }
    ],
    "expect": {
-    "engine": {
-     "lines": [
-      [
-       "0.33",
-       "330.00"
-      ]
-     ],
-     "lines_total": "330.00",
-     "overheads": "0.00",
-     "profit": "0.00",
-     "grand_total": "330.00",
-     "materials": {
-      "S": [
-       "1000.000",
-       "333.00"
-      ]
-     }
-    },
-    "app": {
-     "lines": [
-      [
-       "0.333",
-       "333.00"
-      ]
-     ],
-     "lines_total": "333.00",
-     "overheads": "0.00",
-     "profit": "0.00",
-     "grand_total": "333.00",
-     "materials": {
-      "S": [
-       "1000.000",
-       "333.00"
-      ]
-     }
+    "lines": [
+     [
+      "0.333",
+      "333.00"
+     ]
+    ],
+    "lines_total": "333.00",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "333.00",
+    "materials": {
+     "S": [
+      "1000.000",
+      "333.00"
+     ]
     }
    }
   },
   {
    "id": "half-up-rounding",
-   "note": "Costs that land on a half: 1.005 rounds up to 1.01 (2 places), 0.0125 up to 0.013 (3 places); never banker's rounding",
+   "note": "Costs that land on a half: 0.0125 rounds up to 0.013 (3 places) and 1.005 x 3 = 3.015 up to 3.02; never banker's rounding",
    "markups": {
     "overheads_pct": 0,
     "profit_pct": 0,
@@ -661,58 +541,110 @@
     }
    ],
    "expect": {
-    "engine": {
-     "lines": [
-      [
-       "1.01",
-       "3.03"
-      ],
-      [
-       "0.01",
-       "2.00"
-      ],
-      [
-       "0.01",
-       "0.00"
-      ]
+    "lines": [
+     [
+      "1.005",
+      "3.02"
      ],
-     "lines_total": "5.03",
-     "overheads": "0.00",
-     "profit": "0.00",
-     "grand_total": "5.03",
-     "materials": {
-      "C": [
-       "200.000",
-       "2.50"
-      ]
-     }
-    },
-    "app": {
-     "lines": [
-      [
-       "1.005",
-       "3.02"
-      ],
-      [
-       "0.013",
-       "2.60"
-      ],
-      [
-       "0.013",
-       "0.00"
-      ]
+     [
+      "0.013",
+      "2.60"
      ],
-     "lines_total": "5.62",
-     "overheads": "0.00",
-     "profit": "0.00",
-     "grand_total": "5.62",
-     "materials": {
-      "C": [
-       "200.000",
-       "2.50"
-      ]
-     }
+     [
+      "0.013",
+      "0.00"
+     ]
+    ],
+    "lines_total": "5.62",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "5.62",
+    "materials": {
+     "C": [
+      "200.000",
+      "2.50"
+     ]
     }
+   }
+  },
+  {
+   "id": "half-penny-amount",
+   "note": "Amounts that land on exactly half a penny: 3 x 0.835 = 2.505 rounds up to 2.51 and 1 x 0.125 = 0.125 up to 0.13 (banker's rounding would give 2.50 and 0.12, as a site on the default rounding did, P93)",
+   "markups": {
+    "overheads_pct": 0,
+    "profit_pct": 0,
+    "show": "in rates"
+   },
+   "items": [
+    {
+     "code": "H",
+     "kind": "labour",
+     "unit": "hour",
+     "rate": 0.835
+    },
+    {
+     "code": "E",
+     "kind": "subcontract",
+     "unit": "nr",
+     "rate": 0.125
+    }
+   ],
+   "build_ups": [
+    {
+     "code": "HALFP",
+     "unit": "nr",
+     "rows": [
+      {
+       "item": "H",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    },
+    {
+     "code": "EIGHTH",
+     "unit": "nr",
+     "rows": [
+      {
+       "item": "E",
+       "qty_per_unit": 1,
+       "waste_pct": 0
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "line_ref": "1",
+     "line_status": "priced",
+     "qty": 3,
+     "unit": "nr",
+     "build_up": "HALFP"
+    },
+    {
+     "line_ref": "2",
+     "line_status": "priced",
+     "qty": 1,
+     "unit": "nr",
+     "build_up": "EIGHTH"
+    }
+   ],
+   "expect": {
+    "lines": [
+     [
+      "0.835",
+      "2.51"
+     ],
+     [
+      "0.125",
+      "0.13"
+     ]
+    ],
+    "lines_total": "2.64",
+    "overheads": "0.00",
+    "profit": "0.00",
+    "grand_total": "2.64",
+    "materials": {}
    }
   }
  ]

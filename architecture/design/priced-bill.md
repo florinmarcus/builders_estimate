@@ -147,8 +147,8 @@ hand-written mapping from W2.4, which Claude could see. The blind test is [below
 | 2/B/5 door set | EST-DOOR | likely | EST-DOOR, likely |
 | 2/B/6 provisional sum | unmapped: question to the estimator | | unpriced |
 
-Score against the made-up sent estimate (`score.py`): net £36,437.54 vs £36,437.54, price delta 0.0%; matched 5,
-missed 0, extra 0; rate delta (median) 0.0%; qty delta n/a (case B). Made-up data on both sides, and the same
+Score against the made-up sent estimate (`score.py`): net £36,438.01 vs £36,437.54, price delta 0.0%; matched 5,
+missed 0, extra 0; rate delta (median) 0.01% (3-decimal rates since W2.39; before, £36,437.54 and 0.0%); qty delta n/a (case B). Made-up data on both sides, and the same
 library the sent estimate was built from: this tests the plumbing, not the option (P16).
 
 ## Blind test
@@ -184,11 +184,12 @@ flowchart LR
 
 | Job | Items | Right (mapped) | Wrong | Unmapped right | Unmapped wrong | Traps caught | Net (ours) | Price delta | Matched / missed / extra | Missed value |
 |---|---|---|---|---|---|---|---|---|---|---|
-| J-005 retail unit | 8 | 5 | 0 | 3 | 0 | 3 of 3 | £29,437.75 | -12.6% | 5 / 2 / 0 | 14.1% |
-| J-006 office L4 | 8 | 5 | 0 | 3 | 0 | 3 of 3 | £26,374.84 | -30.9% | 5 / 3 / 0 | 36.1% |
-| J-007 clinic | 7 | 6 | 0 | 1 | 0 | 1 of 1 | £22,591.68 | -0.4% | 6 / 0 / 0 | 0.0% |
+| J-005 retail unit | 8 | 5 | 0 | 3 | 0 | 3 of 3 | £29,436.50 | -12.7% | 5 / 2 / 0 | 14.1% |
+| J-006 office L4 | 8 | 5 | 0 | 3 | 0 | 3 of 3 | £26,374.75 | -30.9% | 5 / 3 / 0 | 36.1% |
+| J-007 clinic | 7 | 6 | 0 | 1 | 0 | 1 of 1 | £22,591.37 | -0.4% | 6 / 0 / 0 | 0.0% |
 
-Rate delta (median) 0.0% on each job. Made-up data on both sides (P16).
+Rate delta (median) 0.0% on each job (0.02% and 0.01% on J-005 and J-007 since W2.39's 3-decimal rates; nets
+re-run on 10 Dec 2026). Made-up data on both sides (P16).
 
 - **Mapping: 23 of 23 as the key.** Every trap caught: both unit mismatches unmapped with a question (no
   conversion); skirting, rafts and dayworks unmapped; the 4.2 m partition and the moisture resistant board mapped

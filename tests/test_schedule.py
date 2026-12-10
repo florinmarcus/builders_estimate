@@ -21,11 +21,12 @@ RATES = EVALS / "rates.mock.v1.json"
 PRELIMS3 = EVALS / "prelims.mock.v3.json"
 KEY = EVALS / "answers" / "case-c-key.v1.json"
 # recorded in architecture/design/schedule.md#blind-test: net, price delta (2 dp), matched, missed, missed value,
-# counts by status, key (right, wrong, missing, extra)
-BLIND = {"J-008": ("18344.62", "-45.07", 4, 4, "51.92",
-                   {"priced": 4, "to measure": 3, "excluded": 2, "provisional": 1}, (10, 0, 0, 0)),
-         "J-009": ("10891.18", "-25.29", 6, 2, "32.10",
-                   {"priced": 6, "to measure": 1, "excluded": 1, "provisional": 1, "unmapped": 1}, (10, 0, 0, 0))}
+# counts by status, key (right, wrong, missing, extra), rate delta (2 dp; ADR 0026: 3 dp rates)
+BLIND = {"J-008": ("18344.48", "-45.07", 4, 4, "51.92",
+                   {"priced": 4, "to measure": 3, "excluded": 2, "provisional": 1}, (10, 0, 0, 0), "0.00"),
+         "J-009": ("10890.71", "-25.29", 6, 2, "32.10",
+                   {"priced": 6, "to measure": 1, "excluded": 1, "provisional": 1, "unmapped": 1}, (10, 0, 0, 0),
+                   "0.01")}
 
 
 @pytest.fixture(scope="module")
@@ -99,13 +100,13 @@ def test_blind_scope_passes_checks_and_scores_reproduce(mock3, lib, jid):
     assert check_file(EVALS / "scopes" / f"{jid}.blind.v1.json") == []
     assert "blind reader" in scope["made_by"] and scope["prompt"] == "read_schedule.v1"
     assert sc.check_scope(scope, job["schedule"], lib) == []
-    net, delta, matched, missed, missed_v, counts, keyed = BLIND[jid]
+    net, delta, matched, missed, missed_v, counts, keyed, rate = BLIND[jid]
     assert {k: len(v) for k, v in sc.summary(scope).items()} == counts
     est = sc.price_with_scope(job["schedule"], scope, lib, load_json(PRELIMS3))
     assert est["totals"]["net_total"] == D(net)
     s = score_record(score(est, job["sent"]))
     assert (s["price_delta_pct"], s["matched"], s["missed"], s["extra"], s["missed_value_pct"],
-            s["rate_delta_pct"]) == (delta, matched, missed, 0, missed_v, "0.00")
+            s["rate_delta_pct"]) == (delta, matched, missed, 0, missed_v, rate)
     got = sc.compare_to_key(scope, load_json(KEY)["jobs"][jid])
     assert (got["right"], got["wrong"], got["missing"], got["extra"]) == keyed
     assert got["misses"] == [] and all(got["traps"].values()) and len(got["traps"]) == 8

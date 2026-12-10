@@ -125,13 +125,12 @@ so there are no section subtotals. The maths is one pure module with no `frappe`
 the records, call it and write the result back.
 
 **One shared set of test cases (closes P88).** `tests/cases/pricing_cases.json` (mock numbers only) runs on both
-`engine.py` `price` and the app's `price_estimate`. With the rate at 2 decimals they agree to the penny on every
-rate, amount, total, overheads, profit and pack count. Each case holds the expected numbers for both.
+`engine.py` `price` and the app's `price_estimate`. Both round a rate to 3 decimals and money to the penny, half up
+([ADR 0026](../../decisions/0026-app-pricing-rules-and-a-narrow-role-for-claude.md), W2.39), so they agree to the
+penny on every rate, amount, total, overheads, profit and pack count. Each case holds one answer.
 
-**Differences from `engine.py`** (said, not hidden; `engine.py` is unchanged):
+**Differences from `engine.py`** (said, not hidden):
 
-- Rates: the app rounds a rate to 3 decimals, `engine.py` to the penny (P91). On the mock job the app's grand total is
-  15,954.78 and `engine.py`'s 15,954.17 (e.g. `EST-PAR70` 32.215 against 32.21).
 - Line status and provisional sums are app-only (W2.31 gaps); `engine.py` prices every line. A provisional sum is
   added at the estimator's amount and never marked up (P92, Florin to confirm).
 - Prelims: `engine.py` adds a prelims block from `prelims.v1`; the app prices prelims as ordinary lines from a
@@ -196,6 +195,7 @@ flowchart TD
     C -- yes --> L[docstatus 0, never submitted, never emailed;<br/>Estimate.quotation and Quotation.be_estimate linked]
     L --> W{differs from the Estimate's<br/>grand total by half pennies?}
     W -- yes --> W1[a warning, and a Rounding line in the terms]
+    W -- no --> W0[equal to the penny:<br/>the site is on Commercial Rounding,<br/>set on install and after the setup wizard]
 ```
 
 - **Rates.** Each priced line goes in at its stored rate (3 decimals) and qty. The app sets the Quotation Item rate
@@ -206,7 +206,10 @@ flowchart TD
   rounding: a half penny goes to even. On the mock job 85.5 m2 x £33.790 = £2,889.045 is £2,889.05 in the app and
   £2,889.04 in ERPNext, so the Quotation adds to £15,954.77 against £15,954.78. The app keeps its rates,
   checks the Quotation against the total it expects (`erpnext_app/be_estimating/quoting.py:row_amount`), and says
-  the difference in a warning and in the terms. It does not change the site's rounding method, which is site-wide (P93).
+  the difference in a warning and in the terms. Since W2.39 the app's install sets the site to Commercial Rounding
+  (`erpnext_app/be_estimating/install.py:set_half_up_rounding`) on install and again at the end of the setup wizard,
+  which sets Banker's Rounding first (`erpnext_app/be_estimating/install.py:after_setup_wizard`). Not on migrate: a
+  firm that sets it back keeps its choice. The warning and the terms line stay as a guard for such a site, or one installed before W2.39.
 - **Overheads and profit.** "In rates": already in each line's rate, nothing more. "Apart": two Quotation Items,
   Overheads and Profit, at the Estimate's own amounts. Either way the Quotation total (before any tax) equals the
   Estimate's grand total, checked after the insert.
@@ -363,6 +366,13 @@ installed, the mock job loaded (10, 3, 1 records), the rate columns hold 0.125 e
 revision was named `MOCK-J01-R1`. The containers were removed after. The app was put on the bench's Python path by
 hand (a `.pth` file), as the container could not fetch `flit_core` for `pip install -e`.
 
+Checked again on 10 Dec 2026 (W2.39), same set-up, mock company and customer: a new site is on "Banker's Rounding
+(legacy)"; after `install-app` it is "Commercial Rounding". The setup wizard then set "Banker's Rounding", and the
+Quotation came to £15,954.77 against the Estimate's £15,954.78, with the warning and the terms line (the guard
+works). With the `setup_wizard_complete` hook added, on a second new site: Commercial Rounding after install and
+after the wizard, and the draft Quotation is £15,954.78, the Estimate to the penny, with no warning. Containers,
+volumes and images were removed after.
+
 ## Not yet (later items)
 
 - W2.38 and on: see `requirements/workplan.md`.
@@ -395,7 +405,9 @@ hand (a `.pth` file), as the container could not fetch `flit_core` for `pip inst
   `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:site_rounding`; the two buttons in
   `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.js`; install and migrate set-up (Estimator role,
   `Quotation.be_estimate` custom field, 3-decimal Quotation Item rates) in
-  `erpnext_app/be_estimating/install.py:ensure_setup`.
+  `erpnext_app/be_estimating/install.py:ensure_setup`; on install only, also Commercial Rounding:
+  `erpnext_app/be_estimating/install.py:after_install`, `erpnext_app/be_estimating/install.py:after_setup_wizard`,
+  `erpnext_app/be_estimating/install.py:set_half_up_rounding`.
 - Thin controllers: `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:Estimate` (`validate`,
   `recompute`), with `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:load_build_ups` and
   `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:load_items`;
