@@ -99,6 +99,14 @@
   "decisions/0025-closed-licence-all-rights-reserved.md": {
    "status": "Accepted (Florin, in chat, 10 Dec 2026; closes P90)",
    "title": "0025: Closed licence: all rights reserved"
+  },
+  "decisions/0026-app-pricing-rules-and-a-narrow-role-for-claude.md": {
+   "status": "Accepted (Florin, in chat, 10 Dec 2026: \"yes to all\"; closes P92, settles P91, P93, P99)",
+   "title": "0026: App pricing rules and a narrow role for Claude"
+  },
+  "decisions/0027-real-data-runs-on-its-own-small-aws-server.md": {
+   "status": "Accepted (Florin, in chat, 10 Dec 2026: \"yes to all\"; settles where W2.38 runs)",
+   "title": "0027: Real data runs on its own small AWS server"
   }
  },
  "docs": {
@@ -3955,6 +3963,57 @@
    "refs": [],
    "title": "0025: Closed licence: all rights reserved"
   },
+  "decisions/0026-app-pricing-rules-and-a-narrow-role-for-claude.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0026: App pricing rules and a narrow role for Claude"
+    },
+    {
+     "level": 2,
+     "line": 15,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 27,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0026: App pricing rules and a narrow role for Claude"
+  },
+  "decisions/0027-real-data-runs-on-its-own-small-aws-server.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0027: Real data runs on its own small AWS server"
+    },
+    {
+     "level": 2,
+     "line": 13,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 28,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0027: Real data runs on its own small AWS server"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -6002,7 +6061,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "75384e2d32e187f5",
+ "fingerprint": "1a5301ddd3c0c83d",
  "flows": [
   {
    "code": "tools/doccheck.py",
