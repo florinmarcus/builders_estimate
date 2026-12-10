@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from test_pack import RATES, job_b
 
-from builders_estimate import (bill, bill_xlsx, engine, erpnext_read, evals, intake, pack, run, schedule, schema,
-                               score, takeoff, transcribe, xlsx)
+from builders_estimate import (app_client, bill, bill_xlsx, engine, erpnext_read, evals, intake, pack, run, schedule,
+                               schema, score, takeoff, transcribe, xlsx)
 
 ROOT = Path(__file__).resolve().parents[1]
 MOCK1, MOCK3 = ROOT / "evals" / "mock.v1.json", ROOT / "evals" / "mock.v3.json"
@@ -30,11 +30,12 @@ def _cases(tmp: Path, m: str) -> dict:
         "intake": (intake.main, ["check", m]),
         "run": (run.main, ["--evals", m, "--out", str(tmp / "runs")]),
         "pack": (pack.main, lambda: [str(job_b(tmp)), "--rates", m, "-o", str(tmp / "out")]),
+        "app_client": (app_client.main, ["lines", "J-1-R0", m]),
     }
 
 
 NAMES = ["score", "score --matches", "erpnext_read", "xlsx", "engine", "bill", "schedule", "takeoff", "transcribe",
-         "bill_xlsx", "evals", "schema", "intake", "run", "pack"]
+         "bill_xlsx", "evals", "schema", "intake", "run", "pack", "app_client"]
 
 
 def test_every_command_is_swept(tmp_path):

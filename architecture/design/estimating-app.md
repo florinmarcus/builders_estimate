@@ -1,11 +1,13 @@
-# Estimating app inside ERPNext (W2.34 to W2.36)
+# Estimating app inside ERPNext (W2.34 to W2.37)
 
 Our own small Frappe app, `be_estimating`, for ERPNext v16
 ([ADR 0024](../../decisions/0024-build-our-own-small-estimating-app-inside-erpnext.md)). Step 1 of 5: the four
 doctypes and a made-up mock job (W2.34). Step 2: a `validate` hook that sets every rate and amount in plain code on
 each save (W2.35, [pricing on save](#pricing-on-save-w235)). Step 3: an Estimator role, a draft ERPNext Quotation
 from an approved Estimate, and issued revisions frozen (W2.36, [approve, quote, freeze](#approve-quote-freeze-w236)).
-No model, no outbound calls, never sends anything (rules 5, 6).
+Step 4: Claude, on the estimator's own machine and with the estimator's own login, fills Draft lines and the server
+prices them (W2.37, [Claude fills Draft lines](#claude-fills-draft-lines-w237)).
+No model on the server, no outbound calls, never sends anything (rules 5, 6).
 
 ```mermaid
 erDiagram
@@ -228,6 +230,107 @@ flowchart TD
 lines into a new Draft, revision = the job's highest revision + 1 (R n+1 when n is the latest), today's date,
 no Quotation, `revised_from` = the issued one. The copy is priced on its first save with today's rates.
 
+## Claude fills Draft lines (W2.37)
+
+Claude runs on the estimator's own machine, on the firm's own Claude plan. It reads the tender and writes Draft
+lines with the estimator's own login. It sends only what a line is: quantity, unit, Build-up, section, description,
+status, source ref. It never sends a rate or an amount. The server's `validate` prices every save (W2.35) and the
+role and freeze rules apply (W2.36). No model runs on the server (rule 6).
+
+```mermaid
+sequenceDiagram
+    actor E as Estimator
+    participant C as Claude (estimator's machine)
+    participant T as app_client.py
+    participant S as ERPNext site<br/>(MCP /api/v2/mcp or REST /api/resource)
+    participant V as Estimate.validate
+    E->>C: tender text, "fill a Draft"
+    C->>T: list_build_ups
+    T->>S: list Build-up (estimator's API key)
+    S-->>C: codes, titles, units
+    C->>T: create_estimate, then put_lines(changes)
+    T->>T: clean_line: refuse rate, amount, unknown field
+    T->>S: GET Estimate; refuse if not Draft
+    T->>S: PUT whole lines list (merge_lines)
+    S->>V: check_change (role, freeze), then price
+    V-->>S: rates, amounts, totals set by the server
+    S-->>C: saved Draft with server totals
+    C-->>E: "Draft J-...-R0 ready, 1 TBC line"
+    Note over E,V: Only the estimator approves (Estimator role). Claude never approves, quotes or sends.
+```
+
+**MCP or REST.** Frappe v16 has an MCP server built in, at `/api/v2/mcp`, on by default
+([ERPNext study, section 3](../../research/oss-study-erpnext.md#3-frappe-built-in-mcp-server), source F5, checked 10
+Dec 2026). It has 13 tools. The four this tool uses are `list_documents`, `get_document`, `create_document` and
+`update_document`. They call the same REST v2 code, so the permissions and hooks are the same. The client speaks
+both (`--via rest`, the default, or `--via mcp`) and the server applies the same rules to each.
+
+**Two ways for Claude to use it.**
+1. Claude runs the client (`python3 -m builders_estimate.app_client ...`). The client refuses money fields before
+   anything is sent. This is the way tested here.
+2. Claude connects straight to the site's MCP server. Claude then sees all 13 tools, not our four, and the client's
+   checks do not run. The server still prices every line and still enforces the role and freeze rules. Example
+   Claude Code `.mcp.json`, placeholders only, with the key on the estimator's machine and never in git:
+
+```json
+{"mcpServers": {"erpnext": {"type": "http", "url": "https://SITE.example/api/v2/mcp",
+  "headers": {"Authorization": "token ${BE_APP_API_KEY}:${BE_APP_API_SECRET}"}}}}
+```
+
+**Login.** Each estimator has a user with the Estimator role, plus Sales User to read Build-ups (P96), and their
+own API key and secret (User, API Access, Generate Keys). The client reads them from `BE_APP_URL`, `BE_APP_API_KEY`
+and `BE_APP_API_SECRET`. It never prints or writes them (rule 7). OAuth (scope `mcp`) is advertised by the site
+but was not tried (P98).
+
+**Lines are sent whole.** Estimate Line is a child table, so `put_lines` reads the Estimate, merges the changes
+(`merge_lines`: keep each row's name, inputs and provisional sum; drop rates and amounts) and saves the whole list.
+A row not sent would be deleted, so the merge always sends every row (P97).
+
+### The run (10 Dec 2026)
+
+Local ERPNext v16.63.0 Docker site (frappe 16.65.0, port bound to 127.0.0.1), app and mock job loaded as above.
+Two made-up users: an estimator (Estimator and Sales User roles) and a sales user (Sales User only), API keys made
+on that site only. The keys lived in a scratch file outside the repo, mode 600, deleted after. Then the containers
+and volumes were removed.
+
+Made-up tender `J-W237`, second-floor office fit-out: (1) 70 mm metal stud partitions, 18.4 m run x 3.0 m = 55.2 m2;
+(2) MF plasterboard ceiling, 142 m2; (3) 6 nr timber doorsets, ironmongery schedule to follow; (4) fire stopping
+at partition heads by others; (5) site supervision, 3 weeks. Acting as Claude, the requests were:
+
+| # | Request (no secrets) | Result |
+|---|---|---|
+| 1 | `build-ups` over REST and `--via mcp` (`list_documents` Build-up) | `EST-CEIMF`, `EST-PAR70`, `PRE-SUP`, both ways |
+| 2 | `new J-W237 --title ...` (POST Estimate) | `J-W237-R0`, Draft, GBP, total 0 |
+| 3 | `lines J-W237-R0 lines.json`: 5 lines, no rates | Saved. Server prices below; total £9,107.60 |
+| 4 | Client change with `"rate": 1` | Refused by the client, nothing sent |
+| 5 | Raw REST PUT: line 1.1 rate 1, cost rate 1, amount 1, grand total 1 | Saved, overwritten: rate 28.14, amount 1,553.33, total 9,107.60 |
+| 6 | Raw MCP `update_document`: line 1.1 rate 999, amount 99999 | Saved, overwritten: same as 5 |
+| 7 | Client `--via mcp`: line 1.1 qty 60, then back to 55.2 | 1,688.40 (total 9,242.67), then 1,553.33 (total 9,107.60) |
+| 8 | Sales user: status Approved, REST and MCP | Refused: "only the Estimator role can move an Estimate from Draft to Approved" (REST HTTP 417; MCP `isError`) |
+| 9 | MCP with no login | HTTP 401 |
+| 10 | Estimator: status Approved | Approved |
+| 11 | Client adds a line to the Approved Estimate | Refused by the client: "Claude writes Draft lines only" |
+| 12 | Raw REST PUT on the Approved Estimate: line 1.1 qty 99 | Refused, HTTP 417: "Approved Estimate is frozen" |
+| 13 | Estimator: back to Draft; read | Draft, total 9,107.60 |
+
+Lines as the server priced them (rates 3 dp, W2.35). The same lines run through `erpnext_app/be_estimating/pricing.py:price_estimate` locally
+gave the same rates, amounts and total.
+
+| Ref | Section | Qty | Build-up | Status | Rate | Amount |
+|---|---|---|---|---|---|---|
+| 1.1 | Partitions | 55.2 m2 | EST-PAR70 | priced | 28.14 | 1,553.33 |
+| 2.1 | Ceilings | 142 m2 | EST-CEIMF | priced | 29.516 | 4,191.27 |
+| 3.1 | Doors | 6 nr | none in the library | TBC | 0 | 0 |
+| 4.1 | Partitions | 0 | (fire stopping by others) | excluded | 0 | 0 |
+| 5.1 | Preliminaries | 3 week | PRE-SUP | priced | 1,121.00 | 3,363.00 |
+
+Claude marked the doorsets TBC with a note ("no doorset Build-up in the library; estimator to price") rather than
+guessing a Build-up. The server also filled the materials to order (7 items, from the Build-ups).
+
+**Not shown here.** The tender was read by the session that ran the client: one model, not a blind test of how well
+Claude reads tenders (that is the evals' job, `architecture/design/evals.md`). Through a direct MCP connection,
+Claude would have the user's full desk rights, including `delete_document` and `call_method` (P99).
+
 ## Why Estimate Line is a child table
 
 Estimate Line is a child of Estimate (`istable`), not its own doctype:
@@ -262,7 +365,7 @@ hand (a `.pth` file), as the container could not fetch `flit_core` for `pip inst
 
 ## Not yet (later items)
 
-- W2.37: Claude fills Draft lines through the built-in MCP server.
+- W2.38 and on: see `requirements/workplan.md`.
 
 ## Where in the code
 
@@ -299,8 +402,17 @@ hand (a `.pth` file), as the container could not fetch `flit_core` for `pip inst
   `erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py:Buildup` (`validate` fills the rows from the
   items).
 - Mock job: `erpnext_app/be_estimating/mock/mock_job.json`.
+- Claude's client (W2.37, runs on the estimator's machine, not the server): checks
+  `src/builders_estimate/app_client.py:clean_line` (no money or unknown fields) and
+  `src/builders_estimate/app_client.py:merge_lines` (the whole lines list); requests
+  `src/builders_estimate/app_client.py:rest_request`, `src/builders_estimate/app_client.py:mcp_request`,
+  `src/builders_estimate/app_client.py:mcp_result`, `src/builders_estimate/app_client.py:rest_error`; login
+  `src/builders_estimate/app_client.py:Site`; calls `src/builders_estimate/app_client.py:list_build_ups`,
+  `src/builders_estimate/app_client.py:get_estimate`, `src/builders_estimate/app_client.py:create_estimate`,
+  `src/builders_estimate/app_client.py:put_lines`; command line `src/builders_estimate/app_client.py:main`.
 - Tests (no Frappe needed): `tests/test_estimating_app.py` checks each doctype's JSON (fields, types, precision,
   options, links and child tables resolve, controllers' class names) and the mock job;
   `tests/test_pricing_cases.py` runs `tests/cases/pricing_cases.json` on `engine.py` and `pricing.py` and checks
   the line status, provisional sum and forged-rate rules; `tests/test_estimate_states.py` checks the freeze and role
-  rules, the quotation dict and terms on the mock job, and the controllers' shape.
+  rules, the quotation dict and terms on the mock job, and the controllers' shape; `tests/test_app_client.py`
+  checks the client with no network (money fields refused, merge, request shapes, errors, no secret in `repr`).

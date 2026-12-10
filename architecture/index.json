@@ -177,7 +177,7 @@
     },
     {
      "level": 2,
-     "line": 69,
+     "line": 71,
      "text": "`trial/`"
     }
    ],
@@ -1128,46 +1128,58 @@
     {
      "level": 1,
      "line": 1,
-     "text": "Estimating app inside ERPNext (W2.34 to W2.36)"
+     "text": "Estimating app inside ERPNext (W2.34 to W2.37)"
     },
     {
      "level": 2,
-     "line": 63,
+     "line": 65,
      "text": "The doctypes"
     },
     {
      "level": 2,
-     "line": 84,
+     "line": 86,
      "text": "Pricing on save (W2.35)"
     },
     {
      "level": 2,
-     "line": 144,
+     "line": 146,
      "text": "Approve, quote, freeze (W2.36)"
     },
     {
      "level": 2,
-     "line": 231,
+     "line": 233,
+     "text": "Claude fills Draft lines (W2.37)"
+    },
+    {
+     "level": 3,
+     "line": 289,
+     "text": "The run (10 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 334,
      "text": "Why Estimate Line is a child table"
     },
     {
      "level": 2,
-     "line": 243,
+     "line": 346,
      "text": "The mock job"
     },
     {
      "level": 2,
-     "line": 263,
+     "line": 366,
      "text": "Not yet (later items)"
     },
     {
      "level": 2,
-     "line": 267,
+     "line": 370,
      "text": "Where in the code"
     }
    ],
    "modules": [
+    "src/builders_estimate/app_client.py",
     "src/builders_estimate/engine.py",
+    "tests/test_app_client.py",
     "tests/test_estimate_states.py",
     "tests/test_estimating_app.py",
     "tests/test_pricing_cases.py"
@@ -1176,6 +1188,10 @@
     [
      "erpnext_app/be_estimating/quoting.py",
      "row_amount"
+    ],
+    [
+     "erpnext_app/be_estimating/pricing.py",
+     "price_estimate"
     ],
     [
      "erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/rate_library_item.py",
@@ -1284,9 +1300,57 @@
     [
      "erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py",
      "Buildup"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "clean_line"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "merge_lines"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "rest_request"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "mcp_request"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "mcp_result"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "rest_error"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "Site"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "list_build_ups"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "get_estimate"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "create_estimate"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "put_lines"
+    ],
+    [
+     "src/builders_estimate/app_client.py",
+     "main"
     ]
    ],
-   "title": "Estimating app inside ERPNext (W2.34 to W2.36)"
+   "title": "Estimating app inside ERPNext (W2.34 to W2.37)"
   },
   "architecture/design/evals.md": {
    "adrs": [
@@ -3007,6 +3071,7 @@
    ],
    "modules": [
     "src/builders_estimate/__init__.py",
+    "src/builders_estimate/app_client.py",
     "src/builders_estimate/bill.py",
     "src/builders_estimate/bill_xlsx.py",
     "src/builders_estimate/engine.py",
@@ -5311,82 +5376,82 @@
     },
     {
      "level": 2,
-     "line": 94,
+     "line": 102,
      "text": "4. Frappe Flow"
     },
     {
      "level": 2,
-     "line": 145,
+     "line": 153,
      "text": "5. EPCForge"
     },
     {
      "level": 3,
-     "line": 150,
+     "line": 158,
      "text": "5.1 Data model (`epcforge/epcforge/doctype/`)"
     },
     {
      "level": 3,
-     "line": 160,
+     "line": 168,
      "text": "5.2 Estimating method (`boq.py`, class `BOQ`)"
     },
     {
      "level": 3,
-     "line": 172,
+     "line": 180,
      "text": "5.3 BoQ to budget"
     },
     {
      "level": 3,
-     "line": 179,
+     "line": 187,
      "text": "5.4 Quality and safety (static first look)"
     },
     {
      "level": 2,
-     "line": 187,
+     "line": 195,
      "text": "6. BuildSuite Core"
     },
     {
      "level": 3,
-     "line": 193,
+     "line": 201,
      "text": "6.1 Data model (`buildsuite_core/buildsuite_core/doctype/`)"
     },
     {
      "level": 3,
-     "line": 209,
+     "line": 217,
      "text": "6.2 Estimating method, step by step"
     },
     {
      "level": 3,
-     "line": 239,
+     "line": 247,
      "text": "6.3 Subcontract bill (a CIS-like pattern)"
     },
     {
      "level": 3,
-     "line": 244,
+     "line": 252,
      "text": "6.4 Quality and safety (static first look)"
     },
     {
      "level": 2,
-     "line": 255,
+     "line": 263,
      "text": "7. Frappe Assistant Core (FAC)"
     },
     {
      "level": 2,
-     "line": 291,
+     "line": 299,
      "text": "8. UK fit"
     },
     {
      "level": 2,
-     "line": 303,
+     "line": 311,
      "text": "9. Licence meaning for us"
     },
     {
      "level": 2,
-     "line": 312,
+     "line": 320,
      "text": "10. What we could learn or reuse"
     },
     {
      "level": 2,
-     "line": 345,
+     "line": 353,
      "text": "Sources"
     }
    ],
@@ -5937,7 +6002,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "9c0ca2c8d8f2d81a",
+ "fingerprint": "aa99591a17193a74",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -6014,6 +6079,10 @@
   {
    "code": "src/builders_estimate/bill_xlsx.py",
    "doc": "architecture/design/bill-workbook.md"
+  },
+  {
+   "code": "src/builders_estimate/app_client.py",
+   "doc": "architecture/design/estimating-app.md"
   },
   {
    "code": "src/builders_estimate/schedule.py",
@@ -6556,6 +6625,152 @@
    "defs": [],
    "doc": "builders_estimate: pricing for UK building firms, from a draft take-off to a draft estimate and quot",
    "lines": 6
+  },
+  "src/builders_estimate/app_client.py": {
+   "defs": [
+    {
+     "doc": "A change refused before anything is sent, or a refusal from the server (its message, no secrets).",
+     "end": 50,
+     "kind": "class",
+     "line": 49,
+     "name": "ClientError"
+    },
+    {
+     "doc": "The fields of one line change that may be sent; ClientError on a money field, an unknown field or a ",
+     "end": 74,
+     "kind": "def",
+     "line": 55,
+     "name": "clean_line"
+    },
+    {
+     "doc": "The whole lines list to save (Estimate Line is a child table, so a save sends every row). Existing r",
+     "end": 92,
+     "kind": "def",
+     "line": 77,
+     "name": "merge_lines"
+    },
+    {
+     "doc": "A new Draft Estimate with no lines. Markups and customer are the estimator's, set in the form.",
+     "end": 99,
+     "kind": "def",
+     "line": 95,
+     "name": "new_estimate"
+    },
+    {
+     "doc": "An Estimate as Claude reads it back: status, the server's totals, and each line with its row name.",
+     "end": 106,
+     "kind": "def",
+     "line": 102,
+     "name": "summary"
+    },
+    {
+     "doc": "(HTTP method, path with query, JSON body) for one operation over Frappe REST v1.",
+     "end": 125,
+     "kind": "def",
+     "line": 111,
+     "name": "rest_request"
+    },
+    {
+     "doc": "The JSON-RPC body for one operation over Frappe's built-in MCP server (tools/call).",
+     "end": 141,
+     "kind": "def",
+     "line": 128,
+     "name": "mcp_request"
+    },
+    {
+     "doc": "The tool's value from a tools/call answer; ClientError with the server's message on a refusal.",
+     "end": 154,
+     "kind": "def",
+     "line": 144,
+     "name": "mcp_result"
+    },
+    {
+     "doc": "The server's message from a Frappe REST error body (exception and _server_messages), no traceback.",
+     "end": 169,
+     "kind": "def",
+     "line": 157,
+     "name": "rest_error"
+    },
+    {
+     "doc": "One ERPNext site and the estimator's API key. The secret is held, never printed or logged.",
+     "end": 207,
+     "kind": "class",
+     "line": 174,
+     "name": "Site"
+    },
+    {
+     "doc": "",
+     "end": 180,
+     "kind": "def",
+     "line": 177,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 183,
+     "kind": "def",
+     "line": 182,
+     "name": "__repr__"
+    },
+    {
+     "doc": "",
+     "end": 190,
+     "kind": "def",
+     "line": 186,
+     "name": "from_env"
+    },
+    {
+     "doc": "",
+     "end": 201,
+     "kind": "def",
+     "line": 192,
+     "name": "_http"
+    },
+    {
+     "doc": "",
+     "end": 207,
+     "kind": "def",
+     "line": 203,
+     "name": "call"
+    },
+    {
+     "doc": "The Build-ups Claude may put on a line: code, title, output unit, version (disabled ones left out).",
+     "end": 212,
+     "kind": "def",
+     "line": 210,
+     "name": "list_build_ups"
+    },
+    {
+     "doc": "An Estimate as the server holds it, trimmed by `summary`.",
+     "end": 217,
+     "kind": "def",
+     "line": 215,
+     "name": "get_estimate"
+    },
+    {
+     "doc": "A new, empty Draft Estimate; returns its summary (its name is job_ref-Rrevision).",
+     "end": 222,
+     "kind": "def",
+     "line": 220,
+     "name": "create_estimate"
+    },
+    {
+     "doc": "Add or update Draft lines and save; the server prices them. Refused here if the Estimate is not Draf",
+     "end": 231,
+     "kind": "def",
+     "line": 225,
+     "name": "put_lines"
+    },
+    {
+     "doc": "",
+     "end": 270,
+     "kind": "def",
+     "line": 234,
+     "name": "main"
+    }
+   ],
+   "doc": "Client tool for the be_estimating app (W2.37): the small functions Claude calls, on the estimator's ",
+   "lines": 274
   },
   "src/builders_estimate/bill.py": {
    "defs": [
@@ -10548,6 +10763,132 @@
    "tests": [],
    "uses": []
   },
+  "tests/test_app_client.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 22,
+     "kind": "def",
+     "line": 20,
+     "name": "test_money_fields_are_never_sent"
+    },
+    {
+     "doc": "",
+     "end": 28,
+     "kind": "def",
+     "line": 25,
+     "name": "test_unknown_field_refused_and_row_key_not_sent"
+    },
+    {
+     "doc": "",
+     "end": 43,
+     "kind": "def",
+     "line": 41,
+     "name": "test_bad_new_lines_refused"
+    },
+    {
+     "doc": "",
+     "end": 51,
+     "kind": "def",
+     "line": 46,
+     "name": "test_merge_keeps_rows_drops_money_keeps_provisional_sum"
+    },
+    {
+     "doc": "",
+     "end": 58,
+     "kind": "def",
+     "line": 54,
+     "name": "test_merge_updates_named_row_and_appends_new_line"
+    },
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "def",
+     "line": 61,
+     "name": "test_merge_refuses_unknown_row_and_forged_rate_on_update"
+    },
+    {
+     "doc": "",
+     "end": 74,
+     "kind": "def",
+     "line": 70,
+     "name": "test_new_estimate_is_an_empty_draft"
+    },
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 77,
+     "name": "test_summary_trims_the_document"
+    },
+    {
+     "doc": "",
+     "end": 93,
+     "kind": "def",
+     "line": 83,
+     "name": "test_rest_requests"
+    },
+    {
+     "doc": "",
+     "end": 105,
+     "kind": "def",
+     "line": 96,
+     "name": "test_mcp_requests_are_tools_call"
+    },
+    {
+     "doc": "",
+     "end": 115,
+     "kind": "def",
+     "line": 108,
+     "name": "test_mcp_result_unwraps_and_raises"
+    },
+    {
+     "doc": "",
+     "end": 123,
+     "kind": "def",
+     "line": 118,
+     "name": "test_rest_error_reads_server_messages"
+    },
+    {
+     "doc": "",
+     "end": 134,
+     "kind": "def",
+     "line": 126,
+     "name": "test_site_hides_secret_and_needs_env"
+    },
+    {
+     "doc": "",
+     "end": 147,
+     "kind": "def",
+     "line": 137,
+     "name": "test_put_lines_refuses_non_draft_without_saving"
+    },
+    {
+     "doc": "",
+     "end": 161,
+     "kind": "def",
+     "line": 150,
+     "name": "test_put_lines_sends_merged_lines_only"
+    },
+    {
+     "doc": "",
+     "end": 168,
+     "kind": "def",
+     "line": 164,
+     "name": "test_cli_without_env_refuses"
+    },
+    {
+     "doc": "",
+     "end": 177,
+     "kind": "def",
+     "line": 171,
+     "name": "test_cli_bad_changes_file_refused_before_login"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/app_client.py"
+   ]
+  },
   "tests/test_bidwright.py": {
    "tests": [
     {
@@ -10926,20 +11267,21 @@
    "tests": [
     {
      "doc": "A new command in src/builders_estimate/ (a file with def main) must join the sweep.",
-     "end": 44,
+     "end": 45,
      "kind": "def",
-     "line": 40,
+     "line": 41,
      "name": "test_every_command_is_swept"
     },
     {
      "doc": "",
-     "end": 54,
+     "end": 55,
      "kind": "def",
-     "line": 48,
+     "line": 49,
      "name": "test_missing_input_file_is_a_plain_message_and_exit_1"
     }
    ],
    "uses": [
+    "src/builders_estimate/app_client.py",
     "src/builders_estimate/bill.py",
     "src/builders_estimate/bill_xlsx.py",
     "src/builders_estimate/engine.py",

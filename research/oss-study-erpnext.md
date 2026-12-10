@@ -91,6 +91,14 @@ leaves the site is whatever the client reads.
 **Watch.** Every desk ("System User") user can use MCP by default; `call_method` reaches any whitelisted method
 that user can call over REST. Safe if site permissions are right; exactly as unsafe as REST if not.
 
+**Checked live (W2.37, 10 Dec 2026, source F5).** The same `frappe/mcp/` code ships in the frappe 16.65.0 that
+the `frappe/erpnext:v16.63.0` Docker image holds. It is on by default: System Settings `enable_mcp` is a Check with
+default 1 (`frappe/mcp/__init__.py` → `handle` returns Not Found when it is off; the site config key
+`disable_mcp_server` also turns it off). On a local test site, `list_documents`, `get_document`,
+`create_document` and `update_document` worked with an API key header (`Authorization: token key:secret`) as a desk
+user. No login gave HTTP 401. A refused save came back as `isError: true` with the server's message. OAuth was
+not tried. Run and results: [estimating app, Claude fills Draft lines](../architecture/design/estimating-app.md#claude-fills-draft-lines-w237).
+
 ## 4. Frappe Flow
 
 **What.** In-site AI assistant and agent framework. Two parts: site code in `frappe/flow/` (doctypes, tools,
@@ -344,7 +352,7 @@ fixes the trial's "rate build-up not linked to the quote" gap.
 
 ## Sources
 
-All seen 4 Dec 2026. Code read at the commits named.
+All seen 4 Dec 2026, except F5 (10 Dec 2026). Code read at the commits named.
 
 | # | What | URL | Commit |
 |---|---|---|---|
@@ -352,6 +360,7 @@ All seen 4 Dec 2026. Code read at the commits named.
 | F2 | Flow README | https://github.com/frappe/frappe/blob/version-16/flow/README.md | as F1 |
 | F3 | Flow harness docs (architecture, tools, authentication) | https://github.com/frappe/frappe/tree/version-16/flow/harness/docs | as F1 |
 | F4 | Frappe MCP docs (cited in W1.3; not re-opened) | https://docs.frappe.io/framework/guides-integration/mcp | n/a |
+| F5 | Docker image `frappe/erpnext:v16.63.0` (frappe 16.65.0, `bench version`), `apps/frappe/frappe/mcp/` read and run on a local site, 10 Dec 2026 (W2.37) | https://hub.docker.com/r/frappe/erpnext | image tag v16.63.0 |
 | E1 | EPCForge, branch version-16; 8 stars, 6 forks, MIT | https://github.com/invento-software-limited/epcforge | `8c0ea28c14cda9793b011cfae183d0d76778a3e2` (18 Oct 2026) |
 | E2 | EPCForge newer branch (history only, not read) | https://github.com/invento-software-limited/epcforge/tree/feature/invento-suite-refresh | `47f1b75` (11 Nov 2026) |
 | B1 | BuildSuite Core, default branch; 32 stars, 34 forks, MIT | https://github.com/BuildSuite-io/buildsuite_core | `56a448c1446a771b7e68af522a3ecd8427fa854f` (4 Dec 2026) |

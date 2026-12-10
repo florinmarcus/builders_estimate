@@ -36,6 +36,8 @@ src/builders_estimate/ the product code: eval harness (schema.py checks request.
                        takeoff.py reads a builders-takeoff draft (review.vN.json, review.xlsx) into case A items
                        or case C "to measure" fills; pack.py takes a job folder (any case) and writes the
                        estimator's draft pack (estimate xlsx and JSON, priced bill, questions, quote text);
+                       app_client.py is what Claude calls on the estimator's machine to fill Draft Estimate lines
+                       in the be_estimating app (REST or the built-in MCP server; never a rate or amount);
                        prompts/ the versioned prompts Claude follows (map_bill, read_bill_layout, read_schedule,
                        map_takeoff, transcribe_schedule, transcribe_bill);
                        intake.py takes a real job pack from the private store into evals/jobs.vN.json (IDs, hashes);
