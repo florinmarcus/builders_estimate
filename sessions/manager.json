@@ -1,6 +1,6 @@
 {
  "role": "manager",
- "updated": "2026-12-10T13:00Z",
+ "updated": "2026-12-10T14:00Z",
  "items": [
   {
    "id": "p92-provsum",
@@ -19,12 +19,20 @@
    "ref": "P91"
   },
   {
-   "id": "w237-worker",
-   "kind": "pending_review",
-   "with": "W2.36 worker",
-   "next": "Review W2.37 (Claude fills Draft lines through MCP/REST on a mock job) when it reports",
+   "id": "p99-mcp-rights",
+   "kind": "decision_for_florin",
+   "with": "Florin",
+   "next": "Direct MCP gives Claude the estimator's full desk rights incl. delete (P99); limit to a narrow role/tool set before a real site? Asked 10 Dec in chat",
    "since": "2026-12-10",
-   "ref": "W2.37"
+   "ref": "P99"
+  },
+  {
+   "id": "w238-where",
+   "kind": "decision_for_florin",
+   "with": "Florin",
+   "next": "W2.38: where does the app run with real rates (not the mock-only trial server)? Asked 10 Dec in chat",
+   "since": "2026-12-10",
+   "ref": "W2.38"
   },
   {
    "id": "second-job-model",
