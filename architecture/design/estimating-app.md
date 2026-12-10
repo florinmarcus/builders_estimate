@@ -1,10 +1,11 @@
-# Estimating app inside ERPNext (W2.34, W2.35)
+# Estimating app inside ERPNext (W2.34 to W2.36)
 
 Our own small Frappe app, `be_estimating`, for ERPNext v16
 ([ADR 0024](../../decisions/0024-build-our-own-small-estimating-app-inside-erpnext.md)). Step 1 of 5: the four
 doctypes and a made-up mock job (W2.34). Step 2: a `validate` hook that sets every rate and amount in plain code on
-each save (W2.35, [pricing on save](#pricing-on-save-w235)). No model, no outbound calls, never sends anything
-(rules 5, 6).
+each save (W2.35, [pricing on save](#pricing-on-save-w235)). Step 3: an Estimator role, a draft ERPNext Quotation
+from an approved Estimate, and issued revisions frozen (W2.36, [approve, quote, freeze](#approve-quote-freeze-w236)).
+No model, no outbound calls, never sends anything (rules 5, 6).
 
 ```mermaid
 erDiagram
@@ -14,6 +15,7 @@ erDiagram
     ESTIMATE ||--o{ ESTIMATE_LINE : "lines (child table)"
     RATE_LIBRARY_ITEM }o--o| ITEM : "optional link, ERPNext"
     ESTIMATE }o--o| CUSTOMER : "optional link, ERPNext"
+    ESTIMATE |o--o| QUOTATION : "quotation / be_estimate, ERPNext draft"
     RATE_LIBRARY_ITEM {
         Data code "name"
         Select kind "material labour plant subcontract"
@@ -41,6 +43,8 @@ erDiagram
         Percent overheads_pct
         Percent profit_pct
         Link currency "always GBP"
+        Link quotation "draft Quotation, read-only"
+        Link revised_from "the issued revision copied"
         Currency grand_total "read-only"
         SmallText materials_to_order "read-only"
     }
@@ -63,7 +67,7 @@ erDiagram
 | Rate Library Item | normal | `code` | one resource: kind, unit, rate (3 decimals), pack size and name, optional ERPNext Item, source, effective date, disabled (old rates kept) |
 | Build-up | normal | `code` | output unit, version, rows of Build-up Item, note |
 | Build-up Item | child of Build-up | - | rate library item, kind, unit and pack size (read-only, set from the item on save), qty per unit, waste %, note (e.g. "2 people x day rate") |
-| Estimate | normal | `{job_ref}-R{revision}` | job ref and title, revision, status (Draft, Approved, Issued), date, customer, currency (always GBP), overheads %, profit %, markups shown (in rates, apart), lines, totals and materials to order (read-only) |
+| Estimate | normal | `{job_ref}-R{revision}` | job ref and title, revision, status (Draft, Approved, Issued), date, customer, currency (always GBP), overheads %, profit %, markups shown (in rates, apart), lines, totals and materials to order (read-only), its draft Quotation and the revision it was copied from (read-only, W2.36) |
 | Estimate Line | child of Estimate | - | section, ref, description, qty, unit, Build-up, line status, provisional sum flag and amount, source ref, confidence, note; cost rate, rate, amount (read-only) |
 
 Terms mirror `src/builders_estimate/engine.py`: kinds (`KINDS`), units (`UNITS`), markups shown (`SHOW`), confidence
@@ -137,6 +141,93 @@ Checked on 10 Dec 2026 on a local ERPNext v16.63.0 Docker site, containers remov
 saved as GBP; a provisional sum of 0, a unit that does not match its Build-up, and waste on a labour row were each
 stopped; a Build-up row's kind, unit and pack size were filled from its item over the values sent.
 
+## Approve, quote, freeze (W2.36)
+
+An **Estimator** role (made by the app on install and migrate) is the only one that moves an Estimate out of Draft.
+Other users with write access (Sales User, Sales Manager) edit Drafts only. All checks run on the server, in
+`validate` and `on_trash`, so the REST API and the MCP server (W2.37) meet the same rules as the form.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: new Estimate, or new revision
+    Draft --> Draft: edit, any user<br/>with write
+    Draft --> Approved: Estimator only
+    Approved --> Draft: Estimator only<br/>status only, Quotation link cleared
+    Approved --> Approved: Make draft Quotation<br/>Estimator only
+    Approved --> Issued: Estimator only<br/>status only, needs its Quotation
+    Issued --> [*]: frozen: no edit, no delete,<br/>never repriced
+    Issued --> Draft: New revision:<br/>a copy as R+1, Draft
+```
+
+| Old status | New status | Who | What may change |
+|---|---|---|---|
+| (new) | Draft | any user with create | everything; a new Estimate is always Draft, with no Quotation |
+| Draft | Draft | any user with write | everything (inputs); every number recomputed |
+| Draft | Approved | Estimator | inputs too; priced on this save, then frozen |
+| Approved | Draft | Estimator | the status only; the Quotation link is cleared |
+| Approved | Issued | Estimator | the status only; a Quotation must be linked |
+| Approved or Issued | the same | nobody | nothing; not repriced, even if the rate library changed |
+| Issued | anything else | nobody | refused: make a new revision |
+
+Approved and Issued Estimates cannot be deleted. "What may change" compares every field the doctype holds (inputs
+and stored numbers, lines in order), so a forged rate on a frozen Estimate is refused, not overwritten.
+
+**Make draft Quotation** (a button on an Approved Estimate, for an Estimator; the whitelisted method
+`make_quotation`):
+
+```mermaid
+flowchart TD
+    B[Make draft Quotation] --> R{Estimator?<br/>Approved?<br/>customer set?<br/>company in GBP?}
+    R -- no --> X[refused, nothing made]
+    R -- yes --> D[quotation dict from the stored numbers:<br/>never repriced]
+    D --> I[one Quotation Item per priced line:<br/>qty, unit, the app's rate]
+    D --> P[provisional sum: an item, qty 1,<br/>at the estimator's sum]
+    D --> O{markups shown}
+    O -- in rates --> O1[already in each rate:<br/>no extra row]
+    O -- apart --> O2[two items: Overheads n%, Profit n%,<br/>at the Estimate's amounts]
+    D --> T[terms: per section a heading, its subtotal,<br/>then Not priced: ref status: text<br/>for rate only, excluded, TBC, included;<br/>provisional sums named again]
+    I & P & O1 & O2 & T --> F{a draft Quotation already<br/>points at this Estimate?}
+    F -- yes --> U[replace its items and terms]
+    F -- no --> N[insert a new one]
+    U & N --> C{Quotation total = items added up<br/>with the site's rounding?}
+    C -- no --> X2[refused, rolled back]
+    C -- yes --> L[docstatus 0, never submitted, never emailed;<br/>Estimate.quotation and Quotation.be_estimate linked]
+    L --> W{differs from the Estimate's<br/>grand total by half pennies?}
+    W -- yes --> W1[a warning, and a Rounding line in the terms]
+```
+
+- **Rates.** Each priced line goes in at its stored rate (3 decimals) and qty. The app sets the Quotation Item rate
+  fields to 3 decimals (a Property Setter, on install and migrate); ERPNext's default of 2 would move the total by
+  pennies (W2.31). The Quotation's rounded total is off, so it is not rounded to the pound.
+- **Rounding.** ERPNext's amount is qty x rate to the penny, rounded by the site's rounding method (System
+  Settings). "Commercial Rounding" is half-up, like the app, so the totals match. A new v16 site is set to banker's
+  rounding: a half penny goes to even. On the mock job 85.5 m2 x £33.790 = £2,889.045 is £2,889.05 in the app and
+  £2,889.04 in ERPNext, so the Quotation adds to £15,954.77 against £15,954.78. The app keeps its rates,
+  checks the Quotation against the total it expects (`erpnext_app/be_estimating/quoting.py:row_amount`), and says
+  the difference in a warning and in the terms. It does not change the site's rounding method, which is site-wide (P93).
+- **Overheads and profit.** "In rates": already in each line's rate, nothing more. "Apart": two Quotation Items,
+  Overheads and Profit, at the Estimate's own amounts. Either way the Quotation total (before any tax) equals the
+  Estimate's grand total, checked after the insert.
+- **Lines not priced ride in the terms**, as [ADR 0022](../../decisions/0022-direction-2-blind-reader-chooses-items-plain-code-types-rates.md):
+  one `Not priced: <ref> (<status>[, <rate> per <unit>]): <description> - <note>` paragraph each, no zero lines.
+  A rate-only line keeps its rate in the paragraph.
+- **Provisional sums** are an item (so the Quotation total is the Estimate's) and are named again in the terms as a
+  provisional sum to be adjusted against the actual cost. A provisional sum only in the terms would leave the
+  Quotation short of the Estimate.
+- **Sections are headings in the terms**, each with its subtotal. ERPNext Quotation Items have no heading row, and
+  Item Groups are shared master data (stock, reports), so a group per job section would fill them with one-off
+  groups. The items keep the Estimate's order, so a section's lines stay together, each described `ref: text`.
+- **One ERPNext Item** carries every line, `BE-EST-LINE` (non-stock), made the first time it is needed, with every
+  unit the app uses at a conversion of 1 (m2 to Square Meter, nr to Nos, and so on). The real work is in each
+  item's description, qty and unit. Its stock unit is its own UOM, `Estimate unit`, which allows fractions: ERPNext's
+  Unit and Nos are whole-number only, and at a conversion of 1 a row of 85.5 m2 is 85.5 stock units.
+- **Never sent.** The Quotation is inserted with docstatus 0. The app never submits it and never emails it; it is the
+  estimator's to check, change and send by hand (rule 5).
+
+**New revision** (a button on an Issued Estimate; the whitelisted method `new_revision`): copies the inputs and
+lines into a new Draft, revision = the job's highest revision + 1 (R n+1 when n is the latest), today's date,
+no Quotation, `revised_from` = the issued one. The copy is priced on its first save with today's rates.
+
 ## Why Estimate Line is a child table
 
 Estimate Line is a child of Estimate (`istable`), not its own doctype:
@@ -171,7 +262,6 @@ hand (a `.pth` file), as the container could not fetch `flit_core` for `pip inst
 
 ## Not yet (later items)
 
-- W2.36: approved Estimate to a draft Quotation; issued revisions frozen; estimator role only.
 - W2.37: Claude fills Draft lines through the built-in MCP server.
 
 ## Where in the code
@@ -188,6 +278,21 @@ hand (a `.pth` file), as the container could not fetch `flit_core` for `pip inst
 - Pricing (pure, no `frappe`): `erpnext_app/be_estimating/pricing.py:price_estimate` (lines and totals),
   `erpnext_app/be_estimating/pricing.py:cost_per_unit`, `erpnext_app/be_estimating/pricing.py:check_build_up`,
   `erpnext_app/be_estimating/pricing.py:materials_text`.
+- States and freeze (pure, no `frappe`): `erpnext_app/be_estimating/states.py:check_change` (who may change what),
+  `erpnext_app/be_estimating/states.py:snapshot` (the fields compared), `erpnext_app/be_estimating/states.py:can_delete`,
+  `erpnext_app/be_estimating/states.py:next_revision`.
+- Quotation (pure, no `frappe`): `erpnext_app/be_estimating/quoting.py:quotation_doc` (items and expected total),
+  `erpnext_app/be_estimating/quoting.py:terms_html` (sections, not-priced lines, provisional sums),
+  `erpnext_app/be_estimating/quoting.py:section_totals`, `erpnext_app/be_estimating/quoting.py:row_amount` (a row's
+  amount with the site's rounding).
+- Frappe glue: `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:Estimate` (`validate` calls
+  `check_change` before pricing, `on_trash`), `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:make_quotation`,
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:new_revision`,
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:ensure_line_item`,
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:site_rounding`; the two buttons in
+  `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.js`; install and migrate set-up (Estimator role,
+  `Quotation.be_estimate` custom field, 3-decimal Quotation Item rates) in
+  `erpnext_app/be_estimating/install.py:ensure_setup`.
 - Thin controllers: `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:Estimate` (`validate`,
   `recompute`), with `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:load_build_ups` and
   `erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py:load_items`;
@@ -197,4 +302,5 @@ hand (a `.pth` file), as the container could not fetch `flit_core` for `pip inst
 - Tests (no Frappe needed): `tests/test_estimating_app.py` checks each doctype's JSON (fields, types, precision,
   options, links and child tables resolve, controllers' class names) and the mock job;
   `tests/test_pricing_cases.py` runs `tests/cases/pricing_cases.json` on `engine.py` and `pricing.py` and checks
-  the line status, provisional sum and forged-rate rules.
+  the line status, provisional sum and forged-rate rules; `tests/test_estimate_states.py` checks the freeze and role
+  rules, the quotation dict and terms on the mock job, and the controllers' shape.

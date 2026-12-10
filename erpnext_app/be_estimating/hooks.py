@@ -8,3 +8,7 @@ app_description = "Small estimating app inside ERPNext: rate library, build-ups,
 app_email = "noreply@example.com"
 app_license = "Proprietary"  # all rights reserved, see LICENSE and ADR 0025
 required_apps = ["erpnext"]
+
+# W2.36: the Estimator role, Quotation.be_estimate and 3-decimal Quotation Item rates (be_estimating/install.py)
+after_install = "be_estimating.install.ensure_setup"
+after_migrate = "be_estimating.install.ensure_setup"

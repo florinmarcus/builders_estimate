@@ -1,22 +1,41 @@
 """Estimate: one job revision, Draft, Approved or Issued; holds its Estimate Lines (W2.34). validate recomputes every
 line and total in plain code on each save (W2.35); the maths is in be_estimating/pricing.py, this only reads and
-writes records. A rate or amount sent by the client is never kept: each is overwritten."""
+writes records. A rate or amount sent by the client is never kept: each is overwritten.
+
+W2.36: validate first asks be_estimating/states.py whether the save may go ahead (Estimator role, frozen states);
+make_quotation turns an Approved Estimate into a draft ERPNext Quotation with be_estimating/quoting.py (docstatus 0,
+never submitted, never emailed); new_revision copies an Issued Estimate to the next revision as Draft."""
 import frappe
 from frappe.model.document import Document
-from frappe.utils import escape_html
+from frappe.utils import escape_html, nowdate
 
-from be_estimating.pricing import PricingError, materials_text, price_estimate
+from be_estimating.pricing import PricingError, materials_text, price_estimate, round_to
+from be_estimating.quoting import ITEM_CODE, STOCK_UOM, UOM, QuotingError, quotation_doc
+from be_estimating.states import FROZEN, ROLE, can_delete, check_change, next_revision, snapshot
 
 CURRENCY = "GBP"  # the rate library holds GBP rates only (P92)
 
 
 class Estimate(Document):
-    """validate: currency GBP, then every line's unit, cost rate, rate and amount and the totals from the Build-ups.
-    W2.36 adds the Quotation and the freeze."""
+    """validate: states.check_change (role and freeze), then currency GBP and every line's unit, cost rate, rate and
+    amount and the totals from the Build-ups. An Approved or Issued Estimate is never repriced."""
 
     def validate(self):
+        old = None if self.is_new() else self.get_doc_before_save()
+        problems = check_change(old.status if old else None, self.status, snap(old) if old else None, snap(self),
+                                ROLE in frappe.get_roles())
+        if problems:
+            frappe.throw("<br>".join(escape_html(p) for p in problems), title="Not allowed")
+        if old and old.status in FROZEN:
+            if self.status != "Draft":
+                return  # frozen: stored numbers kept, even if the rate library changed
+            self.quotation = None  # back to Draft: the draft Quotation must be made again after approval
         self.currency = CURRENCY
         self.recompute()
+
+    def on_trash(self):
+        if not can_delete(self.status):
+            frappe.throw(f"An {self.status} Estimate cannot be deleted", title="Not allowed")
 
     def recompute(self):
         """Price the lines with pricing.price_estimate and write every computed field; frappe.throw on a problem."""
@@ -58,3 +77,98 @@ def load_items(codes: set) -> dict:
     rows = frappe.get_all("Rate Library Item", filters={"name": ["in", sorted(codes)]},
                           fields=["name", "kind", "unit", "rate", "pack_size", "pack_name"])
     return {r.name: dict(r) for r in rows}
+
+
+def snap(doc) -> dict:
+    """states.snapshot of a saved or unsaved Estimate document."""
+    return snapshot(doc.as_dict(), [ln.as_dict() for ln in doc.lines])
+
+
+@frappe.whitelist()
+def make_quotation(name: str) -> str:
+    """Approved Estimate -> draft ERPNext Quotation (docstatus 0; never submitted, never emailed). Estimator only.
+    A draft Quotation already made from this Estimate is updated in place, not duplicated. Returns its name."""
+    est = frappe.get_doc("Estimate", name)
+    est.check_permission("write")
+    if ROLE not in frappe.get_roles():
+        frappe.throw(f"Only the {ROLE} role can make a Quotation from an Estimate", frappe.PermissionError)
+    company = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults",
+                                                                                        "default_company")
+    if not company:
+        frappe.throw("Set a default company first")
+    if frappe.get_cached_value("Company", company, "default_currency") != CURRENCY:
+        frappe.throw(f"Company {company} is not in {CURRENCY}: the app's rates are {CURRENCY} only")
+    try:
+        res = quotation_doc(est.as_dict(), [ln.as_dict() for ln in est.lines], company, site_rounding())
+    except QuotingError as e:
+        frappe.throw("<br>".join(escape_html(p) for p in e.problems), title="Cannot make the Quotation")
+    ensure_line_item()
+    doc = res["doc"]
+    draft = [q for q in [est.quotation] if q and frappe.db.get_value("Quotation", q, "docstatus") == 0] or \
+        frappe.get_all("Quotation", filters={"be_estimate": name, "docstatus": 0}, pluck="name", limit=1)
+    if draft:
+        q = frappe.get_doc("Quotation", draft[0])
+        q.update({k: v for k, v in doc.items() if k not in ("doctype", "docstatus")})
+        q.save()
+    else:
+        q = frappe.get_doc(doc).insert()
+    if q.docstatus != 0 or round_to(q.total, 2) != res["erpnext_total"]:
+        frappe.throw(f"Quotation total {q.total} is not the expected {res['erpnext_total']}; nothing saved",
+                     title="Cannot make the Quotation")
+    if res["erpnext_total"] != res["total"]:
+        frappe.msgprint(f"The Quotation adds up to {res['erpnext_total']}, the Estimate to {res['total']}: this site "
+                        "rounds half pennies to even. The Quotation's terms say so.", title="Pennies differ")
+    est.db_set("quotation", q.name)
+    return q.name
+
+
+def site_rounding() -> str:
+    """The site's rounding method (System Settings) as quoting.row_amount names it."""
+    method = frappe.db.get_single_value("System Settings", "rounding_method") or "Banker's Rounding (legacy)"
+    return "half-up" if method == "Commercial Rounding" else "half-even"
+
+
+@frappe.whitelist()
+def new_revision(name: str) -> str:
+    """Issued Estimate -> a new Draft: the next revision of the job, lines copied, no Quotation, priced on insert."""
+    src = frappe.get_doc("Estimate", name)
+    src.check_permission("read")
+    frappe.has_permission("Estimate", "create", throw=True)
+    if src.status != "Issued":
+        frappe.throw("Only an Issued Estimate gets a new revision; edit a Draft, or move an Approved one back")
+    new = frappe.copy_doc(src)
+    new.update({"revision": next_revision(frappe.get_all("Estimate", filters={"job_ref": src.job_ref},
+                                                         pluck="revision")),
+                "status": "Draft", "quotation": None, "revised_from": src.name, "estimate_date": nowdate()})
+    new.insert()
+    return new.name
+
+
+def ensure_line_item():
+    """The one non-stock ERPNext Item every Quotation row uses (quoting.ITEM_CODE), with each unit the app uses at a
+    conversion of 1; missing UOMs are made. App master data, so made without the user's Item permission."""
+    for uom in sorted(set(UOM.values())):
+        if not frappe.db.exists("UOM", uom):
+            frappe.get_doc({"doctype": "UOM", "uom_name": uom}).insert(ignore_permissions=True)
+    if not frappe.db.exists("UOM", STOCK_UOM):
+        frappe.get_doc({"doctype": "UOM", "uom_name": STOCK_UOM, "must_be_whole_number": 0}).insert(
+            ignore_permissions=True)
+    if frappe.db.exists("Item", ITEM_CODE):
+        item = frappe.get_doc("Item", ITEM_CODE)
+    else:
+        group = "Services" if frappe.db.exists("Item Group", {"name": "Services", "is_group": 0}) else \
+            frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+        if not group:
+            frappe.throw("No Item Group to put the estimate line item in")
+        item = frappe.get_doc({"doctype": "Item", "item_code": ITEM_CODE, "item_name": "Estimate line (be_estimating)",
+                               "item_group": group, "stock_uom": STOCK_UOM, "is_stock_item": 0,
+                               "is_sales_item": 1, "is_purchase_item": 0, "include_item_in_manufacturing": 0,
+                               "description": "One line of a be_estimating Estimate: the work is in each row's "
+                                              "description, qty and unit (W2.36)"})
+    have = {r.uom for r in item.uoms}
+    for uom in sorted(set(UOM.values()) - have):
+        item.append("uoms", {"uom": uom, "conversion_factor": 1})
+    if item.is_new():
+        item.insert(ignore_permissions=True)
+    elif set(UOM.values()) - have:
+        item.save(ignore_permissions=True)

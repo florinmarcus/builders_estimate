@@ -14,7 +14,7 @@ DOCTYPES = APP / "be_estimating" / "doctype"
 MOCK = APP / "mock" / "mock_job.json"
 NAMES = ["Rate Library Item", "Build-up", "Build-up Item", "Estimate", "Estimate Line"]
 CHILD = {"Build-up Item", "Estimate Line"}
-ERPNEXT = {"Item", "Customer", "Currency"}  # links outside the app
+ERPNEXT = {"Item", "Customer", "Currency", "Quotation"}  # links outside the app
 STATUSES = ["priced", "rate only", "excluded", "TBC", "included"]
 
 

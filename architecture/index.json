@@ -177,7 +177,7 @@
     },
     {
      "level": 2,
-     "line": 68,
+     "line": 69,
      "text": "`trial/`"
     }
    ],
@@ -1121,51 +1121,62 @@
   },
   "architecture/design/estimating-app.md": {
    "adrs": [
+    "0022",
     "0024"
    ],
    "headings": [
     {
      "level": 1,
      "line": 1,
-     "text": "Estimating app inside ERPNext (W2.34, W2.35)"
+     "text": "Estimating app inside ERPNext (W2.34 to W2.36)"
     },
     {
      "level": 2,
-     "line": 59,
+     "line": 63,
      "text": "The doctypes"
     },
     {
      "level": 2,
-     "line": 80,
+     "line": 84,
      "text": "Pricing on save (W2.35)"
     },
     {
      "level": 2,
-     "line": 140,
+     "line": 144,
+     "text": "Approve, quote, freeze (W2.36)"
+    },
+    {
+     "level": 2,
+     "line": 231,
      "text": "Why Estimate Line is a child table"
     },
     {
      "level": 2,
-     "line": 152,
+     "line": 243,
      "text": "The mock job"
     },
     {
      "level": 2,
-     "line": 172,
+     "line": 263,
      "text": "Not yet (later items)"
     },
     {
      "level": 2,
-     "line": 177,
+     "line": 267,
      "text": "Where in the code"
     }
    ],
    "modules": [
     "src/builders_estimate/engine.py",
+    "tests/test_estimate_states.py",
     "tests/test_estimating_app.py",
     "tests/test_pricing_cases.py"
    ],
    "refs": [
+    [
+     "erpnext_app/be_estimating/quoting.py",
+     "row_amount"
+    ],
     [
      "erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/rate_library_item.py",
      "RateLibraryItem"
@@ -1203,6 +1214,62 @@
      "materials_text"
     ],
     [
+     "erpnext_app/be_estimating/states.py",
+     "check_change"
+    ],
+    [
+     "erpnext_app/be_estimating/states.py",
+     "snapshot"
+    ],
+    [
+     "erpnext_app/be_estimating/states.py",
+     "can_delete"
+    ],
+    [
+     "erpnext_app/be_estimating/states.py",
+     "next_revision"
+    ],
+    [
+     "erpnext_app/be_estimating/quoting.py",
+     "quotation_doc"
+    ],
+    [
+     "erpnext_app/be_estimating/quoting.py",
+     "terms_html"
+    ],
+    [
+     "erpnext_app/be_estimating/quoting.py",
+     "section_totals"
+    ],
+    [
+     "erpnext_app/be_estimating/quoting.py",
+     "row_amount"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "Estimate"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "make_quotation"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "new_revision"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "ensure_line_item"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "site_rounding"
+    ],
+    [
+     "erpnext_app/be_estimating/install.py",
+     "ensure_setup"
+    ],
+    [
      "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
      "Estimate"
     ],
@@ -1219,7 +1286,7 @@
      "Buildup"
     ]
    ],
-   "title": "Estimating app inside ERPNext (W2.34, W2.35)"
+   "title": "Estimating app inside ERPNext (W2.34 to W2.36)"
   },
   "architecture/design/evals.md": {
    "adrs": [
@@ -5870,7 +5937,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "f01f5e89cf3f0810",
+ "fingerprint": "9c0ca2c8d8f2d81a",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -6021,6 +6088,10 @@
    "doc": "architecture/design/estimating-app.md"
   },
   {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.js",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
    "code": "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
    "doc": "architecture/design/estimating-app.md"
   },
@@ -6045,7 +6116,19 @@
    "doc": "architecture/design/estimating-app.md"
   },
   {
+   "code": "erpnext_app/be_estimating/install.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
    "code": "erpnext_app/be_estimating/pricing.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/quoting.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/states.py",
    "doc": "architecture/design/estimating-app.md"
   }
  ],
@@ -6113,46 +6196,93 @@
    "doc": "Estimate doctype package.",
    "lines": 1
   },
+  "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.js": {
+   "defs": [],
+   "doc": "",
+   "lines": 20
+  },
   "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py": {
    "defs": [
     {
-     "doc": "validate: currency GBP, then every line's unit, cost rate, rate and amount and the totals from the B",
-     "end": 40,
+     "doc": "validate: states.check_change (role and freeze), then currency GBP and every line's unit, cost rate,",
+     "end": 59,
      "kind": "class",
-     "line": 13,
+     "line": 19,
      "name": "Estimate"
     },
     {
      "doc": "",
-     "end": 19,
+     "end": 34,
      "kind": "def",
-     "line": 17,
+     "line": 23,
      "name": "validate"
     },
     {
-     "doc": "Price the lines with pricing.price_estimate and write every computed field; frappe.throw on a proble",
-     "end": 40,
+     "doc": "",
+     "end": 38,
      "kind": "def",
-     "line": 21,
+     "line": 36,
+     "name": "on_trash"
+    },
+    {
+     "doc": "Price the lines with pricing.price_estimate and write every computed field; frappe.throw on a proble",
+     "end": 59,
+     "kind": "def",
+     "line": 40,
      "name": "recompute"
     },
     {
      "doc": "The Build-ups a set of codes names, as pricing.price_estimate takes them; a missing one is left out.",
-     "end": 51,
+     "end": 70,
      "kind": "def",
-     "line": 43,
+     "line": 62,
      "name": "load_build_ups"
     },
     {
      "doc": "The Rate Library Items a set of codes names: kind, unit, rate, pack size and name, read from the ite",
-     "end": 60,
+     "end": 79,
      "kind": "def",
-     "line": 54,
+     "line": 73,
      "name": "load_items"
+    },
+    {
+     "doc": "states.snapshot of a saved or unsaved Estimate document.",
+     "end": 84,
+     "kind": "def",
+     "line": 82,
+     "name": "snap"
+    },
+    {
+     "doc": "Approved Estimate -> draft ERPNext Quotation (docstatus 0; never submitted, never emailed). Estimato",
+     "end": 122,
+     "kind": "def",
+     "line": 88,
+     "name": "make_quotation"
+    },
+    {
+     "doc": "The site's rounding method (System Settings) as quoting.row_amount names it.",
+     "end": 128,
+     "kind": "def",
+     "line": 125,
+     "name": "site_rounding"
+    },
+    {
+     "doc": "Issued Estimate -> a new Draft: the next revision of the job, lines copied, no Quotation, priced on ",
+     "end": 144,
+     "kind": "def",
+     "line": 132,
+     "name": "new_revision"
+    },
+    {
+     "doc": "The one non-stock ERPNext Item every Quotation row uses (quoting.ITEM_CODE), with each unit the app ",
+     "end": 174,
+     "kind": "def",
+     "line": 147,
+     "name": "ensure_line_item"
     }
    ],
    "doc": "Estimate: one job revision, Draft, Approved or Issued; holds its Estimate Lines (W2.34). validate re",
-   "lines": 60
+   "lines": 174
   },
   "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/__init__.py": {
    "defs": [],
@@ -6193,7 +6323,20 @@
   "erpnext_app/be_estimating/hooks.py": {
    "defs": [],
    "doc": "Frappe hooks for be_estimating (W2.34). No fixtures hook on purpose: the mock job in mock/ loads onl",
-   "lines": 10
+   "lines": 14
+  },
+  "erpnext_app/be_estimating/install.py": {
+   "defs": [
+    {
+     "doc": "Estimator role, Quotation.be_estimate (read-only link to the Estimate revision) and the rate precisi",
+     "end": 25,
+     "kind": "def",
+     "line": 14,
+     "name": "ensure_setup"
+    }
+   ],
+   "doc": "Install and migrate set-up for be_estimating (W2.36): the Estimator role, a link from Quotation back",
+   "lines": 25
   },
   "erpnext_app/be_estimating/pricing.py": {
    "defs": [
@@ -6270,6 +6413,144 @@
    ],
    "doc": "Pricing rules of the be_estimating app (W2.35, ADR 0024): recompute every Estimate Line and the tota",
    "lines": 216
+  },
+  "erpnext_app/be_estimating/quoting.py": {
+   "defs": [
+    {
+     "doc": "The Estimate cannot become a Quotation; .problems lists every problem.",
+     "end": 38,
+     "kind": "class",
+     "line": 33,
+     "name": "QuotingError"
+    },
+    {
+     "doc": "",
+     "end": 38,
+     "kind": "def",
+     "line": 36,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 41,
+     "name": "_text"
+    },
+    {
+     "doc": "",
+     "end": 46,
+     "kind": "def",
+     "line": 45,
+     "name": "_money"
+    },
+    {
+     "doc": "",
+     "end": 51,
+     "kind": "def",
+     "line": 49,
+     "name": "_rate"
+    },
+    {
+     "doc": "A line that becomes a Quotation Item: a priced line or a provisional sum.",
+     "end": 56,
+     "kind": "def",
+     "line": 54,
+     "name": "is_item"
+    },
+    {
+     "doc": "Each section in the Estimate's order of first use, with the sum of its priced amounts (provisional s",
+     "end": 67,
+     "kind": "def",
+     "line": 59,
+     "name": "section_totals"
+    },
+    {
+     "doc": "One ADR 0022 paragraph: 'Not priced: <ref> (<status>[, <rate> per <unit>]): <description> - <note>'.",
+     "end": 76,
+     "kind": "def",
+     "line": 70,
+     "name": "not_priced"
+    },
+    {
+     "doc": "The Quotation terms: a draft note, then per section a heading, its subtotal and its not-priced lines",
+     "end": 101,
+     "kind": "def",
+     "line": 79,
+     "name": "terms_html"
+    },
+    {
+     "doc": "",
+     "end": 106,
+     "kind": "def",
+     "line": 104,
+     "name": "_row"
+    },
+    {
+     "doc": "A Quotation row's amount as ERPNext works it out: qty x rate to the penny, rounded the site's way. E",
+     "end": 114,
+     "kind": "def",
+     "line": 109,
+     "name": "row_amount"
+    },
+    {
+     "doc": "An approved Estimate (its stored fields and lines, numbers as saved; never repriced) -> {doc, total,",
+     "end": 177,
+     "kind": "def",
+     "line": 117,
+     "name": "quotation_doc"
+    }
+   ],
+   "doc": "An approved Estimate as a draft ERPNext Quotation (W2.36, ADR 0024): the items, the terms text and t",
+   "lines": 177
+  },
+  "erpnext_app/be_estimating/states.py": {
+   "defs": [
+    {
+     "doc": "One field value in a form that compares the same from the database and from a client: empty, None an",
+     "end": 43,
+     "kind": "def",
+     "line": 32,
+     "name": "_norm"
+    },
+    {
+     "doc": "What a save may not change on a frozen Estimate: every field in ESTIMATE_FIELDS, and every line (in ",
+     "end": 50,
+     "kind": "def",
+     "line": 46,
+     "name": "snapshot"
+    },
+    {
+     "doc": "The names of what differs between two snapshots: field names, 'lines' (count), 'line N field'.",
+     "end": 61,
+     "kind": "def",
+     "line": 53,
+     "name": "changed"
+    },
+    {
+     "doc": "Problems with one save of an Estimate; an empty list means it may go ahead. old_status and old are N",
+     "end": 92,
+     "kind": "def",
+     "line": 64,
+     "name": "check_change"
+    },
+    {
+     "doc": "Only a Draft Estimate may be deleted; Approved and Issued ones are kept as they are.",
+     "end": 97,
+     "kind": "def",
+     "line": 95,
+     "name": "can_delete"
+    },
+    {
+     "doc": "The next revision number for a job: one above the highest it has (R n+1 when n is the latest).",
+     "end": 102,
+     "kind": "def",
+     "line": 100,
+     "name": "next_revision"
+    }
+   ],
+   "doc": "Estimate states of the be_estimating app (W2.36, ADR 0024): who may move an Estimate from Draft to A",
+   "lines": 102
   },
   "src/builders_estimate/__init__.py": {
    "defs": [],
@@ -11180,6 +11461,156 @@
    "uses": [
     "src/builders_estimate/erpnext_read.py",
     "trial/erpnext_tool.py"
+   ]
+  },
+  "tests/test_estimate_states.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 32,
+     "kind": "def",
+     "line": 30,
+     "name": "test_snapshot_covers_every_field"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 71,
+     "name": "test_new_estimate_is_draft_without_quotation"
+    },
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 79,
+     "name": "test_anyone_with_write_edits_a_draft"
+    },
+    {
+     "doc": "",
+     "end": 87,
+     "kind": "def",
+     "line": 84,
+     "name": "test_only_an_estimator_moves_out_of_draft"
+    },
+    {
+     "doc": "",
+     "end": 91,
+     "kind": "def",
+     "line": 90,
+     "name": "test_issued_needs_a_quotation"
+    },
+    {
+     "doc": "",
+     "end": 99,
+     "kind": "def",
+     "line": 94,
+     "name": "test_approve_may_carry_edits_but_leaving_approved_is_status_only"
+    },
+    {
+     "doc": "",
+     "end": 110,
+     "kind": "def",
+     "line": 103,
+     "name": "test_frozen_states_refuse_any_change"
+    },
+    {
+     "doc": "",
+     "end": 118,
+     "kind": "def",
+     "line": 113,
+     "name": "test_issued_never_moves"
+    },
+    {
+     "doc": "",
+     "end": 126,
+     "kind": "def",
+     "line": 121,
+     "name": "test_values_from_the_database_and_a_client_compare_the_same"
+    },
+    {
+     "doc": "",
+     "end": 133,
+     "kind": "def",
+     "line": 129,
+     "name": "test_delete_and_next_revision"
+    },
+    {
+     "doc": "",
+     "end": 151,
+     "kind": "def",
+     "line": 138,
+     "name": "test_mock_quotation_items_and_total"
+    },
+    {
+     "doc": "85.5 m2 x 33.790 = 2,889.045: the app (half-up) says 2,889.05; an ERPNext site on banker's rounding ",
+     "end": 168,
+     "kind": "def",
+     "line": 154,
+     "name": "test_banker_rounding_site_is_said_in_the_terms"
+    },
+    {
+     "doc": "",
+     "end": 185,
+     "kind": "def",
+     "line": 171,
+     "name": "test_mock_quotation_terms"
+    },
+    {
+     "doc": "",
+     "end": 196,
+     "kind": "def",
+     "line": 188,
+     "name": "test_markups_apart_become_two_items"
+    },
+    {
+     "doc": "",
+     "end": 212,
+     "kind": "def",
+     "line": 199,
+     "name": "test_quotation_refusals"
+    },
+    {
+     "doc": "",
+     "end": 219,
+     "kind": "def",
+     "line": 215,
+     "name": "test_html_in_lines_is_escaped"
+    },
+    {
+     "doc": "",
+     "end": 225,
+     "kind": "def",
+     "line": 222,
+     "name": "test_units_map_to_erpnext_uoms"
+    },
+    {
+     "doc": "",
+     "end": 239,
+     "kind": "def",
+     "line": 230,
+     "name": "test_pure_modules_have_no_frappe_and_never_send"
+    },
+    {
+     "doc": "",
+     "end": 256,
+     "kind": "def",
+     "line": 242,
+     "name": "test_controller_methods_and_hooks"
+    },
+    {
+     "doc": "",
+     "end": 266,
+     "kind": "def",
+     "line": 259,
+     "name": "test_estimator_role_has_estimate_permissions"
+    }
+   ],
+   "uses": [
+    "erpnext_app/be_estimating/pricing.py",
+    "erpnext_app/be_estimating/quoting.py",
+    "erpnext_app/be_estimating/states.py",
+    "src/builders_estimate/engine.py"
    ]
   },
   "tests/test_estimating_app.py": {

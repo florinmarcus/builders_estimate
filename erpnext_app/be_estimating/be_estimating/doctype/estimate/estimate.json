@@ -16,6 +16,8 @@
   "estimate_date",
   "customer",
   "currency",
+  "quotation",
+  "revised_from",
   "section_break_1",
   "overheads_pct",
   "profit_pct",
@@ -62,7 +64,8 @@
    "in_standard_filter": 1,
    "label": "Status",
    "options": "Draft\nApproved\nIssued",
-   "reqd": 1
+   "reqd": 1,
+   "description": "Only the Estimator role moves it out of Draft. Approved and Issued are frozen (W2.36)"
   },
   {
    "fieldname": "column_break_1",
@@ -89,6 +92,24 @@
    "label": "Currency",
    "options": "Currency",
    "read_only": 1
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Draft Quotation",
+   "options": "Quotation",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Made by Make draft Quotation on an Approved Estimate; never sent by the app (W2.36)"
+  },
+  {
+   "fieldname": "revised_from",
+   "fieldtype": "Link",
+   "label": "Revised from",
+   "options": "Estimate",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The Issued revision this one was copied from (W2.36)"
   },
   {
    "fieldname": "section_break_1",
@@ -181,7 +202,7 @@
  "index_web_pages_for_search": 0,
  "istable": 0,
  "links": [],
- "modified": "2026-12-10 00:00:02.000000",
+ "modified": "2026-12-10 00:00:03.000000",
  "modified_by": "Administrator",
  "module": "BE Estimating",
  "name": "Estimate",
@@ -221,6 +242,18 @@
    "read": 1,
    "report": 1,
    "role": "Sales User",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Estimator",
    "share": 0,
    "write": 1
   }
