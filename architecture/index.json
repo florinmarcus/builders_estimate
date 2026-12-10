@@ -173,7 +173,7 @@
     },
     {
      "level": 2,
-     "line": 64,
+     "line": 66,
      "text": "`trial/`"
     }
    ],
@@ -247,7 +247,7 @@
     },
     {
      "level": 2,
-     "line": 172,
+     "line": 173,
      "text": "Finding your way"
     }
    ],
@@ -5721,7 +5721,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "cdeddebf4b6d6f86",
+ "fingerprint": "24e55edaf175fd43",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -5838,6 +5838,62 @@
   {
    "code": "src/builders_estimate/__init__.py",
    "doc": "architecture/ARCHITECTURE.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/build_up/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/build_up_item/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/build_up_item/build_up_item.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/estimate/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/estimate_line.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/__init__.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/rate_library_item.py",
+   "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/hooks.py",
+   "doc": "architecture/design/estimating-app.md"
   }
  ],
  "modules": {

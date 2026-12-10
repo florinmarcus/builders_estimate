@@ -1,0 +1,387 @@
+[
+ {
+  "doctype": "Rate Library Item",
+  "name": "MAT-BRD125",
+  "code": "MAT-BRD125",
+  "item_name": "Plasterboard 12.5 mm, 2400 x 1200 (mock)",
+  "kind": "material",
+  "unit": "m2",
+  "rate": 3.2,
+  "source": "evals/rates.mock.v1.json (made up)",
+  "effective_date": "2026-12-01",
+  "pack_size": 2.88,
+  "pack_name": "sheet"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "MAT-STD70",
+  "code": "MAT-STD70",
+  "item_name": "Metal C stud 70 mm, 3.0 m (mock)",
+  "kind": "material",
+  "unit": "m",
+  "rate": 1.3,
+  "source": "evals/rates.mock.v1.json (made up)",
+  "effective_date": "2026-12-01",
+  "pack_size": 3.0,
+  "pack_name": "length"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "MAT-TRK72",
+  "code": "MAT-TRK72",
+  "item_name": "Metal U track 72 mm, 3.0 m (mock)",
+  "kind": "material",
+  "unit": "m",
+  "rate": 1.15,
+  "source": "evals/rates.mock.v1.json (made up)",
+  "effective_date": "2026-12-01",
+  "pack_size": 3.0,
+  "pack_name": "length"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "MAT-MFSEC",
+  "code": "MAT-MFSEC",
+  "item_name": "MF ceiling section, 3.6 m (mock)",
+  "kind": "material",
+  "unit": "m",
+  "rate": 1.05,
+  "source": "evals/rates.mock.v1.json (made up)",
+  "effective_date": "2026-12-01",
+  "pack_size": 3.6,
+  "pack_name": "length"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "MAT-MFHNG",
+  "code": "MAT-MFHNG",
+  "item_name": "MF hanger and fixing set (mock)",
+  "kind": "material",
+  "unit": "nr",
+  "rate": 0.4,
+  "source": "evals/rates.mock.v1.json (made up)",
+  "effective_date": "2026-12-01",
+  "pack_size": 50,
+  "pack_name": "box of 50"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "MAT-SUNDRY",
+  "code": "MAT-SUNDRY",
+  "item_name": "Screws, tape and joint compound per m2 (mock)",
+  "kind": "material",
+  "unit": "m2",
+  "rate": 0.9,
+  "source": "evals/rates.mock.v1.json (made up)",
+  "effective_date": "2026-12-01"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "LAB-DRY",
+  "code": "LAB-DRY",
+  "item_name": "Drylining labour (mock)",
+  "kind": "labour",
+  "unit": "hour",
+  "rate": 30.0,
+  "source": "evals/rates.mock.v1.json (made up)",
+  "effective_date": "2026-12-01"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "MAT-FIXP",
+  "effective_date": "2026-12-01",
+  "code": "MAT-FIXP",
+  "item_name": "Fixing pack per m2, 3-decimal rate test (mock)",
+  "kind": "material",
+  "unit": "m2",
+  "rate": 0.125,
+  "source": "made up for W2.34: a rate with 3 decimals"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "LAB-SUP",
+  "effective_date": "2026-12-01",
+  "code": "LAB-SUP",
+  "item_name": "Site supervisor, per week (mock)",
+  "kind": "labour",
+  "unit": "week",
+  "rate": 950.0,
+  "source": "made up for W2.34"
+ },
+ {
+  "doctype": "Rate Library Item",
+  "name": "PLT-TOWER",
+  "effective_date": "2026-12-01",
+  "code": "PLT-TOWER",
+  "item_name": "Mobile tower hire, per week (mock)",
+  "kind": "plant",
+  "unit": "week",
+  "rate": 85.5,
+  "source": "made up for W2.34"
+ },
+ {
+  "doctype": "Build-up",
+  "name": "EST-PAR70",
+  "code": "EST-PAR70",
+  "title": "Metal stud partition 70 mm, one layer 12.5 mm board each side, to 3.0 m (mock)",
+  "unit": "m2",
+  "version": 1,
+  "items": [
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-BRD125",
+    "kind": "material",
+    "unit": "m2",
+    "qty_per_unit": 2.0,
+    "waste_pct": 10,
+    "pack_size": 2.88
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-STD70",
+    "kind": "material",
+    "unit": "m",
+    "qty_per_unit": 2.0,
+    "waste_pct": 5,
+    "pack_size": 3.0
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-TRK72",
+    "kind": "material",
+    "unit": "m",
+    "qty_per_unit": 0.7,
+    "waste_pct": 5,
+    "pack_size": 3.0
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-SUNDRY",
+    "kind": "material",
+    "unit": "m2",
+    "qty_per_unit": 1.0,
+    "waste_pct": 0
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "LAB-DRY",
+    "kind": "labour",
+    "unit": "hour",
+    "qty_per_unit": 0.55,
+    "waste_pct": 0
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-FIXP",
+    "kind": "material",
+    "unit": "m2",
+    "qty_per_unit": 1.0,
+    "waste_pct": 0,
+    "note": "made-up row: a 3-decimal rate"
+   }
+  ],
+  "note": "copied from evals/rates.mock.v1.json (made up)"
+ },
+ {
+  "doctype": "Build-up",
+  "name": "EST-CEIMF",
+  "code": "EST-CEIMF",
+  "title": "MF suspended plasterboard ceiling, one layer 12.5 mm (mock)",
+  "unit": "m2",
+  "version": 1,
+  "items": [
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-BRD125",
+    "kind": "material",
+    "unit": "m2",
+    "qty_per_unit": 1.0,
+    "waste_pct": 12,
+    "pack_size": 2.88
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-MFSEC",
+    "kind": "material",
+    "unit": "m",
+    "qty_per_unit": 3.2,
+    "waste_pct": 5,
+    "pack_size": 3.6
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-MFHNG",
+    "kind": "material",
+    "unit": "nr",
+    "qty_per_unit": 1.2,
+    "waste_pct": 5,
+    "pack_size": 50
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "MAT-SUNDRY",
+    "kind": "material",
+    "unit": "m2",
+    "qty_per_unit": 1.0,
+    "waste_pct": 0
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "LAB-DRY",
+    "kind": "labour",
+    "unit": "hour",
+    "qty_per_unit": 0.7,
+    "waste_pct": 0
+   }
+  ],
+  "note": "copied from evals/rates.mock.v1.json (made up)"
+ },
+ {
+  "doctype": "Build-up",
+  "name": "PRE-SUP",
+  "code": "PRE-SUP",
+  "title": "Supervision, per week (mock)",
+  "unit": "week",
+  "version": 1,
+  "items": [
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "LAB-SUP",
+    "kind": "labour",
+    "unit": "week",
+    "qty_per_unit": 1.0,
+    "waste_pct": 0,
+    "note": "1 supervisor x weekly rate (mock)"
+   },
+   {
+    "doctype": "Build-up Item",
+    "rate_library_item": "PLT-TOWER",
+    "kind": "plant",
+    "unit": "week",
+    "qty_per_unit": 2.0,
+    "waste_pct": 0,
+    "note": "2 towers x weekly hire (mock)"
+   }
+  ],
+  "note": "made up for W2.34: a prelims build-up with crew x rate notes"
+ },
+ {
+  "doctype": "Estimate",
+  "name": "MOCK-J01-R0",
+  "job_ref": "MOCK-J01",
+  "job_title": "Made-up office fit-out, 2 floors (mock)",
+  "revision": 0,
+  "status": "Draft",
+  "estimate_date": "2026-12-10",
+  "currency": "GBP",
+  "overheads_pct": 8,
+  "profit_pct": 6,
+  "markups_shown": "in rates",
+  "lines": [
+   {
+    "doctype": "Estimate Line",
+    "section": "Walls",
+    "line_ref": "1.1",
+    "description": "Metal stud partition 70 mm, one layer 12.5 mm board each side (mock)",
+    "qty": 120.0,
+    "unit": "m2",
+    "line_status": "priced",
+    "provisional_sum": 0,
+    "source_ref": "mock drawing A-101, grid B-D/2-4",
+    "build_up": "EST-PAR70",
+    "confidence": "sure"
+   },
+   {
+    "doctype": "Estimate Line",
+    "section": "Walls",
+    "line_ref": "1.2",
+    "description": "Extra over for partitions above 3.0 m (mock)",
+    "qty": 0,
+    "unit": "m2",
+    "line_status": "rate only",
+    "provisional_sum": 0,
+    "source_ref": "mock spec clause K10/120",
+    "build_up": "EST-PAR70",
+    "confidence": "likely",
+    "note": "rate only: no qty measured yet"
+   },
+   {
+    "doctype": "Estimate Line",
+    "section": "Ceilings",
+    "line_ref": "2.1",
+    "description": "MF suspended plasterboard ceiling, one layer 12.5 mm (mock)",
+    "qty": 85.5,
+    "unit": "m2",
+    "line_status": "priced",
+    "provisional_sum": 0,
+    "source_ref": "mock drawing A-201, rooms 1-4",
+    "build_up": "EST-CEIMF",
+    "confidence": "sure"
+   },
+   {
+    "doctype": "Estimate Line",
+    "section": "Ceilings",
+    "line_ref": "2.2",
+    "description": "Access hatches in ceilings (mock)",
+    "qty": 4,
+    "unit": "nr",
+    "line_status": "TBC",
+    "provisional_sum": 0,
+    "source_ref": "mock drawing A-201",
+    "confidence": "guess",
+    "note": "size not shown: ask the main contractor"
+   },
+   {
+    "doctype": "Estimate Line",
+    "section": "Complementary works",
+    "line_ref": "3.1",
+    "description": "Fire stopping to service penetrations (mock)",
+    "qty": 0,
+    "unit": "item",
+    "line_status": "excluded",
+    "provisional_sum": 0,
+    "source_ref": "mock tender letter, item 6",
+    "note": "by others"
+   },
+   {
+    "doctype": "Estimate Line",
+    "section": "Complementary works",
+    "line_ref": "3.2",
+    "description": "Making good to existing walls (mock)",
+    "qty": 0,
+    "unit": "item",
+    "line_status": "included",
+    "provisional_sum": 0,
+    "source_ref": "mock spec clause K10/200",
+    "note": "included in the partition rate"
+   },
+   {
+    "doctype": "Estimate Line",
+    "section": "Prelims",
+    "line_ref": "P1",
+    "description": "Supervision and access towers (mock)",
+    "qty": 6,
+    "unit": "week",
+    "line_status": "priced",
+    "provisional_sum": 0,
+    "source_ref": "mock programme, 6 weeks",
+    "build_up": "PRE-SUP",
+    "confidence": "sure"
+   },
+   {
+    "provisional_amount": 1500.0,
+    "doctype": "Estimate Line",
+    "section": "Prelims",
+    "line_ref": "P2",
+    "description": "Provisional sum: out-of-hours working (mock)",
+    "qty": 1,
+    "unit": "item",
+    "line_status": "priced",
+    "provisional_sum": 1,
+    "source_ref": "mock tender letter, item 9",
+    "note": "provisional sum: the sum is set by the estimator"
+   }
+  ],
+  "notes": "Made-up mock job for W2.34. No real firm, client or price. Rates and amounts are empty until W2.35 computes them."
+ }
+]

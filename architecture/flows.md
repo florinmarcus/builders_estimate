@@ -35,3 +35,17 @@ fails when a code file (`.py`, `.sh`, `.js`) has no row, a row's doc is missing,
 | trial/erpnext_direction2.py | architecture/design/direction2.md |
 | trial/erpnext_tool.py | architecture/design/direction2.md |
 | src/builders_estimate/__init__.py | architecture/ARCHITECTURE.md |
+| erpnext_app/be_estimating/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/build_up/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/build_up_item/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/build_up_item/build_up_item.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/estimate/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/estimate_line/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/estimate_line/estimate_line.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/__init__.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/rate_library_item.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/hooks.py | architecture/design/estimating-app.md |

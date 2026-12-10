@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P89
+Next free: P91
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -78,3 +78,5 @@ Next free: P89
 | P86 | Bill transcript: a left-out line is refused only when it holds a qty and one of our units; an item with no qty, or a unit outside our list (`pair`, `day`), can be left out unseen. Headings are not joined to items ("ditto" not expanded, as P69) | the first real PDF bill (Q9) |
 | P87 | The draft pack and `schedule.py` read `schedule.v2` and `request.v2` by their shape and source block only; the word check runs in `python3 -m builders_estimate.transcribe check`, which the prompt has Claude run, not in the pack | if a pack is ever built from an unchecked transcript: have the pack ask for the text export too |
 | P88 | Our own ERPNext app (ADR 0024) will hold a port of `engine.py`'s pricing rules: two copies that can drift; one shared set of test cases must pass on both | when the app work starts |
+| P89 | Estimating app (W2.34): Frappe's `mandatory_depends_on` does not stop a provisional sum with amount 0 server-side; `import-doc` does not fill fetched fields (kind, unit on Build-up rows, so the mock file holds them); a new Estimate takes the site's default currency, not GBP | W2.35 `validate` checks the amount and fills the fields |
+| P90 | No licence chosen: the repo has no licence file, so the app says UNLICENSED in `hooks.py` and `pyproject.toml` | Florin's call before anyone installs the app outside a test site |

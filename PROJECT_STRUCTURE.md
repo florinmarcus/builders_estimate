@@ -17,6 +17,8 @@ requirements/          status, work plan (item IDs), parking lot (shortcuts with
                        trial results
 research/              tools, ERPs, estimating practice; every price and claim with a source and the date seen
 knowledge/             how-to notes per trialled tool (erpnext/, oce/, bidwright/) and a glossary
+erpnext_app/           be_estimating: our own small Frappe app for ERPNext v16 (ADR 0024): doctypes Rate Library
+                       Item, Build-up, Estimate (lines as a child table); mock/mock_job.json loaded by hand only
 trial/                 ERP and estimating-tool trial scripts (mock data only); out/ is local and git-ignored
 src/builders_estimate/ the product code: eval harness (schema.py checks request.json and estimate.json against
                        schemas/*.v1.json; score.py scores ours vs sent; sheet.py the % score sheet;
