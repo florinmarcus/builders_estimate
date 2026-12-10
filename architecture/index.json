@@ -2515,6 +2515,136 @@
    "refs": [],
    "title": "Business process: price request to job budget"
   },
+  "architecture/design/realdata-server.md": {
+   "adrs": [
+    "0027"
+   ],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Real-data server (W2.38, ADR 0027)"
+    },
+    {
+     "level": 2,
+     "line": 21,
+     "text": "Why a new folder"
+    },
+    {
+     "level": 2,
+     "line": 27,
+     "text": "Size"
+    },
+    {
+     "level": 2,
+     "line": 38,
+     "text": "Price (eu-west-2, USD, 730 hours a month)"
+    },
+    {
+     "level": 2,
+     "line": 68,
+     "text": "Security set-up"
+    },
+    {
+     "level": 3,
+     "line": 99,
+     "text": "Needs from an account admin before launch (Florin)"
+    },
+    {
+     "level": 3,
+     "line": 113,
+     "text": "Proposed, not applied: extra limits (P104)"
+    },
+    {
+     "level": 2,
+     "line": 124,
+     "text": "Commands"
+    },
+    {
+     "level": 1,
+     "line": 128,
+     "text": "(tests: tests/test_realdata_aws.py, no network)"
+    },
+    {
+     "level": 2,
+     "line": 138,
+     "text": "Not yet (part 2, after Florin's OK)"
+    },
+    {
+     "level": 2,
+     "line": 145,
+     "text": "Where in the code"
+    }
+   ],
+   "modules": [
+    "deploy/realdata_aws.py",
+    "tests/test_realdata_aws.py",
+    "trial/erpnext_aws.py"
+   ],
+   "refs": [
+    [
+     "deploy/realdata_aws.py",
+     "plan"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "monthly"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "user_data"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "caddyfile"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "compose_override"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "backup_script"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "restore_check_script"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "sg_rules"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "launch_spec"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "launch"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "status"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "backup"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "restore_check"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "teardown"
+    ],
+    [
+     "deploy/realdata_aws.py",
+     "markers"
+    ]
+   ],
+   "title": "Real-data server (W2.38, ADR 0027)"
+  },
   "architecture/design/schedule.md": {
    "adrs": [
     "0006",
@@ -6121,7 +6251,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "fe9ceff137f512e3",
+ "fingerprint": "a4219668626821e3",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -6325,6 +6455,201 @@
   }
  ],
  "modules": {
+  "deploy/realdata_aws.py": {
+   "defs": [
+    {
+     "doc": "Monthly USD price lines and total for one server, from PRICES. Pure.",
+     "end": 76,
+     "kind": "def",
+     "line": 65,
+     "name": "monthly"
+    },
+    {
+     "doc": "Round to cents, halves up (as a price sheet does; round() would give 39.05 for 39.055).",
+     "end": 81,
+     "kind": "def",
+     "line": 79,
+     "name": "_cents"
+    },
+    {
+     "doc": "Public name when no own domain is set: sslip.io maps it to the IP, so Caddy can get an HTTPS certifi",
+     "end": 86,
+     "kind": "def",
+     "line": 84,
+     "name": "hostname"
+    },
+    {
+     "doc": "Put values into a shell template at @@NAME@@ (shell's own $ and {} stay as they are).",
+     "end": 94,
+     "kind": "def",
+     "line": 89,
+     "name": "_fill"
+    },
+    {
+     "doc": "Shell lines that write Caddy's config: HTTPS for the one site, HSTS, Frappe's self sign-up path refu",
+     "end": 111,
+     "kind": "def",
+     "line": 97,
+     "name": "caddyfile"
+    },
+    {
+     "doc": "be.yml: our app's folder (pinned checkout) mounted read-only in each Python container, on its Python",
+     "end": 120,
+     "kind": "def",
+     "line": 114,
+     "name": "compose_override"
+    },
+    {
+     "doc": "/usr/local/bin/be-backup: bench backup with files, tar, AES-256 with the key from Parameter Store, t",
+     "end": 152,
+     "kind": "def",
+     "line": 133,
+     "name": "backup_script"
+    },
+    {
+     "doc": "/usr/local/bin/be-restore-check: the newest backup from S3, decrypted, restored into a throwaway sit",
+     "end": 190,
+     "kind": "def",
+     "line": 155,
+     "name": "restore_check_script"
+    },
+    {
+     "doc": "Every 2 minutes: if ERPNext does not answer, start its containers and restart its nginx (as the tria",
+     "end": 200,
+     "kind": "def",
+     "line": 193,
+     "name": "watchdog"
+    },
+    {
+     "doc": "Shell lines that write one file from a quoted heredoc (no expansion) and set its mode.",
+     "end": 206,
+     "kind": "def",
+     "line": 203,
+     "name": "_file"
+    },
+    {
+     "doc": "Start-up script for the real-data server. Holds no secret: the admin password and the backup key are",
+     "end": 294,
+     "kind": "def",
+     "line": 209,
+     "name": "user_data"
+    },
+    {
+     "doc": "Tag spec for one resource kind; the tag differs from the trial server's, so neither script finds the",
+     "end": 300,
+     "kind": "def",
+     "line": 297,
+     "name": "tags"
+    },
+    {
+     "doc": "Inbound rules: 80 (Let's Encrypt check, redirect) and 443 only. No 22.",
+     "end": 306,
+     "kind": "def",
+     "line": 303,
+     "name": "sg_rules"
+    },
+    {
+     "doc": "run_instances arguments: encrypted disk, IMDSv2 with hop limit 1 (containers cannot reach the role's",
+     "end": 321,
+     "kind": "def",
+     "line": 309,
+     "name": "launch_spec"
+    },
+    {
+     "doc": "What launch would make, the security set-up and the monthly price. Pure: no AWS call.",
+     "end": 344,
+     "kind": "def",
+     "line": 324,
+     "name": "plan"
+    },
+    {
+     "doc": "Only the marker lines of a server command's output, so nothing else (record data) reaches a terminal",
+     "end": 349,
+     "kind": "def",
+     "line": 347,
+     "name": "markers"
+    },
+    {
+     "doc": "",
+     "end": 356,
+     "kind": "def",
+     "line": 354,
+     "name": "_client"
+    },
+    {
+     "doc": "Resources made by this script, found by its own tag.",
+     "end": 366,
+     "kind": "def",
+     "line": 359,
+     "name": "_find"
+    },
+    {
+     "doc": "",
+     "end": 373,
+     "kind": "def",
+     "line": 369,
+     "name": "_param"
+    },
+    {
+     "doc": "A SecureString of random bytes, made here and never printed; kept if it already exists.",
+     "end": 382,
+     "kind": "def",
+     "line": 376,
+     "name": "_ensure_secret"
+    },
+    {
+     "doc": "",
+     "end": 414,
+     "kind": "def",
+     "line": 385,
+     "name": "launch"
+    },
+    {
+     "doc": "",
+     "end": 437,
+     "kind": "def",
+     "line": 417,
+     "name": "status"
+    },
+    {
+     "doc": "Run one command on the server by SSM Run Command; return its marker lines only.",
+     "end": 458,
+     "kind": "def",
+     "line": 440,
+     "name": "_run"
+    },
+    {
+     "doc": "",
+     "end": 464,
+     "kind": "def",
+     "line": 461,
+     "name": "backup"
+    },
+    {
+     "doc": "",
+     "end": 470,
+     "kind": "def",
+     "line": 467,
+     "name": "restore_check"
+    },
+    {
+     "doc": "Last backup (unless --no-backup), then the server, IP and group. Parameters stay: the backup key is ",
+     "end": 498,
+     "kind": "def",
+     "line": 473,
+     "name": "teardown"
+    },
+    {
+     "doc": "",
+     "end": 507,
+     "kind": "def",
+     "line": 501,
+     "name": "main"
+    }
+   ],
+   "doc": "Real-data server on AWS (W2.38, ADR 0027): ERPNext v16 and be_estimating only, for real rates and jo",
+   "lines": 511
+  },
   "erpnext_app/be_estimating/__init__.py": {
    "defs": [],
    "doc": "be_estimating: our small estimating app inside ERPNext (W2.34, ADR 0024). Mock data only in git.",
@@ -13146,6 +13471,126 @@
    ],
    "uses": [
     "src/builders_estimate/engine.py"
+   ]
+  },
+  "tests/test_realdata_aws.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 37,
+     "kind": "def",
+     "line": 27,
+     "name": "test_user_data_has_no_secret_or_default_password"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 40,
+     "name": "test_user_data_is_valid_bash"
+    },
+    {
+     "doc": "",
+     "end": 48,
+     "kind": "def",
+     "line": 45,
+     "name": "test_server_scripts_are_valid_bash"
+    },
+    {
+     "doc": "",
+     "end": 59,
+     "kind": "def",
+     "line": 51,
+     "name": "test_user_data_pins_erpnext_and_app"
+    },
+    {
+     "doc": "",
+     "end": 65,
+     "kind": "def",
+     "line": 62,
+     "name": "test_caddy_https_and_signup_blocked"
+    },
+    {
+     "doc": "",
+     "end": 72,
+     "kind": "def",
+     "line": 68,
+     "name": "test_compose_override_mounts_app_read_only"
+    },
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 75,
+     "name": "test_backup_is_encrypted_twice_and_under_prefix"
+    },
+    {
+     "doc": "",
+     "end": 86,
+     "kind": "def",
+     "line": 83,
+     "name": "test_restore_check_prints_counts_only_and_cleans_up"
+    },
+    {
+     "doc": "",
+     "end": 93,
+     "kind": "def",
+     "line": 89,
+     "name": "test_firewall_web_only"
+    },
+    {
+     "doc": "",
+     "end": 105,
+     "kind": "def",
+     "line": 96,
+     "name": "test_launch_spec_hardened"
+    },
+    {
+     "doc": "",
+     "end": 112,
+     "kind": "def",
+     "line": 108,
+     "name": "test_tags_differ_from_trial"
+    },
+    {
+     "doc": "",
+     "end": 119,
+     "kind": "def",
+     "line": 115,
+     "name": "test_monthly_prices"
+    },
+    {
+     "doc": "",
+     "end": 125,
+     "kind": "def",
+     "line": 122,
+     "name": "test_plan_makes_nothing_and_shows_price"
+    },
+    {
+     "doc": "",
+     "end": 130,
+     "kind": "def",
+     "line": 128,
+     "name": "test_markers_keep_only_marker_lines"
+    },
+    {
+     "doc": "",
+     "end": 134,
+     "kind": "def",
+     "line": 133,
+     "name": "test_hostname"
+    },
+    {
+     "doc": "",
+     "end": 139,
+     "kind": "def",
+     "line": 137,
+     "name": "test_teardown_needs_yes"
+    }
+   ],
+   "uses": [
+    "deploy/realdata_aws.py",
+    "trial/erpnext_aws.py"
    ]
   },
   "tests/test_render_diagrams.py": {
