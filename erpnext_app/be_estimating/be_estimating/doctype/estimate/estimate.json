@@ -27,6 +27,7 @@
   "overheads_amount",
   "profit_amount",
   "grand_total",
+  "materials_to_order",
   "notes"
  ],
  "fields": [
@@ -82,10 +83,12 @@
   },
   {
    "default": "GBP",
+   "description": "GBP: the rate library holds GBP rates; set on save (W2.35)",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
-   "options": "Currency"
+   "options": "Currency",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_1",
@@ -163,6 +166,13 @@
    "read_only": 1
   },
   {
+   "description": "Summed over the priced lines, then whole packs (W2.35)",
+   "fieldname": "materials_to_order",
+   "fieldtype": "Small Text",
+   "label": "Materials to Order",
+   "read_only": 1
+  },
+  {
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
@@ -171,7 +181,7 @@
  "index_web_pages_for_search": 0,
  "istable": 0,
  "links": [],
- "modified": "2026-12-10 00:00:01.000000",
+ "modified": "2026-12-10 00:00:02.000000",
  "modified_by": "Administrator",
  "module": "BE Estimating",
  "name": "Estimate",

@@ -173,7 +173,7 @@
     },
     {
      "level": 2,
-     "line": 66,
+     "line": 67,
      "text": "`trial/`"
     }
    ],
@@ -1123,37 +1123,43 @@
     {
      "level": 1,
      "line": 1,
-     "text": "Estimating app inside ERPNext (W2.34)"
+     "text": "Estimating app inside ERPNext (W2.34, W2.35)"
     },
     {
      "level": 2,
-     "line": 54,
+     "line": 59,
      "text": "The doctypes"
     },
     {
      "level": 2,
-     "line": 75,
+     "line": 80,
+     "text": "Pricing on save (W2.35)"
+    },
+    {
+     "level": 2,
+     "line": 140,
      "text": "Why Estimate Line is a child table"
     },
     {
      "level": 2,
-     "line": 87,
+     "line": 152,
      "text": "The mock job"
     },
     {
      "level": 2,
-     "line": 107,
+     "line": 172,
      "text": "Not yet (later items)"
     },
     {
      "level": 2,
-     "line": 115,
+     "line": 177,
      "text": "Where in the code"
     }
    ],
    "modules": [
     "src/builders_estimate/engine.py",
-    "tests/test_estimating_app.py"
+    "tests/test_estimating_app.py",
+    "tests/test_pricing_cases.py"
    ],
    "refs": [
     [
@@ -1175,9 +1181,41 @@
     [
      "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/estimate_line.py",
      "EstimateLine"
+    ],
+    [
+     "erpnext_app/be_estimating/pricing.py",
+     "price_estimate"
+    ],
+    [
+     "erpnext_app/be_estimating/pricing.py",
+     "cost_per_unit"
+    ],
+    [
+     "erpnext_app/be_estimating/pricing.py",
+     "check_build_up"
+    ],
+    [
+     "erpnext_app/be_estimating/pricing.py",
+     "materials_text"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "Estimate"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "load_build_ups"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py",
+     "load_items"
+    ],
+    [
+     "erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py",
+     "Buildup"
     ]
    ],
-   "title": "Estimating app inside ERPNext (W2.34)"
+   "title": "Estimating app inside ERPNext (W2.34, W2.35)"
   },
   "architecture/design/evals.md": {
    "adrs": [
@@ -5800,7 +5838,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "cc689fe7e8cbbd7d",
+ "fingerprint": "ec1492371cbacbb0",
  "flows": [
   {
    "code": "tools/doccheck.py",
@@ -5973,6 +6011,10 @@
   {
    "code": "erpnext_app/be_estimating/hooks.py",
    "doc": "architecture/design/estimating-app.md"
+  },
+  {
+   "code": "erpnext_app/be_estimating/pricing.py",
+   "doc": "architecture/design/estimating-app.md"
   }
  ],
  "modules": {
@@ -5999,15 +6041,22 @@
   "erpnext_app/be_estimating/be_estimating/doctype/build_up/build_up.py": {
    "defs": [
     {
-     "doc": "No logic yet: the recompute comes in W2.35.",
-     "end": 6,
+     "doc": "validate: fetched fields from the item, never from the client; then pricing.check_build_up.",
+     "end": 27,
      "kind": "class",
-     "line": 5,
+     "line": 11,
      "name": "Buildup"
+    },
+    {
+     "doc": "",
+     "end": 27,
+     "kind": "def",
+     "line": 14,
+     "name": "validate"
     }
    ],
    "doc": "Build-up: how one unit of work is made up from rate library items, with waste % and pack size (W2.34",
-   "lines": 6
+   "lines": 27
   },
   "erpnext_app/be_estimating/be_estimating/doctype/build_up_item/__init__.py": {
    "defs": [],
@@ -6035,15 +6084,43 @@
   "erpnext_app/be_estimating/be_estimating/doctype/estimate/estimate.py": {
    "defs": [
     {
-     "doc": "No logic yet: W2.35 adds validate (recompute every line and total in plain code); W2.36 the Quotatio",
-     "end": 6,
+     "doc": "validate: currency GBP, then every line's unit, cost rate, rate and amount and the totals from the B",
+     "end": 40,
      "kind": "class",
-     "line": 5,
+     "line": 13,
      "name": "Estimate"
+    },
+    {
+     "doc": "",
+     "end": 19,
+     "kind": "def",
+     "line": 17,
+     "name": "validate"
+    },
+    {
+     "doc": "Price the lines with pricing.price_estimate and write every computed field; frappe.throw on a proble",
+     "end": 40,
+     "kind": "def",
+     "line": 21,
+     "name": "recompute"
+    },
+    {
+     "doc": "The Build-ups a set of codes names, as pricing.price_estimate takes them; a missing one is left out.",
+     "end": 51,
+     "kind": "def",
+     "line": 43,
+     "name": "load_build_ups"
+    },
+    {
+     "doc": "The Rate Library Items a set of codes names: kind, unit, rate, pack size and name, read from the ite",
+     "end": 60,
+     "kind": "def",
+     "line": 54,
+     "name": "load_items"
     }
    ],
-   "doc": "Estimate: one job revision, Draft, Approved or Issued; holds its Estimate Lines (W2.34).",
-   "lines": 6
+   "doc": "Estimate: one job revision, Draft, Approved or Issued; holds its Estimate Lines (W2.34). validate re",
+   "lines": 60
   },
   "erpnext_app/be_estimating/be_estimating/doctype/estimate_line/__init__.py": {
    "defs": [],
@@ -6085,6 +6162,82 @@
    "defs": [],
    "doc": "Frappe hooks for be_estimating (W2.34). No fixtures hook on purpose: the mock job in mock/ loads onl",
    "lines": 10
+  },
+  "erpnext_app/be_estimating/pricing.py": {
+   "defs": [
+    {
+     "doc": "The estimate cannot be priced; .problems lists every problem, one line each.",
+     "end": 37,
+     "kind": "class",
+     "line": 32,
+     "name": "PricingError"
+    },
+    {
+     "doc": "",
+     "end": 37,
+     "kind": "def",
+     "line": 35,
+     "name": "__init__"
+    },
+    {
+     "doc": "A number as Decimal; floats through their text, so 0.1 stays 0.1 (as engine.py D). None and \"\" are 0",
+     "end": 48,
+     "kind": "def",
+     "line": 40,
+     "name": "D"
+    },
+    {
+     "doc": "Round half up to a number of decimal places (2 is the penny, as engine.py money).",
+     "end": 53,
+     "kind": "def",
+     "line": 51,
+     "name": "round_to"
+    },
+    {
+     "doc": "Whole packs to buy for a need, rounded up (as engine.py packs_needed).",
+     "end": 58,
+     "kind": "def",
+     "line": 56,
+     "name": "packs_needed"
+    },
+    {
+     "doc": "Problems with one Build-up: at least one row, each row's item known, numbers 0 or more, waste only o",
+     "end": 83,
+     "kind": "def",
+     "line": 61,
+     "name": "check_build_up"
+    },
+    {
+     "doc": "Cost of one unit of a Build-up, unrounded (as engine.py build_up), and its rows [{item, kind, qpu, g",
+     "end": 96,
+     "kind": "def",
+     "line": 86,
+     "name": "cost_per_unit"
+    },
+    {
+     "doc": "Price one estimate. Inputs are plain dicts (numbers as Decimal, int, float or str):",
+     "end": 198,
+     "kind": "def",
+     "line": 99,
+     "name": "price_estimate"
+    },
+    {
+     "doc": "The materials to order as plain text, one row each (shown read-only on the Estimate).",
+     "end": 211,
+     "kind": "def",
+     "line": 201,
+     "name": "materials_text"
+    },
+    {
+     "doc": "",
+     "end": 216,
+     "kind": "def",
+     "line": 214,
+     "name": "_num"
+    }
+   ],
+   "doc": "Pricing rules of the be_estimating app (W2.35, ADR 0024): recompute every Estimate Line and the tota",
+   "lines": 216
   },
   "src/builders_estimate/__init__.py": {
    "defs": [],
@@ -11833,6 +11986,104 @@
     "src/builders_estimate/schedule.py",
     "src/builders_estimate/schema.py",
     "src/builders_estimate/takeoff.py"
+   ]
+  },
+  "tests/test_pricing_cases.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 74,
+     "name": "test_app_matches_the_expected_numbers"
+    },
+    {
+     "doc": "engine.py on the same case, rates to the penny, gives the same rates, amounts, totals and packs.",
+     "end": 102,
+     "kind": "def",
+     "line": 80,
+     "name": "test_engine_agrees_with_the_app_to_the_penny"
+    },
+    {
+     "doc": "Frappe hands the controller floats: 0.1 as a float must price as 0.1, as in engine.py D.",
+     "end": 108,
+     "kind": "def",
+     "line": 105,
+     "name": "test_floats_from_frappe_give_the_same_numbers"
+    },
+    {
+     "doc": "engine.py rounds rates to the penny, the app to 3 places (P91): the cases show where the totals move",
+     "end": 116,
+     "kind": "def",
+     "line": 111,
+     "name": "test_three_decimal_rates_differ_from_the_engine_only_where_parked"
+    },
+    {
+     "doc": "The mock-job case holds the same inputs as erpnext_app/be_estimating/mock/mock_job.json.",
+     "end": 133,
+     "kind": "def",
+     "line": 119,
+     "name": "test_mock_job_case_is_the_mock_file"
+    },
+    {
+     "doc": "MOCK-J01-R0 worked by hand: EST-PAR70 costs 7.04 + 2.73 + 0.84525 + 0.90 + 16.50 + 0.125 = 28.14025 ",
+     "end": 145,
+     "kind": "def",
+     "line": 136,
+     "name": "test_mock_job_by_hand"
+    },
+    {
+     "doc": "",
+     "end": 169,
+     "kind": "def",
+     "line": 164,
+     "name": "test_a_forged_rate_or_amount_is_never_kept"
+    },
+    {
+     "doc": "",
+     "end": 177,
+     "kind": "def",
+     "line": 172,
+     "name": "test_line_status_rules"
+    },
+    {
+     "doc": "",
+     "end": 191,
+     "kind": "def",
+     "line": 180,
+     "name": "test_provisional_sums"
+    },
+    {
+     "doc": "",
+     "end": 206,
+     "kind": "def",
+     "line": 194,
+     "name": "test_problems_are_listed"
+    },
+    {
+     "doc": "",
+     "end": 212,
+     "kind": "def",
+     "line": 209,
+     "name": "test_materials_text"
+    },
+    {
+     "doc": "",
+     "end": 221,
+     "kind": "def",
+     "line": 217,
+     "name": "test_pricing_module_has_no_frappe"
+    },
+    {
+     "doc": "",
+     "end": 233,
+     "kind": "def",
+     "line": 228,
+     "name": "test_controllers_validate_with_the_pricing_module"
+    }
+   ],
+   "uses": [
+    "src/builders_estimate/engine.py"
    ]
   },
   "tests/test_render_diagrams.py": {

@@ -382,6 +382,6 @@
     "note": "provisional sum: the sum is set by the estimator"
    }
   ],
-  "notes": "Made-up mock job for W2.34. No real firm, client or price. Rates and amounts are empty until W2.35 computes them."
+  "notes": "Made-up mock job for W2.34. No real firm, client or price. Rates and amounts are left empty: every save computes them (W2.35)."
  }
 ]

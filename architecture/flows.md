@@ -49,3 +49,4 @@ fails when a code file (`.py`, `.sh`, `.js`) has no row, a row's doc is missing,
 | erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/__init__.py | architecture/design/estimating-app.md |
 | erpnext_app/be_estimating/be_estimating/doctype/rate_library_item/rate_library_item.py | architecture/design/estimating-app.md |
 | erpnext_app/be_estimating/hooks.py | architecture/design/estimating-app.md |
+| erpnext_app/be_estimating/pricing.py | architecture/design/estimating-app.md |
