@@ -95,6 +95,10 @@
   "decisions/0024-build-our-own-small-estimating-app-inside-erpnext.md": {
    "status": "Accepted (pitched in chat 9 Dec 2026, W2.33; Florin said yes the same day)",
    "title": "0024: Build our own small estimating app inside ERPNext"
+  },
+  "decisions/0025-closed-licence-all-rights-reserved.md": {
+   "status": "Accepted (Florin, in chat, 10 Dec 2026; closes P90)",
+   "title": "0025: Closed licence: all rights reserved"
   }
  },
  "docs": {
@@ -3791,6 +3795,34 @@
    "refs": [],
    "title": "0024: Build our own small estimating app inside ERPNext"
   },
+  "decisions/0025-closed-licence-all-rights-reserved.md": {
+   "adrs": [],
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0025: Closed licence: all rights reserved"
+    },
+    {
+     "level": 2,
+     "line": 13,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 25,
+     "text": "Consequences"
+    }
+   ],
+   "modules": [],
+   "refs": [],
+   "title": "0025: Closed licence: all rights reserved"
+  },
   "decisions/README.md": {
    "adrs": [],
    "headings": [
@@ -5838,7 +5870,7 @@
    "title": "doccheck_prompt.v1"
   }
  },
- "fingerprint": "42d0527f756bccb0",
+ "fingerprint": "f01f5e89cf3f0810",
  "flows": [
   {
    "code": "tools/doccheck.py",
