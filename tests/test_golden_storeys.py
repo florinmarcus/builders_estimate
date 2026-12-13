@@ -67,6 +67,15 @@ def test_our_copy_is_builders_takeoffs_table():
     assert S.TAKEOFF_WORDS == words
 
 
+def test_our_storey_ids_are_the_house_apis():
+    """Our storey enum is the one builders-takeoff's public house API names (takeoff.quantities.STOREYS, tag
+    takeoff-house-api-v1.0.0), in the same order, with the same whole-building id."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import takeoff_lib
+    q = takeoff_lib.use("takeoff.quantities")
+    assert S.STOREY_IDS == q.STOREYS and S.WHOLE == q.WHOLE_BUILDING
+
+
 @pytest.mark.parametrize("text", [t for ts in WORDS.values() for t in ts] + NO_ID)
 def test_we_agree_with_takeoff_wherever_their_table_knows_the_word(text):
     # Their storey_word gives "all" for a word it does not know; ours gives None or our own addition. Wherever

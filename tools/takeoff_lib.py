@@ -16,10 +16,12 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "c462c2ca50a273c845a5eca0ef8a37b7fd4db267"  # builders-takeoff main, 13 Dec 2026 (house v8 merged); release tag later (P18)
+# builders-takeoff tag takeoff-house-api-v1.0.0, 13 Dec 2026 (house API, their ADR 0062); tests check TAG names PIN
+PIN = "4f1f2e7b760222e09a000af7f11cdac69442e0cc"
+TAG = "takeoff-house-api-v1.0.0"
 URL = "https://github.com/florinmarcus/builders-takeoff.git"
 FOLDERS = ["extract", "evals", "takeoff"]
-ALLOWED = {"extract.vectors", "extract.outline", "evals.pdftext", "evals.match", "extract.query"}
+ALLOWED = {"extract.vectors", "extract.outline", "evals.pdftext", "evals.match", "takeoff.quantities"}
 DEPS = ROOT / ".deps" / f"builders-takeoff-{PIN[:7]}"
 
 

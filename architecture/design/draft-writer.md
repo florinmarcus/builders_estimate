@@ -36,7 +36,8 @@ flowchart LR
 
 Rows with kind `assumed` give a line flagged `assumed` in `flags`, not in the description: the flag must not change
 how the judge matches words. `check` rows are flagged `check` the same way. The draft also holds `questions`: each
-entry the house did not measure, and each question row, with their row ids. They give no line. An entry with no rows has no question text through the port (P27).
+entry the house did not measure, and each question row, with their row ids. They give no line. An asked entry
+with no quantity comes from the house API as one question row (value `None`) with its question texts.
 
 **Units** (P24, strict at both ends): `m2`, `m`, `nr`, `item`, `sum`, `week`, `hr`, each to itself. Any other
 house unit (`m3`, `kg`, `m²`) raises naming the entry. A new spelling gets a row here and a test, never a guess.

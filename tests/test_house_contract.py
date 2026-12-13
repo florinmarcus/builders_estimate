@@ -1,9 +1,10 @@
-"""Contract tests for the House port (tools/house.py, W1.19). Every test runs against every adapter; the released
-one (takeoff.api, tag api-v1.x) is skipped until builders-takeoff releases it.
+"""Contract tests for the House port (tools/house.py, W1.19). Every test runs against every adapter in
+`house.ADAPTERS`: today one, builders-takeoff's takeoff.quantities at tag takeoff-house-api-v1.0.0.
 
 Mock data only: a made-up two-storey house, shaped like builders-takeoff's tests/test_house8.py fixtures
 (key set "keyset.v2", house "house-results.v1"). No firm, no prices."""
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -12,6 +13,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import house as H  # noqa: E402
+
+
+def keyset_hash(ks: dict) -> str:
+    """A key set's output hash, to stamp mock key sets as frozen (builders-takeoff: the file with hashes.output None,
+    keys sorted, sha256). A wrong stamp would make every good-pair test below refuse."""
+    k = json.loads(json.dumps(ks))
+    k.setdefault("hashes", {})["output"] = None
+    return hashlib.sha256(json.dumps(k, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def _entry(i, node, unit, storeys, codes=(), outcome="listed", page="P001"):
@@ -37,7 +46,7 @@ def _keyset():
                       _entry("e11", "roof_cover.flat", "m2", ["roof"], outcome="not_on_job")],
           "questions": [{"id": "q1", "entry": "e6", "node": "ext_wall.render", "page": "P003", "kind": "type",
                          "text": "render system not named"}]}
-    ks["hashes"]["output"] = H.keyset_hash(ks)
+    ks["hashes"]["output"] = keyset_hash(ks)
     return ks
 
 
@@ -82,25 +91,17 @@ def write(tmp_path):
     return w
 
 
-def _open(adapter, paths):
-    try:
-        return H.open_house(*paths, adapter=adapter)
-    except H.NotReleased:
-        pytest.skip(f"{adapter}: builders-takeoff has not released the house API yet")
-
-
 @pytest.fixture
 def house(adapter, write):
     ks = _keyset()
-    return _open(adapter, write(ks, _house(ks)))
+    return H.open_house(*write(ks, _house(ks)), adapter=adapter)
 
 
 def _refused(adapter, paths, match):
     try:
         H.open_house(*paths, adapter=adapter)
-    except H.NotReleased:
-        pytest.skip(f"{adapter}: not released")
     except H.HouseError as e:
+        assert e.problems
         assert match in str(e)
         return
     pytest.fail("the pair was not refused")
@@ -118,7 +119,7 @@ def test_refuses_a_house_measured_from_another_key_set(adapter, write):
     ks = _keyset()
     h = _house(ks)
     h["keyset"]["output"] = "0" * 64
-    _refused(adapter, write(ks, h), "key set hash")
+    _refused(adapter, write(ks, h), "mismatched pair")        # their words (takeoff-house-api-v1.0.0)
 
 
 # contract 5: the version
@@ -130,9 +131,9 @@ def test_refuses_an_unknown_version(adapter, write, which):
         h["schema"] = "house-results.v2"
     else:
         ks["schema"] = "keyset.v9"
-        ks["hashes"]["output"] = H.keyset_hash(ks)
+        ks["hashes"]["output"] = keyset_hash(ks)
         h["keyset"]["output"] = ks["hashes"]["output"]
-    _refused(adapter, write(ks, h), "version")
+    _refused(adapter, write(ks, h), "schema")                 # their words: "house schema ... is not one ..."
 
 
 # contract 2
@@ -169,14 +170,25 @@ def test_rows_filters(house):
 
 
 def test_every_number_is_a_number(house):
-    assert all(isinstance(r.value, float) for r in house.rows())
+    # a measured row's value is a number; a question row (an entry with no quantity) has none (their kind question)
+    assert all(isinstance(r.value, float) for r in house.rows() if r.kind != "question")
+    assert [(r.entry, r.value) for r in house.rows(kind="question")] == [("e6", None)]
 
 
 def test_refuses_a_number_not_evaluated(adapter, write):
     ks = _keyset()
     h = _house(ks)
     h["quantities"][0]["value"] = None
+    h["quantities"][0]["expr"] = "L x W"                      # their rule: value, else a plain sum in expr
     _refused(adapter, write(ks, h), "not a number")
+
+
+def test_a_plain_sum_in_expr_gives_the_value(adapter, write):
+    ks = _keyset()
+    h = _house(ks)
+    h["quantities"][0]["value"] = None
+    h["quantities"][0]["expr"] = "(8.4 * 8.0) + 2.36"         # 69.56
+    assert H.open_house(*write(ks, h), adapter=adapter).total("low_floor.slab") == pytest.approx(69.56)
 
 
 # contract 5: storeys add up to the building
@@ -191,9 +203,12 @@ def test_refuses_a_whole_building_line_beside_storey_lines(adapter, write):
     ks = _keyset()
     h = _house(ks)
     h["quantities"].append(_q("e3.q3", "e3", "floor_finish.screed", "m2", "B1", "all", 109.56, layer="screed"))
-    _refused(adapter, write(ks, h), "add up")
+    _refused(adapter, write(ks, h), "whole-building quantity")  # their words; equal here: "counted twice"
 
 
+@pytest.mark.xfail(strict=True, reason="takeoff-house-api-v1.0.0 does not refuse two quantities on one key "
+                   "(entry, building, storey, room, layer); not in the agreed contract either (our interim "
+                   "check only): P29")
 def test_refuses_a_line_counted_twice(adapter, write):
     ks = _keyset()
     h = _house(ks)
@@ -217,25 +232,10 @@ def test_totals_for_asked_and_unlisted(house):
         house.total("no.such_node")
 
 
-def test_our_key_set_hash_is_builders_takeoffs():
-    """The interim hash check computes what output_hash in builders-takeoff's extract.keyset computes."""
-    import takeoff_lib
-    deps = str(takeoff_lib.ensure())
-    if deps not in sys.path:
-        sys.path.insert(0, deps)
-    from extract import keyset as KS                                # test-only import, outside ALLOWED
-    ks = _keyset()
-    assert KS.output_hash(ks) == H.keyset_hash(ks) == ks["hashes"]["output"]
-
-
-def test_released_adapter_says_not_released_yet(write):
-    ks = _keyset()
-    with pytest.raises(H.NotReleased, match="api-v1"):
-        H.ApiHouse().load(*write(ks, _house(ks)))
-
-
 def test_rows_kind_is_the_outcome_and_layer_has_its_own_filter(house):
     # takeoff 13 Dec: kind = measured / assumed / check / question; layer= filters layers
     assert {r.kind for r in house.rows()} <= {"measured", "assumed", "check", "question"}
-    assert house.rows(kind="measured") and not house.rows(kind="no-such-kind")
+    assert house.rows(kind="measured")
+    with pytest.raises(ValueError):
+        house.rows(kind="no-such-kind")                             # their API refuses an unknown kind
     assert all(r.layer == "tile" for r in house.rows(layer="tile"))

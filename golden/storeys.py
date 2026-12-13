@@ -16,7 +16,8 @@ import re
 import sys
 from pathlib import Path
 
-# builders-takeoff's storey enum (their levels.md): all = not split by storey (the whole building).
+# builders-takeoff's storey enum (their levels.md; takeoff.quantities.STOREYS in the house API, a test pins it):
+# all = not split by storey (the whole building).
 STOREY_IDS = ("lg", "gf", "ff", "sf", "tf", "4f", "roof", "all")
 WHOLE = "all"
 

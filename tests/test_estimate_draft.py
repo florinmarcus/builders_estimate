@@ -2,6 +2,7 @@
 
 Mock data only: a made-up two-storey house; the answer keys below are made up from the same house (rate 1, so
 amount = qty: not prices). Each rule in architecture/design/draft-writer.md names its test here."""
+import dataclasses
 import json
 import subprocess
 import sys
@@ -17,11 +18,11 @@ import house as H  # noqa: E402
 import judge  # noqa: E402
 import key as K  # noqa: E402
 from estimate import draft as D  # noqa: E402
-from test_house_contract import _house, _keyset, _q  # noqa: E402  (the contract suite's mock pair)
+from test_house_contract import _house, _keyset, _q, keyset_hash  # noqa: E402  (the contract suite's mock pair)
 
 
 def _rehash(ks, h):
-    ks["hashes"]["output"] = H.keyset_hash(ks)
+    ks["hashes"]["output"] = keyset_hash(ks)
     h["keyset"]["output"] = ks["hashes"]["output"]
 
 
@@ -34,7 +35,7 @@ def make(tmp_path):
         _rehash(ks, h)
         (tmp_path / "keyset.json").write_text(json.dumps(ks), encoding="utf-8")
         (tmp_path / "house.json").write_text(json.dumps(h), encoding="utf-8")
-        return D.write_draft(H.open_house(tmp_path / "keyset.json", tmp_path / "house.json", adapter="files"), job)
+        return D.write_draft(H.open_house(tmp_path / "keyset.json", tmp_path / "house.json", adapter="api"), job)
     return m
 
 
@@ -81,27 +82,37 @@ def test_one_layer_gives_no_layer_words(make):
     assert ln["description"] == "Floor finish, screed, type SC1, FF"
 
 
-def test_questions_give_no_line(make):
-    ks = _keyset()
-    h = _house(ks)
-    h["quantities"].append(dict(_q("e8.q9", "e8", "wall_finish.board", "m2", "B1", "gf", 5.0, "gf.wc", "board"),
-                                kind="question"))
-    d = make(ks, h)
+def _question_row(rid, entry, node, unit):
+    """A question row as builders-takeoff's API gives one: kind question, value None."""
+    return H.Row(id=rid, entry=entry, node=node, type_codes=("W1",), unit=unit, value=None, building="B1",
+                 storey=None, room=None, layer=None, kind="question", sources=(), basis=None)
+
+
+def test_questions_give_no_line(make, monkeypatch):
+    # the API gives a question row (value None) for an asked entry with no quantity (e6); a question row on a
+    # measured entry it never gives today, so one is added here to keep the writer's rule tested
+    real = H.ApiHouse.rows
+    extra = _question_row("e8.q9", "e8", "wall_finish.board", "m2")
+    monkeypatch.setattr(H.ApiHouse, "rows", lambda self, *a, **k: real(self, *a, **k) + [extra])
+    d = make()
     assert "e6" not in {ln["entry"] for ln in d["lines"]}        # listed, asked, not measured
     assert all("e8.q9" not in ln["rows"] for ln in d["lines"]) and _by(d, "e8")[0]["qty"] == "52.50"
     qs = {(q["entry"], tuple(q["rows"])) for q in d["questions"]}
-    assert qs == {("e6", ()), ("e8", ("e8.q9",))}
+    assert qs == {("e6", ("e6.question",)), ("e8", ("e8.q9",))}
+    assert next(q for q in d["questions"] if q["entry"] == "e6")["text"] == ["render system not named"]  # P27
 
 
 def test_assumed_rows_give_a_flagged_line(make):
     ks = _keyset()
     h = _house(ks)
-    h["quantities"][0]["kind"] = "assumed"                       # e1.q1
+    h["assumptions"] = [{"id": "A1", "text": "made-up guess"}]
+    h["quantities"][0]["refs"].append("A1")                     # e1.q1 cites an assumption: kind assumed (theirs)
     d = make(ks, h)
     [ln] = _by(d, "e1")
     assert ln["flags"] == ["assumed"] and ln["qty"] == "69.56"
     assert "assumed" not in ln["description"]                    # flag in its own field: the judge never sees it
-    assert all(x["flags"] == [] for x in d["lines"] if x["entry"] != "e1")
+    # e7 carries a code question (hq1): its rows are kind check (theirs), so its lines are flagged check
+    assert {x["entry"]: x["flags"] for x in d["lines"] if x["flags"]} == {"e1": ["assumed"], "e7": ["check"]}
 
 
 def test_row_questions_ride_on_the_line(make):
@@ -117,17 +128,19 @@ def test_unknown_unit_refused_naming_the_entry(make):
         make(ks, h)
 
 
-def test_unknown_row_kind_refused(make):
-    ks = _keyset()
-    h = _house(ks)
-    h["quantities"][0]["kind"] = "maybe"
+def test_unknown_row_kind_refused(make, monkeypatch):
+    real = H.ApiHouse.rows
+
+    def rows(self, *a, **k):
+        return [dataclasses.replace(r, kind="maybe") if r.id == "e1.q1" else r for r in real(self, *a, **k)]
+    monkeypatch.setattr(H.ApiHouse, "rows", rows)
     with pytest.raises(D.DraftError, match="kind 'maybe'"):
-        make(ks, h)
+        make()
 
 
 def test_sums_equal_house_totals(make, tmp_path):
     d = make()
-    hs = H.open_house(tmp_path / "keyset.json", tmp_path / "house.json", adapter="files")
+    hs = H.open_house(tmp_path / "keyset.json", tmp_path / "house.json", adapter="api")
     for node in {ln["node"] for ln in d["lines"]}:
         mine = [ln for ln in d["lines"] if ln["node"] == node]
         assert sum(float(ln["qty"]) for ln in mine) == pytest.approx(hs.total(node))
@@ -137,8 +150,8 @@ def test_sums_equal_house_totals(make, tmp_path):
 
 
 def test_a_sum_that_disagrees_is_refused(make, monkeypatch):
-    real = H.FilesHouse.total
-    monkeypatch.setattr(H.FilesHouse, "total",
+    real = H.ApiHouse.total
+    monkeypatch.setattr(H.ApiHouse, "total",
                         lambda self, k, storey=None, building=None: real(self, k, storey, building) + 1)
     with pytest.raises(D.DraftError, match="the house total is"):
         make()
@@ -218,18 +231,18 @@ def test_whole_building_row_against_storey_key_lines_p21(make):
 
 
 def test_whole_building_row_beside_storey_rows_refused(make, monkeypatch):
-    # check_pair refuses this pair on load; the writer keeps its own guard for adapters that do not (api-v1)
-    real = H.FilesHouse.rows
+    # builders-takeoff's load refuses this pair; the writer keeps its own guard all the same
+    real = H.ApiHouse.rows
     extra = H.Row(id="e3.q9", entry="e3", node="floor_finish.screed", type_codes=("SC1",), unit="m2", value=1.0,
                   building="B1", storey=None, room=None, layer="screed", kind="measured", sources=(), basis=None)
-    monkeypatch.setattr(H.FilesHouse, "rows", lambda self, *a, **k: real(self, *a, **k) + [extra])
+    monkeypatch.setattr(H.ApiHouse, "rows", lambda self, *a, **k: real(self, *a, **k) + [extra])
     with pytest.raises(D.DraftError, match="never mixed"):
         make()
 
 
 def test_a_row_in_two_lines_or_in_none_is_refused(make, tmp_path):
     d = make()
-    hs = H.open_house(tmp_path / "keyset.json", tmp_path / "house.json", adapter="files")
+    hs = H.open_house(tmp_path / "keyset.json", tmp_path / "house.json", adapter="api")
     sums = {ln["line_id"]: D.Decimal(ln["qty"]) for ln in d["lines"]}
     twice = d["lines"] + [dict(d["lines"][0], line_id="copy")]
     with pytest.raises(D.DraftError, match="in 2 lines"):

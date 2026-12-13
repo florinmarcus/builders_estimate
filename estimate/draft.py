@@ -148,7 +148,7 @@ def check_sums(house: House, lines: list[dict], sums: dict, out_rows: list[tuple
         mine = sum((sums[ln["line_id"]] for ln in lines if ln["node"] == node and ln["building"] == b
                     and (s is None or ln["storey"] == s)), Decimal(0))
         mine += sum((_dec(r.value) for e, r in out_rows if e.node == node and r.building == b
-                     and (s is None or r.storey == s)), Decimal(0))
+                     and (s is None or r.storey == s) and r.value is not None), Decimal(0))
         if want is None or abs(mine - _dec(want)) > TOL:
             raise DraftError(f"{node} in {b}, storey {s or 'whole building'}: lines add to {mine}, "
                              f"the house total is {want}")
