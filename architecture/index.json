@@ -11,6 +11,10 @@
   "decisions/0003-job-context-in-s3.md": {
    "status": "accepted (13 Dec 2026, Florin: \"yes, build the sync\")",
    "title": "0003: Each real job's context lives in S3, synced to every session"
+  },
+  "decisions/0004-input-unzipped-in-s3.md": {
+   "status": "accepted (13 Dec 2026, Florin: \"zip makes no sense, you can't use it at runtime, expand it and use its",
+   "title": "0004: Job input is stored unzipped in S3"
   }
  },
  "docs": {
@@ -111,22 +115,22 @@
     },
     {
      "level": 2,
-     "line": 43,
+     "line": 49,
      "text": "One file, three cases"
     },
     {
      "level": 2,
-     "line": 53,
+     "line": 59,
      "text": "Hooks (`.claude/settings.json`)"
     },
     {
      "level": 2,
-     "line": 63,
+     "line": 69,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 71,
+     "line": 78,
      "text": "Where in the code"
     }
    ],
@@ -154,6 +158,18 @@
     [
      "tools/jobsync.py",
      "inventory"
+    ],
+    [
+     "tools/jobsync.py",
+     "expand"
+    ],
+    [
+     "tools/jobsync.py",
+     "target"
+    ],
+    [
+     "tools/jobsync.py",
+     "zip_index"
     ],
     [
      "tools/jobsync.py",
@@ -629,6 +645,37 @@
    ],
    "refs": [],
    "title": "0003: Each real job's context lives in S3, synced to every session"
+  },
+  "decisions/0004-input-unzipped-in-s3.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0004: Job input is stored unzipped in S3"
+    },
+    {
+     "level": 2,
+     "line": 6,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 11,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 23,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0004: Job input is stored unzipped in S3"
   },
   "decisions/README.md": {
    "headings": [
@@ -2014,7 +2061,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "b9f241efeea0bf46",
+ "fingerprint": "7827560dd015ab9d",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2160,226 +2207,282 @@
    "defs": [
     {
      "doc": "",
-     "end": 42,
+     "end": 46,
      "kind": "def",
-     "line": 41,
+     "line": 45,
      "name": "sha"
     },
     {
      "doc": "Bucket name: JOBS_BUCKET env var, else Parameter Store.",
-     "end": 50,
+     "end": 54,
      "kind": "def",
-     "line": 45,
+     "line": 49,
      "name": "bucket"
     },
     {
      "doc": "",
-     "end": 55,
+     "end": 59,
      "kind": "def",
-     "line": 53,
+     "line": 57,
      "name": "client"
     },
     {
      "doc": "",
-     "end": 66,
+     "end": 70,
      "kind": "def",
-     "line": 58,
+     "line": 62,
      "name": "_objects"
     },
     {
      "doc": "Job folder names under jobs/, from S3 (the code holds no names).",
-     "end": 72,
+     "end": 76,
      "kind": "def",
-     "line": 69,
+     "line": 73,
      "name": "jobs"
     },
     {
      "doc": "Every firm file of a job (not review/), with its role: input, output, derived or other.",
-     "end": 84,
+     "end": 88,
      "kind": "def",
-     "line": 75,
+     "line": 79,
      "name": "listing"
     },
     {
      "doc": "",
-     "end": 89,
+     "end": 93,
      "kind": "def",
-     "line": 87,
+     "line": 91,
      "name": "kind"
     },
     {
      "doc": "True when a folder on the path marks old issues (architects use SS, Superseded, Superceded, Old...).",
-     "end": 98,
+     "end": 102,
      "kind": "def",
-     "line": 95,
+     "line": 99,
      "name": "superseded"
     },
     {
      "doc": "Seekable read-only view of one S3 object, by ranged GETs (reads a zip's index without downloading it",
-     "end": 127,
+     "end": 131,
      "kind": "class",
-     "line": 101,
+     "line": 105,
      "name": "_S3File"
     },
     {
      "doc": "",
-     "end": 105,
+     "end": 109,
      "kind": "def",
-     "line": 104,
+     "line": 108,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 108,
+     "end": 112,
      "kind": "def",
-     "line": 107,
+     "line": 111,
      "name": "readable"
     },
     {
      "doc": "",
-     "end": 111,
+     "end": 115,
      "kind": "def",
-     "line": 110,
+     "line": 114,
      "name": "seekable"
-    },
-    {
-     "doc": "",
-     "end": 114,
-     "kind": "def",
-     "line": 113,
-     "name": "tell"
     },
     {
      "doc": "",
      "end": 118,
      "kind": "def",
-     "line": 116,
+     "line": 117,
+     "name": "tell"
+    },
+    {
+     "doc": "",
+     "end": 122,
+     "kind": "def",
+     "line": 120,
      "name": "seek"
     },
     {
      "doc": "",
-     "end": 127,
+     "end": 131,
      "kind": "def",
-     "line": 120,
+     "line": 124,
      "name": "readinto"
     },
     {
      "doc": "",
-     "end": 144,
+     "end": 148,
      "kind": "def",
-     "line": 130,
+     "line": 134,
      "name": "_zip_entries"
     },
     {
-     "doc": "What is inside every input and output file: zips are opened by their index (and nested zips inside).",
-     "end": 168,
+     "doc": "Where a file inside a pack goes under input/: nested zips become folders (a/b.zip!/c.pdf -> a/b/c.pd",
+     "end": 155,
      "kind": "def",
-     "line": 147,
+     "line": 151,
+     "name": "target"
+    },
+    {
+     "doc": "",
+     "end": 159,
+     "kind": "def",
+     "line": 158,
+     "name": "_packs"
+    },
+    {
+     "doc": "input/ for a job with one pack; input/PACKNAME/ when there are several.",
+     "end": 165,
+     "kind": "def",
+     "line": 162,
+     "name": "_prefix"
+    },
+    {
+     "doc": "Every file inside a pack zip (nested zips opened), read by ranged GETs. Cached per ETag.",
+     "end": 177,
+     "kind": "def",
+     "line": 168,
+     "name": "zip_index"
+    },
+    {
+     "doc": "What the job holds, file by file: the expanded input/ files, the pack zips' own indexes (to check th",
+     "end": 205,
+     "kind": "def",
+     "line": 180,
      "name": "inventory"
     },
     {
      "doc": "",
-     "end": 184,
+     "end": 210,
      "kind": "def",
-     "line": 171,
+     "line": 208,
+     "name": "_upload"
+    },
+    {
+     "doc": "",
+     "end": 241,
+     "kind": "def",
+     "line": 213,
+     "name": "_expand_zip"
+    },
+    {
+     "doc": "",
+     "end": 238,
+     "kind": "def",
+     "line": 233,
+     "name": "one"
+    },
+    {
+     "doc": "Unzip each pack in incoming/ into jobs/JOB/input/ (nested zips become folders). The zip stays as rec",
+     "end": 258,
+     "kind": "def",
+     "line": 244,
+     "name": "expand"
+    },
+    {
+     "doc": "",
+     "end": 274,
+     "kind": "def",
+     "line": 261,
      "name": "_kind_table"
     },
     {
      "doc": "Every file inside the input and output, one line each.",
-     "end": 196,
+     "end": 287,
      "kind": "def",
-     "line": 187,
+     "line": 277,
      "name": "inventory_md"
     },
     {
      "doc": "Where the job's input and output are, made from the S3 listing.",
-     "end": 214,
+     "end": 316,
      "kind": "def",
-     "line": 199,
+     "line": 290,
      "name": "sources_md"
     },
     {
      "doc": "Firm files added, removed or changed since the context was last reviewed.",
-     "end": 224,
+     "end": 326,
      "kind": "def",
-     "line": 217,
+     "line": 319,
      "name": "changes"
     },
     {
      "doc": "",
-     "end": 229,
+     "end": 331,
      "kind": "def",
-     "line": 227,
+     "line": 329,
      "name": "_state"
     },
     {
      "doc": "",
-     "end": 234,
+     "end": 336,
      "kind": "def",
-     "line": 232,
+     "line": 334,
      "name": "_save_state"
     },
     {
      "doc": "",
-     "end": 239,
+     "end": 341,
      "kind": "def",
-     "line": 237,
+     "line": 339,
      "name": "_remote"
     },
     {
      "doc": "",
-     "end": 243,
+     "end": 345,
      "kind": "def",
-     "line": 242,
+     "line": 344,
      "name": "_get"
     },
     {
      "doc": "",
-     "end": 249,
+     "end": 351,
      "kind": "def",
-     "line": 246,
+     "line": 348,
      "name": "_put"
     },
     {
      "doc": "Bring S3 review/ files down; refresh sources.md; report conflicts and jobs needing review.",
-     "end": 294,
+     "end": 396,
      "kind": "def",
-     "line": 252,
+     "line": 354,
      "name": "pull"
     },
     {
      "doc": "Send changed local files up. Refuses when S3 also changed since the last sync.",
-     "end": 317,
+     "end": 419,
      "kind": "def",
-     "line": 297,
+     "line": 399,
      "name": "push"
     },
     {
      "doc": "Mark the job's current firm-file listing as reviewed (manifest.json), then push it.",
-     "end": 326,
+     "end": 428,
      "kind": "def",
-     "line": 320,
+     "line": 422,
      "name": "reviewed"
     },
     {
      "doc": "One line per job: unpushed local edits, S3 edits not pulled, firm files changed since review.",
-     "end": 343,
+     "end": 445,
      "kind": "def",
-     "line": 329,
+     "line": 431,
      "name": "status"
     },
     {
      "doc": "Claude Code hooks. Returns text for the session; never raises.",
-     "end": 365,
+     "end": 467,
      "kind": "def",
-     "line": 346,
+     "line": 448,
      "name": "hook"
     },
     {
      "doc": "",
-     "end": 393,
+     "end": 497,
      "kind": "def",
-     "line": 368,
+     "line": 470,
      "name": "main"
     }
    ],
@@ -3781,72 +3884,79 @@
    "tests": [
     {
      "doc": "",
-     "end": 59,
+     "end": 65,
      "kind": "def",
-     "line": 53,
+     "line": 59,
      "name": "test_listing_roles_and_sources_name_input_and_output"
     },
     {
      "doc": "",
-     "end": 72,
+     "end": 78,
      "kind": "def",
-     "line": 62,
+     "line": 68,
      "name": "test_pull_then_edit_then_push"
     },
     {
      "doc": "",
-     "end": 81,
+     "end": 87,
      "kind": "def",
-     "line": 75,
+     "line": 81,
      "name": "test_s3_change_is_pulled_when_local_is_clean"
     },
     {
      "doc": "",
-     "end": 99,
+     "end": 105,
      "kind": "def",
-     "line": 84,
+     "line": 90,
      "name": "test_both_changed_is_a_conflict_and_nothing_is_lost"
     },
     {
      "doc": "",
-     "end": 110,
+     "end": 116,
      "kind": "def",
-     "line": 102,
+     "line": 108,
      "name": "test_reviewed_then_new_firm_file_needs_review"
     },
     {
      "doc": "",
-     "end": 121,
+     "end": 127,
      "kind": "def",
-     "line": 113,
+     "line": 119,
      "name": "test_new_session_recovers_everything"
     },
     {
      "doc": "",
-     "end": 132,
+     "end": 138,
      "kind": "def",
-     "line": 124,
+     "line": 130,
      "name": "test_hooks_never_raise_and_edit_hook_pushes_only_job_files"
     },
     {
      "doc": "",
-     "end": 160,
+     "end": 175,
      "kind": "def",
-     "line": 143,
-     "name": "test_inventory_opens_the_pack_and_counts_every_kind"
+     "line": 149,
+     "name": "test_expand_unzips_every_file_and_sources_point_to_input"
     },
     {
      "doc": "",
-     "end": 170,
+     "end": 180,
      "kind": "def",
-     "line": 163,
+     "line": 178,
+     "name": "test_target_maps_nested_zips_to_folders"
+    },
+    {
+     "doc": "",
+     "end": 191,
+     "kind": "def",
+     "line": 183,
      "name": "test_inventory_is_read_again_only_when_the_zip_changes"
     },
     {
      "doc": "",
-     "end": 176,
+     "end": 197,
      "kind": "def",
-     "line": 173,
+     "line": 194,
      "name": "test_superseded_folders_by_common_names"
     }
    ]

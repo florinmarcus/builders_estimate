@@ -37,6 +37,12 @@ class FakeS3:
     def put_object(self, Bucket, Key, Body, **kw):
         self.o[Key] = Body
 
+    def upload_fileobj(self, f, Bucket, Key, ExtraArgs=None):
+        self.o[Key] = f.read()
+
+    def download_file(self, Bucket, Key, Filename):
+        Path(Filename).write_bytes(self.o[Key])
+
     def head_object(self, Bucket, Key):
         return {"ETag": self._etag(Key)}
 
@@ -53,10 +59,10 @@ def _s3():
 def test_listing_roles_and_sources_name_input_and_output(tmp_path):
     s3 = _s3()
     rows = jobsync.listing(s3, B, "mock-a")
-    assert {r["role"] for r in rows} == {"input", "output"}
+    assert {r["role"] for r in rows} == {"pack", "output"}
     assert all("/review/" not in r["key"] for r in rows)
     md = jobsync.sources_md("mock-a", rows)
-    assert "Input" in md and "jobs/mock-a/incoming/pack.zip" in md and "jobs/mock-a/quote/quote.xlsx" in md
+    assert "Not expanded yet" in md and "jobs/mock-a/incoming/pack.zip" in md and "jobs/mock-a/quote/quote.xlsx" in md
 
 
 def test_pull_then_edit_then_push(tmp_path):
@@ -140,24 +146,38 @@ def _zip(files: dict) -> bytes:
     return buf.getvalue()
 
 
-def test_inventory_opens_the_pack_and_counts_every_kind(tmp_path):
+def test_expand_unzips_every_file_and_sources_point_to_input(tmp_path):
     s3 = _s3()
     inner = _zip({"sketch-01.pdf": b"%PDF"})
     s3.add("jobs/mock-a/incoming/pack.zip", _zip({
-        "drawings/A-100.pdf": b"%PDF", "drawings/A-100.dwg": b"AC1032", "superseded/A-100-P01.dwg": b"AC1032",
+        "drawings/A-100.pdf": b"%PDF", "drawings/A-100.dwg": b"AC1032", "SS/A-100-P01.dwg": b"AC1032",
         "model/arch.rvt": b"rvt", "pricing/CSA.xlsx": b"x", "ITT.docx": b"d", "mail/tender.msg": b"m",
-        "photos/site.jpg": b"j", "sketches.zip": inner, "odd.xyz": b"?"}))
+        "photos/site.jpg": b"j", "extra/sketches.zip": inner, "odd.xyz": b"?"}))
+    rep = jobsync.expand(s3, B, "mock-a")
+    assert rep == ["mock-a: expanded pack.zip: 10 files uploaded to input/"]
+    assert s3.o["jobs/mock-a/input/drawings/A-100.dwg"] == b"AC1032"
+    assert s3.o["jobs/mock-a/input/extra/sketches/sketch-01.pdf"] == b"%PDF"  # nested zip became a folder
+    assert "jobs/mock-a/input/extra/sketches.zip" not in s3.o
+    assert s3.o["jobs/mock-a/incoming/pack.zip"]  # original kept
+    assert jobsync.expand(s3, B, "mock-a") == ["mock-a: expanded pack.zip: 0 files uploaded to input/"]
     jobsync.pull(s3, B, tmp_path)
     src = (tmp_path / "mock-a/sources.md").read_text()
     for k in ["| CAD | 2 | 1 |", "| BIM model | 1 |", "| spreadsheet | 1 |", "| Word document | 1 |",
-              "| email | 1 |", "| image | 1 |", "| archive (nested) | 1 |", "| other (.xyz) | 1 |"]:
+              "| email | 1 |", "| image | 1 |", "| other (.xyz) | 1 |", "| PDF (drawings, specs, reports) | 2 |",
+              "10 of 10 files present in input/ (complete)"]:
         assert k in src, k
-    assert "| PDF (drawings, specs, reports) | 2 |" in src  # one inside the nested zip
+    assert "archive (nested)" not in src.split("## Output")[0].split("Check against")[0]
     inv = (tmp_path / "mock-a/inventory.md").read_text()
-    assert "sketches.zip!/sketch-01.pdf" in inv and "superseded/A-100-P01.dwg" in inv
-    assert "quote.xlsx" in inv  # output is listed too
-    cache = json.loads((tmp_path / "mock-a/inventory.json").read_text())
-    assert len(cache["jobs/mock-a/incoming/pack.zip"]["entries"]) == 11
+    assert "extra/sketches/sketch-01.pdf" in inv and "quote.xlsx" in inv
+    del s3.o["jobs/mock-a/input/ITT.docx"]
+    jobsync.pull(s3, B, tmp_path)
+    src = (tmp_path / "mock-a/sources.md").read_text()
+    assert "9 of 10" in src and "INCOMPLETE" in src and "ITT.docx" in src
+
+
+def test_target_maps_nested_zips_to_folders():
+    assert jobsync.target("a/b.zip!/c/d.pdf") == "a/b/c/d.pdf"
+    assert jobsync.target("x\\y.pdf") == "x/y.pdf"
 
 
 def test_inventory_is_read_again_only_when_the_zip_changes(tmp_path):
@@ -165,6 +185,7 @@ def test_inventory_is_read_again_only_when_the_zip_changes(tmp_path):
     s3.add("jobs/mock-a/incoming/pack.zip", _zip({"a.pdf": b"1"}))
     rows = jobsync.listing(s3, B, "mock-a")
     first = jobsync.inventory(s3, B, rows)
+    assert first["jobs/mock-a/incoming/pack.zip"]["expected"] == 1
     calls = []
     s3.get_object = lambda **kw: calls.append(kw)  # any read now would fail the test
     assert jobsync.inventory(s3, B, rows, first) == first and not calls

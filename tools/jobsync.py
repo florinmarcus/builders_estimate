@@ -5,6 +5,7 @@ copied to private/jobs/JOB/ (git-ignored). Pull at session start, push after edi
 
     python3 tools/jobsync.py status | pull | push
     python3 tools/jobsync.py reviewed JOB
+    python3 tools/jobsync.py expand JOB     (unzip the pack into jobs/JOB/input/; the zip is kept)
     python3 tools/jobsync.py hook-start | hook-edit | hook-stop    (Claude Code hooks; never block)
 """
 from __future__ import annotations
@@ -12,6 +13,9 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import mimetypes
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import os
 import sys
 import zipfile
@@ -22,7 +26,7 @@ LOCAL = ROOT / "private" / "jobs"
 STATE = ".sync.json"
 PARAM = "/builders-lab/estimate/jobs-bucket"
 REGION = "eu-west-2"
-ROLES = {"incoming": "input", "quote": "output", "derived": "derived"}
+ROLES = {"input": "input", "incoming": "pack", "quote": "output", "derived": "derived"}
 GENERATED = ("sources.md", "inventory.md")  # made by code on every pull, never merged
 KINDS = {  # file kind by extension; PDFs hold both drawings and documents, so they stay one kind
     "pdf": "PDF (drawings, specs, reports)",
@@ -144,28 +148,114 @@ def _zip_entries(zf: zipfile.ZipFile, prefix: str = "", depth: int = 0) -> list[
     return out
 
 
+def target(path: str) -> str:
+    """Where a file inside a pack goes under input/: nested zips become folders (a/b.zip!/c.pdf -> a/b/c.pdf)."""
+    path = path.replace("\\", "/").lstrip("./").lstrip("/")
+    parts = path.split("!/")
+    return "/".join([p[:-4] if p.lower().endswith(".zip") else p for p in parts[:-1]] + [parts[-1]])
+
+
+def _packs(rows: list[dict]) -> list[dict]:
+    return [r for r in rows if r["role"] == "pack" and r["key"].lower().endswith(".zip")]
+
+
+def _prefix(job: str, pack: dict, packs: list[dict]) -> str:
+    """input/ for a job with one pack; input/PACKNAME/ when there are several."""
+    stem = pack["key"].rsplit("/", 1)[-1][:-4]
+    return f"jobs/{job}/input/" + (f"{stem}/" if len(packs) > 1 else "")
+
+
+def zip_index(s3, b: str, pack: dict, cache: dict | None = None) -> list[dict]:
+    """Every file inside a pack zip (nested zips opened), read by ranged GETs. Cached per ETag."""
+    if cache and cache.get(pack["key"], {}).get("etag") == pack["etag"]:
+        return cache[pack["key"]]["entries"]
+    try:
+        raw = io.BufferedReader(_S3File(s3, b, pack["key"], pack["size"]), 1 << 20)
+        return _zip_entries(zipfile.ZipFile(raw))
+    except (zipfile.BadZipFile, OSError) as e:
+        return [{"path": "", "size": pack["size"], "kind": f"unreadable archive ({type(e).__name__})",
+                 "superseded": False}]
+
+
 def inventory(s3, b: str, rows: list[dict], cache: dict | None = None) -> dict:
-    """What is inside every input and output file: zips are opened by their index (and nested zips inside).
-    Cached per S3 key and ETag, so a zip is read again only when it changes."""
-    cache, inv = cache or {}, {}
+    """What the job holds, file by file: the expanded input/ files, the pack zips' own indexes (to check the
+    expansion is complete) and the output files."""
+    job = rows[0]["key"].split("/")[1] if rows else ""
+    inv: dict = {}
+    files = [r for r in rows if r["role"] == "input"]
+    if files:
+        base = f"jobs/{job}/input/"
+        inv[base] = {"etag": "", "entries": [{"path": r["key"][len(base):], "size": r["size"],
+                                             "kind": kind(r["key"]), "superseded": superseded(r["key"])}
+                                            for r in files]}
+    packs = _packs(rows)
+    have = {r["key"] for r in files}
+    for p in packs:
+        entries = zip_index(s3, b, p, cache)
+        pre = _prefix(job, p, packs)
+        want = [pre + target(e["path"]) for e in entries if e["kind"] != "archive (nested)" and e["path"]]
+        inv[p["key"]] = {"etag": p["etag"], "entries": entries,
+                         "expanded": sum(k in have for k in want), "expected": len(want),
+                         "missing": sorted(k for k in want if k not in have)[:20]}
     for r in rows:
-        if r["role"] not in ("input", "output"):
-            continue
-        if cache.get(r["key"], {}).get("etag") == r["etag"]:
-            inv[r["key"]] = cache[r["key"]]
-            continue
-        if r["key"].lower().endswith(".zip"):
-            try:
-                raw = io.BufferedReader(_S3File(s3, b, r["key"], r["size"]), 1 << 20)
-                entries = _zip_entries(zipfile.ZipFile(raw))
-            except (zipfile.BadZipFile, OSError) as e:
-                entries = [{"path": "", "size": r["size"], "kind": f"unreadable archive ({type(e).__name__})",
-                            "superseded": False}]
-        else:
+        if r["role"] == "output":
             name = r["key"].rsplit("/", 1)[-1]
-            entries = [{"path": name, "size": r["size"], "kind": kind(name), "superseded": False}]
-        inv[r["key"]] = {"etag": r["etag"], "entries": entries}
+            inv[r["key"]] = {"etag": r["etag"], "entries": [{"path": name, "size": r["size"], "kind": kind(name),
+                                                             "superseded": False}]}
     return inv
+
+
+def _upload(s3, b: str, key: str, fileobj) -> None:
+    ctype = mimetypes.guess_type(key)[0] or "application/octet-stream"
+    s3.upload_fileobj(fileobj, b, key, ExtraArgs={"ContentType": ctype, "ServerSideEncryption": "AES256"})
+
+
+def _expand_zip(s3, b: str, zpath, prefix: str, existing: dict, done: list, inner: str = "") -> None:
+    with zipfile.ZipFile(zpath) as z:
+        todo = []
+        for i in z.infolist():
+            if i.is_dir():
+                continue
+            path = inner + i.filename
+            if i.filename.lower().endswith(".zip") and i.file_size <= NESTED_MAX:
+                try:
+                    _expand_zip(s3, b, io.BytesIO(z.read(i)), prefix, existing, done, path + "!/")
+                    continue
+                except zipfile.BadZipFile:
+                    pass  # not a real zip: upload it as it is
+            key = prefix + target(path)
+            if existing.get(key) == i.file_size:
+                continue
+            todo.append((i, key))
+    if not todo:
+        return
+
+    def one(item):
+        info, key = item
+        with zipfile.ZipFile(zpath) if not isinstance(zpath, io.BytesIO) else \
+                zipfile.ZipFile(io.BytesIO(zpath.getvalue())) as z2, z2.open(info) as f:
+            _upload(s3, b, key, f)
+        return key
+
+    with ThreadPoolExecutor(8) as pool:
+        done += list(pool.map(one, todo))
+
+
+def expand(s3, b: str, job: str) -> list[str]:
+    """Unzip each pack in incoming/ into jobs/JOB/input/ (nested zips become folders). The zip stays as received.
+    Files already there with the same size are skipped, so a re-run only fills gaps."""
+    rows = listing(s3, b, job)
+    packs = _packs(rows)
+    existing = {r["key"]: r["size"] for r in rows if r["role"] == "input"}
+    report = []
+    for p in packs:
+        done: list = []
+        with tempfile.TemporaryDirectory() as tmp:
+            local = Path(tmp) / "pack.zip"
+            s3.download_file(b, p["key"], str(local))
+            _expand_zip(s3, b, local, _prefix(job, p, packs), existing, done)
+        report.append(f"{job}: expanded {p['key'].rsplit('/', 1)[-1]}: {len(done)} files uploaded to input/")
+    return report or [f"{job}: no pack zip in incoming/"]
 
 
 def _kind_table(entries: list[dict]) -> list[str]:
@@ -186,8 +276,9 @@ def _kind_table(entries: list[dict]) -> list[str]:
 
 def inventory_md(job: str, inv: dict) -> str:
     """Every file inside the input and output, one line each."""
-    lines = [f"# Inventory: {job}", "", "Made by tools/jobsync.py from the zip indexes in S3. Do not edit by hand.",
-             "`!/` marks a file inside a nested zip. Superseded = its folder name says so.", ""]
+    lines = [f"# Inventory: {job}", "", "Made by tools/jobsync.py from S3. Do not edit by hand.",
+             "First the input files to use (input/), then each original zip's own index (`!/` = inside a nested "
+             "zip), then the output. Superseded = its folder name says so.", ""]
     for key, v in inv.items():
         lines += [f"## `{key}`", "", "| File | Kind | MB | Superseded |", "|---|---|---|---|"]
         lines += [f"| {e['path'] or '(whole file)'} | {e['kind']} | {e['size'] / 1e6:.2f} | "
@@ -198,19 +289,30 @@ def inventory_md(job: str, inv: dict) -> str:
 
 def sources_md(job: str, rows: list[dict], inv: dict | None = None) -> str:
     """Where the job's input and output are, made from the S3 listing."""
+    inv = inv or {}
     lines = [f"# Sources: {job}", "", "Made by tools/jobsync.py from the S3 listing. Do not edit by hand.", ""]
-    for role, title in [("input", "Input (tender pack the firm got)"), ("output", "Output (the firm's priced quote)"),
-                        ("derived", "Derived (our own earlier tool output)"), ("other", "Other")]:
+    base = f"jobs/{job}/input/"
+    lines += ["## Input: use these files", "",
+              f"Every file of the tender pack, unzipped, under `{base}`. Full list in inventory.md.", ""]
+    if base in inv:
+        lines += _kind_table(inv[base]["entries"]) + [""]
+    else:
+        lines += ["Not expanded yet: run `python3 tools/jobsync.py expand JOB`.", ""]
+    for p in _packs(rows):
+        v = inv.get(p["key"], {})
+        ok = v.get("expected") and v.get("expanded") == v.get("expected")
+        lines += [f"Check against `{p['key'].rsplit('/', 1)[-1]}`: {v.get('expanded', 0)} of {v.get('expected', '?')} "
+                  f"files present in input/" + (" (complete)" if ok else " (INCOMPLETE)"), ""]
+        if not ok and v.get("missing"):
+            lines += ["Missing (first 20): " + ", ".join(f"`{m}`" for m in v["missing"]), ""]
+    for role, title in [("output", "Output: the firm's priced quote"), ("pack", "Original pack as received (zip, not for use)"),
+                        ("derived", "Derived: our own earlier tool output"), ("other", "Other")]:
         part = [r for r in rows if r["role"] == role]
-        if not part and role in ("derived", "other"):
+        if not part and role != "output":
             continue
         lines += [f"## {title}", "", "| S3 key | MB | Modified |", "|---|---|---|"]
         lines += [f"| `{r['key']}` | {r['size'] / 1e6:.1f} | {r['modified']} |" for r in part] or ["| none | | |"]
         lines.append("")
-        for r in part:
-            if inv and r["key"] in inv:
-                lines += [f"Inside `{r['key'].rsplit('/', 1)[-1]}` (full list in inventory.md):", ""]
-                lines += _kind_table(inv[r["key"]]["entries"]) + [""]
     return "\n".join(lines)
 
 
@@ -384,6 +486,8 @@ def main(argv: list[str]) -> int:
         lines = push(s3, b)
     elif cmd == "status":
         lines = status(s3, b)
+    elif cmd == "expand" and len(argv) > 2:
+        lines = expand(s3, b, argv[2]) + pull(s3, b)
     elif cmd == "reviewed" and len(argv) > 2:
         lines = reviewed(s3, b, argv[2])
     else:
