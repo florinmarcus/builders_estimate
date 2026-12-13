@@ -115,10 +115,19 @@
     {
      "level": 2,
      "line": 40,
+     "text": "Judge (W1.18 step 3)"
+    },
+    {
+     "level": 2,
+     "line": 82,
      "text": "Where in the code"
     }
    ],
    "refs": [
+    [
+     "golden/judge.py",
+     "check_draft"
+    ],
     [
      "golden/key.py",
      "check"
@@ -138,6 +147,22 @@
     [
      "golden/quote_rows.py",
      "header"
+    ],
+    [
+     "golden/judge.py",
+     "check_draft"
+    ],
+    [
+     "golden/judge.py",
+     "match"
+    ],
+    [
+     "golden/judge.py",
+     "judge"
+    ],
+    [
+     "golden/judge.py",
+     "report"
     ],
     [
      "tools/jobsync.py",
@@ -2425,7 +2450,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "6a746dd068f746c0",
+ "fingerprint": "7bb37b8d7291e98a",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2444,6 +2469,10 @@
    "doc": "architecture/design/golden.md"
   },
   {
+   "code": "golden/judge.py",
+   "doc": "architecture/design/golden.md"
+  },
+  {
    "code": "tools/",
    "doc": "architecture/design/loop.md"
   },
@@ -2457,6 +2486,109 @@
   }
  ],
  "modules": {
+  "golden/judge.py": {
+   "defs": [
+    {
+     "doc": "Every problem with a draft, in plain English. Empty list = valid.",
+     "end": 62,
+     "kind": "def",
+     "line": 35,
+     "name": "check_draft"
+    },
+    {
+     "doc": "",
+     "end": 66,
+     "kind": "def",
+     "line": 65,
+     "name": "_norm"
+    },
+    {
+     "doc": "Description words for matching: lower case, no numbers, no small words, plural s dropped.",
+     "end": 76,
+     "kind": "def",
+     "line": 69,
+     "name": "words"
+    },
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 79,
+     "name": "similarity"
+    },
+    {
+     "doc": "How well draft line d fits key line k (higher is better), or None when they cannot match.",
+     "end": 95,
+     "kind": "def",
+     "line": 83,
+     "name": "_fit_score"
+    },
+    {
+     "doc": "Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may",
+     "end": 122,
+     "kind": "def",
+     "line": 98,
+     "name": "match"
+    },
+    {
+     "doc": "Scored comparisons: one per drawn fit a key line, except no_type lines, grouped per storey and unit.",
+     "end": 143,
+     "kind": "def",
+     "line": 125,
+     "name": "_units"
+    },
+    {
+     "doc": "",
+     "end": 147,
+     "kind": "def",
+     "line": 146,
+     "name": "_ratio"
+    },
+    {
+     "doc": "",
+     "end": 151,
+     "kind": "def",
+     "line": 150,
+     "name": "_part"
+    },
+    {
+     "doc": "",
+     "end": 155,
+     "kind": "def",
+     "line": 154,
+     "name": "_num"
+    },
+    {
+     "doc": "Scores (each 0-1, None when there is nothing to score) with the counts behind them.",
+     "end": 235,
+     "kind": "def",
+     "line": 158,
+     "name": "judge"
+    },
+    {
+     "doc": "",
+     "end": 239,
+     "kind": "def",
+     "line": 238,
+     "name": "_pct"
+    },
+    {
+     "doc": "A short plain-English report of judge() output.",
+     "end": 260,
+     "kind": "def",
+     "line": 242,
+     "name": "report"
+    },
+    {
+     "doc": "",
+     "end": 275,
+     "kind": "def",
+     "line": 263,
+     "name": "main"
+    }
+   ],
+   "doc": "Judge: score a draft estimate against a published answer key (W1.18). Plain code, no model, no reade"
+  },
   "golden/key.py": {
    "defs": [
     {
@@ -4359,6 +4491,87 @@
      "kind": "def",
      "line": 138,
      "name": "test_module_files_name_real_code"
+    }
+   ]
+  },
+  "tests/test_golden_judge.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 62,
+     "kind": "def",
+     "line": 61,
+     "name": "test_mock_key_is_valid"
+    },
+    {
+     "doc": "",
+     "end": 71,
+     "kind": "def",
+     "line": 65,
+     "name": "test_draft_from_its_own_a_lines_scores_one_everywhere"
+    },
+    {
+     "doc": "",
+     "end": 83,
+     "kind": "def",
+     "line": 74,
+     "name": "test_check_draft_finds_problems"
+    },
+    {
+     "doc": "",
+     "end": 91,
+     "kind": "def",
+     "line": 86,
+     "name": "test_qty_off_by_20_percent_fails_that_line_only"
+    },
+    {
+     "doc": "",
+     "end": 102,
+     "kind": "def",
+     "line": 94,
+     "name": "test_missing_line_lowers_coverage_by_its_money_share"
+    },
+    {
+     "doc": "",
+     "end": 110,
+     "kind": "def",
+     "line": 105,
+     "name": "test_c_and_d_matches_are_neutral"
+    },
+    {
+     "doc": "",
+     "end": 123,
+     "kind": "def",
+     "line": 113,
+     "name": "test_no_type_lines_scored_as_count_per_storey"
+    },
+    {
+     "doc": "",
+     "end": 128,
+     "kind": "def",
+     "line": 126,
+     "name": "test_no_qty_line_is_skipped_for_qty"
+    },
+    {
+     "doc": "",
+     "end": 134,
+     "kind": "def",
+     "line": 131,
+     "name": "test_prelims_scored_apart"
+    },
+    {
+     "doc": "",
+     "end": 146,
+     "kind": "def",
+     "line": 137,
+     "name": "test_extras_reported_not_scored"
+    },
+    {
+     "doc": "",
+     "end": 157,
+     "kind": "def",
+     "line": 149,
+     "name": "test_cli_prints_report_and_json"
     }
    ]
   },

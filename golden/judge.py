@@ -1,0 +1,279 @@
+"""Judge: score a draft estimate against a published answer key (W1.18). Plain code, no model, no readers.
+
+Inputs are two JSON files only: an answer key (answer_key.v0, golden/key.py) and a draft (draft.v0, below).
+Only key lines with fit a are scored; a draft line matching a fit b, c or d line is neutral (counted, no credit,
+no penalty). Prelims (kind running) are scored apart, by their totals.
+
+    python3 golden/judge.py KEY.json DRAFT.json          # short plain-English report
+    python3 golden/judge.py KEY.json DRAFT.json --json   # the scores as JSON
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from key import KIND, UNITS, money  # noqa: E402
+from key import check as check_key  # noqa: E402
+
+DRAFT_SCHEMA = "draft.v0"
+QTY_TOL = 0.10  # a draft qty within 10% of the key qty is right
+MIN_SIM = 0.3   # description word overlap (Jaccard) needed to match; a guess, to tune on real drafts
+FAMILY = {"m2": "m2", "m": "m", "nr": "nr", "item": "lump", "sum": "lump", None: "lump",
+          "week": "week", "hr": "hr", "%": "%"}  # item, sum and no unit all mean a lump sum
+STOP = {"and", "or", "the", "to", "of", "in", "on", "with", "for", "a", "an", "as", "per", "x", "incl",
+        "including", "inc", "all", "be", "by", "at", "is"}
+NUM = (str, int, float, type(None))
+DRAFT_LINE = {"line_id": str, "section": str, "storey": (str, type(None)), "type_code": (str, type(None)),
+              "description": str, "unit": (str, type(None)), "qty": NUM, "rate": NUM, "amount": NUM, "kind": str}
+ZERO = Decimal(0)
+
+
+def check_draft(draft: dict) -> list[str]:
+    """Every problem with a draft, in plain English. Empty list = valid."""
+    out = []
+    if draft.get("schema") != DRAFT_SCHEMA:
+        out.append(f"schema is {draft.get('schema')!r}, expected {DRAFT_SCHEMA!r}")
+    if not isinstance(draft.get("job"), str):
+        out.append("job field 'job' missing or wrong type")
+    if not isinstance(draft.get("lines"), list):
+        return out + ["job field 'lines' missing or wrong type"]
+    seen = set()
+    for n, ln in enumerate(draft["lines"]):
+        where = f"line {n} ({ln.get('line_id', '?')})"
+        for f, t in DRAFT_LINE.items():
+            if f not in ln or not isinstance(ln[f], t) or isinstance(ln[f], bool):
+                out.append(f"{where}: field {f!r} missing or wrong type")
+        if ln.get("line_id") in seen:
+            out.append(f"{where}: duplicate line_id")
+        seen.add(ln.get("line_id"))
+        if ln.get("kind") not in KIND:
+            out.append(f"{where}: kind={ln.get('kind')!r} not in {sorted(KIND)}")
+        if ln.get("unit") is not None and ln.get("unit") not in UNITS:
+            out.append(f"{where}: unit {ln['unit']!r} not in {sorted(UNITS)}")
+        for f in ("qty", "rate", "amount"):
+            try:
+                money(ln.get(f))
+            except ValueError as e:
+                out.append(f"{where}: {f}: {e}")
+    return out
+
+
+def _norm(s) -> str | None:
+    return re.sub(r"\s+", " ", s).strip().lower() if isinstance(s, str) and s.strip() else None
+
+
+def words(text: str) -> set[str]:
+    """Description words for matching: lower case, no numbers, no small words, plural s dropped."""
+    out = set()
+    for w in re.split(r"[^a-z0-9]+", text.lower()):
+        if len(w) < 2 or w in STOP or re.fullmatch(r"[\d]+", w):
+            continue
+        out.add(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w)
+    return out
+
+
+def similarity(a: set, b: set) -> float:
+    return len(a & b) / len(a | b) if a and b else 0.0
+
+
+def _fit_score(d: dict, k: dict, min_sim: float) -> float | None:
+    """How well draft line d fits key line k (higher is better), or None when they cannot match."""
+    if FAMILY.get(d["unit"]) != FAMILY.get(k["unit"]):
+        return None
+    ds, ks = _norm(d["storey"]), _norm(k["storey"])
+    if ds and ks and ds != ks:
+        return None
+    dt = _norm(d["type_code"])
+    kt = None if k.get("score") == "no_type" else _norm(k["type_code"])  # type split not scored: ignore it
+    if dt and kt:
+        return 2.0 if dt == kt else None
+    s = similarity(words(d["description"]), words(k["description"]))
+    return s if s >= min_sim else None
+
+
+def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_SIM) -> dict:
+    """Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may go to
+    one key line. Ties: exact unit, same section, nearer qty, a key line not yet taken, a fit a line, key order.
+    {'pairs': {draft_id: key_id}, 'unmatched_draft': [ids], 'unmatched_key': [ids]}"""
+    keys = [k for k in key_lines if k["kind"] != "running"]
+    pairs, taken = {}, set()
+    for d in (x for x in draft_lines if x["kind"] != "running"):
+        best = None
+        for i, k in enumerate(keys):
+            s = _fit_score(d, k, min_sim)
+            if s is None:
+                continue
+            dq, kq = money(d["qty"]), money(k["qty"])
+            near = -abs(float(dq - kq)) / max(float(kq), 1.0) if dq is not None and kq is not None else -1e9
+            rank = (s, d["unit"] == k["unit"], _norm(d["section"]) == _norm(k["section"]), near,
+                    k["line_id"] not in taken, k["fit"] == "a", -i)
+            if best is None or rank > best[0]:
+                best = (rank, k["line_id"])
+        if best:
+            pairs[d["line_id"]] = best[1]
+            taken.add(best[1])
+    return {"pairs": pairs,
+            "unmatched_draft": [d["line_id"] for d in draft_lines if d["kind"] != "running"
+                                and d["line_id"] not in pairs],
+            "unmatched_key": [k["line_id"] for k in keys if k["line_id"] not in taken]}
+
+
+def _units(key_lines: list[dict]) -> list[dict]:
+    """Scored comparisons: one per drawn fit a key line, except no_type lines, grouped per storey and unit."""
+    out, groups = [], {}
+    for k in key_lines:
+        if k["fit"] != "a" or k["kind"] == "running":
+            continue
+        if k.get("score") == "no_type":
+            g = (_norm(k["storey"]), k["unit"])
+            if g not in groups:
+                groups[g] = {"score": "no_type", "lines": []}
+                out.append(groups[g])
+            groups[g]["lines"].append(k)
+        else:
+            out.append({"score": k.get("score", "full"), "lines": [k]})
+    for u in out:
+        qs = [money(k["qty"]) for k in u["lines"]]
+        u["qty"] = None if any(q is None for q in qs) else sum(qs, ZERO)
+        u["money"] = sum((money(k["amount"]) or ZERO for k in u["lines"] if k["position"] == "in_total"), ZERO)
+    return out
+
+
+def _ratio(a, b) -> float | None:
+    return round(float(a) / float(b), 4) if b else None
+
+
+def _part(right, total) -> dict:
+    return {"score": _ratio(right, total), "right": _num(right), "total": _num(total)}
+
+
+def _num(v):
+    return int(v) if isinstance(v, int) else float(round(Decimal(v), 2))
+
+
+def judge(key: dict, draft: dict, qty_tol: float = QTY_TOL, min_sim: float = MIN_SIM) -> dict:
+    """Scores (each 0-1, None when there is nothing to score) with the counts behind them."""
+    problems = check_key(key) + check_draft(draft)
+    if problems:
+        raise ValueError("inputs not valid: " + "; ".join(problems[:5]))
+    m = match(draft["lines"], key["lines"], min_sim)
+    by_key: dict[str, list[dict]] = {}
+    for d in draft["lines"]:
+        if d["line_id"] in m["pairs"]:
+            by_key.setdefault(m["pairs"][d["line_id"]], []).append(d)
+    fit_of = {k["line_id"]: k["fit"] for k in key["lines"]}
+    units = _units(key["lines"])
+
+    cov_m = cov_mt = ZERO
+    cov_n = cov_nt = 0
+    q_m = q_mt = ZERO
+    q_n = q_nt = 0
+    skipped_no_qty = skipped_no_key_qty = 0
+    diff = base = ZERO
+    missed = []
+    for u in units:
+        ds = [d for k in u["lines"] for d in by_key.get(k["line_id"], [])]
+        cov_mt += u["money"]
+        cov_nt += len(u["lines"])
+        if not ds:
+            missed += [k["line_id"] for k in u["lines"]]
+            continue
+        cov_m += u["money"]
+        cov_n += len(u["lines"])
+        if u["money"] > 0:
+            diff += abs(sum((money(d["amount"]) or ZERO for d in ds), ZERO) - u["money"])
+            base += u["money"]
+        if u["score"] == "no_qty":
+            skipped_no_qty += 1
+            continue
+        if not u["qty"]:
+            skipped_no_key_qty += 1
+            continue
+        dqs = [money(d["qty"]) for d in ds]
+        ok = all(q is not None for q in dqs) and abs(sum(dqs, ZERO) - u["qty"]) <= Decimal(str(qty_tol)) * u["qty"]
+        q_mt += u["money"]
+        q_nt += 1
+        if ok:
+            q_m += u["money"]
+            q_n += 1
+
+    neutral = {"b": 0, "c": 0, "d": 0}
+    for kid in m["pairs"].values():
+        if fit_of[kid] in neutral:
+            neutral[fit_of[kid]] += 1
+    drawn = [d for d in draft["lines"] if d["kind"] != "running"]
+    drawn_money = sum((money(d["amount"]) or ZERO for d in drawn), ZERO)
+    extra_money = sum((money(d["amount"]) or ZERO for d in drawn if d["line_id"] in m["unmatched_draft"]), ZERO)
+    key_run = sum((money(k["amount"]) or ZERO for k in key["lines"]
+                   if k["kind"] == "running" and k["fit"] == "a" and k["position"] == "in_total"), ZERO)
+    draft_run = sum((money(d["amount"]) or ZERO for d in draft["lines"] if d["kind"] == "running"), ZERO)
+    draft_total = sum((money(d["amount"]) or ZERO for d in draft["lines"]), ZERO)
+    key_total = money(key["totals"]["total"])
+    err = diff / base if base else None
+    return {
+        "schema": "judge.v0", "job": key["job"], "key_version": key["version"], "draft_job": draft["job"],
+        "params": {"qty_tol": qty_tol, "min_sim": min_sim},
+        "coverage": {"money": _part(cov_m, cov_mt), "count": _part(cov_n, cov_nt)},
+        "qty_right": {"money": _part(q_m, q_mt), "count": _part(q_n, q_nt),
+                      "skipped_no_qty": skipped_no_qty, "skipped_no_key_qty": skipped_no_key_qty},
+        "money_right": {"score": None if err is None else round(max(0.0, 1 - float(err)), 4),
+                        "error": None if err is None else round(float(err), 4),
+                        "abs_diff": _num(diff), "key_money": _num(base)},
+        "totals": {"key_total": _num(key_total), "draft_total": _num(draft_total),
+                   "ratio": _ratio(draft_total, key_total)},
+        "prelims": {"score": None if not key_run else round(max(0.0, 1 - float(abs(draft_run - key_run) / key_run)), 4),
+                    "key": _num(key_run), "draft": _num(draft_run)},
+        "neutral": neutral,
+        "extras": {"count": len(m["unmatched_draft"]), "money": _num(extra_money),
+                   "share": _ratio(extra_money, drawn_money)},
+        "unmatched": {"scored_key": missed, "key_all": len(m["unmatched_key"]), "draft": m["unmatched_draft"]},
+        "pairs": m["pairs"],
+    }
+
+
+def _pct(v) -> str:
+    return "n/a" if v is None else f"{v:.0%}"
+
+
+def report(s: dict) -> str:
+    """A short plain-English report of judge() output."""
+    c, q, mr, p, e, t = s["coverage"], s["qty_right"], s["money_right"], s["prelims"], s["extras"], s["totals"]
+    lines = [
+        f"Job {s['job']} (key v{s['key_version']}). Scored: fit a lines only.",
+        f"Coverage: {_pct(c['money']['score'])} of key money, {c['count']['right']} of {c['count']['total']} lines.",
+        f"Qty right (within {s['params']['qty_tol']:.0%}): {_pct(q['money']['score'])} by money, "
+        f"{q['count']['right']} of {q['count']['total']} checks. Skipped: {q['skipped_no_qty']} no_qty, "
+        f"{q['skipped_no_key_qty']} with no key qty.",
+        f"Money right: {_pct(mr['score'])} (off by {mr['abs_diff']:,.2f} on {mr['key_money']:,.2f}).",
+        f"Prelims: {_pct(p['score'])} (draft {p['draft']:,.2f}, key {p['key']:,.2f}).",
+        f"Totals: draft {t['draft_total']:,.2f}, key {t['key_total']:,.2f}.",
+        f"Neutral matches (fit b/c/d): {s['neutral']['b']}/{s['neutral']['c']}/{s['neutral']['d']}.",
+        f"Extras (match nothing, not scored): {e['count']} lines, {_pct(e['share'])} of drawn draft money.",
+    ]
+    if s["unmatched"]["scored_key"]:
+        lines.append("Missed key lines: " + ", ".join(s["unmatched"]["scored_key"][:10])
+                     + (" ..." if len(s["unmatched"]["scored_key"]) > 10 else ""))
+    return "\n".join(lines)
+
+
+def main(argv: list[str]) -> int:
+    args = [a for a in argv[1:] if a != "--json"]
+    if len(args) != 2:
+        print(__doc__)
+        return 2
+    key, draft = (json.loads(Path(a).read_text()) for a in args)
+    try:
+        s = judge(key, draft)
+    except ValueError as e:
+        print(e)
+        return 1
+    print(json.dumps(s, indent=1) if "--json" in argv else report(s))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

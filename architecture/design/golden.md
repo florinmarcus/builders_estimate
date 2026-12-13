@@ -37,8 +37,51 @@ flowchart LR
 - **Eval runs see nothing private.** With `EVAL_RUN=1` the job-notes sync does nothing, so a tool under test cannot
   read answers from `private/jobs/`.
 
+## Judge (W1.18 step 3)
+
+The judge scores a draft estimate against a published key. Two JSON files in, scores out. No readers, no model.
+
+```mermaid
+flowchart LR
+    key[("answer_key.v0")] --> chk{"check + check_draft"}
+    draft[("draft.v0")] --> chk
+    chk --> m["match<br/>unit family; type code + storey,<br/>else description words + storey"]
+    m --> u["scored units<br/>fit a, drawn; no_type grouped<br/>per storey + unit"]
+    u --> s["coverage · qty_right · money_right"]
+    m --> n["fit b/c/d matches: neutral<br/>no match: extras (reported)"]
+    key & draft --> pre["prelims: running totals,<br/>scored apart"]
+```
+
+- **draft.v0.** `{"schema": "draft.v0", "job", "lines": [...]}`. Each line: `line_id` (unique), `section`,
+  `storey` (or null), `type_code` (or null), `description`, `unit` (a key unit, or null), `qty`, `rate`, `amount`
+  (numbers or number strings, or null), `kind` (measured, package, allowance, running). `golden/judge.py:check_draft`
+  lists every problem.
+- **Matching.** Each drawn draft line (kind not running) goes to its best key line, or to none. Units must be in
+  the same family (item, sum and no unit are one family: a lump sum). Storeys must agree when both are given. When
+  both lines have a type code, the codes must agree. Otherwise the descriptions must share at least 30% of their
+  words (Jaccard; a guess, to tune). Several draft lines may go to one key line: they are summed. Running key lines
+  are not matched.
+- **Scored units.** One per drawn fit a key line; `no_type` lines are grouped per storey and unit into one unit
+  (their type codes are ignored when matching). Fit b, c, d are not scored: draft lines matching them are counted
+  as neutral.
+- **coverage**: share of scored key money (`in_total` amounts) with at least one matched draft line; also by key
+  line count.
+- **qty_right**: of matched units, share whose summed draft qty is within 10% of the key qty (`qty_tol`), by money
+  and by count of units. `no_qty` units and units with no key qty are skipped (counted).
+- **money_right**: 1 - sum |draft amount - key amount| / sum key amount over matched units with money. The draft
+  and key totals are shown side by side, not scored.
+- **prelims**: 1 - |draft running total - key running total (fit a, in_total)| / key running total.
+- **extras**: drawn draft lines matching no key line: count and share of drawn draft money. Reported, not scored.
+
+`python3 golden/judge.py KEY.json DRAFT.json [--json]` prints a short report, or the scores as JSON.
+
+Why our own matcher, not builders-takeoff's `evals.match`: that one pairs lines one to one (we need many draft lines
+to one key line), needs sections to agree (a draft's sections need not be the firm's), ignores type codes and
+storeys, and pulls in `takeoff.review` and a clone of builders-takeoff, so tests would need the network.
+
 ## Where in the code
 
 `golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `golden/quote_rows.py:rows`,
-`golden/quote_rows.py:header`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
-`tests/test_golden_quote_rows.py`, `tests/test_jobsync.py`.
+`golden/quote_rows.py:header`, `golden/judge.py:check_draft`, `golden/judge.py:match`, `golden/judge.py:judge`,
+`golden/judge.py:report`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
+`tests/test_golden_judge.py`, `tests/test_golden_quote_rows.py`, `tests/test_jobsync.py`.
