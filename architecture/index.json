@@ -261,6 +261,52 @@
    ],
    "title": "Loop: hooks and checks"
   },
+  "architecture/design/system-map.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "System map: take-off, golden set, estimate (proposal, 13 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "1. Who owns what"
+    },
+    {
+     "level": 2,
+     "line": 31,
+     "text": "2. Three parts, never mixed"
+    },
+    {
+     "level": 2,
+     "line": 52,
+     "text": "3. Golden builder data flow (per job)"
+    },
+    {
+     "level": 2,
+     "line": 69,
+     "text": "4. The contract: one line"
+    },
+    {
+     "level": 2,
+     "line": 106,
+     "text": "5. Reuse between frameworks"
+    },
+    {
+     "level": 2,
+     "line": 135,
+     "text": "6. Sweet spot"
+    },
+    {
+     "level": 2,
+     "line": 145,
+     "text": "7. Job count"
+    }
+   ],
+   "refs": [],
+   "title": "System map: take-off, golden set, estimate (proposal, 13 Dec 2026)"
+  },
   "architecture/design/takeoff-lib.md": {
    "headings": [
     {
@@ -2121,7 +2167,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "6dd5d18760b1cfd3",
+ "fingerprint": "6a19830f5ef67a42",
  "flows": [
   {
    "code": "tools/jobsync.py",

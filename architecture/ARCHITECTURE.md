@@ -36,3 +36,4 @@ doc, or a doc names a `path:function` that does not exist.
 - [trial](design/trial.md): the ERP trial (written by W1.1)
 - [job context](design/job-context.md): real jobs in S3, synced per session (W1.14)
 - [takeoff library](design/takeoff-lib.md): builders-takeoff parts reused read-only, pinned (W1.15)
+- [system map](design/system-map.md): take-off, golden set, estimate: ownership, data flow, contract (proposal, P16)
