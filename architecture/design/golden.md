@@ -174,7 +174,7 @@ scoring rule is xfail with its parking-lot proposal.
 | Other words: synonyms, trade abbreviations ("drylined stud wall", "MF clg") | P22, word list deferred to the first real draft |
 | Storey case and spaces; draft or key storey left out | pass |
 | Storey written another way: GF, Ground floor, 00, Level 0 | proposal P20 |
-| Units not in the key list (m², M2, No, lm, Item): refused plainly | pass (proposal P24: keep strict?) |
+| Units not in the key list (m², M2, No, lm, Item): refused plainly | pass, by design (P24, Florin 13 Dec 2026: strict at both ends; the draft writer maps house units to these with a fixed table and refuses an unknown one) |
 | Lump-sum family (item, sum, none); same code in m2 and m | pass |
 | Type code written another way (WT01, wt_01, WT-1, WT 01) | fixed (codes compared without case, punctuation, spaces, leading zeros; P23, 13 Dec 2026) |
 | Type code in our own scheme (P1), or another code with the same words | stays strict: no match (by design) |

@@ -298,7 +298,7 @@ def test_storey_written_another_way(storey):
 @pytest.mark.parametrize("unit", ["m²", "M2", "sqm", " m2", "No", "lm", "Item", "LS"])
 def test_unit_not_in_the_key_list_is_refused_plainly(unit):
     # The draft.v0 contract: unit is a key unit or null. Today any other spelling stops the judge with a plain
-    # message (P24: keep strict and map in our draft writer, or accept aliases in the judge).
+    # message (P24 decided: the judge stays strict; our draft writer maps units with a fixed table and refuses unknown ones).
     d = mkdraft(dline("a", "Partition", unit, "120", storey="Ground", code="WT-01"))
     with pytest.raises(ValueError, match="not in"):
         judge.judge(mkkey(R1), d)
