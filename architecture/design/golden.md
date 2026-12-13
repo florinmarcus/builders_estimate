@@ -63,6 +63,8 @@ flowchart LR
   are not matched. When several key lines fit, the closer description wins (numbers kept, so "type 01" beats
   "type 05" and "2 face" beats "3 face"), then exact unit, same section, nearer qty. Description comes before qty
   on purpose: qty is what we score, so it must not pick the pair (calibration found this, below).
+  Draft lines are taken in a fixed order by what they say, not where they sit in the file, so shuffling a draft
+  never changes a score (step 3c found two twin key lines swapping with the draft's order).
 - **Scored units.** One per drawn fit a key line; `no_type` lines are grouped per storey and unit into one unit
   (their type codes are ignored when matching). Fit b, c, d are not scored: draft lines matching them are counted
   as neutral.
@@ -119,6 +121,10 @@ flowchart LR
 | 5 extras added | all 100 (extras must not lower a score) |
 | copies of the key's b/c/d lines added | all 100 (neutral) |
 | every quantity wrong | qty_right and qty_close 0, coverage 100 |
+| draft lines shuffled | all 100 |
+| every line split in two / in ten (pieces add up) | all 100 |
+| words reordered, upper case | all 100 |
+| storey left out where only its own key line fits | all 100 |
 
 - **Expected** comes from the recipe's record, not the level asked for: a level a key cannot reach exactly (few
   big lines) still gets exact expected scores; the target check (5 points) shows how near the recipe got.
@@ -132,6 +138,34 @@ flowchart LR
   "3 face"), and coverage fell when only qty was wrong. Fixed: description (numbers kept) now ranks before qty.
 - Real keys' tables are private: `private/jobs/JOB/calibration.md` (synced to S3).
 
+## Adversarial cases (W1.18 step 3c)
+
+Our drafts will not copy the firm's wording or line split. `tests/test_golden_adversarial.py` tries to break the
+judge with made-up keys and drafts; every expected score is worked out by hand. A case that waits on a matching or
+scoring rule is xfail with its parking-lot proposal.
+
+| Family | Status |
+|---|---|
+| Split one key line (halves, by room in other words, by storey under a no-storey key, ten pieces) | pass |
+| Merge two storeys into one no-storey draft line; no-storey lines all land on one storeyed key line | proposal P21 |
+| Word order, case, plurals; "2 face" vs "3 face" with digits | pass |
+| Other words: long spec text (Jaccard 0.21), synonyms, abbreviations; "two face" falls to qty, picks the look-alike | proposal P22 |
+| Storey case and spaces; draft or key storey left out | pass |
+| Storey written another way: GF, Ground floor, 00, Level 0 | proposal P20 |
+| Units not in the key list (m², M2, No, lm, Item): refused plainly | pass (proposal P24: keep strict?) |
+| Lump-sum family (item, sum, none); same code in m2 and m | pass |
+| Type code written another way (WT01, wt_01, WT-1) or in our own scheme (P1) | proposal P23 |
+| Bad numbers: "1,234.5", "", text refused; NaN and Infinity crashed the judge | bug fixed (`golden/key.py:money`) |
+| Very large amount (1e30) crashed the report rounding | bug fixed (`golden/judge.py:_num`) |
+| A non-object in `lines` crashed check_draft | bug fixed (`golden/judge.py:check_draft`) |
+| Qty forms: 0, negative, null, int, float, "1.2e2", 30% under | pass |
+| Empty draft; only extras and prelims; draft amounts all null | pass |
+| Twin key lines: score changed when the draft was shuffled | bug fixed (`golden/judge.py:_content`, content order) |
+| Credit line (negative amount): coverage 2.0 | proposal P25 |
+| Credit line (negative qty): calibration expected qty wrong | recipe bug fixed (`golden/calibrate.py:expected`, abs) |
+| Combo: drop 25% + qty +30% on 25% + 3 extras, unequal money | pass |
+| Properties on 60 seeded messy drafts: 0..1, shuffle, extras, close >= right; perfect in any order | pass |
+
 `python3 golden/calibrate.py KEY.json [--out FILE] [--seed N]` runs the ladder and prints the table (case,
 target, expected, got, pass); exit 1 if a case fails.
 
@@ -139,9 +173,9 @@ target, expected, got, pass); exit 1 if a case fails.
 
 `golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `golden/quote_rows.py:rows`,
 `golden/quote_rows.py:header`, `golden/judge.py:check_draft`, `golden/judge.py:match`, `golden/judge.py:judge`,
-`golden/judge.py:close_credit`, `golden/judge.py:report`, `golden/calibrate.py:perfect`,
+`golden/judge.py:close_credit`, `golden/judge.py:report`, `golden/judge.py:_content`, `golden/calibrate.py:perfect`,
 `golden/calibrate.py:damage`, `golden/calibrate.py:could_match`, `golden/calibrate.py:units`,
 `golden/calibrate.py:expected`, `golden/calibrate.py:run_case`, `golden/calibrate.py:ladder`,
 `golden/calibrate.py:table`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
-`tests/test_golden_judge.py`, `tests/test_golden_calibrate.py`, `tests/test_golden_quote_rows.py`,
+`tests/test_golden_judge.py`, `tests/test_golden_calibrate.py`, `tests/test_golden_adversarial.py`, `tests/test_golden_quote_rows.py`,
 `tests/test_jobsync.py`.

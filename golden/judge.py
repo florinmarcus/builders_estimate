@@ -47,6 +47,9 @@ def check_draft(draft: dict) -> list[str]:
         return out + ["job field 'lines' missing or wrong type"]
     seen = set()
     for n, ln in enumerate(draft["lines"]):
+        if not isinstance(ln, dict):
+            out.append(f"line {n}: not an object")
+            continue
         where = f"line {n} ({ln.get('line_id', '?')})"
         for f, t in DRAFT_LINE.items():
             if f not in ln or not isinstance(ln[f], t) or isinstance(ln[f], bool):
@@ -103,15 +106,23 @@ def _fit_score(d: dict, k: dict, min_sim: float) -> float | None:
     return s if s >= min_sim else None
 
 
+def _content(d: dict) -> tuple:
+    """A draft line's matching order: by what it says, not where it sits in the file, so shuffling a draft never
+    changes a score (the 'not yet taken' tie-break made two identical key lines swap with the draft's order)."""
+    return tuple(str(d.get(f)) for f in ("description", "storey", "type_code", "unit", "section", "qty", "amount",
+                                         "line_id"))
+
+
 def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_SIM) -> dict:
     """Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may go to
     one key line. Ties: closer description (numbers kept), exact unit, same section, nearer qty, a key line not yet
     taken, a fit a line, key order. The description comes before qty on purpose: qty is what we score, so letting
     it pick the pair would flatter qty_right (calibration found a 20% qty error moving a line to its neighbour).
+    Draft lines are taken in content order (_content), never file order.
     {'pairs': {draft_id: key_id}, 'unmatched_draft': [ids], 'unmatched_key': [ids]}"""
     keys = [k for k in key_lines if k["kind"] != "running"]
     pairs, taken = {}, set()
-    for d in (x for x in draft_lines if x["kind"] != "running"):
+    for d in sorted((x for x in draft_lines if x["kind"] != "running"), key=_content):
         best, dw = None, words(d["description"], numbers=True)
         for i, k in enumerate(keys):
             s = _fit_score(d, k, min_sim)
@@ -176,7 +187,8 @@ def _part(right, total) -> dict:
 
 
 def _num(v):
-    return int(v) if isinstance(v, int) else float(round(Decimal(v), 2))
+    # float first: round(Decimal, 2) overflows the Decimal context on very large numbers (1e30) and crashed the judge
+    return int(v) if isinstance(v, int) else round(float(v), 2)
 
 
 def judge(key: dict, draft: dict, qty_tol: float = QTY_TOL, min_sim: float = MIN_SIM, money: bool = False) -> dict:

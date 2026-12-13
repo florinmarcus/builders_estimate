@@ -79,9 +79,12 @@ def test_judge_pairs_every_line_as_the_recipe_says(cases):
 
 def test_every_damaging_recipe_touches_lines(cases):
     for c in cases:
-        if c["recipe"] not in ("none",) and not (c["recipe"] == "drop" and c["level"] == 1) \
+        if c["recipe"] not in ("none", "shuffle") and not (c["recipe"] == "drop" and c["level"] == 1) \
                 and not (c["recipe"] == "qty_share" and c["level"] == 1):
             assert c["touched"] > 0, c["case"]
+    k = mock_key()  # shuffle changes no line, only the order
+    assert [d["line_id"] for d in calibrate.damage(k, "shuffle", seed=5)[0]["lines"]] != \
+        [d["line_id"] for d in calibrate.perfect(k)["lines"]]
 
 
 def test_recipes_hit_their_levels(cases):
@@ -103,6 +106,33 @@ def test_unit_recipe_skips_a_line_that_would_match_another_key_line():
     draft, hits = calibrate.damage(mock_key(), "unit", 1, seed=3)
     assert hits["D-Q!R10"] == "Q!R10"
     assert hits["D-Q!R11"] is None  # WT-01 First has no m line: hit
+
+
+def test_split_pieces_add_up_exactly():
+    draft, hits = calibrate.damage(mock_key(), "split", 10, seed=2)
+    parts = [d for d in draft["lines"] if d["line_id"].startswith("D-Q!R15/")]  # shaft wall, qty 22.5
+    assert len(parts) == 10 and sum(Decimal(d["qty"]) for d in parts) == Decimal("22.5")
+    assert {hits[d["line_id"]] for d in parts} == {"Q!R15"}
+
+
+def test_no_storey_recipe_leaves_ambiguous_lines_alone():
+    draft, _ = calibrate.damage(mock_key(), "no_storey", seed=2)
+    by = {d["line_id"]: d for d in draft["lines"]}
+    assert by["D-Q!R10"]["storey"] == "Ground"  # WT-01 is on two storeys: left alone
+    assert by["D-Q!R15"]["storey"] is None      # SW-01 is on one: storey dropped
+
+
+def test_expected_handles_a_credit_line_with_negative_qty():
+    # recipe bug found in step 3c: the tolerance was tol * qty, negative for a credit line, so a perfect draft
+    # was expected to fail qty_right on it
+    k = mock_key()
+    k["lines"].append({**k["lines"][0], "line_id": "Q!R99", "source": {"file": "q", "sheet": "Q", "row": 99},
+                       "description": "Credit, reuse existing doors", "type_code": None, "unit": "nr", "qty": "-2",
+                       "rate": None, "amount": None, "position": "rate_only"})
+    assert key.check(k) == []
+    draft, hits = calibrate.damage(k, "none")
+    assert calibrate.expected(k, draft, hits)["qty_right.count"] == 1.0
+    assert calibrate.run_case(k, "perfect", "none", None, calibrate.ALL, 1)["ok"]
 
 
 def test_damage_is_deterministic():

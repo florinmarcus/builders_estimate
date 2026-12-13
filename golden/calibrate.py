@@ -48,6 +48,12 @@ LADDER += [("5 extras added", "extras", 5, ALL),
            ("c/d key lines added (neutral)", "neutral", None, ALL),
            ("every quantity wrong", "all_qty_wrong", None,
             {"coverage.money": 1.0, "qty_right.money": 0, "qty_close.money": 0})]
+# W1.18 step 3c: changes a real draft makes that must not move a score (our drafts do not copy the firm's layout)
+LADDER += [("draft lines shuffled", "shuffle", None, ALL),
+           ("every line split in two (half qty each)", "split", 2, ALL),
+           ("every line split in ten", "split", 10, ALL),
+           ("words reordered, upper case", "reword", None, ALL),
+           ("storey left out where only its own key line fits", "no_storey", None, ALL)]
 
 
 def _norm(s):
@@ -132,7 +138,8 @@ def _scale(d: dict, f: Decimal) -> None:
 
 def damage(key: dict, recipe: str, level=None, seed: int = 0, min_sim: float = J.MIN_SIM):
     """(draft, hits): a damaged draft and, for each drawn draft line, the key line it should hit (None: no line).
-    Recipes: none, drop, qty_share, qty_off, storey, type, unit, extras, neutral, all_qty_wrong (see LADDER)."""
+    Recipes: none, drop, qty_share, qty_off, storey, type, unit, extras, neutral, all_qty_wrong, shuffle, split,
+    reword, no_storey (see LADDER)."""
     draft = perfect(key)
     by_id = {d["line_id"]: d for d in draft["lines"]}
     hits = {d["line_id"]: d["line_id"][2:] for d in draft["lines"] if d["kind"] != "running"}
@@ -186,6 +193,34 @@ def damage(key: dict, recipe: str, level=None, seed: int = 0, min_sim: float = J
             if k["fit"] in ("b", "c", "d"):
                 draft["lines"].append({"line_id": "N-" + k["line_id"], **{f: k[f] for f in DRAFT_FIELDS}})
                 hits["N-" + k["line_id"]] = k["line_id"]
+    elif recipe == "shuffle":
+        random.Random(seed).shuffle(draft["lines"])
+    elif recipe == "split":  # each drawn line with a qty becomes `level` lines; the pieces add up exactly
+        out = []
+        for d in draft["lines"]:
+            if d["kind"] == "running" or dec(d["qty"]) is None:
+                out.append(d)
+                continue
+            hit = hits.pop(d["line_id"])
+            left = {f: dec(d[f]) for f in ("qty", "amount")}
+            for n in range(level):
+                part = {**d, "line_id": f"{d['line_id']}/{n}"}
+                for f, v in left.items():
+                    piece = v if v is None or n == level - 1 else dec(d[f]) / level
+                    part[f] = None if v is None else format(piece, "f")
+                    left[f] = None if v is None else v - piece
+                out.append(part)
+                hits[part["line_id"]] = hit
+        draft["lines"] = out
+    elif recipe == "reword":  # same words, other order and case: the matcher compares word sets
+        for d in draft["lines"]:
+            d["description"] = " ".join(reversed(d["description"].replace(",", " ").split())).upper()
+    elif recipe == "no_storey":
+        for d in draft["lines"]:
+            if d["kind"] != "running" and d["storey"] is not None and all(
+                    k["line_id"] == hits[d["line_id"]] for k in drawn if could_match({**d, "storey": None}, k,
+                                                                                      min_sim)):
+                d["storey"] = None
     elif recipe != "none":
         raise ValueError(f"unknown recipe {recipe!r}")
     return draft, hits
@@ -213,13 +248,13 @@ def expected(key: dict, draft: dict, hits: dict, qty_tol: float = J.QTY_TOL) -> 
             continue
         qs = [dec(d["qty"]) for d in ds]
         dq = None if None in qs else sum(qs, Decimal(0))
-        right = dq is not None and abs(dq - u["qty"]) <= tol * u["qty"]
+        right = dq is not None and abs(dq - u["qty"]) <= tol * abs(u["qty"])  # abs: a credit line has qty < 0
         if right:
             close = 1.0
         elif dq is None:
             close = 0.0
         else:
-            err = float(abs(dq - u["qty"]) / u["qty"])
+            err = float(abs(dq - u["qty"]) / abs(u["qty"]))
             close = min(1.0, max(0.0, (0.5 - err) / (0.5 - qty_tol)))
         qty[0] += float(u["money"]) * right
         qty[1] += float(u["money"]) * close

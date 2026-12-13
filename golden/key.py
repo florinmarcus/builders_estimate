@@ -41,9 +41,12 @@ def money(v) -> Decimal | None:
     if v is None:
         return None
     try:
-        return Decimal(str(v))
+        d = Decimal(str(v))
     except InvalidOperation:
         raise ValueError(f"not a number: {v!r}") from None
+    if not d.is_finite():  # NaN and Infinity parse, then break every sum and compare: a plain problem, not a crash
+        raise ValueError(f"not a finite number: {v!r}")
+    return d
 
 
 def check(key: dict) -> list[str]:
