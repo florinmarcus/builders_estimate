@@ -19,10 +19,21 @@ flowchart LR
 2. `list_entries()`: every listed entry with node, unit, outcome, measured_at, and the type code as printed on the
    drawings with sheet and revision.
 3. `storeys()`: ids and names as used in quantities.
-4. `rows(node, type_code, storey, building, kind)`: all measured quantities, every number evaluated, with unit,
+4. `rows(node, type_code, storey, building, kind, layer)`: all measured quantities, every number evaluated, with unit,
    building, storey, room, layer, sources and questions.
 5. Per-storey values add up to the building total, checked by code; version `house-results.v1`, refused when unknown.
 6. A line with no storey means the whole building (their ADR 0059).
+
+Their answers to our follow-up (13 Dec 2026), all six accepted:
+- `measured_at` on each entry in `list_entries()`, and written into `house.json` from now on.
+- Type codes as printed, with `page` (their page id), `drawing_no` and `revision` from the title block; not read:
+  `null` ("not read"), never the page id in their place.
+- `storeys()` gives ids and names (`null` where not read).
+- Whole building is `storey=None` in the API; the loader maps the files' `"all"`.
+- A building total is stored in `house.json`; the API checks that storeys add up and raises on a mismatch.
+- Values that are not numbers raise an error naming the entry, never a silent drop.
+- `kind` is the row's outcome: `measured`, `assumed` (a flagged guess), `check` or `question`. Layer has its own
+  filter, `layer=`.
 
 Ours on top: `total(key, storey=None, building=None)`. `key` is a node, else a type code. `storey=None` is the
 whole building: the sum over storeys plus any whole-building lines. Listed but not measured (a question): `None`.
@@ -47,16 +58,17 @@ Where their files or `extract.query` have a name, we use it (`node`, `unit`, `ou
 |---|---|---|
 | `Entry.id` | the key set entry id | `entries[].id` |
 | `Entry.result` | `measured` / `question` from the house | `results[].outcome` (the key set's `outcome` stays `listed`) |
-| `Entry.measured_at` | room / storey / building | not in the pair (it is on the dictionary node): inferred from the rows; `None` with no rows |
+| `Entry.measured_at` | room / storey / building | read from the entry when present (theirs from now on); else inferred from the rows; `None` with no rows |
 | `Entry.type_codes` | codes as printed on the drawings (a tuple) | `entries[].type.codes` |
-| `Entry.sheet` | page the type was read from | `type.page`, else `locator.page`: a page id (`P001`), not a drawing number |
-| `Entry.revision` | the sheet's revision | not in the files: `None` |
+| `Entry.page` | their page id the type was read from | `type.page`, else `locator.page` (`P001`) |
+| `Entry.drawing_no`, `Entry.revision` | from the title block | `type.drawing_no`, `type.revision`; `None` = not read |
 | `Entry.buildings` | buildings the entry is on | `entries[].buildings` |
-| `Storey.id`, `Storey.name` | a storey | id from entries and quantities; no names in the files, so name = id |
+| `Storey.id`, `Storey.name` | a storey | id from entries and quantities; name from `house.storeys[]` when present, else `None` |
 | `Row.sources` | page refs and frame refs | `quantities[].refs` |
 | `Row.questions` | question texts on the row's entry | key set `questions[]` + house `questions[]` by `entry` |
 | `Row.type_codes` | the entry's type codes | from the entry |
-| `rows(kind=...)` | taken as the layer (`whole`, `board`, `tile`, `screed`) | `quantities[].layer`; the contract does not say what `kind` is |
+| `Row.kind`, `rows(kind=...)` | the row's outcome: measured / assumed / check / question (their answer) | `quantities[].kind`, else `.outcome`, else `measured` |
+| `rows(layer=...)` | the layer (`whole`, `board`, `tile`, `screed`) | `quantities[].layer` |
 | storey `None` | the whole building | files say `"all"`; both read as `None` |
 
 ## How to switch when the tag lands

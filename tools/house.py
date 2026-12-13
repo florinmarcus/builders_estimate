@@ -42,8 +42,9 @@ class Entry:
     result: str | None                # measured / question / None (house; only for listed entries)
     measured_at: str | None           # room / storey / building; None when nothing says
     type_codes: tuple[str, ...]       # as printed on the drawings
-    sheet: str | None                 # the page the type was read from
-    revision: str | None              # the sheet's revision; None until the API gives it
+    page: str | None                  # takeoff's page id the type was read from
+    drawing_no: str | None            # from the title block; None = "not read" (never the page id in its place)
+    revision: str | None              # from the title block; None = "not read"
     buildings: tuple[str, ...] = ()
 
 
@@ -51,7 +52,7 @@ class Entry:
 class Storey:
     """A storey as used in quantities (contract 3)."""
     id: str
-    name: str
+    name: str | None                  # None where not read
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,7 @@ class Row:
     storey: str | None
     room: str | None
     layer: str | None
+    kind: str                         # the row's outcome: measured / assumed (a flagged guess) / check / question
     sources: tuple[str, ...]
     basis: str | None
     questions: tuple[str, ...] = field(default=())
@@ -82,7 +84,8 @@ class House(Protocol):
     def storeys(self) -> list[Storey]: ...
 
     def rows(self, node: str | None = None, type_code: str | None = None, storey: str | None = None,
-             building: str | None = None, kind: str | None = None) -> list[Row]: ...
+             building: str | None = None, kind: str | None = None,
+             layer: str | None = None) -> list[Row]: ...
 
     def total(self, key: str, storey: str | None = None, building: str | None = None) -> float | None: ...
 
@@ -95,12 +98,12 @@ def _keys(entries: list[Entry], key: str) -> list[Entry]:
     return by_node or [e for e in entries if key in e.type_codes]
 
 
-def _filter(rows: list[Row], node, type_code, storey, building, kind) -> list[Row]:
+def _filter(rows: list[Row], node, type_code, storey, building, kind, layer=None) -> list[Row]:
     return [r for r in rows if (node is None or r.node == node)
             and (type_code is None or type_code in r.type_codes)
             and (storey is None or r.storey == storey)
             and (building is None or r.building == building)
-            and (kind is None or r.layer == kind)]
+            and (kind is None or r.kind == kind) and (layer is None or r.layer == layer)]
 
 
 def _total(entries: list[Entry], rows: list[Row], key: str, storey, building) -> float | None:
@@ -207,8 +210,8 @@ class FilesHouse:
             out.append(Entry(id=e["id"], node=e.get("node"), unit=e.get("unit"), outcome=e.get("outcome"),
                              result=res.get(e["id"]) if e.get("outcome") == "listed" else None,
                              measured_at=at, type_codes=tuple(str(c) for c in t.get("codes") or []),
-                             sheet=t.get("page") or (e.get("locator") or {}).get("page"),
-                             revision=t.get("revision"), buildings=tuple(e.get("buildings") or [])))
+                             page=t.get("page") or (e.get("locator") or {}).get("page"),
+                             drawing_no=t.get("drawing_no"), revision=t.get("revision"), buildings=tuple(e.get("buildings") or [])))
         return out
 
     # contract 4
@@ -224,7 +227,8 @@ class FilesHouse:
             rows.append(Row(id=q.get("id"), entry=e.id, node=e.node, type_codes=e.type_codes, unit=q.get("unit"),
                             value=float(q["value"]), building=q.get("building"),
                             storey=None if q.get("storey") in WHOLE else q.get("storey"), room=q.get("room"),
-                            layer=q.get("layer"), sources=tuple(q.get("refs") or []), basis=q.get("basis"),
+                            layer=q.get("layer"), kind=q.get("kind") or q.get("outcome") or "measured",
+                            sources=tuple(q.get("refs") or []), basis=q.get("basis"),
                             questions=tuple(qtext.get(e.id, []))))
         return rows
 
@@ -257,10 +261,11 @@ class FilesHouse:
         for r in self._rows:
             if r.storey is not None:
                 seen.setdefault(r.storey)
-        return [Storey(id=s, name=s) for s in seen]          # names are not in the files yet
+        names = {s.get("id"): s.get("name") for s in self._house.get("storeys") or [] if isinstance(s, dict)}
+        return [Storey(id=s, name=names.get(s)) for s in seen]   # None where not read
 
-    def rows(self, node=None, type_code=None, storey=None, building=None, kind=None) -> list[Row]:
-        return _filter(self._rows, node, type_code, storey, building, kind)
+    def rows(self, node=None, type_code=None, storey=None, building=None, kind=None, layer=None) -> list[Row]:
+        return _filter(self._rows, node, type_code, storey, building, kind, layer)
 
     def total(self, key, storey=None, building=None) -> float | None:
         return _total(self._entries, self._rows, key, storey, building)
@@ -283,7 +288,7 @@ class ApiHouse:
     def storeys(self):
         raise NotReleased(self.WHY)
 
-    def rows(self, node=None, type_code=None, storey=None, building=None, kind=None):
+    def rows(self, node=None, type_code=None, storey=None, building=None, kind=None, layer=None):
         raise NotReleased(self.WHY)
 
     def total(self, key, storey=None, building=None):

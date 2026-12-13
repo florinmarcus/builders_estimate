@@ -141,7 +141,8 @@ def test_list_entries_fields(house):
     assert set(es) == {"e1", "e3", "e4", "e6", "e7", "e8", "e9", "e11"}
     e = es["e3"]
     assert (e.node, e.unit, e.outcome, e.result) == ("floor_finish.screed", "m2", "listed", "measured")
-    assert e.type_codes == ("SC1",) and e.sheet == "P002"
+    assert e.type_codes == ("SC1",) and e.page == "P002"
+    assert e.drawing_no is None and e.revision is None  # not read: null, never the page id in its place
     assert hasattr(e, "revision")
     assert es["e6"].result == "question" and es["e11"].outcome == "not_on_job" and es["e11"].result is None
     assert {k: es[k].measured_at for k in ("e1", "e4", "e8")} == {"e1": "storey", "e4": "building", "e8": "room"}
@@ -151,14 +152,14 @@ def test_list_entries_fields(house):
 def test_storeys_as_used_in_quantities(house):
     ids = [s.id for s in house.storeys()]
     assert {"gf", "ff"} <= set(ids) and "all" not in ids
-    assert all(s.name for s in house.storeys())
+    assert all(s.name is None or isinstance(s.name, str) for s in house.storeys())  # None where not read
 
 
 # contract 4
 def test_rows_filters(house):
     assert {r.id for r in house.rows(node="floor_finish.screed")} == {"e3.q1", "e3.q2"}
     assert {r.id for r in house.rows(type_code="W1")} == {"e8.q1", "e8.q2", "e9.q1"}
-    assert {r.id for r in house.rows(type_code="W1", kind="tile")} == {"e9.q1"}
+    assert {r.id for r in house.rows(type_code="W1", layer="tile")} == {"e9.q1"}
     assert {r.id for r in house.rows(storey="ff")} == {"e3.q2", "e7.q2"}
     assert house.rows(building="B2") == []
     r = house.rows(node="wall_finish.board", storey="gf")[0]
@@ -231,3 +232,10 @@ def test_released_adapter_says_not_released_yet(write):
     ks = _keyset()
     with pytest.raises(H.NotReleased, match="api-v1"):
         H.ApiHouse().load(*write(ks, _house(ks)))
+
+
+def test_rows_kind_is_the_outcome_and_layer_has_its_own_filter(house):
+    # takeoff 13 Dec: kind = measured / assumed / check / question; layer= filters layers
+    assert {r.kind for r in house.rows()} <= {"measured", "assumed", "check", "question"}
+    assert house.rows(kind="measured") and not house.rows(kind="no-such-kind")
+    assert all(r.layer == "tile" for r in house.rows(layer="tile"))

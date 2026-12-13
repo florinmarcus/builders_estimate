@@ -275,22 +275,22 @@
     },
     {
      "level": 2,
-     "line": 31,
+     "line": 42,
      "text": "What the interim adapter checks (`check_pair`)"
     },
     {
      "level": 2,
-     "line": 41,
+     "line": 52,
      "text": "Names assumed until api-v1"
     },
     {
      "level": 2,
-     "line": 62,
+     "line": 74,
      "text": "How to switch when the tag lands"
     },
     {
      "level": 2,
-     "line": 71,
+     "line": 83,
      "text": "Where in the code"
     }
    ],
@@ -2597,7 +2597,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "18feeb5b3031d8ce",
+ "fingerprint": "6f81b0ff260215df",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -3069,226 +3069,226 @@
     },
     {
      "doc": "One key set entry (contract 2).",
-     "end": 47,
+     "end": 48,
      "kind": "class",
      "line": 36,
      "name": "Entry"
     },
     {
      "doc": "A storey as used in quantities (contract 3).",
-     "end": 54,
+     "end": 55,
      "kind": "class",
-     "line": 51,
+     "line": 52,
      "name": "Storey"
     },
     {
      "doc": "One measured quantity, its number evaluated (contract 4). storey None = the whole building (contract",
-     "end": 72,
+     "end": 74,
      "kind": "class",
-     "line": 58,
+     "line": 59,
      "name": "Row"
     },
     {
      "doc": "The port. Estimate code depends on this and nothing else from builders-takeoff.",
-     "end": 87,
+     "end": 90,
      "kind": "class",
-     "line": 75,
+     "line": 77,
      "name": "House"
-    },
-    {
-     "doc": "",
-     "end": 78,
-     "kind": "def",
-     "line": 78,
-     "name": "load"
     },
     {
      "doc": "",
      "end": 80,
      "kind": "def",
      "line": 80,
-     "name": "list_entries"
+     "name": "load"
     },
     {
      "doc": "",
      "end": 82,
      "kind": "def",
      "line": 82,
+     "name": "list_entries"
+    },
+    {
+     "doc": "",
+     "end": 84,
+     "kind": "def",
+     "line": 84,
      "name": "storeys"
     },
     {
      "doc": "",
-     "end": 85,
+     "end": 88,
      "kind": "def",
-     "line": 84,
+     "line": 86,
      "name": "rows"
     },
     {
      "doc": "",
-     "end": 87,
+     "end": 90,
      "kind": "def",
-     "line": 87,
+     "line": 90,
      "name": "total"
     },
     {
      "doc": "Entries whose node is `key`; else entries whose type codes hold `key`.",
-     "end": 95,
+     "end": 98,
      "kind": "def",
-     "line": 92,
+     "line": 95,
      "name": "_keys"
     },
     {
      "doc": "",
-     "end": 103,
+     "end": 106,
      "kind": "def",
-     "line": 98,
+     "line": 101,
      "name": "_filter"
     },
     {
      "doc": "",
-     "end": 119,
+     "end": 122,
      "kind": "def",
-     "line": 106,
+     "line": 109,
      "name": "_total"
     },
     {
      "doc": "The key set's output hash, as output_hash in builders-takeoff's extract.keyset computes it.",
-     "end": 128,
+     "end": 131,
      "kind": "def",
-     "line": 124,
+     "line": 127,
      "name": "keyset_hash"
     },
     {
      "doc": "",
-     "end": 132,
+     "end": 135,
      "kind": "def",
-     "line": 131,
+     "line": 134,
      "name": "_num"
     },
     {
      "doc": "Contract 1, 4, 5 and 6 on the files. Empty = the pair is good.",
-     "end": 169,
+     "end": 172,
      "kind": "def",
-     "line": 135,
+     "line": 138,
      "name": "check_pair"
     },
     {
      "doc": "Reads keyset.json + house.json (house-results.v1). Totals by node come from builders-takeoff's own",
-     "end": 266,
+     "end": 271,
      "kind": "class",
-     "line": 172,
+     "line": 175,
      "name": "FilesHouse"
     },
     {
      "doc": "",
-     "end": 180,
+     "end": 183,
      "kind": "def",
-     "line": 176,
+     "line": 179,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 192,
+     "end": 195,
      "kind": "def",
-     "line": 182,
+     "line": 185,
      "name": "load"
     },
     {
      "doc": "",
-     "end": 212,
+     "end": 215,
      "kind": "def",
-     "line": 195,
+     "line": 198,
      "name": "_read_entries"
     },
     {
      "doc": "",
-     "end": 229,
+     "end": 233,
      "kind": "def",
-     "line": 215,
+     "line": 218,
      "name": "_read_rows"
     },
     {
      "doc": "",
-     "end": 245,
+     "end": 249,
      "kind": "def",
-     "line": 232,
+     "line": 236,
      "name": "_check_adds_up"
     },
     {
      "doc": "",
-     "end": 248,
+     "end": 252,
      "kind": "def",
-     "line": 247,
+     "line": 251,
      "name": "list_entries"
     },
     {
      "doc": "",
-     "end": 260,
+     "end": 265,
      "kind": "def",
-     "line": 251,
+     "line": 255,
      "name": "storeys"
     },
     {
      "doc": "",
-     "end": 263,
+     "end": 268,
      "kind": "def",
-     "line": 262,
+     "line": 267,
      "name": "rows"
     },
     {
      "doc": "",
-     "end": 266,
+     "end": 271,
      "kind": "def",
-     "line": 265,
+     "line": 270,
      "name": "total"
     },
     {
      "doc": "Calls `takeoff.api` from the api-v1 release tag. Not released yet: every call refuses.",
-     "end": 290,
+     "end": 295,
      "kind": "class",
-     "line": 271,
+     "line": 276,
      "name": "ApiHouse"
     },
     {
      "doc": "",
-     "end": 278,
+     "end": 283,
      "kind": "def",
-     "line": 277,
+     "line": 282,
      "name": "load"
     },
     {
      "doc": "",
-     "end": 281,
+     "end": 286,
      "kind": "def",
-     "line": 280,
+     "line": 285,
      "name": "list_entries"
     },
     {
      "doc": "",
-     "end": 284,
+     "end": 289,
      "kind": "def",
-     "line": 283,
+     "line": 288,
      "name": "storeys"
     },
     {
      "doc": "",
-     "end": 287,
+     "end": 292,
      "kind": "def",
-     "line": 286,
+     "line": 291,
      "name": "rows"
     },
     {
      "doc": "",
-     "end": 290,
+     "end": 295,
      "kind": "def",
-     "line": 289,
+     "line": 294,
      "name": "total"
     },
     {
      "doc": "The job's house through the chosen adapter (default: ADAPTER).",
-     "end": 298,
+     "end": 303,
      "kind": "def",
-     "line": 296,
+     "line": 301,
      "name": "open_house"
     }
    ],
@@ -5691,87 +5691,94 @@
     },
     {
      "doc": "",
-     "end": 147,
+     "end": 148,
      "kind": "def",
      "line": 139,
      "name": "test_list_entries_fields"
     },
     {
      "doc": "",
-     "end": 154,
+     "end": 155,
      "kind": "def",
-     "line": 151,
+     "line": 152,
      "name": "test_storeys_as_used_in_quantities"
     },
     {
      "doc": "",
-     "end": 167,
+     "end": 168,
      "kind": "def",
-     "line": 158,
+     "line": 159,
      "name": "test_rows_filters"
     },
     {
      "doc": "",
-     "end": 171,
+     "end": 172,
      "kind": "def",
-     "line": 170,
+     "line": 171,
      "name": "test_every_number_is_a_number"
     },
     {
      "doc": "",
-     "end": 178,
+     "end": 179,
      "kind": "def",
-     "line": 174,
+     "line": 175,
      "name": "test_refuses_a_number_not_evaluated"
     },
     {
      "doc": "",
-     "end": 186,
+     "end": 187,
      "kind": "def",
-     "line": 182,
+     "line": 183,
      "name": "test_storeys_add_up_to_the_building"
     },
     {
      "doc": "",
-     "end": 193,
+     "end": 194,
      "kind": "def",
-     "line": 189,
+     "line": 190,
      "name": "test_refuses_a_whole_building_line_beside_storey_lines"
     },
     {
      "doc": "",
-     "end": 200,
+     "end": 201,
      "kind": "def",
-     "line": 196,
+     "line": 197,
      "name": "test_refuses_a_line_counted_twice"
     },
     {
      "doc": "",
-     "end": 208,
+     "end": 209,
      "kind": "def",
-     "line": 204,
+     "line": 205,
      "name": "test_no_storey_is_the_whole_building"
     },
     {
      "doc": "",
-     "end": 216,
+     "end": 217,
      "kind": "def",
-     "line": 211,
+     "line": 212,
      "name": "test_totals_for_asked_and_unlisted"
     },
     {
      "doc": "The interim hash check computes what output_hash in builders-takeoff's extract.keyset computes.",
-     "end": 227,
+     "end": 228,
      "kind": "def",
-     "line": 219,
+     "line": 220,
      "name": "test_our_key_set_hash_is_builders_takeoffs"
     },
     {
      "doc": "",
-     "end": 233,
+     "end": 234,
      "kind": "def",
-     "line": 230,
+     "line": 231,
      "name": "test_released_adapter_says_not_released_yet"
+    },
+    {
+     "doc": "",
+     "end": 241,
+     "kind": "def",
+     "line": 237,
+     "name": "test_rows_kind_is_the_outcome_and_layer_has_its_own_filter"
     }
    ]
   },
