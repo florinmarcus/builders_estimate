@@ -98,7 +98,7 @@
     },
     {
      "level": 2,
-     "line": 31,
+     "line": 32,
      "text": "Flow documents"
     }
    ],
@@ -119,17 +119,17 @@
     },
     {
      "level": 2,
-     "line": 97,
+     "line": 113,
      "text": "Calibration: judge the judge (W1.18 step 3b)"
     },
     {
      "level": 2,
-     "line": 144,
+     "line": 162,
      "text": "Adversarial cases (W1.18 step 3c)"
     },
     {
      "level": 2,
-     "line": 177,
+     "line": 195,
      "text": "Where in the code"
     }
    ],
@@ -141,6 +141,10 @@
     [
      "golden/judge.py",
      "code"
+    ],
+    [
+     "golden/judge.py",
+     "whole_building"
     ],
     [
      "golden/key.py",
@@ -207,6 +211,14 @@
      "_content"
     ],
     [
+     "golden/judge.py",
+     "whole_building"
+    ],
+    [
+     "golden/judge.py",
+     "_join"
+    ],
+    [
      "golden/calibrate.py",
      "perfect"
     ],
@@ -228,6 +240,10 @@
     ],
     [
      "golden/calibrate.py",
+     "_merged"
+    ],
+    [
+     "golden/calibrate.py",
      "run_case"
     ],
     [
@@ -244,6 +260,63 @@
     ]
    ],
    "title": "Answer key (golden set) v0 (W1.18)"
+  },
+  "architecture/design/house-client.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "House client: our side of the house contract (W1.19)"
+    },
+    {
+     "level": 2,
+     "line": 16,
+     "text": "The contract (builders-takeoff accepted it, 13 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 31,
+     "text": "What the interim adapter checks (`check_pair`)"
+    },
+    {
+     "level": 2,
+     "line": 41,
+     "text": "Names assumed until api-v1"
+    },
+    {
+     "level": 2,
+     "line": 62,
+     "text": "How to switch when the tag lands"
+    },
+    {
+     "level": 2,
+     "line": 71,
+     "text": "Where in the code"
+    }
+   ],
+   "refs": [
+    [
+     "tools/house.py",
+     "open_house"
+    ],
+    [
+     "tools/house.py",
+     "check_pair"
+    ],
+    [
+     "tools/house.py",
+     "keyset_hash"
+    ],
+    [
+     "tools/house.py",
+     "FilesHouse"
+    ],
+    [
+     "tools/house.py",
+     "ApiHouse"
+    ]
+   ],
+   "title": "House client: our side of the house contract (W1.19)"
   },
   "architecture/design/job-context.md": {
    "headings": [
@@ -2524,7 +2597,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "1e17c03be9b417d2",
+ "fingerprint": "18feeb5b3031d8ce",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2561,6 +2634,10 @@
   {
    "code": "trial/",
    "doc": "architecture/design/trial.md"
+  },
+  {
+   "code": "tools/house.py",
+   "doc": "architecture/design/house-client.md"
   }
  ],
  "modules": {
@@ -2568,135 +2645,142 @@
    "defs": [
     {
      "doc": "",
-     "end": 60,
+     "end": 61,
      "kind": "def",
-     "line": 59,
+     "line": 60,
      "name": "_norm"
     },
     {
      "doc": "The scored units, as golden.md defines them: one per drawn fit a key line; no_type lines grouped per",
-     "end": 85,
+     "end": 86,
      "kind": "def",
-     "line": 63,
+     "line": 64,
      "name": "units"
     },
     {
      "doc": "The matching rule as golden.md states it: same unit family, storeys agree when both given, type code",
-     "end": 100,
+     "end": 101,
      "kind": "def",
-     "line": 88,
+     "line": 89,
      "name": "could_match"
     },
     {
      "doc": "draft.v0 made from the key's own fit a lines (prelims too), one draft line per key line.",
-     "end": 109,
+     "end": 110,
      "kind": "def",
-     "line": 103,
+     "line": 104,
      "name": "perfect"
     },
     {
      "doc": "Units holding about `share` of the money, greedy (largest first, ties by seed), never over the share",
-     "end": 130,
+     "end": 131,
      "kind": "def",
-     "line": 112,
+     "line": 113,
      "name": "_pick"
     },
     {
      "doc": "",
-     "end": 136,
+     "end": 137,
      "kind": "def",
-     "line": 133,
+     "line": 134,
      "name": "_scale"
     },
     {
      "doc": "(draft, hits): a damaged draft and, for each drawn draft line, the key line it should hit (None: no ",
-     "end": 226,
+     "end": 250,
      "kind": "def",
-     "line": 139,
+     "line": 140,
      "name": "damage"
     },
     {
      "doc": "",
-     "end": 150,
+     "end": 152,
      "kind": "def",
-     "line": 149,
+     "line": 151,
      "name": "lines_of"
     },
     {
      "doc": "",
-     "end": 174,
+     "end": 176,
      "kind": "def",
-     "line": 173,
+     "line": 175,
      "name": "hurt"
     },
     {
      "doc": "",
-     "end": 178,
+     "end": 180,
      "kind": "def",
-     "line": 176,
+     "line": 178,
      "name": "can_hit"
     },
     {
-     "doc": "The scores the judge must give, from the recipe's record of hits, by the definitions in golden.md.",
-     "end": 275,
+     "doc": "units(key), with the units a whole-building line covers (a hit that is a list) made into one (P21).",
+     "end": 267,
      "kind": "def",
-     "line": 229,
+     "line": 253,
+     "name": "_merged"
+    },
+    {
+     "doc": "The scores the judge must give, from the recipe's record of hits, by the definitions in golden.md.",
+     "end": 318,
+     "kind": "def",
+     "line": 270,
      "name": "expected"
     },
     {
      "doc": "The judge's scores under the same names as expected().",
-     "end": 283,
+     "end": 326,
      "kind": "def",
-     "line": 278,
+     "line": 321,
      "name": "flat"
     },
     {
      "doc": "",
-     "end": 287,
+     "end": 330,
      "kind": "def",
-     "line": 286,
+     "line": 329,
      "name": "_same"
     },
     {
      "doc": "",
-     "end": 303,
+     "end": 347,
      "kind": "def",
-     "line": 290,
+     "line": 333,
      "name": "run_case"
     },
     {
      "doc": "Every case in LADDER, each with its own fixed seed.",
-     "end": 309,
+     "end": 353,
      "kind": "def",
-     "line": 306,
+     "line": 350,
      "name": "ladder"
     },
     {
      "doc": "",
-     "end": 313,
+     "end": 357,
      "kind": "def",
-     "line": 312,
+     "line": 356,
      "name": "_p"
     },
     {
      "doc": "",
-     "end": 323,
+     "end": 367,
      "kind": "def",
-     "line": 316,
+     "line": 360,
      "name": "_scores"
     },
     {
      "doc": "Markdown table: case, target, expected, got, pass. Scores in % as money/count.",
-     "end": 337,
+     "end": 381,
      "kind": "def",
-     "line": 326,
+     "line": 370,
      "name": "table"
     },
     {
      "doc": "",
-     "end": 368,
+     "end": 412,
      "kind": "def",
-     "line": 340,
+     "line": 384,
      "name": "main"
     }
    ],
@@ -2706,128 +2790,142 @@
    "defs": [
     {
      "doc": "Every problem with a draft, in plain English. Empty list = valid.",
-     "end": 69,
+     "end": 70,
      "kind": "def",
-     "line": 39,
+     "line": 40,
      "name": "check_draft"
     },
     {
      "doc": "",
-     "end": 73,
+     "end": 74,
      "kind": "def",
-     "line": 72,
+     "line": 73,
      "name": "_norm"
     },
     {
      "doc": "A type code as compared: case, dashes, dots, spaces and leading zeros ignored (WT-01 = WT01 = wt_01 ",
-     "end": 86,
+     "end": 87,
      "kind": "def",
-     "line": 80,
+     "line": 81,
      "name": "code"
     },
     {
      "doc": "Description words for matching: lower case, no numbers, no small words, plural s dropped. numbers=Tr",
-     "end": 101,
+     "end": 102,
      "kind": "def",
-     "line": 89,
+     "line": 90,
      "name": "words"
     },
     {
      "doc": "Shared words over the shorter description (containment), so long spec text in one does not dilute it",
-     "end": 106,
+     "end": 107,
      "kind": "def",
-     "line": 104,
+     "line": 105,
      "name": "similarity"
     },
     {
      "doc": "Shared words over all words: a tie-break only, so \"Paint ceiling\" prefers \"Paint ceiling\" over a lon",
-     "end": 112,
+     "end": 113,
      "kind": "def",
-     "line": 109,
+     "line": 110,
      "name": "jaccard"
     },
     {
      "doc": "How well draft line d fits key line k (higher is better), or None when they cannot match.",
-     "end": 127,
+     "end": 128,
      "kind": "def",
-     "line": 115,
+     "line": 116,
      "name": "_fit_score"
     },
     {
      "doc": "A draft line's matching order: by what it says, not where it sits in the file, so shuffling a draft ",
-     "end": 134,
+     "end": 135,
      "kind": "def",
-     "line": 130,
+     "line": 131,
      "name": "_content"
     },
     {
-     "doc": "Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may",
-     "end": 165,
+     "doc": "P21: a draft line with no storey means the whole building (builders-takeoff ADR 0059 says the same).",
+     "end": 146,
      "kind": "def",
-     "line": 137,
+     "line": 138,
+     "name": "whole_building"
+    },
+    {
+     "doc": "Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may",
+     "end": 186,
+     "kind": "def",
+     "line": 149,
      "name": "match"
     },
     {
      "doc": "Scored comparisons: one per drawn fit a key line, except no_type lines, grouped per storey and unit.",
-     "end": 186,
+     "end": 210,
      "kind": "def",
-     "line": 168,
+     "line": 189,
      "name": "_units"
     },
     {
-     "doc": "",
-     "end": 190,
+     "doc": "Units joined so that each whole-building group lies in one unit (first unit's place, lines in unit o",
+     "end": 223,
      "kind": "def",
-     "line": 189,
+     "line": 213,
+     "name": "_join"
+    },
+    {
+     "doc": "",
+     "end": 227,
+     "kind": "def",
+     "line": 226,
      "name": "_ratio"
     },
     {
      "doc": "qty_close credit for one unit: 1 when the error is within qty_tol, falling in a straight line to 0 a",
-     "end": 204,
+     "end": 241,
      "kind": "def",
-     "line": 193,
+     "line": 230,
      "name": "close_credit"
     },
     {
      "doc": "",
-     "end": 208,
+     "end": 245,
      "kind": "def",
-     "line": 207,
+     "line": 244,
      "name": "_part"
     },
     {
      "doc": "",
-     "end": 213,
+     "end": 250,
      "kind": "def",
-     "line": 211,
+     "line": 248,
      "name": "_num"
     },
     {
      "doc": "Scores (each 0-1, None when there is nothing to score) with the counts behind them. money=True adds",
-     "end": 304,
+     "end": 342,
      "kind": "def",
-     "line": 216,
+     "line": 253,
      "name": "judge"
     },
     {
      "doc": "",
-     "end": 308,
+     "end": 346,
      "kind": "def",
-     "line": 307,
+     "line": 345,
      "name": "_pct"
     },
     {
      "doc": "A short plain-English report of judge() output.",
-     "end": 339,
+     "end": 377,
      "kind": "def",
-     "line": 311,
+     "line": 349,
      "name": "report"
     },
     {
      "doc": "",
-     "end": 354,
+     "end": 392,
      "kind": "def",
-     "line": 342,
+     "line": 380,
      "name": "main"
     }
    ],
@@ -2952,6 +3050,249 @@
     }
    ],
    "doc": "Gates: the item-ID rule on commits, and tests + index check on pushes."
+  },
+  "tools/house.py": {
+   "defs": [
+    {
+     "doc": "The pair is refused: hash mismatch, unknown version, a number not evaluated, storeys not adding up.",
+     "end": 28,
+     "kind": "class",
+     "line": 27,
+     "name": "HouseError"
+    },
+    {
+     "doc": "builders-takeoff has not released the public house API yet.",
+     "end": 32,
+     "kind": "class",
+     "line": 31,
+     "name": "NotReleased"
+    },
+    {
+     "doc": "One key set entry (contract 2).",
+     "end": 47,
+     "kind": "class",
+     "line": 36,
+     "name": "Entry"
+    },
+    {
+     "doc": "A storey as used in quantities (contract 3).",
+     "end": 54,
+     "kind": "class",
+     "line": 51,
+     "name": "Storey"
+    },
+    {
+     "doc": "One measured quantity, its number evaluated (contract 4). storey None = the whole building (contract",
+     "end": 72,
+     "kind": "class",
+     "line": 58,
+     "name": "Row"
+    },
+    {
+     "doc": "The port. Estimate code depends on this and nothing else from builders-takeoff.",
+     "end": 87,
+     "kind": "class",
+     "line": 75,
+     "name": "House"
+    },
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "def",
+     "line": 78,
+     "name": "load"
+    },
+    {
+     "doc": "",
+     "end": 80,
+     "kind": "def",
+     "line": 80,
+     "name": "list_entries"
+    },
+    {
+     "doc": "",
+     "end": 82,
+     "kind": "def",
+     "line": 82,
+     "name": "storeys"
+    },
+    {
+     "doc": "",
+     "end": 85,
+     "kind": "def",
+     "line": 84,
+     "name": "rows"
+    },
+    {
+     "doc": "",
+     "end": 87,
+     "kind": "def",
+     "line": 87,
+     "name": "total"
+    },
+    {
+     "doc": "Entries whose node is `key`; else entries whose type codes hold `key`.",
+     "end": 95,
+     "kind": "def",
+     "line": 92,
+     "name": "_keys"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 98,
+     "name": "_filter"
+    },
+    {
+     "doc": "",
+     "end": 119,
+     "kind": "def",
+     "line": 106,
+     "name": "_total"
+    },
+    {
+     "doc": "The key set's output hash, as output_hash in builders-takeoff's extract.keyset computes it.",
+     "end": 128,
+     "kind": "def",
+     "line": 124,
+     "name": "keyset_hash"
+    },
+    {
+     "doc": "",
+     "end": 132,
+     "kind": "def",
+     "line": 131,
+     "name": "_num"
+    },
+    {
+     "doc": "Contract 1, 4, 5 and 6 on the files. Empty = the pair is good.",
+     "end": 169,
+     "kind": "def",
+     "line": 135,
+     "name": "check_pair"
+    },
+    {
+     "doc": "Reads keyset.json + house.json (house-results.v1). Totals by node come from builders-takeoff's own",
+     "end": 266,
+     "kind": "class",
+     "line": 172,
+     "name": "FilesHouse"
+    },
+    {
+     "doc": "",
+     "end": 180,
+     "kind": "def",
+     "line": 176,
+     "name": "__init__"
+    },
+    {
+     "doc": "",
+     "end": 192,
+     "kind": "def",
+     "line": 182,
+     "name": "load"
+    },
+    {
+     "doc": "",
+     "end": 212,
+     "kind": "def",
+     "line": 195,
+     "name": "_read_entries"
+    },
+    {
+     "doc": "",
+     "end": 229,
+     "kind": "def",
+     "line": 215,
+     "name": "_read_rows"
+    },
+    {
+     "doc": "",
+     "end": 245,
+     "kind": "def",
+     "line": 232,
+     "name": "_check_adds_up"
+    },
+    {
+     "doc": "",
+     "end": 248,
+     "kind": "def",
+     "line": 247,
+     "name": "list_entries"
+    },
+    {
+     "doc": "",
+     "end": 260,
+     "kind": "def",
+     "line": 251,
+     "name": "storeys"
+    },
+    {
+     "doc": "",
+     "end": 263,
+     "kind": "def",
+     "line": 262,
+     "name": "rows"
+    },
+    {
+     "doc": "",
+     "end": 266,
+     "kind": "def",
+     "line": 265,
+     "name": "total"
+    },
+    {
+     "doc": "Calls `takeoff.api` from the api-v1 release tag. Not released yet: every call refuses.",
+     "end": 290,
+     "kind": "class",
+     "line": 271,
+     "name": "ApiHouse"
+    },
+    {
+     "doc": "",
+     "end": 278,
+     "kind": "def",
+     "line": 277,
+     "name": "load"
+    },
+    {
+     "doc": "",
+     "end": 281,
+     "kind": "def",
+     "line": 280,
+     "name": "list_entries"
+    },
+    {
+     "doc": "",
+     "end": 284,
+     "kind": "def",
+     "line": 283,
+     "name": "storeys"
+    },
+    {
+     "doc": "",
+     "end": 287,
+     "kind": "def",
+     "line": 286,
+     "name": "rows"
+    },
+    {
+     "doc": "",
+     "end": 290,
+     "kind": "def",
+     "line": 289,
+     "name": "total"
+    },
+    {
+     "doc": "The job's house through the chosen adapter (default: ADAPTER).",
+     "end": 298,
+     "kind": "def",
+     "line": 296,
+     "name": "open_house"
+    }
+   ],
+   "doc": "The house client (W1.19): estimate code reads a job's measured house only through the `House` port."
   },
   "tools/index.py": {
    "defs": [
@@ -4742,254 +5083,296 @@
    "tests": [
     {
      "doc": "",
-     "end": 91,
+     "end": 90,
      "kind": "def",
-     "line": 83,
+     "line": 82,
      "name": "test_split_in_halves_same_code_sums_to_the_key_line"
     },
     {
      "doc": "",
-     "end": 103,
+     "end": 102,
      "kind": "def",
-     "line": 94,
+     "line": 93,
      "name": "test_split_by_room_in_other_words_no_codes"
     },
     {
      "doc": "",
-     "end": 110,
+     "end": 109,
      "kind": "def",
-     "line": 106,
+     "line": 105,
      "name": "test_key_has_no_storey_draft_splits_by_storey"
     },
     {
      "doc": "",
-     "end": 119,
+     "end": 118,
      "kind": "def",
-     "line": 113,
+     "line": 112,
      "name": "test_draft_ten_times_more_lines_than_key"
     },
     {
      "doc": "",
-     "end": 129,
+     "end": 133,
      "kind": "def",
-     "line": 123,
+     "line": 125,
      "name": "test_merge_two_storeys_into_one_draft_line"
     },
     {
      "doc": "",
-     "end": 139,
+     "end": 142,
      "kind": "def",
-     "line": 133,
-     "name": "test_no_storey_lines_all_pile_onto_one_storeyed_key_line"
+     "line": 136,
+     "name": "test_no_storey_lines_do_not_pile_onto_one_storeyed_key_line"
     },
     {
      "doc": "",
-     "end": 147,
+     "end": 152,
      "kind": "def",
-     "line": 144,
-     "name": "test_word_order_case_and_plurals_do_not_matter"
+     "line": 145,
+     "name": "test_no_storey_line_30_percent_over_the_group_sum"
     },
     {
      "doc": "",
-     "end": 158,
+     "end": 162,
      "kind": "def",
-     "line": 150,
-     "name": "test_numbers_in_description_pick_the_right_look_alike"
+     "line": 155,
+     "name": "test_no_storey_line_where_the_key_has_the_work_on_one_storey_only"
     },
     {
      "doc": "",
-     "end": 168,
+     "end": 174,
      "kind": "def",
-     "line": 161,
-     "name": "test_long_spec_text_dilutes_the_overlap"
+     "line": 165,
+     "name": "test_no_storey_line_never_pulls_in_a_look_alike"
     },
     {
      "doc": "",
-     "end": 178,
+     "end": 188,
      "kind": "def",
-     "line": 176,
-     "name": "test_same_work_in_other_words"
-    },
-    {
-     "doc": "",
-     "end": 186,
-     "kind": "def",
-     "line": 181,
-     "name": "test_two_face_in_words_falls_to_qty_and_picks_the_neighbour"
-    },
-    {
-     "doc": "",
-     "end": 196,
-     "kind": "def",
-     "line": 189,
-     "name": "test_short_line_prefers_its_own_words_over_a_longer_line_that_contains_them"
+     "line": 177,
+     "name": "test_no_storey_line_without_codes_groups_by_description_score_numbers_kept"
     },
     {
      "doc": "",
      "end": 204,
      "kind": "def",
-     "line": 202,
-     "name": "test_storey_case_spaces_and_none_match"
+     "line": 195,
+     "name": "test_storey_line_and_whole_building_line_for_the_same_group_are_summed"
     },
     {
      "doc": "",
-     "end": 211,
+     "end": 221,
      "kind": "def",
-     "line": 209,
-     "name": "test_storey_written_another_way"
-    },
-    {
-     "doc": "",
-     "end": 222,
-     "kind": "def",
-     "line": 217,
-     "name": "test_unit_not_in_the_key_list_is_refused_plainly"
+     "line": 207,
+     "name": "test_whole_building_lines_shuffle_invariant"
     },
     {
      "doc": "",
      "end": 229,
      "kind": "def",
-     "line": 225,
-     "name": "test_lump_sum_units_are_one_family"
+     "line": 226,
+     "name": "test_word_order_case_and_plurals_do_not_matter"
     },
     {
      "doc": "",
-     "end": 239,
+     "end": 240,
      "kind": "def",
-     "line": 234,
-     "name": "test_type_code_case_and_draft_code_when_key_has_none"
+     "line": 232,
+     "name": "test_numbers_in_description_pick_the_right_look_alike"
     },
     {
      "doc": "",
-     "end": 246,
+     "end": 250,
      "kind": "def",
-     "line": 242,
-     "name": "test_same_code_in_m2_and_m_kept_apart_by_unit"
-    },
-    {
-     "doc": "",
-     "end": 253,
-     "kind": "def",
-     "line": 250,
-     "name": "test_type_code_written_another_way_still_matches"
+     "line": 243,
+     "name": "test_long_spec_text_dilutes_the_overlap"
     },
     {
      "doc": "",
      "end": 260,
      "kind": "def",
-     "line": 257,
-     "name": "test_a_different_code_stays_strict_even_with_the_same_words"
+     "line": 258,
+     "name": "test_same_work_in_other_words"
     },
     {
      "doc": "",
-     "end": 266,
+     "end": 268,
      "kind": "def",
      "line": 263,
-     "name": "test_code_normal_form"
+     "name": "test_two_face_in_words_falls_to_qty_and_picks_the_neighbour"
     },
     {
      "doc": "",
      "end": 278,
      "kind": "def",
-     "line": 273,
-     "name": "test_bad_numbers_are_refused_plainly"
+     "line": 271,
+     "name": "test_short_line_prefers_its_own_words_over_a_longer_line_that_contains_them"
     },
     {
      "doc": "",
-     "end": 284,
+     "end": 286,
      "kind": "def",
-     "line": 281,
-     "name": "test_bad_number_in_a_key_is_a_problem_not_a_crash"
+     "line": 284,
+     "name": "test_storey_case_spaces_and_none_match"
     },
     {
      "doc": "",
-     "end": 295,
+     "end": 293,
      "kind": "def",
-     "line": 287,
-     "name": "test_very_large_numbers_do_not_crash"
+     "line": 291,
+     "name": "test_storey_written_another_way"
     },
     {
      "doc": "",
-     "end": 305,
+     "end": 304,
      "kind": "def",
-     "line": 301,
-     "name": "test_qty_forms"
+     "line": 299,
+     "name": "test_unit_not_in_the_key_list_is_refused_plainly"
     },
     {
      "doc": "",
-     "end": 312,
+     "end": 311,
      "kind": "def",
-     "line": 308,
-     "name": "test_draft_amounts_all_null_do_not_change_scores"
+     "line": 307,
+     "name": "test_lump_sum_units_are_one_family"
     },
     {
      "doc": "",
-     "end": 319,
+     "end": 321,
      "kind": "def",
-     "line": 315,
-     "name": "test_line_that_is_not_an_object_is_a_problem_not_a_crash"
+     "line": 316,
+     "name": "test_type_code_case_and_draft_code_when_key_has_none"
     },
     {
      "doc": "",
-     "end": 327,
+     "end": 328,
      "kind": "def",
      "line": 324,
-     "name": "test_empty_draft"
+     "name": "test_same_code_in_m2_and_m_kept_apart_by_unit"
     },
     {
      "doc": "",
-     "end": 336,
+     "end": 335,
      "kind": "def",
-     "line": 330,
-     "name": "test_draft_with_only_extras_and_prelims"
+     "line": 332,
+     "name": "test_type_code_written_another_way_still_matches"
     },
     {
      "doc": "",
-     "end": 352,
+     "end": 342,
      "kind": "def",
      "line": 339,
-     "name": "test_shuffling_the_draft_never_changes_scores_twin_key_lines"
+     "name": "test_a_different_code_stays_strict_even_with_the_same_words"
+    },
+    {
+     "doc": "",
+     "end": 348,
+     "kind": "def",
+     "line": 345,
+     "name": "test_code_normal_form"
+    },
+    {
+     "doc": "",
+     "end": 360,
+     "kind": "def",
+     "line": 355,
+     "name": "test_bad_numbers_are_refused_plainly"
     },
     {
      "doc": "",
      "end": 366,
      "kind": "def",
-     "line": 357,
-     "name": "test_same_description_two_storeys_stays_on_its_storey_when_qty_is_off"
+     "line": 363,
+     "name": "test_bad_number_in_a_key_is_a_problem_not_a_crash"
+    },
+    {
+     "doc": "",
+     "end": 377,
+     "kind": "def",
+     "line": 369,
+     "name": "test_very_large_numbers_do_not_crash"
     },
     {
      "doc": "",
      "end": 387,
      "kind": "def",
-     "line": 371,
+     "line": 383,
+     "name": "test_qty_forms"
+    },
+    {
+     "doc": "",
+     "end": 394,
+     "kind": "def",
+     "line": 390,
+     "name": "test_draft_amounts_all_null_do_not_change_scores"
+    },
+    {
+     "doc": "",
+     "end": 401,
+     "kind": "def",
+     "line": 397,
+     "name": "test_line_that_is_not_an_object_is_a_problem_not_a_crash"
+    },
+    {
+     "doc": "",
+     "end": 409,
+     "kind": "def",
+     "line": 406,
+     "name": "test_empty_draft"
+    },
+    {
+     "doc": "",
+     "end": 418,
+     "kind": "def",
+     "line": 412,
+     "name": "test_draft_with_only_extras_and_prelims"
+    },
+    {
+     "doc": "",
+     "end": 434,
+     "kind": "def",
+     "line": 421,
+     "name": "test_shuffling_the_draft_never_changes_scores_twin_key_lines"
+    },
+    {
+     "doc": "",
+     "end": 448,
+     "kind": "def",
+     "line": 439,
+     "name": "test_same_description_two_storeys_stays_on_its_storey_when_qty_is_off"
+    },
+    {
+     "doc": "",
+     "end": 469,
+     "kind": "def",
+     "line": 453,
      "name": "test_combo_drop_qty_off_and_extras_exact"
     },
     {
      "doc": "",
-     "end": 397,
+     "end": 479,
      "kind": "def",
-     "line": 391,
+     "line": 473,
      "name": "test_credit_line_keeps_coverage_within_0_and_1"
     },
     {
      "doc": "",
-     "end": 459,
+     "end": 541,
      "kind": "def",
-     "line": 443,
+     "line": 525,
      "name": "test_properties_on_random_drafts"
     },
     {
      "doc": "",
-     "end": 468,
+     "end": 550,
      "kind": "def",
-     "line": 462,
+     "line": 544,
      "name": "test_perfect_draft_is_one_in_any_order"
     },
     {
      "doc": "",
-     "end": 475,
+     "end": 557,
      "kind": "def",
-     "line": 471,
+     "line": 553,
      "name": "test_cases_are_json_safe"
     }
    ]
@@ -5054,37 +5437,51 @@
     },
     {
      "doc": "",
-     "end": 135,
+     "end": 139,
      "kind": "def",
      "line": 125,
+     "name": "test_merge_storeys_recipe_makes_whole_building_lines"
+    },
+    {
+     "doc": "",
+     "end": 145,
+     "kind": "def",
+     "line": 142,
+     "name": "test_ladder_catches_a_judge_without_whole_building_lines"
+    },
+    {
+     "doc": "",
+     "end": 158,
+     "kind": "def",
+     "line": 148,
      "name": "test_expected_handles_a_credit_line_with_negative_qty"
     },
     {
      "doc": "",
-     "end": 141,
+     "end": 164,
      "kind": "def",
-     "line": 138,
+     "line": 161,
      "name": "test_damage_is_deterministic"
     },
     {
      "doc": "",
-     "end": 148,
+     "end": 171,
      "kind": "def",
-     "line": 144,
+     "line": 167,
      "name": "test_ladder_catches_a_broken_judge"
     },
     {
      "doc": "",
-     "end": 155,
+     "end": 178,
      "kind": "def",
-     "line": 151,
+     "line": 174,
      "name": "test_ladder_catches_a_judge_that_ignores_storeys"
     },
     {
      "doc": "",
-     "end": 166,
+     "end": 189,
      "kind": "def",
-     "line": 158,
+     "line": 181,
      "name": "test_cli_writes_table"
     }
    ]
@@ -5266,6 +5663,115 @@
      "kind": "def",
      "line": 41,
      "name": "test_header_needs_description_and_a_number_column"
+    }
+   ]
+  },
+  "tests/test_house_contract.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 114,
+     "kind": "def",
+     "line": 110,
+     "name": "test_refuses_an_edited_key_set"
+    },
+    {
+     "doc": "",
+     "end": 121,
+     "kind": "def",
+     "line": 117,
+     "name": "test_refuses_a_house_measured_from_another_key_set"
+    },
+    {
+     "doc": "",
+     "end": 135,
+     "kind": "def",
+     "line": 126,
+     "name": "test_refuses_an_unknown_version"
+    },
+    {
+     "doc": "",
+     "end": 147,
+     "kind": "def",
+     "line": 139,
+     "name": "test_list_entries_fields"
+    },
+    {
+     "doc": "",
+     "end": 154,
+     "kind": "def",
+     "line": 151,
+     "name": "test_storeys_as_used_in_quantities"
+    },
+    {
+     "doc": "",
+     "end": 167,
+     "kind": "def",
+     "line": 158,
+     "name": "test_rows_filters"
+    },
+    {
+     "doc": "",
+     "end": 171,
+     "kind": "def",
+     "line": 170,
+     "name": "test_every_number_is_a_number"
+    },
+    {
+     "doc": "",
+     "end": 178,
+     "kind": "def",
+     "line": 174,
+     "name": "test_refuses_a_number_not_evaluated"
+    },
+    {
+     "doc": "",
+     "end": 186,
+     "kind": "def",
+     "line": 182,
+     "name": "test_storeys_add_up_to_the_building"
+    },
+    {
+     "doc": "",
+     "end": 193,
+     "kind": "def",
+     "line": 189,
+     "name": "test_refuses_a_whole_building_line_beside_storey_lines"
+    },
+    {
+     "doc": "",
+     "end": 200,
+     "kind": "def",
+     "line": 196,
+     "name": "test_refuses_a_line_counted_twice"
+    },
+    {
+     "doc": "",
+     "end": 208,
+     "kind": "def",
+     "line": 204,
+     "name": "test_no_storey_is_the_whole_building"
+    },
+    {
+     "doc": "",
+     "end": 216,
+     "kind": "def",
+     "line": 211,
+     "name": "test_totals_for_asked_and_unlisted"
+    },
+    {
+     "doc": "The interim hash check computes what output_hash in builders-takeoff's extract.keyset computes.",
+     "end": 227,
+     "kind": "def",
+     "line": 219,
+     "name": "test_our_key_set_hash_is_builders_takeoffs"
+    },
+    {
+     "doc": "",
+     "end": 233,
+     "kind": "def",
+     "line": 230,
+     "name": "test_released_adapter_says_not_released_yet"
     }
    ]
   },

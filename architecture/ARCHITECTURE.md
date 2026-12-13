@@ -25,6 +25,7 @@ flowchart LR
 | Repo tools and hooks | `tools/`, `.claude/settings.json` | done |
 | Job context sync (real jobs, S3) | `tools/jobsync.py`, `private/jobs/` (git-ignored) | W1.14, done |
 | builders-takeoff, read-only, pinned | `tools/takeoff_lib.py`, `.deps/` (git-ignored) | W1.15, done |
+| House client (port to builders-takeoff's house) | `tools/house.py` ([house client](design/house-client.md)) | W1.19, in progress |
 | Answer key (golden set) format, write-once | `golden/key.py`, S3 `golden/` | W1.18, in progress |
 | Pricing engine | not built | planned |
 
