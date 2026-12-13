@@ -1,6 +1,6 @@
 # System map: take-off, golden set, estimate (proposal, 13 Dec 2026)
 
-Status: proposal for review. Decisions to follow as ADRs (0006: three parts, yardstick split; contract format).
+Status: proposal; reviewed ([review](system-map-review.md)): not ready for an ADR until D1-D3 are decided. Decisions to follow as ADRs (0006: three parts, yardstick split; contract format).
 
 ## 1. Who owns what
 

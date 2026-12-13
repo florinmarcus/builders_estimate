@@ -261,6 +261,112 @@
    ],
    "title": "Loop: hooks and checks"
   },
+  "architecture/design/system-map-review.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 2,
+     "text": "Architect review: system map proposal (13 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 10,
+     "text": "Verdict"
+    },
+    {
+     "level": 2,
+     "line": 18,
+     "text": "What holds up"
+    },
+    {
+     "level": 2,
+     "line": 26,
+     "text": "Findings, ranked"
+    },
+    {
+     "level": 3,
+     "line": 28,
+     "text": "HIGH"
+    },
+    {
+     "level": 3,
+     "line": 113,
+     "text": "MEDIUM"
+    },
+    {
+     "level": 3,
+     "line": 175,
+     "text": "LOW"
+    },
+    {
+     "level": 2,
+     "line": 197,
+     "text": "Refinement: the house model as the contract (owner's proposal)"
+    },
+    {
+     "level": 3,
+     "line": 209,
+     "text": "What house.json carries today"
+    },
+    {
+     "level": 3,
+     "line": 227,
+     "text": "What must be added (smallest set)"
+    },
+    {
+     "level": 3,
+     "line": 248,
+     "text": "How the golden set should then be keyed"
+    },
+    {
+     "level": 3,
+     "line": 280,
+     "text": "Effect on the findings above"
+    },
+    {
+     "level": 2,
+     "line": 291,
+     "text": "Scoring design the judges need"
+    },
+    {
+     "level": 2,
+     "line": 304,
+     "text": "Proposed diagram changes"
+    },
+    {
+     "level": 3,
+     "line": 306,
+     "text": "Ownership (replaces diagram 1)"
+    },
+    {
+     "level": 3,
+     "line": 339,
+     "text": "The contract (replaces diagram 4)"
+    },
+    {
+     "level": 3,
+     "line": 392,
+     "text": "Golden builder flow (replaces diagram 3)"
+    },
+    {
+     "level": 3,
+     "line": 407,
+     "text": "Sweet spot (fixes diagram 6 labels)"
+    },
+    {
+     "level": 2,
+     "line": 418,
+     "text": "Smallest changes, in order"
+    },
+    {
+     "level": 2,
+     "line": 430,
+     "text": "Open questions for the owner"
+    }
+   ],
+   "refs": [],
+   "title": "Architect review: system map proposal (13 Dec 2026)"
+  },
   "architecture/design/system-map.md": {
    "headings": [
     {
@@ -2167,7 +2273,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "6a19830f5ef67a42",
+ "fingerprint": "e5674c4887b850dc",
  "flows": [
   {
    "code": "tools/jobsync.py",
