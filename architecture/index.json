@@ -7,6 +7,10 @@
   "decisions/0002-first-build-interiors-rate-build-ups.md": {
    "status": "proposed (4 Dec 2026), waiting for Florin's yes",
    "title": "0002: First build: interiors rate build-ups from take-off quantities"
+  },
+  "decisions/0003-job-context-in-s3.md": {
+   "status": "accepted (13 Dec 2026, Florin: \"yes, build the sync\")",
+   "title": "0003: Each real job's context lives in S3, synced to every session"
   }
  },
  "docs": {
@@ -24,27 +28,27 @@
     },
     {
      "level": 2,
-     "line": 22,
+     "line": 23,
      "text": "Rules"
     },
     {
      "level": 2,
-     "line": 39,
+     "line": 40,
      "text": "How to do a work item"
     },
     {
      "level": 2,
-     "line": 47,
+     "line": 48,
      "text": "Definition of done"
     },
     {
      "level": 2,
-     "line": 55,
+     "line": 56,
      "text": "Branches"
     },
     {
      "level": 2,
-     "line": 59,
+     "line": 60,
      "text": "Commands"
     }
    ],
@@ -86,12 +90,81 @@
     },
     {
      "level": 2,
-     "line": 28,
+     "line": 29,
      "text": "Flow documents"
     }
    ],
    "refs": [],
    "title": "Architecture"
+  },
+  "architecture/design/job-context.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Job context sync (W1.14)"
+    },
+    {
+     "level": 2,
+     "line": 7,
+     "text": "Where things are"
+    },
+    {
+     "level": 2,
+     "line": 33,
+     "text": "One file, three cases"
+    },
+    {
+     "level": 2,
+     "line": 43,
+     "text": "Hooks (`.claude/settings.json`)"
+    },
+    {
+     "level": 2,
+     "line": 53,
+     "text": "Commands"
+    },
+    {
+     "level": 2,
+     "line": 61,
+     "text": "Where in the code"
+    }
+   ],
+   "refs": [
+    [
+     "tools/jobsync.py",
+     "pull"
+    ],
+    [
+     "tools/jobsync.py",
+     "push"
+    ],
+    [
+     "tools/jobsync.py",
+     "status"
+    ],
+    [
+     "tools/jobsync.py",
+     "listing"
+    ],
+    [
+     "tools/jobsync.py",
+     "sources_md"
+    ],
+    [
+     "tools/jobsync.py",
+     "changes"
+    ],
+    [
+     "tools/jobsync.py",
+     "reviewed"
+    ],
+    [
+     "tools/jobsync.py",
+     "hook"
+    ]
+   ],
+   "title": "Job context sync (W1.14)"
   },
   "architecture/design/loop.md": {
    "headings": [
@@ -509,6 +582,37 @@
    ],
    "refs": [],
    "title": "0002: First build: interiors rate build-ups from take-off quantities"
+  },
+  "decisions/0003-job-context-in-s3.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0003: Each real job's context lives in S3, synced to every session"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 12,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 23,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 29,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0003: Each real job's context lives in S3, synced to every session"
   },
   "decisions/README.md": {
    "headings": [
@@ -1894,8 +1998,12 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "5c50d28a36d760ab",
+ "fingerprint": "1931fa9a5d57a8ee",
  "flows": [
+  {
+   "code": "tools/jobsync.py",
+   "doc": "architecture/design/job-context.md"
+  },
   {
    "code": "tools/",
    "doc": "architecture/design/loop.md"
@@ -2031,6 +2139,144 @@
     }
    ],
    "doc": "Doc <-> code map (architecture/index.json) and its check. Plain code, no model."
+  },
+  "tools/jobsync.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 27,
+     "kind": "def",
+     "line": 26,
+     "name": "sha"
+    },
+    {
+     "doc": "Bucket name: JOBS_BUCKET env var, else Parameter Store.",
+     "end": 35,
+     "kind": "def",
+     "line": 30,
+     "name": "bucket"
+    },
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "def",
+     "line": 38,
+     "name": "client"
+    },
+    {
+     "doc": "",
+     "end": 51,
+     "kind": "def",
+     "line": 43,
+     "name": "_objects"
+    },
+    {
+     "doc": "Job folder names under jobs/, from S3 (the code holds no names).",
+     "end": 57,
+     "kind": "def",
+     "line": 54,
+     "name": "jobs"
+    },
+    {
+     "doc": "Every firm file of a job (not review/), with its role: input, output, derived or other.",
+     "end": 69,
+     "kind": "def",
+     "line": 60,
+     "name": "listing"
+    },
+    {
+     "doc": "Where the job's input and output are, made from the S3 listing.",
+     "end": 83,
+     "kind": "def",
+     "line": 72,
+     "name": "sources_md"
+    },
+    {
+     "doc": "Firm files added, removed or changed since the context was last reviewed.",
+     "end": 93,
+     "kind": "def",
+     "line": 86,
+     "name": "changes"
+    },
+    {
+     "doc": "",
+     "end": 98,
+     "kind": "def",
+     "line": 96,
+     "name": "_state"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 101,
+     "name": "_save_state"
+    },
+    {
+     "doc": "",
+     "end": 108,
+     "kind": "def",
+     "line": 106,
+     "name": "_remote"
+    },
+    {
+     "doc": "",
+     "end": 112,
+     "kind": "def",
+     "line": 111,
+     "name": "_get"
+    },
+    {
+     "doc": "",
+     "end": 118,
+     "kind": "def",
+     "line": 115,
+     "name": "_put"
+    },
+    {
+     "doc": "Bring S3 review/ files down; refresh sources.md; report conflicts and jobs needing review.",
+     "end": 157,
+     "kind": "def",
+     "line": 121,
+     "name": "pull"
+    },
+    {
+     "doc": "Send changed local files up. Refuses when S3 also changed since the last sync.",
+     "end": 180,
+     "kind": "def",
+     "line": 160,
+     "name": "push"
+    },
+    {
+     "doc": "Mark the job's current firm-file listing as reviewed (manifest.json), then push it.",
+     "end": 189,
+     "kind": "def",
+     "line": 183,
+     "name": "reviewed"
+    },
+    {
+     "doc": "One line per job: unpushed local edits, S3 edits not pulled, firm files changed since review.",
+     "end": 206,
+     "kind": "def",
+     "line": 192,
+     "name": "status"
+    },
+    {
+     "doc": "Claude Code hooks. Returns text for the session; never raises.",
+     "end": 228,
+     "kind": "def",
+     "line": 209,
+     "name": "hook"
+    },
+    {
+     "doc": "",
+     "end": 256,
+     "kind": "def",
+     "line": 231,
+     "name": "main"
+    }
+   ],
+   "doc": "Keep each real job's context folder in step between S3 and this session (W1.14, ADR 0003)."
   },
   "tools/next_id.py": {
    "defs": [
@@ -3421,6 +3667,59 @@
      "kind": "def",
      "line": 138,
      "name": "test_module_files_name_real_code"
+    }
+   ]
+  },
+  "tests/test_jobsync.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 54,
+     "kind": "def",
+     "line": 48,
+     "name": "test_listing_roles_and_sources_name_input_and_output"
+    },
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "def",
+     "line": 57,
+     "name": "test_pull_then_edit_then_push"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 70,
+     "name": "test_s3_change_is_pulled_when_local_is_clean"
+    },
+    {
+     "doc": "",
+     "end": 94,
+     "kind": "def",
+     "line": 79,
+     "name": "test_both_changed_is_a_conflict_and_nothing_is_lost"
+    },
+    {
+     "doc": "",
+     "end": 105,
+     "kind": "def",
+     "line": 97,
+     "name": "test_reviewed_then_new_firm_file_needs_review"
+    },
+    {
+     "doc": "",
+     "end": 116,
+     "kind": "def",
+     "line": 108,
+     "name": "test_new_session_recovers_everything"
+    },
+    {
+     "doc": "",
+     "end": 127,
+     "kind": "def",
+     "line": 119,
+     "name": "test_hooks_never_raise_and_edit_hook_pushes_only_job_files"
     }
    ]
   },

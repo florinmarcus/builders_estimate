@@ -4,3 +4,4 @@
 |---|---|---|
 | [0001](0001-public-repo-generic-content.md) | Public repo, generic content only | accepted |
 | [0002](0002-first-build-interiors-rate-build-ups.md) | First build: interiors rate build-ups from take-off quantities | proposed |
+| [0003](0003-job-context-in-s3.md) | Each real job's context lives in S3, synced to every session | accepted |

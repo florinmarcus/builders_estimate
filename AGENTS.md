@@ -15,6 +15,7 @@ Next free number: `python3 tools/next_id.py adr|p|w [N]`.
 |---|---|
 | Understand the system | [architecture](architecture/ARCHITECTURE.md), [flow map](architecture/flows.md) |
 | Run or read the ERP trial | [trial design](architecture/design/trial.md), `trial/` |
+| Work on a real past job | `private/jobs/JOB/context.md` and `sources.md` (synced from S3 by hooks; [job context](architecture/design/job-context.md)) |
 | See research | `research/` |
 | Make a decision | `decisions/` (add an ADR; check the next free number) |
 | Change a hook or check | [loop](architecture/design/loop.md), `tools/gates.py` |

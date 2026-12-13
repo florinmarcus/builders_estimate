@@ -18,3 +18,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.11 | OpenConstructionERP: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/oce/guide.md)) | guide worker | done |
 | W1.12 | Bidwright: one mock user per commercial role, and a role guide checked on the live trial site ([guide](../knowledge/bidwright/guide.md)) | guide worker | done |
 | W1.13 | Construction glossary for a non-expert: estimating and fit-out terms in plain English, linked from the guides ([glossary](../knowledge/glossary.md)) | research worker | done |
+| W1.14 | Job context sync: per-job context in S3 `jobs/JOB/review/`, pulled at session start, pushed on edit ([job context](../architecture/design/job-context.md), ADR 0003) | manager | done |

@@ -23,6 +23,7 @@ flowchart LR
 | Research | `research/` | started |
 | ERP trial scripts | `trial/` | W1.1, in progress |
 | Repo tools and hooks | `tools/`, `.claude/settings.json` | done |
+| Job context sync (real jobs, S3) | `tools/jobsync.py`, `private/jobs/` (git-ignored) | W1.14, done |
 | Pricing engine | not built | planned |
 
 ## Flow documents
@@ -32,3 +33,4 @@ doc, or a doc names a `path:function` that does not exist.
 
 - [loop](design/loop.md): hooks and checks
 - [trial](design/trial.md): the ERP trial (written by W1.1)
+- [job context](design/job-context.md): real jobs in S3, synced per session (W1.14)
