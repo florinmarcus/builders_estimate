@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -26,8 +27,12 @@ class FakeS3:
         return {"Contents": [{"Key": k, "Size": len(self.o[k]), "ETag": self._etag(k),
                               "LastModified": "2026-12-13 10:00:00"} for k in keys], "IsTruncated": False}
 
-    def get_object(self, Bucket, Key):
-        return {"Body": io.BytesIO(self.o[Key])}
+    def get_object(self, Bucket, Key, Range=None):
+        data = self.o[Key]
+        if Range:
+            lo, hi = Range.split("=")[1].split("-")
+            data = data[int(lo):int(hi) + 1]
+        return {"Body": io.BytesIO(data)}
 
     def put_object(self, Bucket, Key, Body, **kw):
         self.o[Key] = Body
@@ -125,3 +130,47 @@ def test_hooks_never_raise_and_edit_hook_pushes_only_job_files(tmp_path):
     assert jobsync.hook("hook-edit", {"tool_input": {"file_path": "/etc/hosts"}}, s3=s3, b=B, root=tmp_path) == ""
     out = jobsync.hook("hook-edit", {"tool_input": {"file_path": str(f)}}, s3=s3, b=B, root=tmp_path)
     assert "pushed context.md" in out
+
+
+def _zip(files: dict) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, data in files.items():
+            z.writestr(name, data)
+    return buf.getvalue()
+
+
+def test_inventory_opens_the_pack_and_counts_every_kind(tmp_path):
+    s3 = _s3()
+    inner = _zip({"sketch-01.pdf": b"%PDF"})
+    s3.add("jobs/mock-a/incoming/pack.zip", _zip({
+        "drawings/A-100.pdf": b"%PDF", "drawings/A-100.dwg": b"AC1032", "superseded/A-100-P01.dwg": b"AC1032",
+        "model/arch.rvt": b"rvt", "pricing/CSA.xlsx": b"x", "ITT.docx": b"d", "mail/tender.msg": b"m",
+        "photos/site.jpg": b"j", "sketches.zip": inner, "odd.xyz": b"?"}))
+    jobsync.pull(s3, B, tmp_path)
+    src = (tmp_path / "mock-a/sources.md").read_text()
+    for k in ["| CAD | 2 | 1 |", "| BIM model | 1 |", "| spreadsheet | 1 |", "| Word document | 1 |",
+              "| email | 1 |", "| image | 1 |", "| archive (nested) | 1 |", "| other (.xyz) | 1 |"]:
+        assert k in src, k
+    assert "| PDF (drawings, specs, reports) | 2 |" in src  # one inside the nested zip
+    inv = (tmp_path / "mock-a/inventory.md").read_text()
+    assert "sketches.zip!/sketch-01.pdf" in inv and "superseded/A-100-P01.dwg" in inv
+    assert "quote.xlsx" in inv  # output is listed too
+    cache = json.loads((tmp_path / "mock-a/inventory.json").read_text())
+    assert len(cache["jobs/mock-a/incoming/pack.zip"]["entries"]) == 11
+
+
+def test_inventory_is_read_again_only_when_the_zip_changes(tmp_path):
+    s3 = _s3()
+    s3.add("jobs/mock-a/incoming/pack.zip", _zip({"a.pdf": b"1"}))
+    rows = jobsync.listing(s3, B, "mock-a")
+    first = jobsync.inventory(s3, B, rows)
+    calls = []
+    s3.get_object = lambda **kw: calls.append(kw)  # any read now would fail the test
+    assert jobsync.inventory(s3, B, rows, first) == first and not calls
+
+
+def test_superseded_folders_by_common_names():
+    assert jobsync.superseded("Arch/SS/A-100 P01.pdf") and jobsync.superseded("x/_SS/a.dwg")
+    assert jobsync.superseded("x/Superceded/a.pdf") and jobsync.superseded("x/old/a.pdf")
+    assert not jobsync.superseded("x/SS-plans.pdf") and not jobsync.superseded("Assessment/a.pdf")

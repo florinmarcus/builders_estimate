@@ -10,9 +10,11 @@ copied to private/jobs/JOB/ (git-ignored). Pull at session start, push after edi
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +23,19 @@ STATE = ".sync.json"
 PARAM = "/builders-lab/estimate/jobs-bucket"
 REGION = "eu-west-2"
 ROLES = {"incoming": "input", "quote": "output", "derived": "derived"}
+GENERATED = ("sources.md", "inventory.md")  # made by code on every pull, never merged
+KINDS = {  # file kind by extension; PDFs hold both drawings and documents, so they stay one kind
+    "pdf": "PDF (drawings, specs, reports)",
+    "dwg": "CAD", "dxf": "CAD", "dwf": "CAD", "dwfx": "CAD", "dgn": "CAD",
+    "rvt": "BIM model", "rfa": "BIM model", "ifc": "BIM model", "nwd": "BIM model", "nwc": "BIM model",
+    "xlsx": "spreadsheet", "xls": "spreadsheet", "xlsm": "spreadsheet", "csv": "spreadsheet",
+    "docx": "Word document", "doc": "Word document", "rtf": "Word document", "txt": "text", "md": "text",
+    "msg": "email", "eml": "email",
+    "png": "image", "jpg": "image", "jpeg": "image", "tif": "image", "tiff": "image", "bmp": "image",
+    "zip": "archive (nested)", "rar": "archive (nested)", "7z": "archive (nested)",
+    "bak": "CAD backup or lock", "dwl": "CAD backup or lock", "dwl2": "CAD backup or lock", "lnk": "shortcut",
+}
+NESTED_MAX = 300_000_000  # nested zips up to this size are opened too
 
 
 def sha(data: bytes) -> str:
@@ -69,7 +84,119 @@ def listing(s3, b: str, job: str) -> list[dict]:
     return sorted(rows, key=lambda r: r["key"])
 
 
-def sources_md(job: str, rows: list[dict]) -> str:
+def kind(path: str) -> str:
+    ext = path.rsplit(".", 1)[-1].lower() if "." in path.rsplit("/", 1)[-1] else ""
+    return KINDS.get(ext, f"other (.{ext})" if ext else "other (no extension)")
+
+
+OLD_FOLDERS = {"ss", "_ss", "superseded", "superceded", "old", "archive", "previous"}
+
+
+def superseded(path: str) -> bool:
+    """True when a folder on the path marks old issues (architects use SS, Superseded, Superceded, Old...)."""
+    return any(p.strip().lower() in OLD_FOLDERS or "supers" in p.lower() or "superc" in p.lower()
+               for p in path.split("/")[:-1])
+
+
+class _S3File(io.RawIOBase):
+    """Seekable read-only view of one S3 object, by ranged GETs (reads a zip's index without downloading it)."""
+
+    def __init__(self, s3, b: str, key: str, size: int):
+        self.s3, self.b, self.key, self.size, self.pos = s3, b, key, size, 0
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, off, whence=0):
+        self.pos = {0: off, 1: self.pos + off, 2: self.size + off}[whence]
+        return self.pos
+
+    def readinto(self, buf):
+        if self.pos >= self.size:
+            return 0
+        end = min(self.pos + len(buf), self.size) - 1
+        data = self.s3.get_object(Bucket=self.b, Key=self.key, Range=f"bytes={self.pos}-{end}")["Body"].read()
+        buf[:len(data)] = data
+        self.pos += len(data)
+        return len(data)
+
+
+def _zip_entries(zf: zipfile.ZipFile, prefix: str = "", depth: int = 0) -> list[dict]:
+    out = []
+    for i in zf.infolist():
+        if i.is_dir():
+            continue
+        path = prefix + i.filename
+        out.append({"path": path, "size": i.file_size, "kind": kind(path), "superseded": superseded(path)})
+        if kind(path) == "archive (nested)" and path.lower().endswith(".zip") and depth < 2 \
+                and i.file_size <= NESTED_MAX:
+            try:
+                out += _zip_entries(zipfile.ZipFile(io.BytesIO(zf.read(i))), path + "!/", depth + 1)
+            except (zipfile.BadZipFile, OSError) as e:
+                out.append({"path": path + "!/", "size": 0, "kind": f"unreadable archive ({type(e).__name__})",
+                            "superseded": False})
+    return out
+
+
+def inventory(s3, b: str, rows: list[dict], cache: dict | None = None) -> dict:
+    """What is inside every input and output file: zips are opened by their index (and nested zips inside).
+    Cached per S3 key and ETag, so a zip is read again only when it changes."""
+    cache, inv = cache or {}, {}
+    for r in rows:
+        if r["role"] not in ("input", "output"):
+            continue
+        if cache.get(r["key"], {}).get("etag") == r["etag"]:
+            inv[r["key"]] = cache[r["key"]]
+            continue
+        if r["key"].lower().endswith(".zip"):
+            try:
+                raw = io.BufferedReader(_S3File(s3, b, r["key"], r["size"]), 1 << 20)
+                entries = _zip_entries(zipfile.ZipFile(raw))
+            except (zipfile.BadZipFile, OSError) as e:
+                entries = [{"path": "", "size": r["size"], "kind": f"unreadable archive ({type(e).__name__})",
+                            "superseded": False}]
+        else:
+            name = r["key"].rsplit("/", 1)[-1]
+            entries = [{"path": name, "size": r["size"], "kind": kind(name), "superseded": False}]
+        inv[r["key"]] = {"etag": r["etag"], "entries": entries}
+    return inv
+
+
+def _kind_table(entries: list[dict]) -> list[str]:
+    tally: dict[str, list] = {}
+    for e in entries:
+        t = tally.setdefault(e["kind"], [0, 0, 0, set()])
+        t[0] += 1
+        t[1] += e["superseded"]
+        t[2] += e["size"]
+        t[3].add(e["path"].rsplit(".", 1)[-1].lower() if "." in e["path"].rsplit("/", 1)[-1] else "-")
+    lines = ["| Kind | Files | In superseded folders | MB | Extensions |", "|---|---|---|---|---|"]
+    for k, (n, old, size, exts) in sorted(tally.items(), key=lambda x: -x[1][0]):
+        lines.append(f"| {k} | {n} | {old} | {size / 1e6:.1f} | {', '.join(sorted(exts))} |")
+    lines.append(f"| **total** | **{len(entries)}** | {sum(e['superseded'] for e in entries)} | "
+                 f"{sum(e['size'] for e in entries) / 1e6:.1f} | |")
+    return lines
+
+
+def inventory_md(job: str, inv: dict) -> str:
+    """Every file inside the input and output, one line each."""
+    lines = [f"# Inventory: {job}", "", "Made by tools/jobsync.py from the zip indexes in S3. Do not edit by hand.",
+             "`!/` marks a file inside a nested zip. Superseded = its folder name says so.", ""]
+    for key, v in inv.items():
+        lines += [f"## `{key}`", "", "| File | Kind | MB | Superseded |", "|---|---|---|---|"]
+        lines += [f"| {e['path'] or '(whole file)'} | {e['kind']} | {e['size'] / 1e6:.2f} | "
+                  f"{'yes' if e['superseded'] else ''} |" for e in v["entries"]]
+        lines.append("")
+    return "\n".join(lines)
+
+
+def sources_md(job: str, rows: list[dict], inv: dict | None = None) -> str:
     """Where the job's input and output are, made from the S3 listing."""
     lines = [f"# Sources: {job}", "", "Made by tools/jobsync.py from the S3 listing. Do not edit by hand.", ""]
     for role, title in [("input", "Input (tender pack the firm got)"), ("output", "Output (the firm's priced quote)"),
@@ -80,6 +207,10 @@ def sources_md(job: str, rows: list[dict]) -> str:
         lines += [f"## {title}", "", "| S3 key | MB | Modified |", "|---|---|---|"]
         lines += [f"| `{r['key']}` | {r['size'] / 1e6:.1f} | {r['modified']} |" for r in part] or ["| none | | |"]
         lines.append("")
+        for r in part:
+            if inv and r["key"] in inv:
+                lines += [f"Inside `{r['key'].rsplit('/', 1)[-1]}` (full list in inventory.md):", ""]
+                lines += _kind_table(inv[r["key"]]["entries"]) + [""]
     return "\n".join(lines)
 
 
@@ -125,7 +256,7 @@ def pull(s3, b: str, root: Path = LOCAL) -> list[str]:
         d = root / job
         d.mkdir(parents=True, exist_ok=True)
         for name, etag in _remote(s3, b, job).items():
-            if name == "sources.md":
+            if name in GENERATED:
                 continue  # made from the live listing below, never merged
             sk, path = f"{job}/{name}", d / name
             seen = st.get(sk, {})
@@ -145,7 +276,13 @@ def pull(s3, b: str, root: Path = LOCAL) -> list[str]:
                 report.append(f"{job}: CONFLICT {name} changed here and in S3; S3 copy saved as "
                               f"{path.stem}.s3{path.suffix}, merge by hand then push")
         live = listing(s3, b, job)
-        (d / "sources.md").write_text(sources_md(job, live))
+        cache_p = d / "inventory.json"
+        cache = json.loads(cache_p.read_text()) if cache_p.exists() else {}
+        inv = inventory(s3, b, live, cache)
+        if inv != cache:
+            cache_p.write_text(json.dumps(inv, indent=1, sort_keys=True))
+        (d / "sources.md").write_text(sources_md(job, live, inv))
+        (d / "inventory.md").write_text(inventory_md(job, inv))
         man = d / "manifest.json"
         ch = changes(live, json.loads(man.read_text()) if man.exists() else None)
         if ch["never_reviewed"]:
