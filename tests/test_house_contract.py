@@ -206,14 +206,18 @@ def test_refuses_a_whole_building_line_beside_storey_lines(adapter, write):
     _refused(adapter, write(ks, h), "whole-building quantity")  # their words; equal here: "counted twice"
 
 
-@pytest.mark.xfail(strict=True, reason="takeoff-house-api-v1.0.0 does not refuse two quantities on one key "
-                   "(entry, building, storey, room, layer); not in the agreed contract either (our interim "
-                   "check only): P29")
-def test_refuses_a_line_counted_twice(adapter, write):
+def test_two_quantities_on_one_key_are_two_measured_pieces(adapter, write):
+    # builders-takeoff, 13 Dec 2026: on purpose, one quantity per measured piece (e.g. two walls of one type in one
+    # room), each with its own id eN.qM (stable for a given house file); sums add them; a draft line cites each id.
     ks = _keyset()
     h = _house(ks)
-    h["quantities"].append(dict(copy.deepcopy(h["quantities"][1]), id="e3.q9"))
-    _refused(adapter, write(ks, h), "counted twice")
+    first = h["quantities"][1]
+    h["quantities"].append(dict(copy.deepcopy(first), id=first["entry"] + ".q9"))
+    house = H.open_house(*write(ks, h), adapter=adapter)
+    ids = {r.id for r in house.rows(node=first["node"])}
+    assert {first["id"], first["entry"] + ".q9"} <= ids
+    one = H.open_house(*write(ks, _house(ks)), adapter=adapter)
+    assert house.total(first["node"]) == pytest.approx(one.total(first["node"]) + float(first["value"]))
 
 
 # contract 6: no storey = the whole building

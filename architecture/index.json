@@ -2733,7 +2733,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "6c75116c676d9b8a",
+ "fingerprint": "611dc765355dd856",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -6221,30 +6221,30 @@
     },
     {
      "doc": "",
-     "end": 216,
+     "end": 220,
      "kind": "def",
-     "line": 212,
-     "name": "test_refuses_a_line_counted_twice"
+     "line": 209,
+     "name": "test_two_quantities_on_one_key_are_two_measured_pieces"
     },
     {
      "doc": "",
-     "end": 224,
+     "end": 228,
      "kind": "def",
-     "line": 220,
+     "line": 224,
      "name": "test_no_storey_is_the_whole_building"
     },
     {
      "doc": "",
-     "end": 232,
+     "end": 236,
      "kind": "def",
-     "line": 227,
+     "line": 231,
      "name": "test_totals_for_asked_and_unlisted"
     },
     {
      "doc": "",
-     "end": 241,
+     "end": 245,
      "kind": "def",
-     "line": 235,
+     "line": 239,
      "name": "test_rows_kind_is_the_outcome_and_layer_has_its_own_filter"
     }
    ]

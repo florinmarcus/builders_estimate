@@ -76,7 +76,7 @@ Not used: their `query()` (we sum rows in `total`), row `group`, `element`, `exp
 - A whole-building line beside storey lines is refused as "counted twice" or "do not agree", not "add up".
 - Question rows: an asked entry gives a row with value `None`. `Row.value` may be `None` on kind `question`.
 - Two quantities on one key (entry, building, storey, room, layer) are not refused. That was our interim check
-  only, not in the agreed contract. `test_refuses_a_line_counted_twice` is xfail (P29).
+  only, not in the agreed contract. Two quantities on one key are two measured pieces, on purpose (builders-takeoff, 13 Dec 2026): each has its own id `eN.qM`, stable for a given house file (the loader's hash pins it), not across rebuilds; sums add them; draft lines cite row ids (`rows`). `test_two_quantities_on_one_key_are_two_measured_pieces`. Their ADR 0062 is accepted with tags `takeoff-house-api-vX.Y.Z`.
 
 ## Where in the code
 
