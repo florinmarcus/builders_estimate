@@ -9,8 +9,8 @@ flowchart LR
     snap -->|"use('extract.vectors') ...<br/>allowed modules only"| ours["our code (tools/, research scripts)"]
 ```
 
-- Pinned at one commit (`PIN` in `tools/takeoff_lib.py`): builders-takeoff main `fc561eb`, 11 Dec 2026. Nothing is
-  written to that repo.
+- Pinned at one commit (`PIN` in `tools/takeoff_lib.py`): builders-takeoff main `c462c2c`, 13 Dec 2026 (the
+  house v8 merge; was `fc561eb`, 11 Dec). Nothing is written to that repo.
 - The snapshot is made from a local clone (`../builders-takeoff` or `../builders_takeoff`), else cloned. A session
   without access to the repo gets a plain error: attach builders-takeoff, then run again.
 - Only these modules may be used (`ALLOWED`); each is plain code, no model:
@@ -21,9 +21,11 @@ flowchart LR
 | `extract.outline` | a storey's outer wall girth and footprint from the plan's wall lines |
 | `evals.pdftext` | text of a PDF page, standard library only (title blocks: number, revision, date) |
 | `evals.match` | pair lines by unit, section and description keys |
+| `extract.query` | a house item's total at building, storey, room or layer, with sources and questions (house v8) |
 
-- Not on main yet, so not used: the room finder (`extract/rooms.py`) and money weighting (`evals/money_right.py`).
-  When their night branch is merged and their CI cuts a release tag, move `PIN` to that tag (P18).
+- On main since 13 Dec but not used yet: the room finder (`extract/rooms.py`) and money weighting
+  (`evals/money_right.py`). When builders-takeoff cuts a release tag, move `PIN` to it (P18).
+- `extract.query` is internal; we asked builders-takeoff to make a house query part of its public API (13 Dec).
 - These are builders-takeoff's internal modules, not its public API (`takeoff/api.py`), so they can change. The pin
   is what keeps us safe; moving the pin means running our tests again.
 

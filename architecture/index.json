@@ -673,7 +673,7 @@
     },
     {
      "level": 2,
-     "line": 30,
+     "line": 32,
      "text": "Where in the code"
     }
    ],
@@ -2524,7 +2524,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "c19142ecd40e0aca",
+ "fingerprint": "7ed4998d4c1812a4",
  "flows": [
   {
    "code": "tools/jobsync.py",
