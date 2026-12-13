@@ -19,7 +19,7 @@ SCHEMA = "answer_key.v0"
 FIT = {"a", "b", "c", "d"}  # a: fits the sweet spot; b: only later drawings; c: in no drawing; d: drawn, not quoted
 KIND = {"measured", "package", "allowance", "running"}  # running = prelims, OH&P, discount and the like
 POSITION = {"in_total", "below_line", "excluded", "by_others", "rate_only"}
-UNITS = {"m2", "m", "nr", "item", "sum", "week", "%"}
+UNITS = {"m2", "m", "nr", "item", "sum", "week", "hr", "%"}
 TOLERANCE = Decimal("1.00")
 INDEX = Path(__file__).resolve().parent / "index.json"  # in git: sha256, version, line count; no job name
 # (a plain hash of a job folder name could be guessed back, so the job is left out)  # pounds: rounding in the firm's workbook

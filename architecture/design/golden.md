@@ -5,7 +5,8 @@ Judges compare our draft with it. Judges read no drawings and use no readers ([s
 
 ```mermaid
 flowchart LR
-    quote[("firm's quote<br/>S3 jobs/JOB/quote/")] --> build["golden builder<br/>(offline, per job)"]
+    quote[("firm's quote<br/>S3 jobs/JOB/quote/")] --> rows["quote_rows.py<br/>header + rows, value and formula"]
+    rows --> build["golden builder<br/>(offline, per job)"]
     revs[("drawing states<br/>S3 jobs/JOB/input/")] -->|sweet spot| build
     build --> key["answer_key.v0<br/>raw quote lines + label a/b/c/d"]
     key -->|"golden/key.py check<br/>fields, labels, qty x rate, total"| ok{valid?}
@@ -26,10 +27,14 @@ flowchart LR
   fails is not published.
 - **Write-once.** `golden/JOB/vN/key.json` in S3 is never overwritten. A fix is version N+1. Git holds only each
   key's sha256, version and line count (the repo is public; job names are real places, so they stay out).
+- **Reading the quote.** `golden/quote_rows.py` finds each sheet's header row (Description, Quantity, Unit, Rate,
+  Total and their usual synonyms) and gives every row below it with the cached value and the formula side by side.
+  It labels nothing: each job's builder script (kept outside git) decides which rows are lines, and their labels.
 - **Eval runs see nothing private.** With `EVAL_RUN=1` the job-notes sync does nothing, so a tool under test cannot
   read answers from `private/jobs/`.
 
 ## Where in the code
 
-`golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `tools/jobsync.py:hook` (the `EVAL_RUN`
-guard). Tests: `tests/test_golden_key.py`, `tests/test_jobsync.py`.
+`golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `golden/quote_rows.py:rows`,
+`golden/quote_rows.py:header`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
+`tests/test_golden_quote_rows.py`, `tests/test_jobsync.py`.

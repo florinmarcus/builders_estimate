@@ -114,7 +114,7 @@
     },
     {
      "level": 2,
-     "line": 32,
+     "line": 36,
      "text": "Where in the code"
     }
    ],
@@ -130,6 +130,14 @@
     [
      "golden/key.py",
      "publish"
+    ],
+    [
+     "golden/quote_rows.py",
+     "rows"
+    ],
+    [
+     "golden/quote_rows.py",
+     "header"
     ],
     [
      "tools/jobsync.py",
@@ -2417,7 +2425,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "1bd4ec0e48ecfb55",
+ "fingerprint": "dbf2bb7f79d12ccb",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2429,6 +2437,10 @@
   },
   {
    "code": "golden/key.py",
+   "doc": "architecture/design/golden.md"
+  },
+  {
+   "code": "golden/quote_rows.py",
    "doc": "architecture/design/golden.md"
   },
   {
@@ -2484,6 +2496,39 @@
     }
    ],
    "doc": "Answer key v0: the firm's quote as raw facts, checked by plain code (W1.18)."
+  },
+  "golden/quote_rows.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 30,
+     "kind": "def",
+     "line": 26,
+     "name": "_role"
+    },
+    {
+     "doc": "(header row, {role: column}) for the first row naming a description and at least one money or qty co",
+     "end": 43,
+     "kind": "def",
+     "line": 33,
+     "name": "header"
+    },
+    {
+     "doc": "Every non-empty row below each sheet's header: sheet, row, and per role {value, formula}.",
+     "end": 66,
+     "kind": "def",
+     "line": 46,
+     "name": "rows"
+    },
+    {
+     "doc": "",
+     "end": 75,
+     "kind": "def",
+     "line": 69,
+     "name": "main"
+    }
+   ],
+   "doc": "Read a firm's quote workbook into plain rows, values and formulas side by side (W1.18)."
   },
   "tools/gates.py": {
    "defs": [
@@ -4367,6 +4412,24 @@
      "kind": "def",
      "line": 96,
      "name": "test_publish_refuses_an_invalid_key"
+    }
+   ]
+  },
+  "tests/test_golden_quote_rows.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 38,
+     "kind": "def",
+     "line": 27,
+     "name": "test_rows_map_columns_and_keep_formulas"
+    },
+    {
+     "doc": "",
+     "end": 48,
+     "kind": "def",
+     "line": 41,
+     "name": "test_header_needs_description_and_a_number_column"
     }
    ]
   },
