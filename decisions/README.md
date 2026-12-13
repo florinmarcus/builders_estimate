@@ -6,3 +6,4 @@
 | [0002](0002-first-build-interiors-rate-build-ups.md) | First build: interiors rate build-ups from take-off quantities | proposed |
 | [0003](0003-job-context-in-s3.md) | Each real job's context lives in S3, synced to every session | accepted |
 | [0004](0004-input-unzipped-in-s3.md) | Job input is stored unzipped in S3 | accepted |
+| [0005](0005-takeoff-pinned-read-only.md) | Reuse builders-takeoff as a read-only library, pinned at one commit | accepted |

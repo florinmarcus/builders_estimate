@@ -15,6 +15,10 @@
   "decisions/0004-input-unzipped-in-s3.md": {
    "status": "accepted (13 Dec 2026, Florin: \"zip makes no sense, you can't use it at runtime, expand it and use its",
    "title": "0004: Job input is stored unzipped in S3"
+  },
+  "decisions/0005-takeoff-pinned-read-only.md": {
+   "status": "accepted (13 Dec 2026, Florin: \"perfect, do that\")",
+   "title": "0005: Reuse builders-takeoff as a read-only library, pinned at one commit"
   }
  },
  "docs": {
@@ -94,7 +98,7 @@
     },
     {
      "level": 2,
-     "line": 29,
+     "line": 30,
      "text": "Flow documents"
     }
    ],
@@ -256,6 +260,31 @@
     ]
    ],
    "title": "Loop: hooks and checks"
+  },
+  "architecture/design/takeoff-lib.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "builders-takeoff as a read-only library (W1.15)"
+    },
+    {
+     "level": 2,
+     "line": 30,
+     "text": "Where in the code"
+    }
+   ],
+   "refs": [
+    [
+     "tools/takeoff_lib.py",
+     "ensure"
+    ],
+    [
+     "tools/takeoff_lib.py",
+     "use"
+    ]
+   ],
+   "title": "builders-takeoff as a read-only library (W1.15)"
   },
   "architecture/design/trial.md": {
    "headings": [
@@ -676,6 +705,37 @@
    ],
    "refs": [],
    "title": "0004: Job input is stored unzipped in S3"
+  },
+  "decisions/0005-takeoff-pinned-read-only.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0005: Reuse builders-takeoff as a read-only library, pinned at one commit"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 11,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 19,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 26,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0005: Reuse builders-takeoff as a read-only library, pinned at one commit"
   },
   "decisions/README.md": {
    "headings": [
@@ -2061,11 +2121,15 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "7827560dd015ab9d",
+ "fingerprint": "caacd198abbdc6be",
  "flows": [
   {
    "code": "tools/jobsync.py",
    "doc": "architecture/design/job-context.md"
+  },
+  {
+   "code": "tools/takeoff_lib.py",
+   "doc": "architecture/design/takeoff-lib.md"
   },
   {
    "code": "tools/",
@@ -2520,6 +2584,39 @@
     }
    ],
    "doc": "The next free number, so no one counts by hand. IDs are never reused."
+  },
+  "tools/takeoff_lib.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 27,
+     "kind": "def",
+     "line": 26,
+     "name": "_git"
+    },
+    {
+     "doc": "",
+     "end": 41,
+     "kind": "def",
+     "line": 30,
+     "name": "_clone"
+    },
+    {
+     "doc": "The snapshot folder of the pinned commit, made once.",
+     "end": 58,
+     "kind": "def",
+     "line": 44,
+     "name": "ensure"
+    },
+    {
+     "doc": "Import one allowed module from the pinned snapshot.",
+     "end": 68,
+     "kind": "def",
+     "line": 61,
+     "name": "use"
+    }
+   ],
+   "doc": "builders-takeoff as a read-only library, pinned at one commit (W1.15, ADR 0005)."
   },
   "tools/where.py": {
    "defs": [
@@ -3990,6 +4087,31 @@
      "kind": "def",
      "line": 36,
      "name": "test_rate_build_up_adds_up"
+    }
+   ]
+  },
+  "tests/test_takeoff_lib.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 14,
+     "kind": "def",
+     "line": 12,
+     "name": "test_pin_is_a_full_commit_id_and_folder_names_it"
+    },
+    {
+     "doc": "",
+     "end": 20,
+     "kind": "def",
+     "line": 17,
+     "name": "test_only_allowed_modules_can_be_used"
+    },
+    {
+     "doc": "",
+     "end": 25,
+     "kind": "def",
+     "line": 23,
+     "name": "test_ensure_reuses_a_snapshot_of_the_same_pin"
     }
    ]
   },

@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P18
+Next free: P19
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -20,3 +20,4 @@ Next free: P18
 | P15 | ERPNext roles for the trial: commercial manager and QS have Accounts Manager just to read the job Budget (too broad for a real firm); buyer cannot see the job budget when ordering | a real firm needs a custom read-only Budget permission; decide with the firm |
 | P16 | Take-off vs estimate boundary (proposal, 12 Dec 2026): take-off owns the measured line (code, description with spec, qty, unit, source, questions); estimate owns materials break-down, labour, rates, prelims, OH&P, VAT, quote. Also: a fit-out golden set needs NRM 2 scoring; builders-takeoff not yet scored against open-source take-off (Bidwright, OCE). Advisory sent to the builders-takeoff manager for an impact analysis only, no changes | revisit when builders-takeoff reaches its 60% quantity-right target (Florin, 12 Dec); then decide the shared line format (ADR) and the open-source comparison |
 | P17 | Our IAM user (builders-claude) has no s3:DeleteObject. Four old summary files in `jobs/*/review/` were replaced by a one-line "moved to context.md" note instead of deleted | grant delete on `jobs/*/review/*` only, then delete the four notes |
+| P18 | builders-takeoff pinned at main `fc561eb`; the room finder and money weighting are on its unmerged night branch | when Florin merges that branch and builders-takeoff CI cuts v0.2.0, move `PIN` in `tools/takeoff_lib.py` to the tag and rerun tests |
