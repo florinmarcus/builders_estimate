@@ -53,7 +53,8 @@ LADDER += [("draft lines shuffled", "shuffle", None, ALL),
            ("every line split in two (half qty each)", "split", 2, ALL),
            ("every line split in ten", "split", 10, ALL),
            ("words reordered, upper case", "reword", None, ALL),
-           ("storey left out where only its own key line fits", "no_storey", None, ALL)]
+           ("storey left out where only its own key line fits", "no_storey", None, ALL),
+           ("storeys merged into one whole-building line per type", "merge_storeys", None, ALL)]
 
 
 def _norm(s):
@@ -139,9 +140,10 @@ def _scale(d: dict, f: Decimal) -> None:
 def damage(key: dict, recipe: str, level=None, seed: int = 0, min_sim: float = J.MIN_SIM):
     """(draft, hits): a damaged draft and, for each drawn draft line, the key line it should hit (None: no line).
     Recipes: none, drop, qty_share, qty_off, storey, type, unit, extras, neutral, all_qty_wrong, shuffle, split,
-    reword, no_storey (see LADDER)."""
+    reword, no_storey, merge_storeys (see LADDER). A whole-building line's hit is the list of key lines it covers."""
     draft = perfect(key)
     by_id = {d["line_id"]: d for d in draft["lines"]}
+    by_key = {k["line_id"]: k for k in key["lines"]}
     hits = {d["line_id"]: d["line_id"][2:] for d in draft["lines"] if d["kind"] != "running"}
     us = units(key)
     drawn = [k for k in key["lines"] if k["kind"] != "running"]
@@ -221,9 +223,48 @@ def damage(key: dict, recipe: str, level=None, seed: int = 0, min_sim: float = J
                     k["line_id"] == hits[d["line_id"]] for k in drawn if could_match({**d, "storey": None}, k,
                                                                                       min_sim)):
                 d["storey"] = None
+    elif recipe == "merge_storeys":  # P21: one line, no storey, per type code and unit family, qty summed
+        sets: dict = {}
+        for d in draft["lines"]:
+            k = by_key[d["line_id"][2:]]
+            if d["kind"] != "running" and k.get("score") != "no_type" and J.code(k["type_code"]) and k["storey"]:
+                sets.setdefault((J.code(k["type_code"]), J.FAMILY.get(k["unit"])), []).append(d)
+        for ds in sets.values():
+            ids = [d["line_id"][2:] for d in ds]
+            whole = {**ds[0], "line_id": "W-" + ids[0], "storey": None}
+            for f in ("qty", "amount"):
+                vals = [dec(d[f]) for d in ds]
+                whole[f] = None if None in vals else format(sum(vals, Decimal(0)), "f")
+            # the key lines it can match by code: all of them here, every one with a storey, on 2+ storeys
+            same_code = [k["line_id"] for k in drawn if k.get("score") != "no_type" and J.code(k["type_code"])
+                         and could_match(whole, k, min_sim)]
+            if len({_norm(by_key[i]["storey"]) for i in ids}) < 2 or same_code != ids:
+                continue
+            gone = {d["line_id"] for d in ds}
+            draft["lines"] = [d for d in draft["lines"] if d["line_id"] not in gone] + [whole]
+            for i in gone:
+                del hits[i]
+            hits[whole["line_id"]] = ids
     elif recipe != "none":
         raise ValueError(f"unknown recipe {recipe!r}")
     return draft, hits
+
+
+def _merged(key: dict, hits: dict) -> list[dict]:
+    """units(key), with the units a whole-building line covers (a hit that is a list) made into one (P21)."""
+    us = units(key)
+    for hit in hits.values():
+        if not isinstance(hit, list):
+            continue
+        inside = [u for u in us if set(u["ids"]) & set(hit)]
+        rest = [u for u in us if not set(u["ids"]) & set(hit)]
+        if len(inside) > 1:
+            qs = [u["qty"] for u in inside]
+            us = rest + [{"ids": [i for u in inside for i in u["ids"]],
+                          "score": "no_qty" if any(u["score"] == "no_qty" for u in inside) else "full",
+                          "qty": None if None in qs else sum(qs, Decimal(0)),
+                          "money": sum((u["money"] for u in inside), Decimal(0))}]
+    return us
 
 
 def expected(key: dict, draft: dict, hits: dict, qty_tol: float = J.QTY_TOL) -> dict:
@@ -231,13 +272,14 @@ def expected(key: dict, draft: dict, hits: dict, qty_tol: float = J.QTY_TOL) -> 
     fit = {k["line_id"]: k["fit"] for k in key["lines"]}
     by_key: dict = {}
     for d in draft["lines"]:
-        if d["kind"] != "running" and hits.get(d["line_id"]):
-            by_key.setdefault(hits[d["line_id"]], []).append(d)
+        hit = hits.get(d["line_id"]) if d["kind"] != "running" else None
+        for i in (hit if isinstance(hit, list) else [hit] if hit else []):
+            by_key.setdefault(i, []).append(d)
     tol = Decimal(str(qty_tol))
     cov = [0.0, 0.0, 0, 0]       # money hit, money all, lines hit, lines all
     qty = [0.0, 0.0, 0.0, 0.0, 0, 0]  # right money, close money, right n, close n, money all, n all
-    for u in units(key):
-        ds = [d for i in u["ids"] for d in by_key.get(i, [])]
+    for u in _merged(key, hits):
+        ds = list({d["line_id"]: d for i in u["ids"] for d in by_key.get(i, [])}.values())
         cov[1] += float(u["money"])
         cov[3] += len(u["ids"])
         if not ds:
@@ -269,9 +311,10 @@ def expected(key: dict, draft: dict, hits: dict, qty_tol: float = J.QTY_TOL) -> 
            "qty_close.money": qty[1] / qty[4] if qty[4] else None,
            "qty_close.count": qty[3] / qty[5] if qty[5] else None,
            "extras": sum(1 for d in draft["lines"] if d["kind"] != "running" and not hits.get(d["line_id"]))}
-    for f in ("b", "c", "d"):
-        out["neutral." + f] = sum(1 for d in draft["lines"]
-                                  if d["kind"] != "running" and fit.get(hits.get(d["line_id"])) == f)
+    for f in ("b", "c", "d"):  # the merge recipe only joins fit a lines, so a list hit is never neutral
+        out["neutral." + f] = sum(1 for d in draft["lines"] if d["kind"] != "running"
+                                  and not isinstance(hits.get(d["line_id"]), list)
+                                  and fit.get(hits.get(d["line_id"])) == f)
     return out
 
 
@@ -294,7 +337,8 @@ def run_case(key: dict, name: str, recipe: str, level, targets: dict, seed: int,
     exp, got = expected(key, draft, hits, qty_tol), flat(s)
     wrong = [f for f in SCORES if not _same(exp[f], got[f])]
     off = [f for f, t in targets.items() if exp[f] is not None and abs(exp[f] - t) > NEAR + EXACT]
-    pairs = {i: {"judge": s["pairs"].get(i), "expected": hits[i]} for i in hits if s["pairs"].get(i) != hits[i]}
+    said = {i: s["groups"].get(i, s["pairs"].get(i)) for i in hits}
+    pairs = {i: {"judge": said[i], "expected": hits[i]} for i in hits if said[i] != hits[i]}
     base = {d["line_id"]: d for d in perfect(key)["lines"]}
     now = {d["line_id"]: d for d in draft["lines"]}
     touched = sum(i not in now or now[i] != d for i, d in base.items()) + sum(i not in base for i in now)

@@ -46,7 +46,9 @@ flowchart LR
     key[("answer_key.v0")] --> chk{"check + check_draft"}
     draft[("draft.v0")] --> chk
     chk --> m["match<br/>unit family; type code + storey,<br/>else description words + storey"]
+    m -->|"draft line, no storey,<br/>best key line has one"| wb["whole_building<br/>every storeyed key line<br/>with the same fit"]
     m --> u["scored units<br/>fit a, drawn; no_type grouped<br/>per storey + unit"]
+    wb -->|"units it touches<br/>join into one"| u
     u --> s["coverage · qty_right · qty_close"]
     m --> n["fit b/c/d matches: neutral<br/>no match: extras (reported)"]
     key & draft -.->|"--money only"| pre["money_right · prelims · totals"]
@@ -68,6 +70,20 @@ flowchart LR
   on purpose: qty is what we score, so it must not pick the pair (calibration found this, below).
   Draft lines are taken in a fixed order by what they say, not where they sit in the file, so shuffling a draft
   never changes a score (step 3c found two twin key lines swapping with the draft's order).
+- **No storey = whole building** (P21, Florin yes 13 Dec 2026; builders-takeoff's ADR 0059 says the same). When a
+  draft line has no storey and its best key line has one, it covers every key line with a storey that fits it as
+  well (`golden/judge.py:whole_building`): with type codes, the same code (and unit family); with no codes, the same
+  description score (containment, then closeness with numbers kept, so "2 face" never takes in "3 face"). Qty
+  plays no part. All those key lines count as covered, and their scored units join into one unit: the draft
+  lines' summed qty against the summed key qty, one qty check (like a `no_type` group). A storey that has none of
+  that work in the key is simply not in the group. The judge's output lists these lines under `groups`; `pairs`
+  keeps the best line. Draft lines that give a storey keep the per-storey rule; key lines with no storey keep
+  theirs (a draft line on any storey may match them).
+- **Mixed case.** A draft with a storey line and a whole-building line for the same group: the storey line's key
+  line is in the group, so the units join and every draft line on them is summed. Ground 120 + whole 200 against
+  Ground 120 + First 80 is 320 vs 200 (wrong: the Ground qty is counted twice); Ground 120 + whole 80 is right.
+  The judge scores what the draft prices, like any lines summed on one key line.
+- **Neutral** with a group: the draft line is neutral only when no key line it covers is fit a.
 - **Scored units.** One per drawn fit a key line; `no_type` lines are grouped per storey and unit into one unit
   (their type codes are ignored when matching). Fit b, c, d are not scored: draft lines matching them are counted
   as neutral.
@@ -128,12 +144,14 @@ flowchart LR
 | every line split in two / in ten (pieces add up) | all 100 |
 | words reordered, upper case | all 100 |
 | storey left out where only its own key line fits | all 100 |
+| storeys merged into one whole-building line per type (same code and unit family, 2+ storeys, qty summed) | all 100 |
 
 - **Expected** comes from the recipe's record, not the level asked for: a level a key cannot reach exactly (few
   big lines) still gets exact expected scores; the target check (5 points) shows how near the recipe got.
 - **Lines it can hit**: storey, type code and unit damage is only put on lines that then match no key line at
   all (by the rule in Matching). A line whose key has no storey, a `no_type` line, or an m2 line next to an m line
-  with the same type code is left alone, so the expected result stays exact.
+  with the same type code is left alone, so the expected result stays exact. The merge recipe only joins a type
+  when every key line with that code and unit family is a fit a line with a storey, on 2+ storeys.
 - **Exact checks.** The judge is plain code and the seeds are fixed, so the same key gives the same table every
   time. Only the drafts our tool makes are not deterministic; the judge is not.
 - **Found on the first run (job 2's key):** the matcher ranked nearer qty before description, so a draft line with
@@ -150,7 +168,7 @@ scoring rule is xfail with its parking-lot proposal.
 | Family | Status |
 |---|---|
 | Split one key line (halves, by room in other words, by storey under a no-storey key, ten pieces) | pass |
-| Merge two storeys into one no-storey draft line; no-storey lines all land on one storeyed key line | proposal P21 |
+| Merge two storeys into one no-storey draft line; no-storey lines all landed on one storeyed key line | fixed (no storey = whole building; P21 accepted 13 Dec 2026): merge, two halves, 30% off, one-storey work, look-alikes kept out (other code, other unit, "3 face"), storey + whole line summed, shuffle |
 | Word order, case, plurals; "2 face" vs "3 face" with digits | pass |
 | Other words: long spec text; "two face" vs "2 face" | fixed (containment, number words; P22 accepted 13 Dec 2026) |
 | Other words: synonyms, trade abbreviations ("drylined stud wall", "MF clg") | P22, word list deferred to the first real draft |
@@ -178,9 +196,10 @@ target, expected, got, pass); exit 1 if a case fails.
 
 `golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `golden/quote_rows.py:rows`,
 `golden/quote_rows.py:header`, `golden/judge.py:check_draft`, `golden/judge.py:match`, `golden/judge.py:judge`,
-`golden/judge.py:close_credit`, `golden/judge.py:report`, `golden/judge.py:_content`, `golden/calibrate.py:perfect`,
+`golden/judge.py:close_credit`, `golden/judge.py:report`, `golden/judge.py:_content`,
+`golden/judge.py:whole_building`, `golden/judge.py:_join`, `golden/calibrate.py:perfect`,
 `golden/calibrate.py:damage`, `golden/calibrate.py:could_match`, `golden/calibrate.py:units`,
-`golden/calibrate.py:expected`, `golden/calibrate.py:run_case`, `golden/calibrate.py:ladder`,
+`golden/calibrate.py:expected`, `golden/calibrate.py:_merged`, `golden/calibrate.py:run_case`, `golden/calibrate.py:ladder`,
 `golden/calibrate.py:table`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
 `tests/test_golden_judge.py`, `tests/test_golden_calibrate.py`, `tests/test_golden_adversarial.py`, `tests/test_golden_quote_rows.py`,
 `tests/test_jobsync.py`.

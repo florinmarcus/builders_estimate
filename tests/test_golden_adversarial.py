@@ -19,7 +19,6 @@ import key  # noqa: E402
 
 # Proposals (parking lot). The xfail reason names the one a case waits on.
 P20 = "P20: storeys compared as plain text; a storey word map is a matching rule for Florin"
-P21 = "P21: a draft line with no storey over several storeyed key lines (merge, split by storey) is a rule question"
 P22 = "P22: synonyms and trade abbreviations need a word list; deferred until a real draft (containment and number words are in)"
 P25 = "P25: negative money (a credit line) as a coverage weight is a rule question"
 
@@ -119,24 +118,107 @@ def test_draft_ten_times_more_lines_than_key():
     assert is_perfect(s) and s["extras"] == 0
 
 
-@pytest.mark.xfail(reason=P21, strict=True)
+# P21 (Florin yes, 13 Dec 2026): a draft line with no storey means the whole building (builders-takeoff ADR 0059).
+# When its best key line has a storey, it covers every storeyed key line with the same fit (same type code; no
+# codes: the same description score) and is compared with their sum as one unit.
+
 def test_merge_two_storeys_into_one_draft_line():
-    # Firm: WT-01 Ground 120 + First 80. Draft: one WT-01 line, no storey, 200. Today it all goes to R1 (nearer
-    # qty): R1 200 vs 120 = 67% off -> 0, R2 missed: coverage 3600/6000 = 0.6, qty_right 0. Wanted: both covered,
-    # 200 = 120 + 80 right.
+    # Firm: WT-01 Ground 120 + First 80. Draft: one WT-01 line, no storey, 200. It covers R1 and R2 as one unit:
+    # 200 vs 120 + 80 = 200. Coverage money 6000/6000, count 2/2; qty_right and qty_close 1 (one unit, 1/1).
     d = mkdraft(dline("a", "Partition one board each side", "m2", "200", code="WT-01"))
-    s = scores(mkkey(R1, R2), d)
-    assert s["coverage.money"] == 1.0 and s["qty_right.money"] == 1.0
+    s = judge.judge(mkkey(R1, R2), d)
+    assert s["groups"] == {"a": ["R1", "R2"]}
+    f = calibrate.flat(s)
+    assert is_perfect(f)
+    assert s["coverage"]["count"]["right"] == 2 and s["qty_right"]["count"]["total"] == 1
 
 
-@pytest.mark.xfail(reason=P21, strict=True)
-def test_no_storey_lines_all_pile_onto_one_storeyed_key_line():
-    # Draft: two WT-01 lines, no storey, 100 each. Nearer qty: R1 (|100-120|/120 = 0.17) beats R2 (0.25), so both
-    # go to R1 (200 vs 120 -> 0) and R2 is missed: coverage 0.6. Wanted: one each, coverage 1.
+def test_no_storey_lines_do_not_pile_onto_one_storeyed_key_line():
+    # Draft: two WT-01 lines, no storey, 100 each. Both cover R1 + R2: summed 200 vs 200. All 1, one unit.
     d = mkdraft(dline("a", "Partition one board each side", "m2", "100", code="WT-01"),
                 dline("b", "Partition one board each side", "m2", "100", code="WT-01"))
-    s = scores(mkkey(R1, R2), d)
-    assert s["coverage.money"] == 1.0
+    s = judge.judge(mkkey(R1, R2), d)
+    assert s["groups"] == {"a": ["R1", "R2"], "b": ["R1", "R2"]}
+    assert is_perfect(calibrate.flat(s)) and s["qty_right"]["count"]["total"] == 1
+
+
+def test_no_storey_line_30_percent_over_the_group_sum():
+    # 260 vs 200: 60/200 = 30% off. qty_right 0; qty_close (0.5 - 0.3)/0.4 = 0.5, by money (0.5 x 6000/6000)
+    # and by count (0.5 of 1 unit). Coverage still 1 (both key lines).
+    s = scores(mkkey(R1, R2), mkdraft(dline("a", "Partition", "m2", "260", code="WT-01")))
+    assert s["coverage.money"] == 1.0 and s["coverage.count"] == 1.0
+    assert s["qty_right.money"] == 0.0 and s["qty_right.count"] == 0.0
+    assert s["qty_close.money"] == pytest.approx(0.5, abs=1e-12)
+    assert s["qty_close.count"] == pytest.approx(0.5, abs=1e-12)
+
+
+def test_no_storey_line_where_the_key_has_the_work_on_one_storey_only():
+    # Key: WT-01 Ground 120 + First 80, CT-01 ceiling on Ground only (60). Draft, no storeys: WT-01 200, CT-01 60.
+    # WT-01 covers R1 + R2 (200 vs 200); CT-01's group is R4 alone, so it is a plain pair (60 vs 60). All 1;
+    # qty checks 2 (the WT-01 unit and R4); coverage count 3/3.
+    d = mkdraft(dline("a", "Partition", "m2", "200", code="WT-01"), dline("c", "Ceiling", "m2", "60", code="CT-01"))
+    s = judge.judge(mkkey(R1, R2, R4), d)
+    assert s["groups"] == {"a": ["R1", "R2"]} and s["pairs"]["c"] == "R4"
+    assert is_perfect(calibrate.flat(s)) and s["qty_right"]["count"]["total"] == 2
+
+
+def test_no_storey_line_never_pulls_in_a_look_alike():
+    # Key: R1, R2 (WT-01 m2), R3 (WT-02 m2, same words + acoustic), R7 (WT-01 head track, m). Draft: WT-01 m2,
+    # no storey, 200. Group R1 + R2 only: R3 has another code, R7 another unit. Coverage money 6000 of
+    # 3600 + 2400 + 2000 + 400 = 8400 -> 5/7, count 2/4. qty over the one matched unit: 200 vs 200 -> 1.
+    d = mkdraft(dline("a", "Partition, metal stud, one board each side", "m2", "200", code="WT-01"))
+    s = judge.judge(mkkey(R1, R2, R3, R7), d)
+    assert s["groups"] == {"a": ["R1", "R2"]}
+    f = calibrate.flat(s)
+    assert f["coverage.money"] == pytest.approx(5 / 7, abs=1e-12) and f["coverage.count"] == 0.5
+    assert f["qty_right.money"] == 1.0 and f["qty_right.count"] == 1.0
+
+
+def test_no_storey_line_without_codes_groups_by_description_score_numbers_kept():
+    # No codes. R5 "Bulkhead, 2 face" Ground 23 (920), R6 "Bulkhead, 3 face" Ground 14 (700), R5f "Bulkhead,
+    # 2 face" First 10 (400). Draft "Bulkhead 2 face", no storey, 33. Base words tie all three (containment 1);
+    # with numbers, R5 and R5f score 1 (Jaccard), R6 2/4. Group R5 + R5f: 33 vs 33. Coverage money
+    # 1320/2020, count 2/3; qty 1.
+    r5f = kline(15, "Bulkhead, 2 face", "m", "10", "40", storey="First")
+    s = judge.judge(mkkey(R5, R6, r5f), mkdraft(dline("a", "Bulkhead 2 face", "m", "33")))
+    assert s["groups"] == {"a": ["R5", "R15"]}
+    f = calibrate.flat(s)
+    assert f["coverage.money"] == pytest.approx(1320 / 2020, abs=1e-12)
+    assert f["coverage.count"] == pytest.approx(2 / 3, abs=1e-12)
+    assert f["qty_right.money"] == 1.0 and f["qty_close.count"] == 1.0
+
+
+@pytest.mark.parametrize("whole,right,close", [
+    ("200", 0.0, 0.0),   # Ground 120 + whole 200 = 320 vs 200: 60% off -> 0 (the Ground qty counted twice)
+    ("80", 1.0, 1.0),    # Ground 120 + whole 80 = 200 vs 200: right (the whole line read as "the rest")
+])
+def test_storey_line_and_whole_building_line_for_the_same_group_are_summed(whole, right, close):
+    # Mixed case: draft g (Ground, 120) pairs with R1; draft w (no storey) covers R1 + R2. R1 is in both, so
+    # R1 and R2 become one unit and every draft line on it is summed. Coverage 1 either way; one qty check.
+    d = mkdraft(dline("g", "Partition", "m2", "120", storey="Ground", code="WT-01"),
+                dline("w", "Partition", "m2", whole, code="WT-01"))
+    s = judge.judge(mkkey(R1, R2), d)
+    assert s["pairs"]["g"] == "R1" and s["groups"] == {"w": ["R1", "R2"]}
+    f = calibrate.flat(s)
+    assert f["coverage.money"] == 1.0 and s["qty_right"]["count"]["total"] == 1
+    assert f["qty_right.money"] == right and f["qty_close.money"] == close
+
+
+def test_whole_building_lines_shuffle_invariant():
+    # A mix of whole-building, storeyed and look-alike lines: any order gives the same scores and groups.
+    k = mkkey(R1, R2, R3, R4, R5, R6, R7, R8, kline(15, "Bulkhead, 2 face", "m", "10", "40", storey="First"))
+    lines = [dline("a", "Partition", "m2", "110", code="WT-01"), dline("b", "Partition", "m2", "95", code="WT-01"),
+             dline("c", "Acoustic partition", "m2", "50", code="WT-02"), dline("e", "Bulkhead 2 face", "m", "30"),
+             dline("f", "Bulkhead 3 face", "m", "14", storey="Ground"), dline("h", "Head track", "m", "40",
+                                                                               code="WT-01"),
+             dline("s", "Skirting softwood painted", "m", "100")]
+    base = judge.judge(k, mkdraft(*lines))
+    assert base["groups"] == {"a": ["R1", "R2"], "b": ["R1", "R2"], "e": ["R5", "R15"]}
+    for seed in range(10):
+        shuffled = list(lines)
+        random.Random(seed).shuffle(shuffled)
+        again = judge.judge(k, mkdraft(*shuffled))
+        assert calibrate.flat(again) == calibrate.flat(base) and again["groups"] == base["groups"], seed
 
 
 # ---- 2. Wording ---------------------------------------------------------------------------------------------------

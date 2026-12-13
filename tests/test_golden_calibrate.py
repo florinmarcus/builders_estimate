@@ -122,6 +122,29 @@ def test_no_storey_recipe_leaves_ambiguous_lines_alone():
     assert by["D-Q!R15"]["storey"] is None      # SW-01 is on one: storey dropped
 
 
+def test_merge_storeys_recipe_makes_whole_building_lines():
+    # P21. WT-01 m2 (Ground 120, First 95) and WT-02 (Ground 48, First 30) each become one line with no storey.
+    # Left alone: WT-01 m (Ground only), SW-01 (First only), CT-01 (a fit c line has the same code), no_type
+    # doors, lines with no code. Expected all 1: 215 vs 120 + 95, 78 vs 48 + 30.
+    k = mock_key()
+    draft, hits = calibrate.damage(k, "merge_storeys")
+    whole = {d["line_id"]: d for d in draft["lines"] if d["line_id"].startswith("W-")}
+    assert {i: hits[i] for i in whole} == {"W-Q!R10": ["Q!R10", "Q!R11"], "W-Q!R13": ["Q!R13", "Q!R14"]}
+    assert Decimal(whole["W-Q!R10"]["qty"]) == 215 and whole["W-Q!R10"]["storey"] is None
+    assert Decimal(whole["W-Q!R13"]["qty"]) == 78
+    c = calibrate.run_case(k, "m", "merge_storeys", None, calibrate.ALL, 1)
+    assert c["ok"] and c["touched"] == 6 and c["pairs_differ"] == {}
+    exp = c["expected"]
+    assert all(exp[f] == 1.0 for f in ("coverage.money", "coverage.count", "qty_right.money", "qty_right.count",
+                                       "qty_close.money", "qty_close.count"))
+
+
+def test_ladder_catches_a_judge_without_whole_building_lines(monkeypatch):
+    monkeypatch.setattr(judge, "whole_building", lambda cands, best: [best[1]["line_id"]])
+    bad = {c["case"] for c in calibrate.ladder(mock_key()) if not c["ok"]}
+    assert bad == {"storeys merged into one whole-building line per type"}
+
+
 def test_expected_handles_a_credit_line_with_negative_qty():
     # recipe bug found in step 3c: the tolerance was tol * qty, negative for a credit line, so a perfect draft
     # was expected to fail qty_right on it

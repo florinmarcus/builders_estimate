@@ -34,6 +34,7 @@ NUM = (str, int, float, type(None))
 DRAFT_LINE = {"line_id": str, "section": str, "storey": (str, type(None)), "type_code": (str, type(None)),
               "description": str, "unit": (str, type(None)), "qty": NUM, "rate": NUM, "amount": NUM, "kind": str}
 ZERO = Decimal(0)
+CODE_FIT = 2.0  # fit score of equal type codes: above any description score (at most 1)
 
 
 def check_draft(draft: dict) -> list[str]:
@@ -122,7 +123,7 @@ def _fit_score(d: dict, k: dict, min_sim: float) -> float | None:
     dt = code(d["type_code"])
     kt = None if k.get("score") == "no_type" else code(k["type_code"])  # type split not scored: ignore it
     if dt and kt:
-        return 2.0 if dt == kt else None
+        return CODE_FIT if dt == kt else None
     s = similarity(words(d["description"]), words(k["description"]))
     return s if s >= min_sim else None
 
@@ -134,17 +135,31 @@ def _content(d: dict) -> tuple:
                                          "line_id"))
 
 
+def whole_building(cands: list[tuple], best: tuple) -> list[str]:
+    """P21: a draft line with no storey means the whole building (builders-takeoff ADR 0059 says the same). Given
+    its best key line (which has a storey) and every key line it can match, as (rank, key line) in key order: the
+    storeyed key lines that fit it as well as the best one. Type codes: the same code. No codes: the same
+    description score (containment, then Jaccard and containment with numbers kept, so "2 face" never takes in
+    "3 face"). Qty, section and unit spelling play no part."""
+    rank = best[0]
+    fit = rank[:1] if rank[0] == CODE_FIT else rank[:3]
+    return [k["line_id"] for r, k in cands if _norm(k["storey"]) and r[:len(fit)] == fit]
+
+
 def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_SIM) -> dict:
     """Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may go to
     one key line. Ties: closer description overall (Jaccard, numbers kept), then containment with numbers, exact unit, same section, nearer qty, a key line not yet
     taken, a fit a line, key order. The description comes before qty on purpose: qty is what we score, so letting
     it pick the pair would flatter qty_right (calibration found a 20% qty error moving a line to its neighbour).
     Draft lines are taken in content order (_content), never file order.
-    {'pairs': {draft_id: key_id}, 'unmatched_draft': [ids], 'unmatched_key': [ids]}"""
+    A draft line with no storey whose best key line has a storey covers the whole group (whole_building); when
+    the group has more than one key line it is listed in 'groups' (key order), 'pairs' keeps the best line.
+    {'pairs': {draft_id: key_id}, 'groups': {draft_id: [key_ids]}, 'unmatched_draft': [ids],
+    'unmatched_key': [ids]}"""
     keys = [k for k in key_lines if k["kind"] != "running"]
-    pairs, taken = {}, set()
+    pairs, groups, taken = {}, {}, set()
     for d in sorted((x for x in draft_lines if x["kind"] != "running"), key=_content):
-        best, dw = None, words(d["description"], numbers=True)
+        cands, dw = [], words(d["description"], numbers=True)
         for i, k in enumerate(keys):
             s = _fit_score(d, k, min_sim)
             if s is None:
@@ -152,21 +167,29 @@ def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_S
             dq, kq = dec(d["qty"]), dec(k["qty"])
             near = -abs(float(dq - kq)) / max(float(kq), 1.0) if dq is not None and kq is not None else -1e9
             kw = words(k["description"], numbers=True)
-            rank = (s, jaccard(dw, kw), similarity(dw, kw), d["unit"] == k["unit"],
-                    _norm(d["section"]) == _norm(k["section"]), near, k["line_id"] not in taken, k["fit"] == "a", -i)
-            if best is None or rank > best[0]:
-                best = (rank, k["line_id"])
-        if best:
-            pairs[d["line_id"]] = best[1]
-            taken.add(best[1])
-    return {"pairs": pairs,
+            cands.append(((s, jaccard(dw, kw), similarity(dw, kw), d["unit"] == k["unit"],
+                           _norm(d["section"]) == _norm(k["section"]), near, k["line_id"] not in taken,
+                           k["fit"] == "a", -i), k))
+        if not cands:
+            continue
+        best = max(cands, key=lambda c: c[0])
+        pairs[d["line_id"]] = best[1]["line_id"]
+        taken.add(best[1]["line_id"])
+        if not _norm(d["storey"]) and _norm(best[1]["storey"]):
+            group = whole_building(cands, best)
+            if len(group) > 1:
+                groups[d["line_id"]] = group
+                taken.update(group)
+    return {"pairs": pairs, "groups": groups,
             "unmatched_draft": [d["line_id"] for d in draft_lines if d["kind"] != "running"
                                 and d["line_id"] not in pairs],
             "unmatched_key": [k["line_id"] for k in keys if k["line_id"] not in taken]}
 
 
-def _units(key_lines: list[dict]) -> list[dict]:
-    """Scored comparisons: one per drawn fit a key line, except no_type lines, grouped per storey and unit."""
+def _units(key_lines: list[dict], whole: dict | None = None) -> list[dict]:
+    """Scored comparisons: one per drawn fit a key line, except no_type lines, grouped per storey and unit. Units
+    that share a key line with a whole-building group (P21) become one unit: qty and money summed; no_qty if any
+    part is no_qty."""
     out, groups = [], {}
     for k in key_lines:
         if k["fit"] != "a" or k["kind"] == "running":
@@ -179,11 +202,25 @@ def _units(key_lines: list[dict]) -> list[dict]:
             groups[g]["lines"].append(k)
         else:
             out.append({"score": k.get("score", "full"), "lines": [k]})
+    out = _join(out, (whole or {}).values())
     for u in out:
         qs = [dec(k["qty"]) for k in u["lines"]]
         u["qty"] = None if any(q is None for q in qs) else sum(qs, ZERO)
         u["money"] = sum((dec(k["amount"]) or ZERO for k in u["lines"] if k["position"] == "in_total"), ZERO)
     return out
+
+
+def _join(units: list[dict], groups) -> list[dict]:
+    """Units joined so that each whole-building group lies in one unit (first unit's place, lines in unit order)."""
+    for group in groups:
+        ids = set(group)
+        hit = [u for u in units if any(k["line_id"] in ids for k in u["lines"])]
+        if len(hit) < 2:
+            continue
+        joined = {"score": "no_qty" if any(u["score"] == "no_qty" for u in hit) else "full",
+                  "lines": [k for u in hit for k in u["lines"]]}
+        units = [joined if u is hit[0] else u for u in units if not any(u is h for h in hit[1:])]
+    return units
 
 
 def _ratio(a, b) -> float | None:
@@ -222,10 +259,11 @@ def judge(key: dict, draft: dict, qty_tol: float = QTY_TOL, min_sim: float = MIN
     m = match(draft["lines"], key["lines"], min_sim)
     by_key: dict[str, list[dict]] = {}
     for d in draft["lines"]:
-        if d["line_id"] in m["pairs"]:
-            by_key.setdefault(m["pairs"][d["line_id"]], []).append(d)
+        for kid in m["groups"].get(d["line_id"], [m["pairs"].get(d["line_id"])]):
+            if kid:
+                by_key.setdefault(kid, []).append(d)
     fit_of = {k["line_id"]: k["fit"] for k in key["lines"]}
-    units = _units(key["lines"])
+    units = _units(key["lines"], m["groups"])
 
     cov_m = cov_mt = ZERO
     cov_n = cov_nt = 0
@@ -236,7 +274,7 @@ def judge(key: dict, draft: dict, qty_tol: float = QTY_TOL, min_sim: float = MIN
     diff = base = ZERO
     missed = []
     for u in units:
-        ds = [d for k in u["lines"] for d in by_key.get(k["line_id"], [])]
+        ds = list({d["line_id"]: d for k in u["lines"] for d in by_key.get(k["line_id"], [])}.values())
         cov_mt += u["money"]
         cov_nt += len(u["lines"])
         if not ds:
@@ -266,8 +304,8 @@ def judge(key: dict, draft: dict, qty_tol: float = QTY_TOL, min_sim: float = MIN
             q_n += 1
 
     neutral = {"b": 0, "c": 0, "d": 0}
-    for kid in m["pairs"].values():
-        if fit_of[kid] in neutral:
+    for did, kid in m["pairs"].items():  # neutral: the line covers no fit a key line; counted by its best line
+        if fit_of[kid] in neutral and "a" not in {fit_of[g] for g in m["groups"].get(did, [])}:
             neutral[fit_of[kid]] += 1
     drawn = [d for d in draft["lines"] if d["kind"] != "running"]
     drawn_money = sum((dec(d["amount"]) or ZERO for d in drawn), ZERO)
@@ -291,7 +329,7 @@ def judge(key: dict, draft: dict, qty_tol: float = QTY_TOL, min_sim: float = MIN
         "extras": {"count": len(m["unmatched_draft"]), "money": _num(extra_money),
                    "share": _ratio(extra_money, drawn_money)},
         "unmatched": {"scored_key": missed, "key_all": len(m["unmatched_key"]), "draft": m["unmatched_draft"]},
-        "pairs": m["pairs"],
+        "pairs": m["pairs"], "groups": m["groups"],
     }
     if money:
         out["money_right"] = {"score": None if err is None else max(0.0, 1 - float(err)),
