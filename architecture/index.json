@@ -19,6 +19,10 @@
   "decisions/0005-takeoff-pinned-read-only.md": {
    "status": "accepted (13 Dec 2026, Florin: \"perfect, do that\")",
    "title": "0005: Reuse builders-takeoff as a read-only library, pinned at one commit"
+  },
+  "decisions/0006-uv-and-takeoff-core-by-tag.md": {
+   "status": "accepted (13 Dec 2026, Florin: \"go for it\"). Builds on ADR 0005; replaces its loading of the public API.",
+   "title": "0006: uv for this repo; builders-takeoff's house API as a uv dependency at its release tag"
   }
  },
  "docs": {
@@ -844,6 +848,11 @@
      "level": 2,
      "line": 37,
      "text": "Where in the code"
+    },
+    {
+     "level": 2,
+     "line": 41,
+     "text": "Since ADR 0006: the house API comes from uv"
     }
    ],
    "refs": [
@@ -1308,6 +1317,37 @@
    ],
    "refs": [],
    "title": "0005: Reuse builders-takeoff as a read-only library, pinned at one commit"
+  },
+  "decisions/0006-uv-and-takeoff-core-by-tag.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "0006: uv for this repo; builders-takeoff's house API as a uv dependency at its release tag"
+    },
+    {
+     "level": 2,
+     "line": 5,
+     "text": "Context"
+    },
+    {
+     "level": 2,
+     "line": 20,
+     "text": "Decision"
+    },
+    {
+     "level": 2,
+     "line": 29,
+     "text": "Options considered"
+    },
+    {
+     "level": 2,
+     "line": 35,
+     "text": "Consequences"
+    }
+   ],
+   "refs": [],
+   "title": "0006: uv for this repo; builders-takeoff's house API as a uv dependency at its release tag"
   },
   "decisions/README.md": {
    "headings": [
@@ -2693,7 +2733,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "e219d5d59771af8a",
+ "fingerprint": "6c75116c676d9b8a",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -3245,44 +3285,44 @@
    "defs": [
     {
      "doc": "A commit message starts with an item ID: `W1.2: `, `P7: ` or `ADR 0003: ` (merges pass).",
-     "end": 26,
+     "end": 27,
      "kind": "def",
-     "line": 23,
+     "line": 24,
      "name": "commit_ok"
     },
     {
      "doc": "Problems that block a push: failing tests, a broken doc <-> code index.",
-     "end": 39,
+     "end": 42,
      "kind": "def",
-     "line": 29,
+     "line": 30,
      "name": "push_checks"
     },
     {
      "doc": "The -m message of a `git commit` command, or None when there is no -m.",
-     "end": 53,
+     "end": 56,
      "kind": "def",
-     "line": 42,
+     "line": 45,
      "name": "_message"
     },
     {
      "doc": "Decide a Bash tool call. Returns (exit code, reason).",
-     "end": 68,
+     "end": 71,
      "kind": "def",
-     "line": 56,
+     "line": 59,
      "name": "hook"
     },
     {
      "doc": "Write git hooks that call these checks (for clones outside Claude Code).",
-     "end": 79,
+     "end": 82,
      "kind": "def",
-     "line": 71,
+     "line": 74,
      "name": "install"
     },
     {
      "doc": "",
-     "end": 107,
+     "end": 110,
      "kind": "def",
-     "line": 82,
+     "line": 85,
      "name": "main"
     }
    ],
@@ -3383,79 +3423,79 @@
     },
     {
      "doc": "",
-     "end": 122,
+     "end": 121,
      "kind": "def",
      "line": 117,
      "name": "_api"
     },
     {
      "doc": "",
-     "end": 131,
+     "end": 130,
      "kind": "def",
-     "line": 125,
+     "line": 124,
      "name": "_entry"
     },
     {
      "doc": "Calls builders-takeoff's `takeoff.quantities` and maps its names to ours (house-client.md, names tab",
-     "end": 177,
+     "end": 176,
      "kind": "class",
-     "line": 134,
+     "line": 133,
      "name": "ApiHouse"
     },
     {
      "doc": "",
-     "end": 140,
+     "end": 139,
      "kind": "def",
-     "line": 137,
+     "line": 136,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 150,
+     "end": 149,
      "kind": "def",
-     "line": 142,
+     "line": 141,
      "name": "load"
     },
     {
      "doc": "",
-     "end": 163,
+     "end": 162,
      "kind": "def",
-     "line": 152,
+     "line": 151,
      "name": "_read_rows"
     },
     {
      "doc": "",
-     "end": 166,
+     "end": 165,
      "kind": "def",
-     "line": 165,
+     "line": 164,
      "name": "list_entries"
     },
     {
      "doc": "",
-     "end": 169,
+     "end": 168,
      "kind": "def",
-     "line": 168,
+     "line": 167,
      "name": "storeys"
     },
     {
      "doc": "",
-     "end": 174,
+     "end": 173,
      "kind": "def",
-     "line": 171,
+     "line": 170,
      "name": "rows"
     },
     {
      "doc": "",
-     "end": 177,
+     "end": 176,
      "kind": "def",
-     "line": 176,
+     "line": 175,
      "name": "total"
     },
     {
      "doc": "The job's house through the chosen adapter (default: ADAPTER). `dictionary` (for measured_at) and",
-     "end": 187,
+     "end": 186,
      "kind": "def",
-     "line": 183,
+     "line": 182,
      "name": "open_house"
     }
    ],
@@ -6365,6 +6405,13 @@
      "kind": "def",
      "line": 28,
      "name": "test_pin_is_the_commit_the_tag_names"
+    },
+    {
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 52,
+     "name": "test_uv_lock_pins_the_same_commit_as_the_snapshot"
     }
    ]
   },

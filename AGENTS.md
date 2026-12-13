@@ -40,14 +40,14 @@ Next free number: `python3 tools/next_id.py adr|p|w [N]`.
 ## How to do a work item
 
 1. Diagram and doc first: if behaviour changes, change the flow's diagram.  2. Code.  3. Tests.
-4. Checks: `python3 -m pytest -q` and `python3 tools/index.py --check`.
+4. Checks: `uv run pytest -q` and `python3 tools/index.py --check`.
 5. Commit message starts with the item ID (`W1.2: ...`, or `P7:`, `ADR 0003:`).
 
 Hooks enforce 4 and 5 ([loop](architecture/design/loop.md)).
 
 ## Definition of done
 
-1. Tests pass and `python3 tools/index.py --check` passes (every code file is in the flow map; every
+1. Tests pass (`uv run pytest -q`) and `python3 tools/index.py --check` passes (every code file is in the flow map; every
    `path:function` a doc names exists).
 2. Diagrams and docs updated in the same commit. A doc's "Where in the code" names real functions.
 3. Shortcuts go into the parking lot with a new, unique ID. When an item is done, remove its row. IDs never reused.
@@ -60,7 +60,8 @@ Work on a branch. Fetch and merge the remote branch before every push. Only Flor
 ## Commands
 
 ```
-python3 -m pytest -q                  # tests
+uv sync --group dev                   # once per session: deps, and builders-takeoff's house API at its tag (ADR 0006)
+uv run pytest -q                      # tests
 python3 tools/index.py [--check]      # rebuild / check architecture/index.json (doc <-> code links)
 python3 tools/where.py <topic>        # where a topic lives
 python3 tools/next_id.py adr|p|w [N]  # next free number

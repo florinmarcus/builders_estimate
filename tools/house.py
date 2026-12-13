@@ -115,8 +115,7 @@ def _total(entries: list[Entry], rows: list[Row], key: str, storey, building) ->
 # ---------- the adapter: builders-takeoff's takeoff.quantities (tag takeoff-house-api-v1.0.0) ----------
 
 def _api():
-    from takeoff_lib import use
-    q = use("takeoff.quantities")
+    import takeoff.quantities as q    # installed by uv from the release tag (ADR 0006), never from the snapshot
     if q.API_VERSION != API_VERSION:
         raise HouseError(f"builders-takeoff house API {q.API_VERSION} is not the one we read ({API_VERSION})")
     return q

@@ -47,3 +47,10 @@ def test_pin_is_the_commit_the_tag_names():
         if not got:
             pytest.skip(f"builders-takeoff has no tag {takeoff_lib.TAG}")
     assert got == takeoff_lib.PIN
+
+
+def test_uv_lock_pins_the_same_commit_as_the_snapshot():
+    # ADR 0006: the house API (uv, at the tag) and the research snapshot (git archive) must be the same commit
+    lock = (Path(__file__).resolve().parents[1] / "uv.lock").read_text()
+    assert f"rev=takeoff-house-api-v1.0.0#{takeoff_lib.PIN}" in lock or takeoff_lib.PIN in lock
+    assert takeoff_lib.TAG == "takeoff-house-api-v1.0.0"

@@ -72,7 +72,7 @@ def test_our_storey_ids_are_the_house_apis():
     takeoff-house-api-v1.0.0), in the same order, with the same whole-building id."""
     sys.path.insert(0, str(ROOT / "tools"))
     import takeoff_lib
-    q = takeoff_lib.use("takeoff.quantities")
+    import takeoff.quantities as q
     assert S.STOREY_IDS == q.STOREYS and S.WHOLE == q.WHOLE_BUILDING
 
 

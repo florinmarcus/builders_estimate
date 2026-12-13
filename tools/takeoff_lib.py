@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN = "4f1f2e7b760222e09a000af7f11cdac69442e0cc"
 TAG = "takeoff-house-api-v1.0.0"
 URL = "https://github.com/florinmarcus/builders-takeoff.git"
-FOLDERS = ["extract", "evals", "takeoff"]
-ALLOWED = {"extract.vectors", "extract.outline", "evals.pdftext", "evals.match", "takeoff.quantities"}
+FOLDERS = ["extract", "evals"]   # takeoff/ (the public API) comes from uv at the tag, never from here (ADR 0006)
+ALLOWED = {"extract.vectors", "extract.outline", "evals.pdftext", "evals.match"}
 DEPS = ROOT / ".deps" / f"builders-takeoff-{PIN[:7]}"
 
 

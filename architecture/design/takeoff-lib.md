@@ -37,3 +37,10 @@ flowchart LR
 ## Where in the code
 
 `tools/takeoff_lib.py:ensure`, `tools/takeoff_lib.py:use`. Tests: `tests/test_takeoff_lib.py`.
+
+## Since ADR 0006: the house API comes from uv
+
+`takeoff.quantities` (the public house API) is installed by uv from tag `takeoff-house-api-v1.0.0`
+(`pyproject.toml`, commit pinned in `uv.lock`), not from this snapshot. The snapshot keeps only `extract/` and
+`evals/` for research tools and pin tests, at the same commit; `tests/test_takeoff_lib.py` checks the two agree.
+
