@@ -146,6 +146,9 @@ flowchart LR
     bj["build.json<br/>code commit · input sha256 · quote file + tab"] --> key
 ```
 
+Lines keep the job's own type codes (raw facts). A code-made mapping links them to house.v2 when it lands; the key
+never changes with the model. Format and checks: [answer key](golden.md).
+
 ## 8. Sweet spot
 
 ```mermaid

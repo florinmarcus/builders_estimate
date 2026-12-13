@@ -205,3 +205,10 @@ def test_our_earlier_runs_outside_jobs_are_listed_as_derived():
     rows = jobsync.listing(s3, B, "mock-a")
     assert [r["key"] for r in rows if r["role"] == "derived"] == ["overnight/C/mock_walls.json",
                                                                   "overnight2/mock-a_score.json"]
+
+
+def test_eval_runs_get_no_job_notes(tmp_path, monkeypatch):
+    s3 = _s3()
+    monkeypatch.setenv("EVAL_RUN", "1")
+    assert "no job notes" in jobsync.hook("hook-start", {}, s3=s3, b=B, root=tmp_path)
+    assert not (tmp_path / "mock-a").exists()

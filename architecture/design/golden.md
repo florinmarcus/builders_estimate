@@ -1,0 +1,35 @@
+# Answer key (golden set) v0 (W1.18)
+
+The answer key is the yardstick: what the firm actually quoted on a real job, as raw facts, checked so it adds up.
+Judges compare our draft with it. Judges read no drawings and use no readers ([system map](system-map.md)).
+
+```mermaid
+flowchart LR
+    quote[("firm's quote<br/>S3 jobs/JOB/quote/")] --> build["golden builder<br/>(offline, per job)"]
+    revs[("drawing states<br/>S3 jobs/JOB/input/")] -->|sweet spot| build
+    build --> key["answer_key.v0<br/>raw quote lines + label a/b/c/d"]
+    key -->|"golden/key.py check<br/>fields, labels, qty x rate, total"| ok{valid?}
+    ok -->|yes| s3[("S3 golden/JOB/vN/key.json<br/>write-once")]
+    s3 -->|sha256 only| idx["golden/index.json<br/>(git, no job name)"]
+    s3 --> judge["judge<br/>(no readers)"]
+    house["house.v2 (later)"] -.->|"code-made mapping<br/>type code -> house ids"| judge
+```
+
+- **Raw facts.** One line per quote row: the job's own type code and description, unit, qty, rate, amount, storey,
+  and where it sits (file, sheet, row). No re-coding into our vocabulary. A mapping to the house model is made by
+  code later and kept apart, so the key never changes when the model does.
+- **Labels** (sweet spot, W1.16): `a` fits the drawing state; `b` only explained by later drawings (not scored);
+  `c` in no drawing (outside information or a firm error); `d` drawn but not quoted (neutral).
+- **Kind**: measured, package, allowance, running. **Position**: in_total, below_line, excluded, by_others,
+  rate_only (a rate with no amount).
+- **Adds up.** Each line: qty x rate = amount within 1.00. All `in_total` amounts = the quote's total. A key that
+  fails is not published.
+- **Write-once.** `golden/JOB/vN/key.json` in S3 is never overwritten. A fix is version N+1. Git holds only each
+  key's sha256, version and line count (the repo is public; job names are real places, so they stay out).
+- **Eval runs see nothing private.** With `EVAL_RUN=1` the job-notes sync does nothing, so a tool under test cannot
+  read answers from `private/jobs/`.
+
+## Where in the code
+
+`golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `tools/jobsync.py:hook` (the `EVAL_RUN`
+guard). Tests: `tests/test_golden_key.py`, `tests/test_jobsync.py`.

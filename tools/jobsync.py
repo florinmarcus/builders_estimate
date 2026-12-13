@@ -453,7 +453,10 @@ def status(s3, b: str, root: Path = LOCAL) -> list[str]:
 
 
 def hook(event: str, payload: dict, s3=None, b: str | None = None, root: Path = LOCAL) -> str:
-    """Claude Code hooks. Returns text for the session; never raises."""
+    """Claude Code hooks. Returns text for the session; never raises.
+    With EVAL_RUN=1 (a tool under test) nothing is synced: job notes hold answers."""
+    if os.environ.get("EVAL_RUN") == "1":
+        return "[jobsync] EVAL_RUN=1: no job notes synced (they hold answers)" if event == "hook-start" else ""
     try:
         s3, b = s3 or client(), b or bucket()
         if event == "hook-start":

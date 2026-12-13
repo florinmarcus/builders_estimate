@@ -22,3 +22,4 @@ Item IDs go in every commit message. The manager edits this file.
 | W1.15 | builders-takeoff as a read-only library pinned at main `fc561eb` (no changes to that repo) ([takeoff library](../architecture/design/takeoff-lib.md), ADR 0005) | manager | done |
 | W1.16 | Drawing revision timeline and sweet spot per job (which drawing state the firm's quote fits); job 4 done, type-level only (no quantities in its quote) | research worker | in progress |
 | W1.17 | Adversarial audit of each job's harvest (input and output complete? claims right?); ask-the-firm list per job, Q9-Q14 | research workers | done |
+| W1.18 | Answer key v0: raw quote facts with labels a/b/c/d, add-up check, write-once publish to S3 `golden/` ([answer key](../architecture/design/golden.md)); then job 2's key, job 3's, the judge | manager + workers | in progress |

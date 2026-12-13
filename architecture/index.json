@@ -98,12 +98,45 @@
     },
     {
      "level": 2,
-     "line": 30,
+     "line": 31,
      "text": "Flow documents"
     }
    ],
    "refs": [],
    "title": "Architecture"
+  },
+  "architecture/design/golden.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Answer key (golden set) v0 (W1.18)"
+    },
+    {
+     "level": 2,
+     "line": 32,
+     "text": "Where in the code"
+    }
+   ],
+   "refs": [
+    [
+     "golden/key.py",
+     "check"
+    ],
+    [
+     "golden/key.py",
+     "reconcile"
+    ],
+    [
+     "golden/key.py",
+     "publish"
+    ],
+    [
+     "tools/jobsync.py",
+     "hook"
+    ]
+   ],
+   "title": "Answer key (golden set) v0 (W1.18)"
   },
   "architecture/design/job-context.md": {
    "headings": [
@@ -507,17 +540,17 @@
     },
     {
      "level": 2,
-     "line": 149,
+     "line": 152,
      "text": "8. Sweet spot"
     },
     {
      "level": 2,
-     "line": 159,
+     "line": 162,
      "text": "9. Scoring"
     },
     {
      "level": 2,
-     "line": 170,
+     "line": 173,
      "text": "Decisions waiting (Florin)"
     }
    ],
@@ -2384,7 +2417,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "9a53fae6c189a18e",
+ "fingerprint": "1bd4ec0e48ecfb55",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2393,6 +2426,10 @@
   {
    "code": "tools/takeoff_lib.py",
    "doc": "architecture/design/takeoff-lib.md"
+  },
+  {
+   "code": "golden/key.py",
+   "doc": "architecture/design/golden.md"
   },
   {
    "code": "tools/",
@@ -2408,6 +2445,46 @@
   }
  ],
  "modules": {
+  "golden/key.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 44,
+     "kind": "def",
+     "line": 38,
+     "name": "money"
+    },
+    {
+     "doc": "Every problem with a key, in plain English. Empty list = valid and reconciled.",
+     "end": 91,
+     "kind": "def",
+     "line": 47,
+     "name": "check"
+    },
+    {
+     "doc": "Lines in the total must add up to the quote total (the firm's own figure).",
+     "end": 105,
+     "kind": "def",
+     "line": 94,
+     "name": "reconcile"
+    },
+    {
+     "doc": "Write a valid key once to golden/JOB/vN/key.json and record its hash in the git index.",
+     "end": 129,
+     "kind": "def",
+     "line": 108,
+     "name": "publish"
+    },
+    {
+     "doc": "",
+     "end": 144,
+     "kind": "def",
+     "line": 132,
+     "name": "main"
+    }
+   ],
+   "doc": "Answer key v0: the firm's quote as raw facts, checked by plain code (W1.18)."
+  },
   "tools/gates.py": {
    "defs": [
     {
@@ -2800,16 +2877,16 @@
     },
     {
      "doc": "Claude Code hooks. Returns text for the session; never raises.",
-     "end": 474,
+     "end": 477,
      "kind": "def",
      "line": 455,
      "name": "hook"
     },
     {
      "doc": "",
-     "end": 504,
+     "end": 507,
      "kind": "def",
-     "line": 477,
+     "line": 480,
      "name": "main"
     }
    ],
@@ -4240,6 +4317,59 @@
     }
    ]
   },
+  "tests/test_golden_key.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 34,
+     "kind": "def",
+     "line": 33,
+     "name": "test_a_good_key_is_valid_and_reconciles"
+    },
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "def",
+     "line": 37,
+     "name": "test_lines_must_add_up_to_the_quote_total"
+    },
+    {
+     "doc": "",
+     "end": 46,
+     "kind": "def",
+     "line": 43,
+     "name": "test_qty_times_rate_must_match_amount"
+    },
+    {
+     "doc": "",
+     "end": 58,
+     "kind": "def",
+     "line": 49,
+     "name": "test_labels_units_ids_and_sources_are_checked"
+    },
+    {
+     "doc": "",
+     "end": 65,
+     "kind": "def",
+     "line": 61,
+     "name": "test_rate_only_lines_carry_no_amount_and_money_is_exact"
+    },
+    {
+     "doc": "",
+     "end": 93,
+     "kind": "def",
+     "line": 81,
+     "name": "test_publish_is_write_once_and_git_index_has_no_job_name"
+    },
+    {
+     "doc": "",
+     "end": 103,
+     "kind": "def",
+     "line": 96,
+     "name": "test_publish_refuses_an_invalid_key"
+    }
+   ]
+  },
   "tests/test_jobsync.py": {
    "tests": [
     {
@@ -4325,6 +4455,13 @@
      "kind": "def",
      "line": 200,
      "name": "test_our_earlier_runs_outside_jobs_are_listed_as_derived"
+    },
+    {
+     "doc": "",
+     "end": 214,
+     "kind": "def",
+     "line": 210,
+     "name": "test_eval_runs_get_no_job_notes"
     }
    ]
   },
