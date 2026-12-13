@@ -77,6 +77,15 @@ NUMBER_WORDS = {w: str(n) for n, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())}
 
 
+def code(c) -> str | None:
+    """A type code as compared: case, dashes, dots, spaces and leading zeros ignored (WT-01 = WT01 = wt_01 = WT-1);
+    letter and number groups stay apart, so WT-01 is never WT-02 and ID.00.07 is not ID.07 (P23)."""
+    if not isinstance(c, str):
+        return None
+    parts = [p.lstrip("0") or "0" if p.isdigit() else p for p in re.findall(r"[a-z]+|\d+", c.lower())]
+    return "-".join(parts) or None
+
+
 def words(text: str, numbers: bool = False) -> set[str]:
     """Description words for matching: lower case, no numbers, no small words, plural s dropped. numbers=True keeps
     the numbers (type 01 vs 05, 2 face vs 3 face): used only to break ties between lines that match equally."""
@@ -110,8 +119,8 @@ def _fit_score(d: dict, k: dict, min_sim: float) -> float | None:
     ds, ks = _norm(d["storey"]), _norm(k["storey"])
     if ds and ks and ds != ks:
         return None
-    dt = _norm(d["type_code"])
-    kt = None if k.get("score") == "no_type" else _norm(k["type_code"])  # type split not scored: ignore it
+    dt = code(d["type_code"])
+    kt = None if k.get("score") == "no_type" else code(k["type_code"])  # type split not scored: ignore it
     if dt and kt:
         return 2.0 if dt == kt else None
     s = similarity(words(d["description"]), words(k["description"]))

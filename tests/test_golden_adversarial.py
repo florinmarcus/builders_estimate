@@ -21,7 +21,6 @@ import key  # noqa: E402
 P20 = "P20: storeys compared as plain text; a storey word map is a matching rule for Florin"
 P21 = "P21: a draft line with no storey over several storeyed key lines (merge, split by storey) is a rule question"
 P22 = "P22: synonyms and trade abbreviations need a word list; deferred until a real draft (containment and number words are in)"
-P23 = "P23: type code written another way (WT01, wt_01, WT-1) or in our own scheme is a rule question"
 P25 = "P25: negative money (a credit line) as a coverage weight is a rule question"
 
 
@@ -247,13 +246,24 @@ def test_same_code_in_m2_and_m_kept_apart_by_unit():
     assert s["pairs"] == {"a": "R7", "b": "R1"} and is_perfect(calibrate.flat(s))
 
 
-@pytest.mark.xfail(reason=P23, strict=True)
-@pytest.mark.parametrize("code", ["WT01", "wt_01", "WT-1", "WT 01", "P1"])
-def test_type_code_written_another_way_loses_a_word_for_word_line(code):
-    # The description is the key's own, word for word; both codes given and unequal, so the words are never
-    # looked at: no match, coverage 0.
+@pytest.mark.parametrize("code", ["WT01", "wt_01", "WT-1", "WT 01", "wt.001"])
+def test_type_code_written_another_way_still_matches(code):
+    # P23 accepted: punctuation, case, spaces and leading zeros are ignored in codes.
     d = mkdraft(dline("a", R1["description"], "m2", "120", storey="Ground", code=code))
     assert scores(mkkey(R1), d)["coverage.money"] == 1.0
+
+
+@pytest.mark.parametrize("code", ["P1", "WT-02", "WT-010", "WT-0-1"])
+def test_a_different_code_stays_strict_even_with_the_same_words(code):
+    # Codes still differ after normalising: no fall back to words (WT-01 must never pair with WT-02).
+    d = mkdraft(dline("a", R1["description"], "m2", "120", storey="Ground", code=code))
+    assert scores(mkkey(R1), d)["coverage.money"] == 0.0
+
+
+def test_code_normal_form():
+    assert judge.code("WT-01") == judge.code("wt_1") == judge.code(" WT 001 ") == "wt-1"
+    assert judge.code("ID.00.07") == "id-0-7" != judge.code("ID-07")
+    assert judge.code(None) is None and judge.code("--") is None
 
 
 # ---- 6. Numbers -------------------------------------------------------------------------------------------------

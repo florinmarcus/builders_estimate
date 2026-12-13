@@ -58,7 +58,8 @@ flowchart LR
   lists every problem.
 - **Matching.** Each drawn draft line (kind not running) goes to its best key line, or to none. Units must be in
   the same family (item, sum and no unit are one family: a lump sum). Storeys must agree when both are given. When
-  both lines have a type code, the codes must agree. Otherwise the descriptions must share at least 30% of the
+  both lines have a type code, the codes must agree (case, dashes, dots, spaces and leading zeros ignored:
+  `golden/judge.py:code`). Otherwise the descriptions must share at least 30% of the
   shorter description's words (containment, so long spec text does not dilute it; "two" reads as 2; a guess, to
   tune). Among lines that pass, the one closest overall (Jaccard) wins, so "Paint ceiling" prefers its own line
   to a longer line that merely contains both words. Several draft lines may go to one key line: they are summed. Running key lines
@@ -157,7 +158,8 @@ scoring rule is xfail with its parking-lot proposal.
 | Storey written another way: GF, Ground floor, 00, Level 0 | proposal P20 |
 | Units not in the key list (m², M2, No, lm, Item): refused plainly | pass (proposal P24: keep strict?) |
 | Lump-sum family (item, sum, none); same code in m2 and m | pass |
-| Type code written another way (WT01, wt_01, WT-1) or in our own scheme (P1) | proposal P23 |
+| Type code written another way (WT01, wt_01, WT-1, WT 01) | fixed (codes compared without case, punctuation, spaces, leading zeros; P23, 13 Dec 2026) |
+| Type code in our own scheme (P1), or another code with the same words | stays strict: no match (by design) |
 | Bad numbers: "1,234.5", "", text refused; NaN and Infinity crashed the judge | bug fixed (`golden/key.py:money`) |
 | Very large amount (1e30) crashed the report rounding | bug fixed (`golden/judge.py:_num`) |
 | A non-object in `lines` crashed check_draft | bug fixed (`golden/judge.py:check_draft`) |

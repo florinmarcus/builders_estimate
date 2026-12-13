@@ -93,7 +93,7 @@ def could_match(d: dict, k: dict, min_sim: float = J.MIN_SIM) -> bool:
     ds, ks = _norm(d["storey"]), _norm(k["storey"])
     if ds and ks and ds != ks:
         return False
-    dt, kt = _norm(d["type_code"]), None if k.get("score") == "no_type" else _norm(k["type_code"])
+    dt, kt = J.code(d["type_code"]), None if k.get("score") == "no_type" else J.code(k["type_code"])
     if dt and kt:
         return dt == kt
     a, b = J.words(d["description"]), J.words(k["description"])
