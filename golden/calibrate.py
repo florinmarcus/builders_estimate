@@ -87,7 +87,7 @@ def units(key: dict) -> list[dict]:
 
 def could_match(d: dict, k: dict, min_sim: float = J.MIN_SIM) -> bool:
     """The matching rule as golden.md states it: same unit family, storeys agree when both given, type codes agree
-    when both given (a no_type key line's code is ignored), else description words overlap >= min_sim."""
+    when both given (a no_type key line's code is ignored), else shared description words / the shorter description's words >= min_sim."""
     if J.FAMILY.get(d["unit"]) != J.FAMILY.get(k["unit"]) or k["kind"] == "running":
         return False
     ds, ks = _norm(d["storey"]), _norm(k["storey"])
@@ -97,7 +97,7 @@ def could_match(d: dict, k: dict, min_sim: float = J.MIN_SIM) -> bool:
     if dt and kt:
         return dt == kt
     a, b = J.words(d["description"]), J.words(k["description"])
-    return bool(a and b) and len(a & b) / len(a | b) >= min_sim
+    return bool(a and b) and len(a & b) / min(len(a), len(b)) >= min_sim
 
 
 def perfect(key: dict) -> dict:

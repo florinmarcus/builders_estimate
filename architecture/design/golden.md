@@ -58,8 +58,10 @@ flowchart LR
   lists every problem.
 - **Matching.** Each drawn draft line (kind not running) goes to its best key line, or to none. Units must be in
   the same family (item, sum and no unit are one family: a lump sum). Storeys must agree when both are given. When
-  both lines have a type code, the codes must agree. Otherwise the descriptions must share at least 30% of their
-  words (Jaccard; a guess, to tune). Several draft lines may go to one key line: they are summed. Running key lines
+  both lines have a type code, the codes must agree. Otherwise the descriptions must share at least 30% of the
+  shorter description's words (containment, so long spec text does not dilute it; "two" reads as 2; a guess, to
+  tune). Among lines that pass, the one closest overall (Jaccard) wins, so "Paint ceiling" prefers its own line
+  to a longer line that merely contains both words. Several draft lines may go to one key line: they are summed. Running key lines
   are not matched. When several key lines fit, the closer description wins (numbers kept, so "type 01" beats
   "type 05" and "2 face" beats "3 face"), then exact unit, same section, nearer qty. Description comes before qty
   on purpose: qty is what we score, so it must not pick the pair (calibration found this, below).
@@ -149,7 +151,8 @@ scoring rule is xfail with its parking-lot proposal.
 | Split one key line (halves, by room in other words, by storey under a no-storey key, ten pieces) | pass |
 | Merge two storeys into one no-storey draft line; no-storey lines all land on one storeyed key line | proposal P21 |
 | Word order, case, plurals; "2 face" vs "3 face" with digits | pass |
-| Other words: long spec text (Jaccard 0.21), synonyms, abbreviations; "two face" falls to qty, picks the look-alike | proposal P22 |
+| Other words: long spec text; "two face" vs "2 face" | fixed (containment, number words; P22 accepted 13 Dec 2026) |
+| Other words: synonyms, trade abbreviations ("drylined stud wall", "MF clg") | P22, word list deferred to the first real draft |
 | Storey case and spaces; draft or key storey left out | pass |
 | Storey written another way: GF, Ground floor, 00, Level 0 | proposal P20 |
 | Units not in the key list (m², M2, No, lm, Item): refused plainly | pass (proposal P24: keep strict?) |

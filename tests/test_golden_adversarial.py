@@ -20,7 +20,7 @@ import key  # noqa: E402
 # Proposals (parking lot). The xfail reason names the one a case waits on.
 P20 = "P20: storeys compared as plain text; a storey word map is a matching rule for Florin"
 P21 = "P21: a draft line with no storey over several storeyed key lines (merge, split by storey) is a rule question"
-P22 = "P22: descriptions in other words (synonyms, long spec text, abbreviations, 'two' for '2') are a rule question"
+P22 = "P22: synonyms and trade abbreviations need a word list; deferred until a real draft (containment and number words are in)"
 P23 = "P23: type code written another way (WT01, wt_01, WT-1) or in our own scheme is a rule question"
 P25 = "P25: negative money (a credit line) as a coverage weight is a rule question"
 
@@ -159,7 +159,6 @@ def test_numbers_in_description_pick_the_right_look_alike():
     assert f["qty_close.count"] == pytest.approx((0.5 - 6 / 23) / 0.4, abs=1e-12)
 
 
-@pytest.mark.xfail(reason=P22, strict=True)
 def test_long_spec_text_dilutes_the_overlap():
     # Draft words (22): partition, type, mm, stud, centre, one, layer, standard, wallboard, each, side, mineral,
     # wool, quilt, cavity, taped, jointed, deflection, head, underside, slab, height. Shared with R1 (7): partition,
@@ -180,13 +179,22 @@ def test_same_work_in_other_words(ln, desc):
     assert scores(mkkey(nocode(ln)), d)["coverage.money"] == 1.0
 
 
-@pytest.mark.xfail(reason=P22, strict=True)
 def test_two_face_in_words_falls_to_qty_and_picks_the_neighbour():
     # "Bulkhead two face", 17 m (26% under R5's 23). No digits, so R5 and R6 tie on words; nearer qty picks R6
     # (3/14 = 0.21 < 6/23 = 0.26). The qty error moves the line to the look-alike: the bug calibration found,
     # back through wording. Wanted: R5.
     s = judge.judge(mkkey(R5, R6), mkdraft(dline("a", "Bulkhead two face", "m", "17", storey="Ground")))
     assert s["pairs"] == {"a": "R5"}
+
+
+def test_short_line_prefers_its_own_words_over_a_longer_line_that_contains_them():
+    # Found on a real key once containment came in: "Paint ceiling" is contained in both key lines (1.0 each), so
+    # qty alone picked the longer c line. Jaccard breaks the tie: 2/2 for its own line vs 2/9 for the long one.
+    own = kline(30, "Paint ceiling", "m2", "64", "5")
+    long_c = kline(31, "Paint exposed slab in rooms with raft ceilings, including protection", "m2", "70", "6",
+                   fit="c")
+    s = judge.judge(mkkey(own, long_c), mkdraft(dline("a", "Paint ceiling", "m2", "70", storey="Ground")))
+    assert s["pairs"] == {"a": "R30"}
 
 
 # ---- 3. Storeys -------------------------------------------------------------------------------------------------

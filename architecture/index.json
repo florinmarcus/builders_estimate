@@ -119,17 +119,17 @@
     },
     {
      "level": 2,
-     "line": 94,
+     "line": 96,
      "text": "Calibration: judge the judge (W1.18 step 3b)"
     },
     {
      "level": 2,
-     "line": 141,
+     "line": 143,
      "text": "Adversarial cases (W1.18 step 3c)"
     },
     {
      "level": 2,
-     "line": 172,
+     "line": 175,
      "text": "Where in the code"
     }
    ],
@@ -2520,7 +2520,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "a39c968087423c41",
+ "fingerprint": "1982281aaa52f55a",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2716,100 +2716,107 @@
     },
     {
      "doc": "Description words for matching: lower case, no numbers, no small words, plural s dropped. numbers=Tr",
-     "end": 87,
+     "end": 92,
      "kind": "def",
-     "line": 76,
+     "line": 80,
      "name": "words"
     },
     {
-     "doc": "",
-     "end": 91,
+     "doc": "Shared words over the shorter description (containment), so long spec text in one does not dilute it",
+     "end": 97,
      "kind": "def",
-     "line": 90,
+     "line": 95,
      "name": "similarity"
     },
     {
-     "doc": "How well draft line d fits key line k (higher is better), or None when they cannot match.",
-     "end": 106,
+     "doc": "Shared words over all words: a tie-break only, so \"Paint ceiling\" prefers \"Paint ceiling\" over a lon",
+     "end": 103,
      "kind": "def",
-     "line": 94,
+     "line": 100,
+     "name": "jaccard"
+    },
+    {
+     "doc": "How well draft line d fits key line k (higher is better), or None when they cannot match.",
+     "end": 118,
+     "kind": "def",
+     "line": 106,
      "name": "_fit_score"
     },
     {
      "doc": "A draft line's matching order: by what it says, not where it sits in the file, so shuffling a draft ",
-     "end": 113,
+     "end": 125,
      "kind": "def",
-     "line": 109,
+     "line": 121,
      "name": "_content"
     },
     {
      "doc": "Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may",
-     "end": 143,
+     "end": 156,
      "kind": "def",
-     "line": 116,
+     "line": 128,
      "name": "match"
     },
     {
      "doc": "Scored comparisons: one per drawn fit a key line, except no_type lines, grouped per storey and unit.",
-     "end": 164,
+     "end": 177,
      "kind": "def",
-     "line": 146,
+     "line": 159,
      "name": "_units"
     },
     {
      "doc": "",
-     "end": 168,
+     "end": 181,
      "kind": "def",
-     "line": 167,
+     "line": 180,
      "name": "_ratio"
     },
     {
      "doc": "qty_close credit for one unit: 1 when the error is within qty_tol, falling in a straight line to 0 a",
-     "end": 182,
+     "end": 195,
      "kind": "def",
-     "line": 171,
+     "line": 184,
      "name": "close_credit"
     },
     {
      "doc": "",
-     "end": 186,
+     "end": 199,
      "kind": "def",
-     "line": 185,
+     "line": 198,
      "name": "_part"
     },
     {
      "doc": "",
-     "end": 191,
+     "end": 204,
      "kind": "def",
-     "line": 189,
+     "line": 202,
      "name": "_num"
     },
     {
      "doc": "Scores (each 0-1, None when there is nothing to score) with the counts behind them. money=True adds",
-     "end": 282,
+     "end": 295,
      "kind": "def",
-     "line": 194,
+     "line": 207,
      "name": "judge"
     },
     {
      "doc": "",
-     "end": 286,
+     "end": 299,
      "kind": "def",
-     "line": 285,
+     "line": 298,
      "name": "_pct"
     },
     {
      "doc": "A short plain-English report of judge() output.",
-     "end": 317,
+     "end": 330,
      "kind": "def",
-     "line": 289,
+     "line": 302,
      "name": "report"
     },
     {
      "doc": "",
-     "end": 332,
+     "end": 345,
      "kind": "def",
-     "line": 320,
+     "line": 333,
      "name": "main"
     }
    ],
@@ -4780,177 +4787,184 @@
     },
     {
      "doc": "",
-     "end": 170,
+     "end": 169,
      "kind": "def",
-     "line": 163,
+     "line": 162,
      "name": "test_long_spec_text_dilutes_the_overlap"
     },
     {
      "doc": "",
-     "end": 180,
+     "end": 179,
      "kind": "def",
-     "line": 178,
+     "line": 177,
      "name": "test_same_work_in_other_words"
     },
     {
      "doc": "",
-     "end": 189,
+     "end": 187,
      "kind": "def",
-     "line": 184,
+     "line": 182,
      "name": "test_two_face_in_words_falls_to_qty_and_picks_the_neighbour"
     },
     {
      "doc": "",
      "end": 197,
      "kind": "def",
-     "line": 195,
+     "line": 190,
+     "name": "test_short_line_prefers_its_own_words_over_a_longer_line_that_contains_them"
+    },
+    {
+     "doc": "",
+     "end": 205,
+     "kind": "def",
+     "line": 203,
      "name": "test_storey_case_spaces_and_none_match"
     },
     {
      "doc": "",
-     "end": 204,
+     "end": 212,
      "kind": "def",
-     "line": 202,
+     "line": 210,
      "name": "test_storey_written_another_way"
     },
     {
      "doc": "",
-     "end": 215,
+     "end": 223,
      "kind": "def",
-     "line": 210,
+     "line": 218,
      "name": "test_unit_not_in_the_key_list_is_refused_plainly"
     },
     {
      "doc": "",
-     "end": 222,
+     "end": 230,
      "kind": "def",
-     "line": 218,
+     "line": 226,
      "name": "test_lump_sum_units_are_one_family"
     },
     {
      "doc": "",
-     "end": 232,
+     "end": 240,
      "kind": "def",
-     "line": 227,
+     "line": 235,
      "name": "test_type_code_case_and_draft_code_when_key_has_none"
     },
     {
      "doc": "",
-     "end": 239,
+     "end": 247,
      "kind": "def",
-     "line": 235,
+     "line": 243,
      "name": "test_same_code_in_m2_and_m_kept_apart_by_unit"
     },
     {
      "doc": "",
-     "end": 248,
+     "end": 256,
      "kind": "def",
-     "line": 244,
+     "line": 252,
      "name": "test_type_code_written_another_way_loses_a_word_for_word_line"
     },
     {
      "doc": "",
-     "end": 260,
+     "end": 268,
      "kind": "def",
-     "line": 255,
+     "line": 263,
      "name": "test_bad_numbers_are_refused_plainly"
     },
     {
      "doc": "",
-     "end": 266,
+     "end": 274,
      "kind": "def",
-     "line": 263,
+     "line": 271,
      "name": "test_bad_number_in_a_key_is_a_problem_not_a_crash"
     },
     {
      "doc": "",
-     "end": 277,
+     "end": 285,
      "kind": "def",
-     "line": 269,
+     "line": 277,
      "name": "test_very_large_numbers_do_not_crash"
     },
     {
      "doc": "",
-     "end": 287,
+     "end": 295,
      "kind": "def",
-     "line": 283,
+     "line": 291,
      "name": "test_qty_forms"
     },
     {
      "doc": "",
-     "end": 294,
+     "end": 302,
      "kind": "def",
-     "line": 290,
+     "line": 298,
      "name": "test_draft_amounts_all_null_do_not_change_scores"
-    },
-    {
-     "doc": "",
-     "end": 301,
-     "kind": "def",
-     "line": 297,
-     "name": "test_line_that_is_not_an_object_is_a_problem_not_a_crash"
     },
     {
      "doc": "",
      "end": 309,
      "kind": "def",
-     "line": 306,
+     "line": 305,
+     "name": "test_line_that_is_not_an_object_is_a_problem_not_a_crash"
+    },
+    {
+     "doc": "",
+     "end": 317,
+     "kind": "def",
+     "line": 314,
      "name": "test_empty_draft"
     },
     {
      "doc": "",
-     "end": 318,
+     "end": 326,
      "kind": "def",
-     "line": 312,
+     "line": 320,
      "name": "test_draft_with_only_extras_and_prelims"
     },
     {
      "doc": "",
-     "end": 334,
+     "end": 342,
      "kind": "def",
-     "line": 321,
+     "line": 329,
      "name": "test_shuffling_the_draft_never_changes_scores_twin_key_lines"
     },
     {
      "doc": "",
-     "end": 348,
+     "end": 356,
      "kind": "def",
-     "line": 339,
+     "line": 347,
      "name": "test_same_description_two_storeys_stays_on_its_storey_when_qty_is_off"
     },
     {
      "doc": "",
-     "end": 369,
+     "end": 377,
      "kind": "def",
-     "line": 353,
+     "line": 361,
      "name": "test_combo_drop_qty_off_and_extras_exact"
     },
     {
      "doc": "",
-     "end": 379,
+     "end": 387,
      "kind": "def",
-     "line": 373,
+     "line": 381,
      "name": "test_credit_line_keeps_coverage_within_0_and_1"
     },
     {
      "doc": "",
-     "end": 441,
+     "end": 449,
      "kind": "def",
-     "line": 425,
+     "line": 433,
      "name": "test_properties_on_random_drafts"
     },
     {
      "doc": "",
-     "end": 450,
+     "end": 458,
      "kind": "def",
-     "line": 444,
+     "line": 452,
      "name": "test_perfect_draft_is_one_in_any_order"
     },
     {
      "doc": "",
-     "end": 457,
+     "end": 465,
      "kind": "def",
-     "line": 453,
+     "line": 461,
      "name": "test_cases_are_json_safe"
     }
    ]

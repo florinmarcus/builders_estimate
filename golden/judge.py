@@ -73,11 +73,16 @@ def _norm(s) -> str | None:
     return re.sub(r"\s+", " ", s).strip().lower() if isinstance(s, str) and s.strip() else None
 
 
+NUMBER_WORDS = {w: str(n) for n, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve".split())}
+
+
 def words(text: str, numbers: bool = False) -> set[str]:
     """Description words for matching: lower case, no numbers, no small words, plural s dropped. numbers=True keeps
     the numbers (type 01 vs 05, 2 face vs 3 face): used only to break ties between lines that match equally."""
     out = set()
     for w in re.split(r"[^a-z0-9]+", text.lower()):
+        w = NUMBER_WORDS.get(w, w)  # "two face" = "2 face"
         if numbers and w.isdigit():
             out.add(w.lstrip("0") or "0")
             continue
@@ -88,6 +93,13 @@ def words(text: str, numbers: bool = False) -> set[str]:
 
 
 def similarity(a: set, b: set) -> float:
+    """Shared words over the shorter description (containment), so long spec text in one does not dilute it."""
+    return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+
+
+def jaccard(a: set, b: set) -> float:
+    """Shared words over all words: a tie-break only, so "Paint ceiling" prefers "Paint ceiling" over a longer line
+    that merely contains both words."""
     return len(a & b) / len(a | b) if a and b else 0.0
 
 
@@ -115,7 +127,7 @@ def _content(d: dict) -> tuple:
 
 def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_SIM) -> dict:
     """Each drawn draft line (kind not running) goes to its best key line, or to none. Many draft lines may go to
-    one key line. Ties: closer description (numbers kept), exact unit, same section, nearer qty, a key line not yet
+    one key line. Ties: closer description overall (Jaccard, numbers kept), then containment with numbers, exact unit, same section, nearer qty, a key line not yet
     taken, a fit a line, key order. The description comes before qty on purpose: qty is what we score, so letting
     it pick the pair would flatter qty_right (calibration found a 20% qty error moving a line to its neighbour).
     Draft lines are taken in content order (_content), never file order.
@@ -130,7 +142,8 @@ def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_S
                 continue
             dq, kq = dec(d["qty"]), dec(k["qty"])
             near = -abs(float(dq - kq)) / max(float(kq), 1.0) if dq is not None and kq is not None else -1e9
-            rank = (s, similarity(dw, words(k["description"], numbers=True)), d["unit"] == k["unit"],
+            kw = words(k["description"], numbers=True)
+            rank = (s, jaccard(dw, kw), similarity(dw, kw), d["unit"] == k["unit"],
                     _norm(d["section"]) == _norm(k["section"]), near, k["line_id"] not in taken, k["fit"] == "a", -i)
             if best is None or rank > best[0]:
                 best = (rank, k["line_id"])
