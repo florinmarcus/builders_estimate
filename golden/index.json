@@ -10,5 +10,17 @@
   "sha256": "db368835db65c88b61cfad655e6ad3c53244c3f2895591111526684d4cc9f4a2",
   "lines": 145,
   "built_commit": "7c969c2"
+ },
+ {
+  "version": 3,
+  "sha256": "648062cc70e98f7d644b6132c5383c29e26efb2c21f34fd92cbf3589d76784e7",
+  "lines": 106,
+  "built_commit": "989330e"
+ },
+ {
+  "version": 3,
+  "sha256": "1ab1e7eee1bbc13b43e2728515faa3647f0ac3f7537b43ffb322ea665ce30f9e",
+  "lines": 145,
+  "built_commit": "989330e"
  }
 ]
