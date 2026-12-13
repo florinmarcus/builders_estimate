@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P26
+Next free: P28
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -25,3 +25,5 @@ Next free: P26
 | P20 | Judge matching guesses: 30% description word overlap (containment), storeys compared as plain text ("GF" vs "Ground floor" do not match), no unit treated as a lump sum | tune on the first real drafts; add a storey word map if drafts and keys differ |
 | P22 | Judge: synonyms and trade abbreviations ("Drylined stud wall" vs "Partition, metal stud"; "MF clg" vs "metal furring ceiling") need a word list. Containment and number words are in (Florin yes, 13 Dec 2026). Cases xfail P22 | build a small word list from the first real draft (with P20) |
 | P25 | Judge proposal: a fit a credit line (negative amount) as a coverage weight. Key 1000 + credit -500: a draft finding only the 1000 line scores coverage 2.0. Options: (a) weight by the absolute amount (1000/1500); (b) key check refuses negative amounts on drawn fit a lines (a credit is running or below the line). Recommend (b), it keeps the score meaning simple. Case xfail P25 | Florin's call on the scoring rule |
+| P26 | Draft writer (W1.20) does not mirror all of builders-takeoff's stage 4: no total row (the judge would count it twice), no item lines for `other` / provisional / option entries (the port does not give those flags), no lost-group refusal, split fixed at storey instead of the node's `line_at`, no words or joins by Claude | ask builders-takeoff to add entry flags and `line_at` to `list_entries()` in api-v1; then add item lines and the lost-group check |
+| P27 | The House port gives no question text for an entry with no rows (the key set question and the house result's `question` are only on rows), so the draft lists such entries under `questions` with no text | ask builders-takeoff for the question texts on `list_entries()` in api-v1 |

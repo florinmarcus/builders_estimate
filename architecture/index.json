@@ -98,12 +98,72 @@
     },
     {
      "level": 2,
-     "line": 32,
+     "line": 33,
      "text": "Flow documents"
     }
    ],
    "refs": [],
    "title": "Architecture"
+  },
+  "architecture/design/draft-writer.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 1,
+     "text": "Draft writer: house to draft estimate (W1.20)"
+    },
+    {
+     "level": 2,
+     "line": 22,
+     "text": "A line"
+    },
+    {
+     "level": 2,
+     "line": 44,
+     "text": "Rules, mirrored from builders-takeoff stage 4"
+    },
+    {
+     "level": 2,
+     "line": 71,
+     "text": "Reuse"
+    },
+    {
+     "level": 2,
+     "line": 82,
+     "text": "Where in the code"
+    }
+   ],
+   "refs": [
+    [
+     "golden/judge.py",
+     "check_draft"
+    ],
+    [
+     "estimate/draft.py",
+     "write_draft"
+    ],
+    [
+     "estimate/draft.py",
+     "check_sums"
+    ],
+    [
+     "estimate/draft.py",
+     "draft_unit"
+    ],
+    [
+     "estimate/draft.py",
+     "describe"
+    ],
+    [
+     "estimate/draft.py",
+     "to_json"
+    ],
+    [
+     "estimate/draft.py",
+     "main"
+    ]
+   ],
+   "title": "Draft writer: house to draft estimate (W1.20)"
   },
   "architecture/design/golden.md": {
    "headings": [
@@ -2597,7 +2657,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "404e679821dde1a7",
+ "fingerprint": "84b2e2756719cafb",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2638,9 +2698,92 @@
   {
    "code": "tools/house.py",
    "doc": "architecture/design/house-client.md"
+  },
+  {
+   "code": "estimate/",
+   "doc": "architecture/design/draft-writer.md"
   }
  ],
  "modules": {
+  "estimate/__init__.py": {
+   "defs": [],
+   "doc": "Estimate code: from a job's measured house to a draft estimate (W1.20). Plain code, no model."
+  },
+  "estimate/draft.py": {
+   "defs": [
+    {
+     "doc": "The house cannot be written as a draft: an unknown unit or row kind, mixed levels, or sums that disa",
+     "end": 31,
+     "kind": "class",
+     "line": 30,
+     "name": "DraftError"
+    },
+    {
+     "doc": "The draft unit for a house unit, from the fixed table. Unknown: DraftError naming the entry.",
+     "end": 38,
+     "kind": "def",
+     "line": 34,
+     "name": "draft_unit"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 41,
+     "name": "_dec"
+    },
+    {
+     "doc": "Section and description stem from the node name: 'wall_finish.board' -> ('Wall finish', 'Wall finish",
+     "end": 49,
+     "kind": "def",
+     "line": 45,
+     "name": "_words"
+    },
+    {
+     "doc": "Plain words from the node name and type codes, then the layer (only when the entry has several, and ",
+     "end": 63,
+     "kind": "def",
+     "line": 52,
+     "name": "describe"
+    },
+    {
+     "doc": "Rows that give no line: every row of an entry the house did not measure, and every question row.",
+     "end": 68,
+     "kind": "def",
+     "line": 66,
+     "name": "_excluded"
+    },
+    {
+     "doc": "draft.v0 from the house. Deterministic: same house, same draft.",
+     "end": 128,
+     "kind": "def",
+     "line": 71,
+     "name": "write_draft"
+    },
+    {
+     "doc": "Every row in exactly one line or left out as a question; per node, building and storey (None = whole",
+     "end": 154,
+     "kind": "def",
+     "line": 131,
+     "name": "check_sums"
+    },
+    {
+     "doc": "The draft as bytes we can compare: sorted keys, fixed indent, one newline at the end.",
+     "end": 159,
+     "kind": "def",
+     "line": 157,
+     "name": "to_json"
+    },
+    {
+     "doc": "",
+     "end": 178,
+     "kind": "def",
+     "line": 162,
+     "name": "main"
+    }
+   ],
+   "doc": "Draft writer (W1.20): a job's measured house -> a draft estimate (draft.v0) for an estimator to chec"
+  },
   "golden/calibrate.py": {
    "defs": [
     {
@@ -5076,6 +5219,150 @@
      "kind": "def",
      "line": 138,
      "name": "test_module_files_name_real_code"
+    }
+   ]
+  },
+  "tests/test_estimate_draft.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 48,
+     "kind": "def",
+     "line": 45,
+     "name": "test_passes_check_draft"
+    },
+    {
+     "doc": "",
+     "end": 56,
+     "kind": "def",
+     "line": 51,
+     "name": "test_one_line_per_entry_per_storey"
+    },
+    {
+     "doc": "",
+     "end": 61,
+     "kind": "def",
+     "line": 59,
+     "name": "test_rooms_summed_into_their_storey"
+    },
+    {
+     "doc": "",
+     "end": 66,
+     "kind": "def",
+     "line": 64,
+     "name": "test_whole_building_row_stays_storey_none"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 69,
+     "name": "test_layers_split_into_lines"
+    },
+    {
+     "doc": "",
+     "end": 81,
+     "kind": "def",
+     "line": 79,
+     "name": "test_one_layer_gives_no_layer_words"
+    },
+    {
+     "doc": "",
+     "end": 93,
+     "kind": "def",
+     "line": 84,
+     "name": "test_questions_give_no_line"
+    },
+    {
+     "doc": "",
+     "end": 104,
+     "kind": "def",
+     "line": 96,
+     "name": "test_assumed_rows_give_a_flagged_line"
+    },
+    {
+     "doc": "",
+     "end": 108,
+     "kind": "def",
+     "line": 107,
+     "name": "test_row_questions_ride_on_the_line"
+    },
+    {
+     "doc": "",
+     "end": 117,
+     "kind": "def",
+     "line": 111,
+     "name": "test_unknown_unit_refused_naming_the_entry"
+    },
+    {
+     "doc": "",
+     "end": 125,
+     "kind": "def",
+     "line": 120,
+     "name": "test_unknown_row_kind_refused"
+    },
+    {
+     "doc": "",
+     "end": 136,
+     "kind": "def",
+     "line": 128,
+     "name": "test_sums_equal_house_totals"
+    },
+    {
+     "doc": "",
+     "end": 144,
+     "kind": "def",
+     "line": 139,
+     "name": "test_a_sum_that_disagrees_is_refused"
+    },
+    {
+     "doc": "",
+     "end": 152,
+     "kind": "def",
+     "line": 147,
+     "name": "test_rounded_only_at_the_end"
+    },
+    {
+     "doc": "",
+     "end": 161,
+     "kind": "def",
+     "line": 155,
+     "name": "test_deterministic"
+    },
+    {
+     "doc": "",
+     "end": 171,
+     "kind": "def",
+     "line": 164,
+     "name": "test_cli_writes_the_same_bytes"
+    },
+    {
+     "doc": "",
+     "end": 204,
+     "kind": "def",
+     "line": 199,
+     "name": "test_end_to_end_judge_scores_one"
+    },
+    {
+     "doc": "",
+     "end": 217,
+     "kind": "def",
+     "line": 207,
+     "name": "test_whole_building_row_against_storey_key_lines_p21"
+    },
+    {
+     "doc": "",
+     "end": 227,
+     "kind": "def",
+     "line": 220,
+     "name": "test_whole_building_row_beside_storey_rows_refused"
+    },
+    {
+     "doc": "",
+     "end": 238,
+     "kind": "def",
+     "line": 230,
+     "name": "test_a_row_in_two_lines_or_in_none_is_refused"
     }
    ]
   },

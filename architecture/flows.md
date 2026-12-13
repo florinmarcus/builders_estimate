@@ -15,3 +15,4 @@ fails when a Python file is not covered by a row, or a row's doc is missing.
 | tests/ | architecture/design/loop.md |
 | trial/ | architecture/design/trial.md |
 | tools/house.py | architecture/design/house-client.md |
+| estimate/ | architecture/design/draft-writer.md |
