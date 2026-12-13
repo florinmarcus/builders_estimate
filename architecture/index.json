@@ -261,6 +261,102 @@
    ],
    "title": "Loop: hooks and checks"
   },
+  "architecture/design/system-map-review-2.md": {
+   "headings": [
+    {
+     "level": 1,
+     "line": 2,
+     "text": "Architect review 2: system map v2 (13 Dec 2026)"
+    },
+    {
+     "level": 2,
+     "line": 12,
+     "text": "Verdict"
+    },
+    {
+     "level": 2,
+     "line": 23,
+     "text": "1. Does v2 fix review 1?"
+    },
+    {
+     "level": 3,
+     "line": 51,
+     "text": "Where I disagree with review 1"
+    },
+    {
+     "level": 2,
+     "line": 65,
+     "text": "2. Findings, ranked"
+    },
+    {
+     "level": 3,
+     "line": 67,
+     "text": "HIGH"
+    },
+    {
+     "level": 3,
+     "line": 113,
+     "text": "MEDIUM"
+    },
+    {
+     "level": 3,
+     "line": 166,
+     "text": "LOW"
+    },
+    {
+     "level": 2,
+     "line": 180,
+     "text": "3. Real quote line shapes through v2"
+    },
+    {
+     "level": 2,
+     "line": 204,
+     "text": "4. Smallest first slice (no change to builders-takeoff)"
+    },
+    {
+     "level": 2,
+     "line": 231,
+     "text": "5. Cut or defer"
+    },
+    {
+     "level": 2,
+     "line": 243,
+     "text": "6. Mermaid fixes"
+    },
+    {
+     "level": 3,
+     "line": 245,
+     "text": "A. Data model (replaces diagrams 3 and 4)"
+    },
+    {
+     "level": 3,
+     "line": 312,
+     "text": "B. Storage and access (replaces diagram 6)"
+    },
+    {
+     "level": 3,
+     "line": 336,
+     "text": "C. Scoring (replaces diagram 9)"
+    },
+    {
+     "level": 3,
+     "line": 351,
+     "text": "D. Sweet spot (replaces diagram 8; fixes L1 and F4)"
+    },
+    {
+     "level": 2,
+     "line": 362,
+     "text": "7. Open questions for Florin"
+    }
+   ],
+   "refs": [
+    [
+     "tools/jobsync.py",
+     "hook"
+    ]
+   ],
+   "title": "Architect review 2: system map v2 (13 Dec 2026)"
+  },
   "architecture/design/system-map-review.md": {
    "headings": [
     {
@@ -2288,7 +2384,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "cbf74f37d6d63563",
+ "fingerprint": "9a53fae6c189a18e",
  "flows": [
   {
    "code": "tools/jobsync.py",

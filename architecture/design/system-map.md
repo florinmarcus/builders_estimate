@@ -1,6 +1,6 @@
 # System map v2: house model as the contract, take-off and estimate as views (proposal, 13 Dec 2026)
 
-Status: proposal v2, after [review 1](system-map-review.md). Not an ADR yet: D1-D3 below wait for Florin.
+Status: proposal v2, after [review 1](system-map-review.md); [review 2](system-map-review-2.md) says it cannot be built as drawn (house.v2 blocked). Not an ADR yet: D1-D3 below wait for Florin.
 
 ## 1. One model, two views
 
