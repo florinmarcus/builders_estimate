@@ -1,153 +1,178 @@
-# System map: take-off, golden set, estimate (proposal, 13 Dec 2026)
+# System map v2: house model as the contract, take-off and estimate as views (proposal, 13 Dec 2026)
 
-Status: proposal; reviewed ([review](system-map-review.md)): not ready for an ADR until D1-D3 are decided. Decisions to follow as ADRs (0006: three parts, yardstick split; contract format).
+Status: proposal v2, after [review 1](system-map-review.md). Not an ADR yet: D1-D3 below wait for Florin.
 
-## 1. Who owns what
-
-```mermaid
-flowchart LR
-    subgraph TK["builders-takeoff"]
-        R["readers<br/>PDF · DWG · RVT/IFC"] --> M["one job model"] --> TO["take-off lines"]
-        TJ{{"take-off judge"}}
-    end
-    subgraph GS["golden set (shared, S3 jobs/)"]
-        IN[("input/<br/>pack as received")]
-        XT[("expected take-off")]
-        XE[("expected estimate")]
-    end
-    subgraph ES["builders_estimate"]
-        P["pricing<br/>rates · labour · prelims · OH&P"] --> EO["estimate lines"]
-        EJ{{"estimate judge"}}
-    end
-    IN --> R
-    TO --> TJ
-    XT --> TJ
-    XT --> P
-    EO --> EJ
-    XE --> EJ
-    TO -.->|"end-to-end, later"| P
-```
-
-## 2. Three parts, never mixed
-
-```mermaid
-flowchart TB
-    subgraph RT["RUNTIME (takeoff, estimate)"]
-        direction LR
-        rr["read + merge sources"] --> mm["measure"] --> pp["price"]
-    end
-    subgraph GB["GOLDEN BUILDER (offline, once per job)"]
-        direction LR
-        h["harvest"] --> a["audit"] --> s["sweet spot"] --> k["answer key"]
-    end
-    subgraph JD["JUDGES (no readers, no drawings)"]
-        direction LR
-        o["tool output"] --> c{{"compare"}}
-        kk["answer key"] --> c
-    end
-    GB -->|"answer key"| JD
-    RT -->|"output"| JD
-```
-
-## 3. Golden builder data flow (per job)
+## 1. One model, two views
 
 ```mermaid
 flowchart LR
-    z[("incoming/<br/>zip")] -->|expand| i[("input/<br/>files")]
-    i --> inv["inventory<br/>by kind"]
-    i --> rev["revision<br/>timeline"]
-    q[("quote/<br/>firm xlsx")] --> ql["quote lines<br/>+ versions"]
-    rev --> ss{"sweet spot"}
-    ql --> ss
-    ss --> cls["class a/b/c/d<br/>per line"]
-    cls -->|"a only"| xt[("expected<br/>take-off")]
-    cls -->|"a only"| xe[("expected<br/>estimate")]
-    au["audit"] -.->|corrections| cls
-    xt & xe --> s3[("S3 review/")]
+    subgraph TK["builders-takeoff (runtime)"]
+        R["readers<br/>PDF · DWG · RVT/IFC"] --> H[("house model<br/>house.v2")]
+    end
+    H -->|"view map: NRM 1"| V1["NRM 1 take-off<br/>(aggregation)"]
+    H -->|"view map: fit-out"| V2["fit-out lines<br/>type · layer · storey"]
+    subgraph ES["builders_estimate (runtime)"]
+        V2 --> P["pricing<br/>rates · labour"] --> E["estimate<br/>+ prelims · OH&P · discount"]
+    end
 ```
 
-## 4. The contract: one line
+## 2. The contract (owned by builders-takeoff, released by tag, pinned here)
+
+```mermaid
+flowchart LR
+    S["house.v2 schema"] --- VOC["vocabulary<br/>families · {sys} types · edges"]
+    VOC --- M1["view map<br/>NRM 1"]
+    VOC --- M2["view map<br/>fit-out"]
+    T(["tag vX.Y.Z"]) --> S & VOC & M1 & M2
+    T -->|pin| ES["builders_estimate"]
+```
+
+## 3. House model: what it must carry
 
 ```mermaid
 classDiagram
     class Job {
-        id
-        drawing_state  "sweet spot date"
-        sources        "input/ keys"
+        job_id  "B-00x"
+        input_view
+        schema_version
     }
-    class TakeoffLine {
-        nrm1_element   "top group, section no. only"
-        system_type    "IWT_01, CT-01, door type"
-        layer          "board, skim, paint"
-        location       "storey / room"
-        unit           "m2 · m · nr"
+    class TypeRegister {
+        type_key  "sheet · revision · code"
+        alias_of
+        buildup   "layer · product · thickness · sides"
+    }
+    class Quantity {
+        house_key  "family · type_key · storey/zone · layer"
+        unit       "m2 · m · nr"
         qty
-        source         "file · page · revision"
-        class          "a b c d"
+        height_basis
+        scope      "new · existing · by others · excluded"
+        source     "file sha256 · page · revision"
+    }
+    class Edge {
+        kind  "head · bulkhead · shadow gap · trim · access panel"
+    }
+    class Opening {
+        host_type_key
+        width_band
+    }
+    Job "1" --> "*" TypeRegister
+    Job "1" --> "*" Quantity
+    Quantity <|-- Edge
+    Quantity <|-- Opening
+```
+
+## 4. Views over the same quantities
+
+```mermaid
+classDiagram
+    class ViewLine {
+        line_id
+        view        "nrm1 · fitout"
+        house_keys  "1..*"
+        combine     "identity · sum · unmapped"
+        unit
+        qty
     }
     class EstimateLine {
-        takeoff_ref
-        material_rate
-        labour_rate
-        line_total
-        below_line     "yes/no"
+        line_id
+        view_line_ids  "1..*"
+        money          "Decimal"
+        source_cell
     }
     class JobTotals {
         prelims
         ohp
         discount
+        provisional_sums
         total
     }
-    Job "1" --> "*" TakeoffLine
-    TakeoffLine "1" --> "0..1" EstimateLine
-    Job "1" --> "1" JobTotals
+    ViewLine "*" --> "*" EstimateLine
+    EstimateLine "*" --> "1" JobTotals
 ```
 
-## 5. Reuse between frameworks
+## 5. Three parts, never mixed
+
+```mermaid
+flowchart TB
+    subgraph RT["RUNTIME"]
+        direction LR
+        iv[("input view only")] --> hh["house"] --> vv["views"] --> pp["price"]
+    end
+    subgraph GB["GOLDEN BUILDER (offline, code in git)"]
+        direction LR
+        h["harvest"] --> a["audit"] --> s["sweet spot"] --> k["answer key"]
+    end
+    subgraph JD["JUDGES (no readers, no drawings)"]
+        direction LR
+        o["output"] --> c{{"compare by line_id / house_key"}}
+        kk["answer key"] --> c
+    end
+    GB -->|"input view"| RT
+    GB -->|"answer key"| JD
+    RT --> JD
+```
+
+## 6. Storage and access
 
 ```mermaid
 flowchart LR
-    subgraph OSS["open source"]
-        pm["PyMuPDF"]
-        ld["LibreDWG"]
-        rv["rvt-rs"]
-        io["IfcOpenShell"]
+    subgraph S3["S3"]
+        inp[("jobs/B-00x/input/")]
+        nts[("jobs/B-00x/review/<br/>notes, synced")]
+        gold[("golden/B-00x/vN/<br/>write-once<br/>key + build.json")]
+        ans[("quote/ · overnight*/")]
     end
-    subgraph TKL["builders-takeoff (pinned, read-only here)"]
-        vec["extract.vectors"]
-        pt["evals.pdftext"]
-        mt["evals.match"]
-    end
-    subgraph USE["used by"]
-        run["takeoff runtime"]
-        gb["golden builder"]
-        ej["estimate judge"]
-    end
-    pm --> vec --> run
-    ld --> run
-    rv --> io --> run
-    pt --> gb
-    vec -.->|evidence| gb
-    rv -.->|evidence| gb
-    mt --> ej
+    sess["work session<br/>(hook sync)"] <--> nts
+    sess --> inp
+    ev["eval run<br/>(eval role)"] --> inp
+    ev -. "no access" .-x gold
+    ev -. "no access" .-x ans
+    jd["judge<br/>(judge role)"] --> gold
+    gb["golden builder"] --> gold
+    gb --> ans
 ```
 
-## 6. Sweet spot
+## 7. Answer key per job
+
+```mermaid
+flowchart LR
+    q[("quote version<br/>at sweet spot")] --> ln["every quote line"]
+    ln --> f1["drawing fit<br/>a · b · c · d"]
+    ln --> f2["kind<br/>measured · package · allowance · running"]
+    ln --> f3["price position<br/>in total · below line · excluded · by others · rate only"]
+    f1 & f2 & f3 --> key[("answer key vN")]
+    key --> chk{{"lines add up<br/>to quote total"}}
+    bj["build.json<br/>code commit · input sha256 · quote file + tab"] --> key
+```
+
+## 8. Sweet spot
 
 ```mermaid
 flowchart LR
     d1["issue 1"] --> d2["issue 2"] --> d3["issue 3"] --> d4["issue 4"]
-    q1(["quote v1"]) -.fits best.-> d2
-    q2(["quote v2"]) -.fits best.-> d3
-    d4 -.->|"later items<br/>class b: not scored"| x(( ))
+    q1(["quote v1"]) -. "fits by types + dates<br/>(not by quantities)" .-> d2
+    d2 --> iv[("input view:<br/>issues ≤ 2, in scope")]
+    d3 & d4 -.-> nb["later items<br/>class b: not scored"]
 ```
 
-## 7. Job count
+## 9. Scoring
 
 ```mermaid
-pie title Golden jobs wanted (20)
-    "work set" : 12
-    "holdout" : 8
+flowchart LR
+    hq["house quantities"] --> s1["quantity right<br/>per house_key"]
+    v1["NRM 1 view"] --> s2["take-off judge"]
+    v2["fit-out view"] --> s3["estimate judge<br/>money right · coverage"]
+    s1 --> s2 & s3
+    d["class d"] --> n["neutral"]
 ```
 
-Now: 4 jobs (risk of overfitting). Minimum: 12 (8 work, 4 holdout).
+## Decisions waiting (Florin)
+
+| | Question | Recommended |
+|---|---|---|
+| D1 | Who owns the contract and the golden builder? | contract in builders-takeoff, by tag; golden builder here |
+| D2 | How are answers kept from runs? | `golden/` area + eval role that cannot read it |
+| D3 | Does consent cover scoring our prices against the firm's? | ask; until then, no rates from golden jobs |
+
+Notes: 4 jobs = development set, not holdout. Target 20 jobs (12 work, 8 holdout); minimum 12.

@@ -372,46 +372,61 @@
     {
      "level": 1,
      "line": 1,
-     "text": "System map: take-off, golden set, estimate (proposal, 13 Dec 2026)"
+     "text": "System map v2: house model as the contract, take-off and estimate as views (proposal, 13 Dec 2026)"
     },
     {
      "level": 2,
      "line": 5,
-     "text": "1. Who owns what"
+     "text": "1. One model, two views"
     },
     {
      "level": 2,
-     "line": 31,
-     "text": "2. Three parts, never mixed"
+     "line": 19,
+     "text": "2. The contract (owned by builders-takeoff, released by tag, pinned here)"
     },
     {
      "level": 2,
-     "line": 52,
-     "text": "3. Golden builder data flow (per job)"
+     "line": 30,
+     "text": "3. House model: what it must carry"
     },
     {
      "level": 2,
-     "line": 69,
-     "text": "4. The contract: one line"
+     "line": 65,
+     "text": "4. Views over the same quantities"
     },
     {
      "level": 2,
-     "line": 106,
-     "text": "5. Reuse between frameworks"
+     "line": 94,
+     "text": "5. Three parts, never mixed"
     },
     {
      "level": 2,
-     "line": 135,
-     "text": "6. Sweet spot"
+     "line": 116,
+     "text": "6. Storage and access"
     },
     {
      "level": 2,
-     "line": 145,
-     "text": "7. Job count"
+     "line": 136,
+     "text": "7. Answer key per job"
+    },
+    {
+     "level": 2,
+     "line": 149,
+     "text": "8. Sweet spot"
+    },
+    {
+     "level": 2,
+     "line": 159,
+     "text": "9. Scoring"
+    },
+    {
+     "level": 2,
+     "line": 170,
+     "text": "Decisions waiting (Florin)"
     }
    ],
    "refs": [],
-   "title": "System map: take-off, golden set, estimate (proposal, 13 Dec 2026)"
+   "title": "System map v2: house model as the contract, take-off and estimate as views (proposal, 13 Dec 2026)"
   },
   "architecture/design/takeoff-lib.md": {
    "headings": [
@@ -2273,7 +2288,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "e5674c4887b850dc",
+ "fingerprint": "cbf74f37d6d63563",
  "flows": [
   {
    "code": "tools/jobsync.py",
