@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from key import KIND, UNITS  # noqa: E402
 from key import money as dec  # noqa: E402  (judge's own `money` is the on/off flag)
 from key import check as check_key  # noqa: E402
+from storeys import draft_storey, key_storey  # noqa: E402
 
 DRAFT_SCHEMA = "draft.v0"
 QTY_TOL = 0.10  # a draft qty within 10% of the key qty is right
@@ -117,7 +118,7 @@ def _fit_score(d: dict, k: dict, min_sim: float) -> float | None:
     """How well draft line d fits key line k (higher is better), or None when they cannot match."""
     if FAMILY.get(d["unit"]) != FAMILY.get(k["unit"]):
         return None
-    ds, ks = _norm(d["storey"]), _norm(k["storey"])
+    ds, ks = draft_storey(d), key_storey(k)  # P20: the key's storey_id when it has one, else its words
     if ds and ks and ds != ks:
         return None
     dt = code(d["type_code"])
@@ -143,7 +144,7 @@ def whole_building(cands: list[tuple], best: tuple) -> list[str]:
     "3 face"). Qty, section and unit spelling play no part."""
     rank = best[0]
     fit = rank[:1] if rank[0] == CODE_FIT else rank[:3]
-    return [k["line_id"] for r, k in cands if _norm(k["storey"]) and r[:len(fit)] == fit]
+    return [k["line_id"] for r, k in cands if key_storey(k) and r[:len(fit)] == fit]
 
 
 def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_SIM) -> dict:
@@ -175,7 +176,7 @@ def match(draft_lines: list[dict], key_lines: list[dict], min_sim: float = MIN_S
         best = max(cands, key=lambda c: c[0])
         pairs[d["line_id"]] = best[1]["line_id"]
         taken.add(best[1]["line_id"])
-        if not _norm(d["storey"]) and _norm(best[1]["storey"]):
+        if not draft_storey(d) and key_storey(best[1]):
             group = whole_building(cands, best)
             if len(group) > 1:
                 groups[d["line_id"]] = group
@@ -195,7 +196,7 @@ def _units(key_lines: list[dict], whole: dict | None = None) -> list[dict]:
         if k["fit"] != "a" or k["kind"] == "running":
             continue
         if k.get("score") == "no_type":
-            g = (_norm(k["storey"]), k["unit"])
+            g = (key_storey(k), k["unit"])
             if g not in groups:
                 groups[g] = {"score": "no_type", "lines": []}
                 out.append(groups[g])

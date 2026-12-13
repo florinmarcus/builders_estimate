@@ -16,9 +16,10 @@ sys.path.insert(0, str(GOLDEN))
 import calibrate  # noqa: E402
 import judge  # noqa: E402
 import key  # noqa: E402
+import storeys  # noqa: E402
 
 # Proposals (parking lot). The xfail reason names the one a case waits on.
-P20 = "P20: storeys compared as plain text; a storey word map is a matching rule for Florin"
+P28 = "P28: takeoff's storey enum has no mezzanine, 5th floor and up or second basement; such key lines get no id"
 P22 = "P22: synonyms and trade abbreviations need a word list; deferred until a real draft (containment and number words are in)"
 P25 = "P25: negative money (a credit line) as a coverage weight is a rule question"
 
@@ -286,11 +287,33 @@ def test_storey_case_spaces_and_none_match(storey):
     assert is_perfect(scores(mkkey(R1), d))
 
 
-@pytest.mark.xfail(reason=P20, strict=True)
 @pytest.mark.parametrize("storey", ["GF", "Ground floor", "00", "Level 0", "L00"])
 def test_storey_written_another_way(storey):
-    d = mkdraft(dline("a", "Partition", "m2", "120", storey=storey, code="WT-01"))
-    assert scores(mkkey(R1), d)["coverage.money"] == 1.0
+    # P20: the key keeps the firm's words and gains a code-made storey_id (golden/storeys.py:map_key); our drafts
+    # carry takeoff ids, so "gf" (any case) meets every way the firm writes the ground floor.
+    k, unmapped = storeys.map_key(mkkey(dict(R1, storey=storey)))
+    assert unmapped == [] and k["lines"][0]["storey_id"] == "gf" and k["lines"][0]["storey"] == storey
+    for ours in ("gf", "GF"):
+        assert is_perfect(scores(k, mkdraft(dline("a", "Partition", "m2", "120", storey=ours, code="WT-01"))))
+
+
+@pytest.mark.parametrize("storey", ["Ground floor", "Level 0", "00"])
+def test_storey_without_ids_is_still_compared_as_text(storey):
+    # A key with no storey_id keeps today's rule: "Ground floor" is not "gf".
+    d = mkdraft(dline("a", "Partition", "m2", "120", storey="gf", code="WT-01"))
+    assert scores(mkkey(dict(R1, storey=storey)), d)["coverage.money"] == 0.0
+
+
+@pytest.mark.xfail(reason=P28, strict=True)
+@pytest.mark.parametrize("storey", ["B1", "Mezzanine", "5th floor"])
+def test_storey_with_no_takeoff_id(storey):
+    # takeoff's enum has no mezzanine or 5th floor and up (a plain "Basement" is lg in their word table; "B1" is
+    # not): the key line gets no id (never a guess), so a draft that puts the work on some nearest id cannot match.
+    k, unmapped = storeys.map_key(mkkey(dict(R1, storey=storey)))
+    assert unmapped == [storey]
+    nearest = {"B1": "lg", "Mezzanine": "gf", "5th floor": "4f"}[storey]
+    d = mkdraft(dline("a", "Partition", "m2", "120", storey=nearest, code="WT-01"))
+    assert scores(k, d)["coverage.money"] == 1.0
 
 
 # ---- 4. Units ---------------------------------------------------------------------------------------------------

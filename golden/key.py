@@ -15,6 +15,9 @@ import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from storeys import STOREY_IDS  # noqa: E402
+
 SCHEMA = "answer_key.v0"
 FIT = {"a", "b", "c", "d"}  # a: fits the sweet spot; b: only later drawings; c: in no drawing; d: drawn, not quoted
 KIND = {"measured", "package", "allowance", "running"}  # running = prelims, OH&P, discount and the like
@@ -22,6 +25,7 @@ POSITION = {"in_total", "below_line", "excluded", "by_others", "rate_only"}
 UNITS = {"m2", "m", "nr", "item", "sum", "week", "hr", "%"}
 SCORE = {"full", "no_type", "no_qty"}  # optional per line; default full. no_type: score count per storey, not the
 # type split (e.g. doors drawn but typed in a schedule we lack); no_qty: a placeholder qty (rate-only items)
+# Optional per line: storey_id, a takeoff storey id (golden/storeys.py STOREY_IDS) or null, made by code from storey
 TOLERANCE = Decimal("1.00")
 INDEX = Path(__file__).resolve().parent / "index.json"  # in git: sha256, version, line count; no job name
 # (a plain hash of a job folder name could be guessed back, so the job is left out)  # pounds: rounding in the firm's workbook
@@ -83,6 +87,10 @@ def check(key: dict) -> list[str]:
             out.append(f"{where}: score={ln.get('score')!r} not in {sorted(SCORE)}")
         if ln.get("score", "full") != "full" and ln.get("fit") != "a":
             out.append(f"{where}: score only narrows a scored (fit a) line")
+        if "storey_id" in ln and ln["storey_id"] is not None and ln["storey_id"] not in STOREY_IDS:
+            out.append(f"{where}: storey_id={ln['storey_id']!r} not in {list(STOREY_IDS)} or null")
+        elif ln.get("storey_id") is not None and not (isinstance(ln.get("storey"), str) and ln["storey"].strip()):
+            out.append(f"{where}: storey_id without a storey (the id is made from the firm's words)")
         if ln.get("unit") is not None and ln["unit"] not in UNITS:
             out.append(f"{where}: unit {ln['unit']!r} not in {sorted(UNITS)}")
         if not {"file", "sheet", "row"} <= set(ln.get("source") or {}):

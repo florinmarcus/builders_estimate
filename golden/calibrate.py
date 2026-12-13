@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
 from key import money as dec  # noqa: E402
+from storeys import draft_storey, key_storey  # noqa: E402
 
 EXACT = 1e-9      # judge score vs expected score
 NEAR = 0.05       # expected score vs the case's target level
@@ -57,10 +58,6 @@ LADDER += [("draft lines shuffled", "shuffle", None, ALL),
            ("storeys merged into one whole-building line per type", "merge_storeys", None, ALL)]
 
 
-def _norm(s):
-    return " ".join(s.split()).lower() if isinstance(s, str) and s.strip() else None
-
-
 def units(key: dict) -> list[dict]:
     """The scored units, as golden.md defines them: one per drawn fit a key line; no_type lines grouped per storey
     and unit. Each: ids, score, qty (None if any line has none), money (in_total amounts)."""
@@ -70,7 +67,7 @@ def units(key: dict) -> list[dict]:
             continue
         score = k.get("score", "full")
         if score == "no_type":
-            g = (_norm(k["storey"]), k["unit"])
+            g = (key_storey(k), k["unit"])
             if g not in groups:
                 groups[g] = {"score": score, "lines": []}
                 out.append(groups[g])
@@ -87,11 +84,12 @@ def units(key: dict) -> list[dict]:
 
 
 def could_match(d: dict, k: dict, min_sim: float = J.MIN_SIM) -> bool:
-    """The matching rule as golden.md states it: same unit family, storeys agree when both given, type codes agree
+    """The matching rule as golden.md states it: same unit family, storeys agree when both given (the key's
+    storey_id when it has one, P20), type codes agree
     when both given (a no_type key line's code is ignored), else shared description words / the shorter description's words >= min_sim."""
     if J.FAMILY.get(d["unit"]) != J.FAMILY.get(k["unit"]) or k["kind"] == "running":
         return False
-    ds, ks = _norm(d["storey"]), _norm(k["storey"])
+    ds, ks = draft_storey(d), key_storey(k)
     if ds and ks and ds != ks:
         return False
     dt, kt = J.code(d["type_code"]), None if k.get("score") == "no_type" else J.code(k["type_code"])
@@ -101,12 +99,21 @@ def could_match(d: dict, k: dict, min_sim: float = J.MIN_SIM) -> bool:
     return bool(a and b) and len(a & b) / min(len(a), len(b)) >= min_sim
 
 
+def as_draft(k: dict, prefix: str) -> dict:
+    """A key line copied as a draft line; its storey_id, when it has one, becomes the draft's storey (P20)."""
+    d = {"line_id": prefix + k["line_id"], **{f: k[f] for f in DRAFT_FIELDS}}
+    if k.get("storey_id") is not None:
+        d["storey"] = k["storey_id"]
+    return d
+
+
 def perfect(key: dict) -> dict:
-    """draft.v0 made from the key's own fit a lines (prelims too), one draft line per key line."""
+    """draft.v0 made from the key's own fit a lines (prelims too), one draft line per key line. A key line with a
+    storey_id gives the draft that id as its storey, as our drafts carry ids (P20)."""
     lines = []
     for k in key["lines"]:
         if k["fit"] == "a":
-            lines.append({"line_id": "D-" + k["line_id"], **{f: k[f] for f in DRAFT_FIELDS}})
+            lines.append(as_draft(k, "D-"))
     return {"schema": J.DRAFT_SCHEMA, "job": key["job"], "lines": lines}
 
 
@@ -193,7 +200,7 @@ def damage(key: dict, recipe: str, level=None, seed: int = 0, min_sim: float = J
     elif recipe == "neutral":
         for k in drawn:
             if k["fit"] in ("b", "c", "d"):
-                draft["lines"].append({"line_id": "N-" + k["line_id"], **{f: k[f] for f in DRAFT_FIELDS}})
+                draft["lines"].append(as_draft(k, "N-"))
                 hits["N-" + k["line_id"]] = k["line_id"]
     elif recipe == "shuffle":
         random.Random(seed).shuffle(draft["lines"])
@@ -227,7 +234,7 @@ def damage(key: dict, recipe: str, level=None, seed: int = 0, min_sim: float = J
         sets: dict = {}
         for d in draft["lines"]:
             k = by_key[d["line_id"][2:]]
-            if d["kind"] != "running" and k.get("score") != "no_type" and J.code(k["type_code"]) and k["storey"]:
+            if d["kind"] != "running" and k.get("score") != "no_type" and J.code(k["type_code"]) and key_storey(k):
                 sets.setdefault((J.code(k["type_code"]), J.FAMILY.get(k["unit"])), []).append(d)
         for ds in sets.values():
             ids = [d["line_id"][2:] for d in ds]
@@ -238,7 +245,7 @@ def damage(key: dict, recipe: str, level=None, seed: int = 0, min_sim: float = J
             # the key lines it can match by code: all of them here, every one with a storey, on 2+ storeys
             same_code = [k["line_id"] for k in drawn if k.get("score") != "no_type" and J.code(k["type_code"])
                          and could_match(whole, k, min_sim)]
-            if len({_norm(by_key[i]["storey"]) for i in ids}) < 2 or same_code != ids:
+            if len({key_storey(by_key[i]) for i in ids}) < 2 or same_code != ids:
                 continue
             gone = {d["line_id"] for d in ds}
             draft["lines"] = [d for d in draft["lines"] if d["line_id"] not in gone] + [whole]

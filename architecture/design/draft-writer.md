@@ -25,7 +25,7 @@ flowchart LR
 |---|---|
 | `line_id` | `entry/building/storey/layer` (`all` for the whole building), like takeoff's `k:` ids |
 | `section` | the node's group in words (`wall_finish` -> "Wall finish") |
-| `storey` | the house storey id; `null` = the whole building |
+| `storey` | the house storey id (takeoff's enum: lg, gf, ff, ...); `null` = the whole building. The judge meets it with the key's code-made `storey_id` (P20, [golden](golden.md)) |
 | `type_code` | the entry's first code as printed; `null` when none. Several codes: the first here, all of them in `type_codes` and in the description ("type A/B") |
 | `description` | node words, the layer when the entry has several (and the node does not say it), "type CODE", the storey (upper case); the building only when the job has more than one |
 | `unit` | fixed table (below) |

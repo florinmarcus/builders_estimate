@@ -12,13 +12,29 @@ flowchart LR
     key -->|"golden/key.py check<br/>fields, labels, qty x rate, total"| ok{valid?}
     ok -->|yes| s3[("S3 golden/JOB/vN/key.json<br/>write-once")]
     s3 -->|sha256 only| idx["golden/index.json<br/>(git, no job name)"]
-    s3 --> judge["judge<br/>(no readers)"]
+    s3 -->|"storey ids: storeys.py<br/>firm words -> takeoff ids"| judge["judge<br/>(no readers)"]
     house["house.v2 (later)"] -.->|"code-made mapping<br/>type code -> house ids"| judge
 ```
 
 - **Raw facts.** One line per quote row: the job's own type code and description, unit, qty, rate, amount, storey,
   and where it sits (file, sheet, row). No re-coding into our vocabulary. A mapping to the house model is made by
   code later and kept apart, so the key never changes when the model does.
+- **Storey ids** (P20, Florin yes 13 Dec 2026). `storey` keeps the firm's own words ("Ground floor", "L1",
+  "Basement"). An optional `storey_id` per line is made by code from them (`golden/storeys.py:map_key`): one of
+  builders-takeoff's storey ids `lg gf ff sf tf 4f roof all` (`all` = not split by storey), or null.
+  `golden/key.py:check` refuses any other value, and an id on a line with no storey words.
+  - **The table** (`golden/storeys.py:storey_id`): builders-takeoff's own word table (`STOREY_WORDS` in their
+    `extract/keyed.py`, copied exactly; a test pins it to the pinned snapshot), then our additions for firm wording
+    their table lacks ("ground floor", "00", "level 0", "L1", "1st", "4th floor", "roof", "all floors"), each marked
+    in the code. Case, spaces and punctuation are ignored. Their meaning is kept, even where it is doubtful for
+    fit-out (basement and "b" are `lg`; loft and attic are `sf`).
+  - **No guess.** Where their `storey_word` says `all` for a word it does not know, ours gives null and `map_key`
+    lists the word: mezzanine, B1, 5th floor and up, a minus level ("Level -1"), anything else unknown.
+  - **Overrides.** `map_key(key, overrides)` takes `{raw words: id or null}` for a job's odd names; it wins over
+    the table. Null means no id.
+  - **Enum gap** (P28): takeoff's storey enum has no mezzanine, 5th floor and up or second basement, which real
+    fit-out jobs have. Such key lines keep no id and are compared as text, so our drafts cannot match them yet.
+  - Keys are write-once: ids go into a key as a new version (the manager's call).
 - **Labels** (sweet spot, W1.16): `a` fits the drawing state; `b` only explained by later drawings (not scored);
   `c` in no drawing (outside information or a firm error); `d` drawn but not quoted (neutral).
 - **Score** (optional, fit a only): `full` (default); `no_type` scores the count per storey, not the type split
@@ -45,7 +61,7 @@ The judge scores a draft estimate against a published key. Two JSON files in, sc
 flowchart LR
     key[("answer_key.v0")] --> chk{"check + check_draft"}
     draft[("draft.v0")] --> chk
-    chk --> m["match<br/>unit family; type code + storey,<br/>else description words + storey"]
+    chk --> m["match<br/>unit family; type code + storey,<br/>else description words + storey<br/>(key storey_id when given)"]
     m -->|"draft line, no storey,<br/>best key line has one"| wb["whole_building<br/>every storeyed key line<br/>with the same fit"]
     m --> u["scored units<br/>fit a, drawn; no_type grouped<br/>per storey + unit"]
     wb -->|"units it touches<br/>join into one"| u
@@ -59,7 +75,10 @@ flowchart LR
   (numbers or number strings, or null), `kind` (measured, package, allowance, running). `golden/judge.py:check_draft`
   lists every problem.
 - **Matching.** Each drawn draft line (kind not running) goes to its best key line, or to none. Units must be in
-  the same family (item, sum and no unit are one family: a lump sum). Storeys must agree when both are given. When
+  the same family (item, sum and no unit are one family: a lump sum). Storeys must agree when both are given: a
+  key line with a `storey_id` is compared on its id, else on its words as before (`golden/storeys.py:key_storey`);
+  the draft's storey is compared as written, case and spaces ignored, and `all` means no storey
+  (`golden/storeys.py:draft_storey`). So a key line "Ground floor" with id `gf` meets our draft's `gf`. When
   both lines have a type code, the codes must agree (case, dashes, dots, spaces and leading zeros ignored:
   `golden/judge.py:code`). Otherwise the descriptions must share at least 30% of the
   shorter description's words (containment, so long spec text does not dilute it; "two" reads as 2; a guess, to
@@ -173,7 +192,8 @@ scoring rule is xfail with its parking-lot proposal.
 | Other words: long spec text; "two face" vs "2 face" | fixed (containment, number words; P22 accepted 13 Dec 2026) |
 | Other words: synonyms, trade abbreviations ("drylined stud wall", "MF clg") | P22, word list deferred to the first real draft |
 | Storey case and spaces; draft or key storey left out | pass |
-| Storey written another way: GF, Ground floor, 00, Level 0 | proposal P20 |
+| Storey written another way: GF, Ground floor, 00, Level 0 | fixed where the key carries storey ids (P20, 13 Dec 2026); a key with no ids keeps the text compare |
+| Storey with no takeoff id: mezzanine, B1, 5th floor | P28 (enum gap), xfail |
 | Units not in the key list (m², M2, No, lm, Item): refused plainly | pass, by design (P24, Florin 13 Dec 2026: strict at both ends; the draft writer maps house units to these with a fixed table and refuses an unknown one) |
 | Lump-sum family (item, sum, none); same code in m2 and m | pass |
 | Type code written another way (WT01, wt_01, WT-1, WT 01) | fixed (codes compared without case, punctuation, spaces, leading zeros; P23, 13 Dec 2026) |
@@ -197,9 +217,12 @@ target, expected, got, pass); exit 1 if a case fails.
 `golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `golden/quote_rows.py:rows`,
 `golden/quote_rows.py:header`, `golden/judge.py:check_draft`, `golden/judge.py:match`, `golden/judge.py:judge`,
 `golden/judge.py:close_credit`, `golden/judge.py:report`, `golden/judge.py:_content`,
-`golden/judge.py:whole_building`, `golden/judge.py:_join`, `golden/calibrate.py:perfect`,
+`golden/judge.py:whole_building`, `golden/judge.py:_join`, `golden/storeys.py:storey_id`,
+`golden/storeys.py:map_key`, `golden/storeys.py:key_storey`, `golden/storeys.py:draft_storey`,
+`golden/calibrate.py:perfect`, `golden/calibrate.py:as_draft`,
 `golden/calibrate.py:damage`, `golden/calibrate.py:could_match`, `golden/calibrate.py:units`,
 `golden/calibrate.py:expected`, `golden/calibrate.py:_merged`, `golden/calibrate.py:run_case`, `golden/calibrate.py:ladder`,
 `golden/calibrate.py:table`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
 `tests/test_golden_judge.py`, `tests/test_golden_calibrate.py`, `tests/test_golden_adversarial.py`, `tests/test_golden_quote_rows.py`,
+`tests/test_golden_storeys.py`,
 `tests/test_jobsync.py`.

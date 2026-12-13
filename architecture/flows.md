@@ -11,6 +11,7 @@ fails when a Python file is not covered by a row, or a row's doc is missing.
 | golden/quote_rows.py | architecture/design/golden.md |
 | golden/judge.py | architecture/design/golden.md |
 | golden/calibrate.py | architecture/design/golden.md |
+| golden/storeys.py | architecture/design/golden.md |
 | tools/ | architecture/design/loop.md |
 | tests/ | architecture/design/loop.md |
 | trial/ | architecture/design/trial.md |
