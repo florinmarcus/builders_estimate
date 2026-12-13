@@ -195,3 +195,13 @@ def test_superseded_folders_by_common_names():
     assert jobsync.superseded("Arch/SS/A-100 P01.pdf") and jobsync.superseded("x/_SS/a.dwg")
     assert jobsync.superseded("x/Superceded/a.pdf") and jobsync.superseded("x/old/a.pdf")
     assert not jobsync.superseded("x/SS-plans.pdf") and not jobsync.superseded("Assessment/a.pdf")
+
+
+def test_our_earlier_runs_outside_jobs_are_listed_as_derived():
+    s3 = _s3()
+    s3.add("overnight2/mock-a_score.json", b"{}")
+    s3.add("overnight2/other_score.json", b"{}")
+    s3.add("overnight/C/mock_walls.json", b"{}")
+    rows = jobsync.listing(s3, B, "mock-a")
+    assert [r["key"] for r in rows if r["role"] == "derived"] == ["overnight/C/mock_walls.json",
+                                                                  "overnight2/mock-a_score.json"]

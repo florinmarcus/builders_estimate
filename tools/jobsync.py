@@ -27,6 +27,7 @@ STATE = ".sync.json"
 PARAM = "/builders-lab/estimate/jobs-bucket"
 REGION = "eu-west-2"
 ROLES = {"input": "input", "incoming": "pack", "quote": "output", "derived": "derived"}
+OUR_RUNS = ("overnight/", "overnight2/")  # our own earlier tool runs, outside jobs/, files named after the job
 GENERATED = ("sources.md", "inventory.md")  # made by code on every pull, never merged
 KINDS = {  # file kind by extension; PDFs hold both drawings and documents, so they stay one kind
     "pdf": "PDF (drawings, specs, reports)",
@@ -85,6 +86,12 @@ def listing(s3, b: str, job: str) -> list[dict]:
             continue
         rows.append({"key": o["Key"], "role": ROLES.get(part, "other"), "size": o["Size"],
                      "etag": o["ETag"].strip('"'), "modified": str(o["LastModified"])[:19]})
+    word = max(job.replace("_", "-").split("-"), key=len).lower()  # most telling word of the job name
+    for prefix in OUR_RUNS:
+        for o in _objects(s3, b, prefix):
+            if job in o["Key"] or (len(word) >= 4 and word in o["Key"].lower()):
+                rows.append({"key": o["Key"], "role": "derived", "size": o["Size"],
+                             "etag": o["ETag"].strip('"'), "modified": str(o["LastModified"])[:19]})
     return sorted(rows, key=lambda r: r["key"])
 
 

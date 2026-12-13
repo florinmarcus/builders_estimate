@@ -45,6 +45,10 @@ flowchart LR
 - `manifest.json`: the S3 listing as it was when the context was last reviewed. If S3 changes after that (new
   drawings, a new quote), pull reports the job as "needs review". `reviewed JOB` resets it.
 - Job folder names come from the S3 listing. The code holds no job names.
+- Our own earlier tool runs sit outside `jobs/`, in `overnight/` and `overnight2/`. `listing` adds the files whose key
+  holds the job name or its longest word as `derived` (a name match, so it can over- or under-match).
+- `audit.md` (W1.17): an adversarial audit per job. It overrides `context.md` where they differ.
+- `revisions.md` / `revisions.json` (W1.16): drawing revision timeline and the sweet spot (job 4 so far).
 
 ## One file, three cases
 

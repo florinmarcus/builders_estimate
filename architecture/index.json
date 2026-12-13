@@ -119,22 +119,22 @@
     },
     {
      "level": 2,
-     "line": 49,
+     "line": 53,
      "text": "One file, three cases"
     },
     {
      "level": 2,
-     "line": 59,
+     "line": 63,
      "text": "Hooks (`.claude/settings.json`)"
     },
     {
      "level": 2,
-     "line": 69,
+     "line": 73,
      "text": "Commands"
     },
     {
      "level": 2,
-     "line": 78,
+     "line": 82,
      "text": "Where in the code"
     }
    ],
@@ -2121,7 +2121,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "caacd198abbdc6be",
+ "fingerprint": "6dd5d18760b1cfd3",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2271,282 +2271,282 @@
    "defs": [
     {
      "doc": "",
-     "end": 46,
+     "end": 47,
      "kind": "def",
-     "line": 45,
+     "line": 46,
      "name": "sha"
     },
     {
      "doc": "Bucket name: JOBS_BUCKET env var, else Parameter Store.",
-     "end": 54,
+     "end": 55,
      "kind": "def",
-     "line": 49,
+     "line": 50,
      "name": "bucket"
     },
     {
      "doc": "",
-     "end": 59,
+     "end": 60,
      "kind": "def",
-     "line": 57,
+     "line": 58,
      "name": "client"
     },
     {
      "doc": "",
-     "end": 70,
+     "end": 71,
      "kind": "def",
-     "line": 62,
+     "line": 63,
      "name": "_objects"
     },
     {
      "doc": "Job folder names under jobs/, from S3 (the code holds no names).",
-     "end": 76,
+     "end": 77,
      "kind": "def",
-     "line": 73,
+     "line": 74,
      "name": "jobs"
     },
     {
      "doc": "Every firm file of a job (not review/), with its role: input, output, derived or other.",
-     "end": 88,
+     "end": 95,
      "kind": "def",
-     "line": 79,
+     "line": 80,
      "name": "listing"
     },
     {
      "doc": "",
-     "end": 93,
+     "end": 100,
      "kind": "def",
-     "line": 91,
+     "line": 98,
      "name": "kind"
     },
     {
      "doc": "True when a folder on the path marks old issues (architects use SS, Superseded, Superceded, Old...).",
-     "end": 102,
+     "end": 109,
      "kind": "def",
-     "line": 99,
+     "line": 106,
      "name": "superseded"
     },
     {
      "doc": "Seekable read-only view of one S3 object, by ranged GETs (reads a zip's index without downloading it",
-     "end": 131,
+     "end": 138,
      "kind": "class",
-     "line": 105,
+     "line": 112,
      "name": "_S3File"
     },
     {
      "doc": "",
-     "end": 109,
+     "end": 116,
      "kind": "def",
-     "line": 108,
+     "line": 115,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 112,
+     "end": 119,
      "kind": "def",
-     "line": 111,
+     "line": 118,
      "name": "readable"
-    },
-    {
-     "doc": "",
-     "end": 115,
-     "kind": "def",
-     "line": 114,
-     "name": "seekable"
-    },
-    {
-     "doc": "",
-     "end": 118,
-     "kind": "def",
-     "line": 117,
-     "name": "tell"
     },
     {
      "doc": "",
      "end": 122,
      "kind": "def",
-     "line": 120,
+     "line": 121,
+     "name": "seekable"
+    },
+    {
+     "doc": "",
+     "end": 125,
+     "kind": "def",
+     "line": 124,
+     "name": "tell"
+    },
+    {
+     "doc": "",
+     "end": 129,
+     "kind": "def",
+     "line": 127,
      "name": "seek"
     },
     {
      "doc": "",
-     "end": 131,
+     "end": 138,
      "kind": "def",
-     "line": 124,
+     "line": 131,
      "name": "readinto"
     },
     {
      "doc": "",
-     "end": 148,
+     "end": 155,
      "kind": "def",
-     "line": 134,
+     "line": 141,
      "name": "_zip_entries"
     },
     {
      "doc": "Where a file inside a pack goes under input/: nested zips become folders (a/b.zip!/c.pdf -> a/b/c.pd",
-     "end": 155,
+     "end": 162,
      "kind": "def",
-     "line": 151,
+     "line": 158,
      "name": "target"
     },
     {
      "doc": "",
-     "end": 159,
+     "end": 166,
      "kind": "def",
-     "line": 158,
+     "line": 165,
      "name": "_packs"
     },
     {
      "doc": "input/ for a job with one pack; input/PACKNAME/ when there are several.",
-     "end": 165,
+     "end": 172,
      "kind": "def",
-     "line": 162,
+     "line": 169,
      "name": "_prefix"
     },
     {
      "doc": "Every file inside a pack zip (nested zips opened), read by ranged GETs. Cached per ETag.",
-     "end": 177,
+     "end": 184,
      "kind": "def",
-     "line": 168,
+     "line": 175,
      "name": "zip_index"
     },
     {
      "doc": "What the job holds, file by file: the expanded input/ files, the pack zips' own indexes (to check th",
-     "end": 205,
+     "end": 212,
      "kind": "def",
-     "line": 180,
+     "line": 187,
      "name": "inventory"
     },
     {
      "doc": "",
-     "end": 210,
+     "end": 217,
      "kind": "def",
-     "line": 208,
+     "line": 215,
      "name": "_upload"
     },
     {
      "doc": "",
-     "end": 241,
+     "end": 248,
      "kind": "def",
-     "line": 213,
+     "line": 220,
      "name": "_expand_zip"
     },
     {
      "doc": "",
-     "end": 238,
+     "end": 245,
      "kind": "def",
-     "line": 233,
+     "line": 240,
      "name": "one"
     },
     {
      "doc": "Unzip each pack in incoming/ into jobs/JOB/input/ (nested zips become folders). The zip stays as rec",
-     "end": 258,
+     "end": 265,
      "kind": "def",
-     "line": 244,
+     "line": 251,
      "name": "expand"
     },
     {
      "doc": "",
-     "end": 274,
+     "end": 281,
      "kind": "def",
-     "line": 261,
+     "line": 268,
      "name": "_kind_table"
     },
     {
      "doc": "Every file inside the input and output, one line each.",
-     "end": 287,
+     "end": 294,
      "kind": "def",
-     "line": 277,
+     "line": 284,
      "name": "inventory_md"
     },
     {
      "doc": "Where the job's input and output are, made from the S3 listing.",
-     "end": 316,
+     "end": 323,
      "kind": "def",
-     "line": 290,
+     "line": 297,
      "name": "sources_md"
     },
     {
      "doc": "Firm files added, removed or changed since the context was last reviewed.",
-     "end": 326,
+     "end": 333,
      "kind": "def",
-     "line": 319,
+     "line": 326,
      "name": "changes"
     },
     {
      "doc": "",
-     "end": 331,
+     "end": 338,
      "kind": "def",
-     "line": 329,
+     "line": 336,
      "name": "_state"
     },
     {
      "doc": "",
-     "end": 336,
+     "end": 343,
      "kind": "def",
-     "line": 334,
+     "line": 341,
      "name": "_save_state"
     },
     {
      "doc": "",
-     "end": 341,
+     "end": 348,
      "kind": "def",
-     "line": 339,
+     "line": 346,
      "name": "_remote"
     },
     {
      "doc": "",
-     "end": 345,
+     "end": 352,
      "kind": "def",
-     "line": 344,
+     "line": 351,
      "name": "_get"
     },
     {
      "doc": "",
-     "end": 351,
+     "end": 358,
      "kind": "def",
-     "line": 348,
+     "line": 355,
      "name": "_put"
     },
     {
      "doc": "Bring S3 review/ files down; refresh sources.md; report conflicts and jobs needing review.",
-     "end": 396,
+     "end": 403,
      "kind": "def",
-     "line": 354,
+     "line": 361,
      "name": "pull"
     },
     {
      "doc": "Send changed local files up. Refuses when S3 also changed since the last sync.",
-     "end": 419,
+     "end": 426,
      "kind": "def",
-     "line": 399,
+     "line": 406,
      "name": "push"
     },
     {
      "doc": "Mark the job's current firm-file listing as reviewed (manifest.json), then push it.",
-     "end": 428,
+     "end": 435,
      "kind": "def",
-     "line": 422,
+     "line": 429,
      "name": "reviewed"
     },
     {
      "doc": "One line per job: unpushed local edits, S3 edits not pulled, firm files changed since review.",
-     "end": 445,
+     "end": 452,
      "kind": "def",
-     "line": 431,
+     "line": 438,
      "name": "status"
     },
     {
      "doc": "Claude Code hooks. Returns text for the session; never raises.",
-     "end": 467,
+     "end": 474,
      "kind": "def",
-     "line": 448,
+     "line": 455,
      "name": "hook"
     },
     {
      "doc": "",
-     "end": 497,
+     "end": 504,
      "kind": "def",
-     "line": 470,
+     "line": 477,
      "name": "main"
     }
    ],
@@ -4055,6 +4055,13 @@
      "kind": "def",
      "line": 194,
      "name": "test_superseded_folders_by_common_names"
+    },
+    {
+     "doc": "",
+     "end": 207,
+     "kind": "def",
+     "line": 200,
+     "name": "test_our_earlier_runs_outside_jobs_are_listed_as_derived"
     }
    ]
   },
