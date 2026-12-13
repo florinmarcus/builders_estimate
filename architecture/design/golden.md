@@ -23,6 +23,8 @@ flowchart LR
   `c` in no drawing (outside information or a firm error); `d` drawn but not quoted (neutral).
 - **Score** (optional, fit a only): `full` (default); `no_type` scores the count per storey, not the type split
   (doors drawn on the plans but typed in a schedule we lack); `no_qty` for a placeholder quantity (rate-only items).
+- **Prelims** (`kind` running) are labelled a by convention but are not drawn: the judge scores them apart from
+  drawn work. A summary row that repeats a breakdown total keeps no rate, so nothing counts twice.
 - **Kind**: measured, package, allowance, running. **Position**: in_total, below_line, excluded, by_others,
   rate_only (a rate with no amount).
 - **Adds up.** Each line: qty x rate = amount within 1.00. All `in_total` amounts = the quote's total. A key that
