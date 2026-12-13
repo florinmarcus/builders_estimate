@@ -20,6 +20,8 @@ FIT = {"a", "b", "c", "d"}  # a: fits the sweet spot; b: only later drawings; c:
 KIND = {"measured", "package", "allowance", "running"}  # running = prelims, OH&P, discount and the like
 POSITION = {"in_total", "below_line", "excluded", "by_others", "rate_only"}
 UNITS = {"m2", "m", "nr", "item", "sum", "week", "hr", "%"}
+SCORE = {"full", "no_type", "no_qty"}  # optional per line; default full. no_type: score count per storey, not the
+# type split (e.g. doors drawn but typed in a schedule we lack); no_qty: a placeholder qty (rate-only items)
 TOLERANCE = Decimal("1.00")
 INDEX = Path(__file__).resolve().parent / "index.json"  # in git: sha256, version, line count; no job name
 # (a plain hash of a job folder name could be guessed back, so the job is left out)  # pounds: rounding in the firm's workbook
@@ -74,6 +76,10 @@ def check(key: dict) -> list[str]:
         for f, allowed in (("fit", FIT), ("kind", KIND), ("position", POSITION)):
             if ln.get(f) not in allowed:
                 out.append(f"{where}: {f}={ln.get(f)!r} not in {sorted(allowed)}")
+        if ln.get("score", "full") not in SCORE:
+            out.append(f"{where}: score={ln.get('score')!r} not in {sorted(SCORE)}")
+        if ln.get("score", "full") != "full" and ln.get("fit") != "a":
+            out.append(f"{where}: score only narrows a scored (fit a) line")
         if ln.get("unit") is not None and ln["unit"] not in UNITS:
             out.append(f"{where}: unit {ln['unit']!r} not in {sorted(UNITS)}")
         if not {"file", "sheet", "row"} <= set(ln.get("source") or {}):

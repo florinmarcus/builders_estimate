@@ -114,7 +114,7 @@
     },
     {
      "level": 2,
-     "line": 36,
+     "line": 38,
      "text": "Where in the code"
     }
    ],
@@ -2425,7 +2425,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "dbf2bb7f79d12ccb",
+ "fingerprint": "df4aa302fa35a7a0",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -2461,37 +2461,37 @@
    "defs": [
     {
      "doc": "",
-     "end": 44,
+     "end": 46,
      "kind": "def",
-     "line": 38,
+     "line": 40,
      "name": "money"
     },
     {
      "doc": "Every problem with a key, in plain English. Empty list = valid and reconciled.",
-     "end": 91,
+     "end": 97,
      "kind": "def",
-     "line": 47,
+     "line": 49,
      "name": "check"
     },
     {
      "doc": "Lines in the total must add up to the quote total (the firm's own figure).",
-     "end": 105,
+     "end": 111,
      "kind": "def",
-     "line": 94,
+     "line": 100,
      "name": "reconcile"
     },
     {
      "doc": "Write a valid key once to golden/JOB/vN/key.json and record its hash in the git index.",
-     "end": 129,
+     "end": 135,
      "kind": "def",
-     "line": 108,
+     "line": 114,
      "name": "publish"
     },
     {
      "doc": "",
-     "end": 144,
+     "end": 150,
      "kind": "def",
-     "line": 132,
+     "line": 138,
      "name": "main"
     }
    ],
@@ -4412,6 +4412,13 @@
      "kind": "def",
      "line": 96,
      "name": "test_publish_refuses_an_invalid_key"
+    },
+    {
+     "doc": "",
+     "end": 116,
+     "kind": "def",
+     "line": 106,
+     "name": "test_score_field_optional_and_only_on_a_lines"
     }
    ]
   },

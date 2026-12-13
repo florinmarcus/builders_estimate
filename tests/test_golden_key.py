@@ -101,3 +101,16 @@ def test_publish_refuses_an_invalid_key(tmp_path):
         raise AssertionError("must refuse")
     except ValueError as e:
         assert "add up" in str(e)
+
+
+def test_score_field_optional_and_only_on_a_lines():
+    k = _key()
+    assert key.check(k) == []
+    k["lines"][0]["score"] = "no_type"
+    k["lines"][0]["fit"] = "a"
+    assert key.check(k) == []
+    k["lines"][0]["score"] = "half"
+    assert any("score=" in p for p in key.check(k))
+    k["lines"][0]["score"] = "no_qty"
+    k["lines"][0]["fit"] = "c"
+    assert any("narrows" in p for p in key.check(k))
