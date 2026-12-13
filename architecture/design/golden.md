@@ -47,9 +47,9 @@ flowchart LR
     draft[("draft.v0")] --> chk
     chk --> m["match<br/>unit family; type code + storey,<br/>else description words + storey"]
     m --> u["scored units<br/>fit a, drawn; no_type grouped<br/>per storey + unit"]
-    u --> s["coverage · qty_right · money_right"]
+    u --> s["coverage · qty_right · qty_close"]
     m --> n["fit b/c/d matches: neutral<br/>no match: extras (reported)"]
-    key & draft --> pre["prelims: running totals,<br/>scored apart"]
+    key & draft -.->|"--money only"| pre["money_right · prelims · totals"]
 ```
 
 - **draft.v0.** `{"schema": "draft.v0", "job", "lines": [...]}`. Each line: `line_id` (unique), `section`,
@@ -60,7 +60,9 @@ flowchart LR
   the same family (item, sum and no unit are one family: a lump sum). Storeys must agree when both are given. When
   both lines have a type code, the codes must agree. Otherwise the descriptions must share at least 30% of their
   words (Jaccard; a guess, to tune). Several draft lines may go to one key line: they are summed. Running key lines
-  are not matched.
+  are not matched. When several key lines fit, the closer description wins (numbers kept, so "type 01" beats
+  "type 05" and "2 face" beats "3 face"), then exact unit, same section, nearer qty. Description comes before qty
+  on purpose: qty is what we score, so it must not pick the pair (calibration found this, below).
 - **Scored units.** One per drawn fit a key line; `no_type` lines are grouped per storey and unit into one unit
   (their type codes are ignored when matching). Fit b, c, d are not scored: draft lines matching them are counted
   as neutral.
@@ -68,20 +70,78 @@ flowchart LR
   line count.
 - **qty_right**: of matched units, share whose summed draft qty is within 10% of the key qty (`qty_tol`), by money
   and by count of units. `no_qty` units and units with no key qty are skipped (counted).
-- **money_right**: 1 - sum |draft amount - key amount| / sum key amount over matched units with money. The draft
-  and key totals are shown side by side, not scored.
-- **prelims**: 1 - |draft running total - key running total (fit a, in_total)| / key running total.
+- **qty_close**: graded qty. Per unit, credit 1 when within `qty_tol`, falling in a straight line to 0 at 50%
+  error, 0 beyond (a draft qty of 0 or double is 0). By money and by count, over the same units as qty_right. So
+  "found it, qty 30% off" gets half credit; "found it, qty way off" gets coverage credit only.
+- **Money is off by default.** money_right, prelims and totals compare our prices with the firm's; consent for
+  that is not confirmed ([system map](system-map.md) D3). `money=True` (`--money`) turns them on. Coverage and
+  qty scores only use the key's money as weights.
+- **money_right** (`--money`): 1 - sum |draft amount - key amount| / sum key amount over matched units with money.
+  The draft and key totals are shown side by side, not scored.
+- **prelims** (`--money`): 1 - |draft running total - key running total (fit a, in_total)| / key running total.
 - **extras**: drawn draft lines matching no key line: count and share of drawn draft money. Reported, not scored.
 
-`python3 golden/judge.py KEY.json DRAFT.json [--json]` prints a short report, or the scores as JSON.
+Scores are not rounded (the report rounds), so calibration can check them exactly.
+
+`python3 golden/judge.py KEY.json DRAFT.json [--json] [--money]` prints a short report, or the scores as JSON.
 
 Why our own matcher, not builders-takeoff's `evals.match`: that one pairs lines one to one (we need many draft lines
 to one key line), needs sections to agree (a draft's sections need not be the firm's), ignores type codes and
 storeys, and pulls in `takeoff.review` and a clone of builders-takeoff, so tests would need the network.
 
+## Calibration: judge the judge (W1.18 step 3b)
+
+Before we trust a score on our drafts, we prove the scores move exactly as they should. Take a perfect draft (the
+key's own fit a lines), damage it by a known amount, and check the judge's scores against the scores worked out
+from what the damage did.
+
+```mermaid
+flowchart LR
+    key[("answer key")] --> perfect["perfect draft<br/>key's own fit a lines"]
+    perfect --> dmg["damage recipe + level<br/>(fixed seed)"]
+    dmg --> draft[("damaged draft")]
+    dmg --> hits["record: which key line<br/>each draft line should hit"]
+    draft --> judge["judge"]
+    hits --> exp["expected scores<br/>(plain sums, golden.md rules)"]
+    judge --> cmp{"equal to 1e-9?<br/>within 5 points of target?"}
+    exp --> cmp
+```
+
+| Case | Target |
+|---|---|
+| perfect | coverage, qty_right, qty_close 100 |
+| drop lines (by money share, greedy, largest first) | coverage 100 / 75 / 50 / 25 / 0 |
+| qty +50% on a share of units | qty_right and qty_close 100 / 75 / 50 / 25 / 0 |
+| qty off on all lines: +5%, +20%, +30%, -30%, +50%, +100%, to 0 | qty_right 100, 0, 0, 0, 0, 0, 0; qty_close 100, 75, 50, 50, 0, 0, 0 |
+| wrong storey on 50% / 100% of the lines it can hit | none (expected only) |
+| wrong type code on 50% / 100% of the lines it can hit | none |
+| unit m2 -> m on 50% / 100% of the lines it can hit | none |
+| 5 extras added | all 100 (extras must not lower a score) |
+| copies of the key's b/c/d lines added | all 100 (neutral) |
+| every quantity wrong | qty_right and qty_close 0, coverage 100 |
+
+- **Expected** comes from the recipe's record, not the level asked for: a level a key cannot reach exactly (few
+  big lines) still gets exact expected scores; the target check (5 points) shows how near the recipe got.
+- **Lines it can hit**: storey, type code and unit damage is only put on lines that then match no key line at
+  all (by the rule in Matching). A line whose key has no storey, a `no_type` line, or an m2 line next to an m line
+  with the same type code is left alone, so the expected result stays exact.
+- **Exact checks.** The judge is plain code and the seeds are fixed, so the same key gives the same table every
+  time. Only the drafts our tool makes are not deterministic; the judge is not.
+- **Found on the first run (job 2's key):** the matcher ranked nearer qty before description, so a draft line with
+  a 20% qty error moved to a neighbouring key line (same type code and storey, or the same words but "2 face" vs
+  "3 face"), and coverage fell when only qty was wrong. Fixed: description (numbers kept) now ranks before qty.
+- Real keys' tables are private: `private/jobs/JOB/calibration.md` (synced to S3).
+
+`python3 golden/calibrate.py KEY.json [--out FILE] [--seed N]` runs the ladder and prints the table (case,
+target, expected, got, pass); exit 1 if a case fails.
+
 ## Where in the code
 
 `golden/key.py:check`, `golden/key.py:reconcile`, `golden/key.py:publish`, `golden/quote_rows.py:rows`,
 `golden/quote_rows.py:header`, `golden/judge.py:check_draft`, `golden/judge.py:match`, `golden/judge.py:judge`,
-`golden/judge.py:report`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
-`tests/test_golden_judge.py`, `tests/test_golden_quote_rows.py`, `tests/test_jobsync.py`.
+`golden/judge.py:close_credit`, `golden/judge.py:report`, `golden/calibrate.py:perfect`,
+`golden/calibrate.py:damage`, `golden/calibrate.py:could_match`, `golden/calibrate.py:units`,
+`golden/calibrate.py:expected`, `golden/calibrate.py:run_case`, `golden/calibrate.py:ladder`,
+`golden/calibrate.py:table`, `tools/jobsync.py:hook` (the `EVAL_RUN` guard). Tests: `tests/test_golden_key.py`,
+`tests/test_golden_judge.py`, `tests/test_golden_calibrate.py`, `tests/test_golden_quote_rows.py`,
+`tests/test_jobsync.py`.

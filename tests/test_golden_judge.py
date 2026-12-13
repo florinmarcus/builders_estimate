@@ -63,8 +63,9 @@ def test_mock_key_is_valid():
 
 
 def test_draft_from_its_own_a_lines_scores_one_everywhere():
-    s = judge.judge(_key(), _draft(_key()))
-    for part in (s["coverage"]["money"], s["coverage"]["count"], s["qty_right"]["money"], s["qty_right"]["count"]):
+    s = judge.judge(_key(), _draft(_key()), money=True)
+    for part in (s["coverage"]["money"], s["coverage"]["count"], s["qty_right"]["money"], s["qty_right"]["count"],
+                 s["qty_close"]["money"], s["qty_close"]["count"]):
         assert part["score"] == 1.0
     assert s["money_right"]["score"] == 1.0 and s["prelims"]["score"] == 1.0
     assert s["extras"]["count"] == 0 and s["unmatched"]["scored_key"] == []
@@ -84,7 +85,7 @@ def test_check_draft_finds_problems():
 
 
 def test_qty_off_by_20_percent_fails_that_line_only():
-    s = judge.judge(_key(), _draft(_key(), **{"Q!R10": {"qty": "120", "amount": "3600"}}))
+    s = judge.judge(_key(), _draft(_key(), **{"Q!R10": {"qty": "120", "amount": "3600"}}), money=True)
     assert s["qty_right"]["count"] == {"score": 0.75, "right": 3, "total": 4}  # R10, R11, R12, door group
     assert s["qty_right"]["money"]["right"] == 2000 + 2000 + 2500
     assert s["coverage"]["money"]["score"] == 1.0
@@ -97,14 +98,14 @@ def test_missing_line_lowers_coverage_by_its_money_share():
     d["lines"] = [x for x in d["lines"] if x["line_id"] != "D-Q!R12"]
     s = judge.judge(k, d)
     assert s["coverage"]["money"]["total"] == 9700  # drawn fit a work in the total
-    assert s["coverage"]["money"]["score"] == round(7700 / 9700, 4)
+    assert s["coverage"]["money"]["score"] == pytest.approx(7700 / 9700, abs=1e-12)
     assert s["coverage"]["count"]["right"] == 5
     assert s["unmatched"]["scored_key"] == ["Q!R12"]
 
 
 def test_c_and_d_matches_are_neutral():
     k = _key()
-    s = judge.judge(k, _draft(k, fits=("a", "c", "d")))
+    s = judge.judge(k, _draft(k, fits=("a", "c", "d")), money=True)
     assert s["neutral"] == {"b": 0, "c": 1, "d": 1}
     assert s["extras"]["count"] == 0
     assert s["coverage"]["money"]["score"] == 1.0 and s["money_right"]["score"] == 1.0
@@ -129,7 +130,7 @@ def test_no_qty_line_is_skipped_for_qty():
 
 
 def test_prelims_scored_apart():
-    s = judge.judge(_key(), _draft(_key(), **{"Q!R16": {"qty": "6", "amount": "3000"}}))
+    s = judge.judge(_key(), _draft(_key(), **{"Q!R16": {"qty": "6", "amount": "3000"}}), money=True)
     assert s["prelims"] == {"score": 0.5, "key": 2000, "draft": 3000}
     assert s["coverage"]["money"]["score"] == 1.0 and s["money_right"]["score"] == 1.0
 
@@ -140,10 +141,32 @@ def test_extras_reported_not_scored():
     d["lines"].append({"line_id": "X1", "section": "Extras", "storey": "Ground", "type_code": None,
                        "description": "Mock acoustic quilt to riser", "unit": "m2", "qty": "10", "rate": "10",
                        "amount": "100", "kind": "measured"})
-    s = judge.judge(k, d)
+    s = judge.judge(k, d, money=True)
     assert s["extras"]["count"] == 1 and s["unmatched"]["draft"] == ["X1"]
-    assert s["extras"]["share"] == round(100 / 9800, 4)
+    assert s["extras"]["share"] == pytest.approx(100 / 9800, abs=1e-12)
     assert s["coverage"]["money"]["score"] == 1.0 and s["money_right"]["score"] == 1.0
+
+
+def test_money_off_by_default():
+    s = judge.judge(_key(), _draft(_key()))
+    assert s["params"]["money"] is False
+    assert not {"money_right", "prelims", "totals"} & set(s)
+    assert "Money and prelims: off" in judge.report(s)
+
+
+@pytest.mark.parametrize("draft_qty,credit", [
+    ("100", 1.0), ("110", 1.0), ("90", 1.0), ("120", 0.75), ("130", 0.5), ("70", 0.5), ("140", 0.25),
+    ("150", 0.0), ("200", 0.0), ("0", 0.0), ("1000", 0.0), (None, 0.0)])
+def test_qty_close_curve(draft_qty, credit):
+    dq = None if draft_qty is None else judge.Decimal(draft_qty)
+    assert judge.close_credit(dq, judge.Decimal("100")) == pytest.approx(credit, abs=1e-12)
+
+
+def test_qty_close_gives_partial_credit():
+    s = judge.judge(_key(), _draft(_key(), **{"Q!R10": {"qty": "130", "amount": "3900"}}))
+    assert s["qty_right"]["count"]["right"] == 3
+    assert s["qty_close"]["count"]["score"] == pytest.approx((3 + 0.5) / 4, abs=1e-12)
+    assert s["qty_close"]["money"]["score"] == pytest.approx((6500 + 0.5 * 3000) / 9500, abs=1e-12)
 
 
 def test_cli_prints_report_and_json(tmp_path):
@@ -152,6 +175,8 @@ def test_cli_prints_report_and_json(tmp_path):
     dp.write_text(json.dumps(_draft(_key())))
     run = [sys.executable, str(GOLDEN / "judge.py"), str(kp), str(dp)]
     out = subprocess.run(run, capture_output=True, text=True, check=True).stdout
-    assert "Coverage: 100%" in out
+    assert "Coverage: 100%" in out and "Qty close" in out and "Money right" not in out
+    assert "Money right: 100%" in subprocess.run(run + ["--money"], capture_output=True, text=True,
+                                                  check=True).stdout
     out = subprocess.run(run + ["--json"], capture_output=True, text=True, check=True).stdout
     assert json.loads(out)["coverage"]["money"]["score"] == 1.0
