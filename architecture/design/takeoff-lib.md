@@ -25,7 +25,11 @@ flowchart LR
 
 - On main since 13 Dec but not used yet: the room finder (`extract/rooms.py`) and money weighting
   (`evals/money_right.py`). When builders-takeoff cuts a release tag, move `PIN` to it (P18).
-- `extract.query` is internal; we asked builders-takeoff to make a house query part of its public API (13 Dec).
+- `extract.query` is internal. builders-takeoff accepted (13 Dec) a public house API in `takeoff/`: one loader for
+  the frozen key set and house (hash-checked), `list_entries()`, `storeys()`, `rows(node, type_code, storey,
+  building, kind)` with every number evaluated and its sources, storeys checked to add up to the building, version
+  `house-results.v1`, and release tags `api-vX.Y.Z`. A line with no storey means the whole building (their ADR
+  0059). When they give us the tag, we pin to it and drop `extract.query` (P18).
 - These are builders-takeoff's internal modules, not its public API (`takeoff/api.py`), so they can change. The pin
   is what keeps us safe; moving the pin means running our tests again.
 
