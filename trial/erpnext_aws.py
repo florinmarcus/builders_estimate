@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.request
 from http.cookiejar import CookieJar
+from pathlib import Path
 
 TAG = "builders-estimate-erpnext-trial"
 REGION = "eu-west-2"
@@ -63,6 +64,43 @@ docker restart oce-app-1 >/dev/null
 """
 
 
+METER_CAP_USD = 100   # about £80 at 1.27 $/£ (rate a guess, not checked); the Console stops the key at $100 anyway
+
+
+def bidwright_meter() -> str:
+    """Shell lines for test A (W1.21, ADR 0007): the cost meter (trial/meter.py) as its own container next to
+    Bidwright, and Bidwright's API and worker pointed at it with ANTHROPIC_BASE_URL. The key itself goes in
+    through Bidwright's settings API, never here. Re-runnable: files are overwritten, compose only recreates
+    what changed."""
+    src = (Path(__file__).with_name("meter.py")).read_text()
+    assert "METER" not in src  # the heredoc end marker must not occur in the file
+    return ("mkdir -p /opt/bidwright/meter\n"
+            "cat > /opt/bidwright/meter/meter.py <<'METER'\n" + src + "METER\n"
+            "cat > /opt/bidwright/docker-compose.override.yml <<'METER'\n"
+            "services:\n"
+            "  meter:\n"
+            "    image: python:3.12-alpine\n"
+            "    restart: unless-stopped\n"
+            "    command: [\"python\", \"/app/meter.py\"]\n"
+            f"    environment:\n      CAP_USD: \"{METER_CAP_USD}\"\n      LOG: /data/meter.jsonl\n"
+            "    volumes:\n      - ./meter:/app:ro\n      - meter_data:/data\n"
+            "    ports:\n      - \"127.0.0.1:8099:8099\"\n"
+            "  api:\n    environment:\n      ANTHROPIC_BASE_URL: \"http://meter:8099\"\n"
+            "  worker:\n    environment:\n      ANTHROPIC_BASE_URL: \"http://meter:8099\"\n"
+            "volumes:\n  meter_data:\n"
+            "METER\n"
+            "cd /opt/bidwright && docker compose -p bidwright up -d && echo BIDWRIGHT-METER-UP\n")
+
+
+# Each boot also re-ran the original start-up script (still in cloud-init's scripts folder next to the boot patch),
+# which re-pulls every app's latest images: the disk filled up on 15 Dec 2026 and Caddy's config could not be
+# written (P32). Drop every boot script but this one, then remove images no container uses.
+DISK_CLEAN = """for f in /var/lib/cloud/instance/scripts/*; do [ "$f" -ef "$0" ] || rm -f "$f"; done
+docker image prune -af >/dev/null; docker builder prune -af >/dev/null
+echo "DISK $(df -h / | tail -1)"
+"""
+
+
 def caddyfile(ip: str) -> str:
     """Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.
 
@@ -78,7 +116,8 @@ def caddyfile(ip: str) -> str:
             f"    handle {{\n        reverse_proxy 127.0.0.1:8081\n    }}\n}}\n"
             f"{bw} {{\n{block}    handle /api/* {{\n        reverse_proxy 127.0.0.1:3001\n    }}\n"
             f"    handle {{\n        reverse_proxy 127.0.0.1:3000\n    }}\n}}\n"
-            f"{bwapi} {{\n{block}    handle {{\n        reverse_proxy 127.0.0.1:3001\n    }}\n}}\n"
+            f"{bwapi} {{\n{block}    handle /meter/stats {{\n        reverse_proxy 127.0.0.1:8099\n    }}\n"
+            f"    handle {{\n        reverse_proxy 127.0.0.1:3001\n    }}\n}}\n"
             "CADDY\nsystemctl restart caddy\n")
 
 
@@ -87,7 +126,8 @@ def user_data(ip: str, start_password: str) -> str:
 
     ERPNext v16 (Frappe's official pwd.yml), OpenConstructionERP and Bidwright (their published images), each on
     127.0.0.1 only, with Caddy in front for HTTPS, one name per app. 8 GB swap so all three fit in 8 GB of memory.
-    Database passwords are made on the server and never leave it. No AI keys are put on the server.
+    Database passwords are made on the server and never leave it. No AI keys are put on the server: for test A
+    the Claude key goes in through the apps' settings APIs (ADR 0007), and Bidwright calls it through the meter.
     """
     erp, oce, bw, bwapi = (hostname(ip, a) for a in ("erpnext", "oce", "bidwright", "bidwright-api"))
     caddy = caddyfile(ip)
@@ -141,7 +181,7 @@ curl -sSfL {BIDWRIGHT_COMPOSE} -o docker-compose.yml
    echo "NEXT_PUBLIC_API_BASE_URL=https://{bwapi}"; }} > .env
 docker compose -p bidwright pull --quiet
 docker compose -p bidwright up -d
-
+{bidwright_meter()}
 # ERPNext: tell Frappe its public https address, so the MCP (Claude) login links use https (P12)
 cd /opt/erpnext
 for i in $(seq 1 60); do
@@ -271,12 +311,13 @@ def boot_patch(ip: str) -> str:
             "exec > >(grep --line-buffered -v -i -E '(pass|secret|token|key|jwt)[a-z_]*.? *[=:]' "
             "| sed 's/^/BOOTPATCH /' "
             "> /dev/console) 2>&1\n"
+            + DISK_CLEAN +
             "cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak\n"
             + caddyfile(ip) +
             "if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then\n"
             "  cp /etc/caddy/Caddyfile.bak /etc/caddy/Caddyfile && systemctl restart caddy && echo CADDY-KEPT-OLD\n"
             "fi\n"
-            + WATCHDOG + OCE_DB_SYNC +
+            + WATCHDOG + OCE_DB_SYNC + bidwright_meter() +
             "sleep 90\n/usr/local/bin/erpnext-watchdog\n"
             "docker ps --format '{{.Names}} | {{.Status}}'\n"
             "docker logs --tail 200 oce-app-1 2>&1 | grep -i -E 'error|refused|fail|denied|timeout' | tail -15\n"

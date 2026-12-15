@@ -206,3 +206,44 @@ Where in the code: `trial/estimate_model.py:build_up`, `trial/estimate_model.py:
 `trial/erpnext_estimate.py:parties`, `trial/erpnext_estimate.py:prices`,
 `trial/erpnext_estimate.py:quotation`, `trial/erpnext_estimate.py:won_bid`, `trial/erpnext_estimate.py:budgets`,
 `trial/erpnext_estimate.py:buying`, `trial/erpnext_estimate.py:run`. Tests: `tests/test_erpnext_estimate.py`.
+
+### Test A pilot: AI take-off on real drawings (W1.21, ADR 0007)
+
+One job (F-012), one AI take-off run per tool, scored by builders-takeoff's judge. Plain code here only drives the
+tools' web APIs; the tools call Claude (`claude-sonnet-5-5`) with a capped key.
+
+```mermaid
+flowchart LR
+    s3[("jobs bucket<br/>drawings F-012")] -->|"laptop / scratch, not git"| run["trial/testa.py"]
+    ssm[("Parameter Store<br/>anthropic-key")] -->|"settings API"| bw & oce
+    run -->|"upload package, /api/cli/start"| bw["Bidwright agent<br/>(Claude Agent SDK)"]
+    run -->|"upload, plan-read per page, accept"| oce["OpenConstructionERP<br/>vision plan-read"]
+    bw -->|"ANTHROPIC_BASE_URL"| meter["meter container<br/>trial/meter.py<br/>logs tokens, stops at $100"]
+    meter --> api["Claude API<br/>workspace trial-testA"]
+    oce -->|"fixed address"| api
+    run -->|"/meter/stats"| meter
+    bw & oce -->|"items / measurements"| csv["OUT/tool/takeoff.csv<br/>section, description, quantity, unit"]
+    csv --> judge["builders-takeoff judge<br/>(read-only)"]
+```
+
+- The meter is a small standard-library proxy in its own `python:3.12-alpine` container, put there by the boot
+  patch with a compose override; Bidwright's API and worker get `ANTHROPIC_BASE_URL=http://meter:8099`. It logs
+  one line per call (model, tokens, dollars; no headers, prompts or answers) and refuses calls past `CAP_USD`.
+  Totals: `GET https://bidwright-api.<ip>.sslip.io/meter/stats` or `python3 trial/testa.py meter`.
+- Bidwright: key, runtime `claude-code` and model set with `PATCH /settings`; files go up as one intake package;
+  the build-estimate agent (`/api/cli/start`) reads them and writes worksheet items. Questions it asks get one fixed
+  answer ("use your best judgement"). The runner stops the agent past about £20 on the meter.
+- OpenConstructionERP: key and model override with `PATCH /api/v1/ai/settings/` (per user); one vision plan-read
+  per drawing page (`mode: full`: scale, room areas, symbol counts), proposals accepted, measurements exported.
+  It only gives room areas (m2) and counts (pcs). Its cost is read from the Console workspace spend (P30).
+- Outputs (`run.json`, `takeoff.csv`) stay outside git; only job ids and counts are written here.
+- Scoring: `trial/testa_score.py`, run inside a read-only builders-takeoff checkout, calls its pair judge
+  (`evals.judge_flow.judge_job`, plain counting) on each run folder. The drawings-only set's approval marker is
+  laptop-only, so that check is skipped and every score says so.
+- Pilot run, 15 Dec 2026: Bidwright's agent failed at start, $0 (P34: Claude Code refuses bypass mode as root in
+  the published image). The boot patch also found the disk full: each boot re-ran the original start-up script,
+  which re-pulls every app's latest images; `DISK_CLEAN` now drops that script and unused images.
+
+Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.py:record`,
+`trial/meter.py:Handler`, `trial/erpnext_aws.py:bidwright_meter`, `trial/testa.py:bidwright`,
+`trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa_score.py:main`.
