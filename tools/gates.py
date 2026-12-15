@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -30,7 +31,9 @@ def push_checks(root: Path = ROOT) -> list[str]:
     """Problems that block a push: failing tests, a broken doc <-> code index."""
     out = []
     if (root / "tests").exists():
-        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x"], cwd=root, capture_output=True, text=True)
+        cmd = (["uv", "run", "pytest", "-q", "-x"] if (root / "pyproject.toml").exists() and shutil.which("uv")
+               else [sys.executable, "-m", "pytest", "-q", "-x"])   # ADR 0006: uv when the repo has a pyproject
+        r = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
         if r.returncode not in (0, 5):  # 5 = no tests collected
             out.append("tests fail:\n" + "\n".join(r.stdout.strip().splitlines()[-15:]))
     r = subprocess.run([sys.executable, "tools/index.py", "--check"], cwd=root, capture_output=True, text=True)
