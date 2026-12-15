@@ -240,8 +240,17 @@ flowchart LR
 - Scoring: `trial/testa_score.py`, run inside a read-only builders-takeoff checkout, calls its pair judge
   (`evals.judge_flow.judge_job`, plain counting) on each run folder. The drawings-only set's approval marker is
   laptop-only, so that check is skipped and every score says so.
-- Pilot run, 15 Dec 2026: Bidwright's agent failed at start, $0 (P34: Claude Code refuses bypass mode as root in
-  the published image). The boot patch also found the disk full: each boot re-ran the original start-up script,
+- Pilot results, F-012, 15 Dec 2026 (judge: pair, plain counting, 110 measured firm lines; counts only):
+
+  | Tool | Ran | Found | Quantity right | Cost of run | Time |
+  |---|---|---|---|---|---|
+  | Bidwright | no: agent failed at start (P34) | - | - | $0 (meter) | 10 s |
+  | OpenConstructionERP | 11 of 14 sheets (3 `provider_unavailable`) | 0 / 110 | 0 / 110 | 73,190 tokens; Console spend not read yet | 6 min |
+  | Ours, v1a (older version, not a fair comparison yet), same judge set-up | yes | 86 / 110 | 39 / 110 | - | - |
+  | Ours, E43 v12 d1/d2 (older version, not a fair comparison yet; laptop judge) | yes | - | 28 / 110, 29 / 110 | - | - |
+
+  OpenConstructionERP's plan-read gave 61 lines: 57 room areas (23 with no area: no scale read) and 4 symbol
+  counts; nothing a firm prices (walls, ceilings, boards) by item. Judge cost: $0.27 (OCE), $0.58 (control). The boot patch also found the disk full: each boot re-ran the original start-up script,
   which re-pulls every app's latest images; `DISK_CLEAN` now drops that script and unused images.
 
 Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.py:record`,
