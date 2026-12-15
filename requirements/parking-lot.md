@@ -2,7 +2,7 @@
 
 Shortcuts and gaps. New, unique IDs (`python3 tools/next_id.py p`); remove a row when it is done. IDs never reused.
 
-Next free: P30
+Next free: P32
 
 | ID | What | Why it waits |
 |---|---|---|
@@ -26,3 +26,5 @@ Next free: P30
 | P25 | Judge proposal: a fit a credit line (negative amount) as a coverage weight. Key 1000 + credit -500: a draft finding only the 1000 line scores coverage 2.0. Options: (a) weight by the absolute amount (1000/1500); (b) key check refuses negative amounts on drawn fit a lines (a credit is running or below the line). Recommend (b), it keeps the score meaning simple. Case xfail P25 | Florin's call on the scoring rule |
 | P26 | Draft writer (W1.20) does not mirror all of builders-takeoff's stage 4: no total row (the judge would count it twice), no item lines for `other` / provisional / option entries (the port does not give those flags), no lost-group refusal, split fixed at storey instead of the node's `line_at`, no words or joins by Claude | ask builders-takeoff to add entry flags and `line_at` to `list_entries()` in api-v1; then add item lines and the lost-group check |
 | P28 | Storey enum gap: builders-takeoff's storey ids (lg gf ff sf tf 4f roof all) have no mezzanine, 5th floor and up, or second basement (B1/B2), which real fit-out jobs have; such key lines get no `storey_id` and our drafts cannot match them (case xfail P28). Also their word table puts basement and "b" on lg and loft and attic on sf, which may be wrong for fit-out (a basement below a lower ground floor) | ask builders-takeoff for enum ids (and their view of basement -> lg); then add them to golden/storeys.py |
+| P30 | Test A: OpenConstructionERP calls Claude at a fixed address, so its cost is read from the Console workspace spend, not our meter | needs one tool at a time; fine for the pilot |
+| P31 | Test A: real drawings and a model key on the trial server, whose logins are weak (P14) | Florin accepted for the trial (15 Dec 2026); remove drawings and delete the key at teardown (ADR 0007) |

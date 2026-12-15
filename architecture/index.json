@@ -906,17 +906,17 @@
     },
     {
      "level": 3,
-     "line": 143,
+     "line": 145,
      "text": "OpenConstructionERP users and mock job (W1.11)"
     },
     {
      "level": 3,
-     "line": 155,
+     "line": 157,
      "text": "Bidwright users and mock bid (W1.12)"
     },
     {
      "level": 2,
-     "line": 171,
+     "line": 173,
      "text": "Sample estimate on ERPNext v16 (W1.8)"
     }
    ],
@@ -2733,7 +2733,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "611dc765355dd856",
+ "fingerprint": "c002c5b79fe0c7f4",
  "flows": [
   {
    "code": "tools/jobsync.py",

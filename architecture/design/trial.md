@@ -108,7 +108,9 @@ flowchart LR
 ```
 
 - Published images, compose files pinned to the commits studied in W1.5. All apps listen on 127.0.0.1 only.
-- Treat both as untrusted code: mock data only, no AWS keys or other secrets on the server.
+- Treat both as untrusted code: no AWS keys on the server. Until test A (W1.21, ADR 0007): mock data only and no
+  secrets. For test A, a capped Claude key (Parameter Store `/builders-lab/estimate/anthropic-key`) and real drawings
+  go into Bidwright and OpenConstructionERP; both leave at teardown (P31).
 - AI: no API keys are on the server. Bidwright ships a small local embedding model (Ollama). Florin agreed to try
   all three tools on the trial server (5 Dec 2026); this is a trial-only exception to rule 6, gone at teardown.
 - MCP login links (P12): Caddy ends TLS and sends `X-Forwarded-Proto: https`. Frappe's nginx passes it on only with
