@@ -104,6 +104,8 @@ def test_boot_patch_installs_meter_and_points_bidwright_at_it():
     override = script.split("docker-compose.override.yml <<'METER'\n")[1].split("METER\n")[0]
     cfg = yaml.safe_load(override)
     assert cfg["services"]["api"]["environment"]["ANTHROPIC_BASE_URL"] == "http://meter:8099"
+    assert cfg["services"]["api"]["user"] == "1000:1000"           # not root (P34), no safety check turned off
+    assert "IS_SANDBOX" not in script
     assert cfg["services"]["meter"]["ports"] == ["127.0.0.1:8099:8099"]
     assert "handle /meter/stats" in erpnext_aws.caddyfile("1.2.3.4")
     assert "sk-ant" not in script  # no key on the server's user-data

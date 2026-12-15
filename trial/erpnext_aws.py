@@ -10,6 +10,7 @@
 Needs boto3 and AWS keys in the environment. Secrets are never printed: the admin password lives in Parameter
 Store (PARAM). The start-up password in the user-data is one-time and is replaced by `rotate`.
 """
+import gzip
 import json
 import secrets
 import sys
@@ -85,11 +86,19 @@ def bidwright_meter() -> str:
             f"    environment:\n      CAP_USD: \"{METER_CAP_USD}\"\n      LOG: /data/meter.jsonl\n"
             "    volumes:\n      - ./meter:/app:ro\n      - meter_data:/data\n"
             "    ports:\n      - \"127.0.0.1:8099:8099\"\n"
-            "  api:\n    environment:\n      ANTHROPIC_BASE_URL: \"http://meter:8099\"\n"
-            "  worker:\n    environment:\n      ANTHROPIC_BASE_URL: \"http://meter:8099\"\n"
+            # Not root (P34): Claude Code refuses its bypass-permissions mode as root, and Bidwright's agent
+            # runner always asks for it. The node images have user 1000; its home and Claude's config move to
+            # the data volume, which is handed to that user below.
+            "  api:\n    user: \"1000:1000\"\n    environment:\n      ANTHROPIC_BASE_URL: \"http://meter:8099\"\n"
+            "      HOME: /data/home\n      CLAUDE_CONFIG_DIR: /data/agent-claude\n      CODEX_HOME: /data/agent-codex\n"
+            "  worker:\n    user: \"1000:1000\"\n    environment:\n      ANTHROPIC_BASE_URL: \"http://meter:8099\"\n"
+            "      HOME: /data/home\n"
             "volumes:\n  meter_data:\n"
             "METER\n"
-            "cd /opt/bidwright && docker compose -p bidwright up -d && echo BIDWRIGHT-METER-UP\n")
+            "docker run --rm -v bidwright_bidwright_data:/data python:3.12-alpine sh -c "
+            "'mkdir -p /data/home /data/agent-claude /data/agent-codex && chown -R 1000:1000 /data'\n"
+            "cd /opt/bidwright && docker compose -p bidwright up -d && echo BIDWRIGHT-METER-UP\n"
+            "docker exec bidwright-api-1 id\n")
 
 
 # Each boot also re-ran the original start-up script (still in cloud-init's scripts folder next to the boot patch),
@@ -98,6 +107,27 @@ def bidwright_meter() -> str:
 DISK_CLEAN = """for f in /var/lib/cloud/instance/scripts/*; do [ "$f" -ef "$0" ] || rm -f "$f"; done
 docker image prune -af >/dev/null; docker builder prune -af >/dev/null
 echo "DISK $(df -h / | tail -1)"
+"""
+
+
+# ERPNext answered 502 after the boot that re-ran the original start-up script (15 Dec 2026, P32): that run fetched
+# pwd.yml from frappe_docker's main branch again, so the containers may have moved to newer images than the site's
+# database. If the watchdog cannot bring it back, print what runs (images, last log lines), migrate the site to the
+# running code, restart, and print the result.
+ERPNEXT_HEAL = """sleep 60
+code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: frontend' http://127.0.0.1:8080/api/method/ping)
+echo "ERPNEXT-PING $code"
+if [ "$code" != 200 ]; then
+  cd /opt/erpnext
+  grep 'image:' pwd.yml | sort | uniq -c
+  docker compose -p erpnext -f pwd.yml ps -a --format '{{.Service}} {{.Image}} {{.Status}}'
+  for s in frontend backend db; do echo "LOG $s"; docker compose -p erpnext -f pwd.yml logs --tail 20 $s 2>&1 | cut -c1-200; done
+  docker compose -p erpnext -f pwd.yml up -d --no-recreate
+  docker compose -p erpnext -f pwd.yml exec -T backend bench --site frontend migrate 2>&1 | tail -8
+  docker compose -p erpnext -f pwd.yml restart backend frontend websocket queue-short queue-long scheduler
+  sleep 60
+  echo "ERPNEXT-PING-AFTER $(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: frontend' http://127.0.0.1:8080/api/method/ping)"
+fi
 """
 
 
@@ -318,7 +348,7 @@ def boot_patch(ip: str) -> str:
             "  cp /etc/caddy/Caddyfile.bak /etc/caddy/Caddyfile && systemctl restart caddy && echo CADDY-KEPT-OLD\n"
             "fi\n"
             + WATCHDOG + OCE_DB_SYNC + bidwright_meter() +
-            "sleep 90\n/usr/local/bin/erpnext-watchdog\n"
+            "sleep 90\n/usr/local/bin/erpnext-watchdog\n" + ERPNEXT_HEAL +
             "docker ps --format '{{.Names}} | {{.Status}}'\n"
             "docker logs --tail 200 oce-app-1 2>&1 | grep -i -E 'error|refused|fail|denied|timeout' | tail -15\n"
             "echo PATCH-DONE\n")
@@ -337,9 +367,12 @@ def patch() -> None:
     msg.attach(MIMEText("#cloud-config\ncloud_final_modules:\n- [scripts-user, always]\n", "cloud-config"))
     msg.attach(MIMEText(boot_patch(found["eip"]["PublicIp"]), "x-shellscript"))
     iid = found["instance"]["InstanceId"]
+    data = gzip.compress(msg.as_string().encode())   # EC2 takes 16 KB of user-data; cloud-init reads gzip
+    if len(data) > 16384:
+        raise SystemExit(f"boot patch too big: {len(data)} bytes gzipped")
     ec2.stop_instances(InstanceIds=[iid])
     ec2.get_waiter("instance_stopped").wait(InstanceIds=[iid])
-    ec2.modify_instance_attribute(InstanceId=iid, UserData={"Value": msg.as_string().encode()})
+    ec2.modify_instance_attribute(InstanceId=iid, UserData={"Value": data})
     ec2.start_instances(InstanceIds=[iid])
     ec2.get_waiter("instance_running").wait(InstanceIds=[iid])
     print("patched; look for PATCH-DONE in the console log")

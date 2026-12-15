@@ -1159,6 +1159,10 @@
      "run"
     ],
     [
+     "trial/testa.py",
+     "oce"
+    ],
+    [
      "trial/meter.py",
      "cost"
     ],
@@ -1199,8 +1203,20 @@
      "write_csv"
     ],
     [
+     "trial/testa.py",
+     "points_per_metre"
+    ],
+    [
      "trial/testa_score.py",
-     "main"
+     "score_drawn"
+    ],
+    [
+     "trial/testa_score.py",
+     "score_key"
+    ],
+    [
+     "trial/testa_score.py",
+     "draft_from_csv"
     ]
    ],
    "title": "ERP trial: ERPNext and Odoo Community (W1.1)"
@@ -2817,7 +2833,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "3bd97aa164d48abe",
+ "fingerprint": "651a59e11c0f2cc4",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -4240,128 +4256,128 @@
    "defs": [
     {
      "doc": "Public name for one app on the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certifi",
-     "end": 40,
+     "end": 41,
      "kind": "def",
-     "line": 38,
+     "line": 39,
      "name": "hostname"
     },
     {
      "doc": "Shell lines for test A (W1.21, ADR 0007): the cost meter (trial/meter.py) as its own container next ",
-     "end": 92,
+     "end": 101,
      "kind": "def",
-     "line": 70,
+     "line": 71,
      "name": "bidwright_meter"
     },
     {
      "doc": "Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.",
-     "end": 121,
+     "end": 151,
      "kind": "def",
-     "line": 104,
+     "line": 134,
      "name": "caddyfile"
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 199,
+     "end": 229,
      "kind": "def",
-     "line": 124,
+     "line": 154,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 204,
+     "end": 234,
      "kind": "def",
-     "line": 202,
+     "line": 232,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 209,
+     "end": 239,
      "kind": "def",
-     "line": 207,
+     "line": 237,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 213,
+     "end": 243,
      "kind": "def",
-     "line": 212,
+     "line": 242,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 223,
+     "end": 253,
      "kind": "def",
-     "line": 216,
+     "line": 246,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 255,
+     "end": 285,
      "kind": "def",
-     "line": 226,
+     "line": 256,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 262,
+     "end": 292,
      "kind": "def",
-     "line": 258,
+     "line": 288,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 277,
+     "end": 307,
      "kind": "def",
-     "line": 265,
+     "line": 295,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 284,
+     "end": 314,
      "kind": "def",
-     "line": 280,
+     "line": 310,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 298,
+     "end": 328,
      "kind": "def",
-     "line": 287,
+     "line": 317,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 304,
+     "end": 334,
      "kind": "def",
-     "line": 301,
+     "line": 331,
      "name": "_terminate"
     },
     {
      "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
-     "end": 324,
+     "end": 354,
      "kind": "def",
-     "line": 307,
+     "line": 337,
      "name": "boot_patch"
     },
     {
      "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
-     "end": 345,
+     "end": 378,
      "kind": "def",
-     "line": 327,
+     "line": 357,
      "name": "patch"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 353,
+     "end": 386,
      "kind": "def",
-     "line": 348,
+     "line": 381,
      "name": "rebuild"
     },
     {
      "doc": "",
-     "end": 369,
+     "end": 402,
      "kind": "def",
-     "line": 356,
+     "line": 389,
      "name": "teardown"
     }
    ],
@@ -5330,93 +5346,121 @@
    "defs": [
     {
      "doc": "",
-     "end": 35,
+     "end": 38,
      "kind": "def",
-     "line": 34,
+     "line": 37,
+     "name": "name"
+    },
+    {
+     "doc": "",
+     "end": 42,
+     "kind": "def",
+     "line": 41,
      "name": "_key"
     },
     {
      "doc": "Body and content type for a multipart form: plain fields, then (field, path) files.",
-     "end": 50,
+     "end": 57,
      "kind": "def",
-     "line": 38,
+     "line": 45,
      "name": "multipart"
     },
     {
      "doc": "JSON (and multipart) calls with a bearer token. Errors show the status and the start of the body.",
-     "end": 71,
+     "end": 78,
      "kind": "class",
-     "line": 53,
+     "line": 60,
      "name": "Api"
     },
     {
      "doc": "",
-     "end": 57,
+     "end": 64,
      "kind": "def",
-     "line": 56,
+     "line": 63,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 71,
+     "end": 78,
      "kind": "def",
-     "line": 59,
+     "line": 66,
      "name": "call"
     },
     {
      "doc": "Totals from the Bidwright meter (counts and dollars only).",
-     "end": 79,
+     "end": 86,
      "kind": "def",
-     "line": 74,
+     "line": 81,
      "name": "meter"
     },
     {
      "doc": "The judge's input shape: section, description, quantity, unit (builders-takeoff evals/run.py).",
-     "end": 88,
+     "end": 95,
      "kind": "def",
-     "line": 82,
+     "line": 89,
      "name": "write_csv"
     },
     {
      "doc": "Worksheet items as take-off rows: worksheet name as section, item name and description, quantity, un",
-     "end": 100,
+     "end": 107,
      "kind": "def",
-     "line": 91,
+     "line": 98,
      "name": "bidwright_rows"
     },
     {
      "doc": "Plan-read measurements as take-off rows: sheet and page as section, annotation, value, unit.",
-     "end": 112,
+     "end": 119,
      "kind": "def",
-     "line": 103,
+     "line": 110,
      "name": "oce_rows"
     },
     {
      "doc": "",
-     "end": 116,
+     "end": 123,
      "kind": "def",
-     "line": 115,
+     "line": 122,
      "name": "_save"
     },
     {
      "doc": "",
-     "end": 171,
+     "end": 178,
      "kind": "def",
-     "line": 119,
+     "line": 126,
      "name": "bidwright"
     },
     {
-     "doc": "",
-     "end": 236,
+     "doc": "OCE's scale for 1:N in PDF points per metre (its frontend's scale helper): 72 / (0.0254 * N).",
+     "end": 187,
      "kind": "def",
-     "line": 174,
+     "line": 181,
+     "name": "points_per_metre"
+    },
+    {
+     "doc": "Call fn; on OCE's rate limit (429) wait and try again.",
+     "end": 198,
+     "kind": "def",
+     "line": 190,
+     "name": "_retry"
+    },
+    {
+     "doc": "One vision read of one page; a run that fails as provider_unavailable (timeout, dropped connection) ",
+     "end": 215,
+     "kind": "def",
+     "line": 201,
+     "name": "_plan_read"
+    },
+    {
+     "doc": "OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):",
+     "end": 337,
+     "kind": "def",
+     "line": 218,
      "name": "oce"
     },
     {
      "doc": "",
-     "end": 260,
+     "end": 366,
      "kind": "def",
-     "line": 239,
+     "line": 340,
      "name": "main"
     }
    ],
@@ -5425,14 +5469,35 @@
   "trial/testa_score.py": {
    "defs": [
     {
-     "doc": "",
-     "end": 38,
+     "doc": "A take-off CSV (section, description, quantity, unit) as a draft.v0 for golden/judge.py. No rates.",
+     "end": 37,
      "kind": "def",
-     "line": 21,
+     "line": 26,
+     "name": "draft_from_csv"
+    },
+    {
+     "doc": "",
+     "end": 47,
+     "kind": "def",
+     "line": 40,
+     "name": "score_key"
+    },
+    {
+     "doc": "",
+     "end": 61,
+     "kind": "def",
+     "line": 50,
+     "name": "score_drawn"
+    },
+    {
+     "doc": "",
+     "end": 76,
+     "kind": "def",
+     "line": 64,
      "name": "main"
     }
    ],
-   "doc": "Score test A take-offs with builders-takeoff's judge as it is today (W1.21). Run with that repo's Py"
+   "doc": "Score test A take-offs (W1.21, ADR 0007). One judge per job, the same for every tool on that job."
   }
  },
  "tests": {
@@ -6706,7 +6771,7 @@
     },
     {
      "doc": "",
-     "end": 110,
+     "end": 112,
      "kind": "def",
      "line": 97,
      "name": "test_boot_patch_installs_meter_and_points_bidwright_at_it"
@@ -6781,6 +6846,38 @@
      "kind": "def",
      "line": 52,
      "name": "test_uv_lock_pins_the_same_commit_as_the_snapshot"
+    }
+   ]
+  },
+  "tests/test_testa.py": {
+   "tests": [
+    {
+     "doc": "",
+     "end": 13,
+     "kind": "def",
+     "line": 11,
+     "name": "test_points_per_metre_matches_oce_scale_helper"
+    },
+    {
+     "doc": "",
+     "end": 25,
+     "kind": "def",
+     "line": 16,
+     "name": "test_rows_from_both_tools_in_judge_shape"
+    },
+    {
+     "doc": "",
+     "end": 30,
+     "kind": "def",
+     "line": 28,
+     "name": "test_names_keep_folders"
+    },
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "def",
+     "line": 33,
+     "name": "test_draft_from_csv_is_a_valid_draft"
     }
    ]
   },

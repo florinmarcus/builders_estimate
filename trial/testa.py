@@ -2,7 +2,7 @@
 
   python3 trial/testa.py meter                                  # Bidwright meter totals (tokens, dollars)
   python3 trial/testa.py bidwright --files DIR --out OUT        # key + model, upload, agent run, export
-  python3 trial/testa.py oce --files DIR --out OUT [--sheets a.pdf,b.pdf]   # key + model, upload, plan-read, export
+  python3 trial/testa.py oce --files DIR --out OUT [--sheets a.pdf,b.pdf]   # key + model, OCE's 5-step path, export
 
 The job's drawings and the outputs stay outside git (OUT is a folder on the laptop or in a scratch folder): only
 job ids and counts go into the repo. The Claude key comes from Parameter Store (KEY_PARAM) and goes straight into
@@ -29,6 +29,13 @@ MODEL = "claude-sonnet-5-5"
 STOP_USD = 25.0     # about £20: stop a Bidwright run that runs away; the £10 check is made after the run (ADR 0007)
 ANSWER = ("No more information is available. Use your best judgement from the documents, note the assumption, "
           "and carry on with the take-off.")
+
+
+ROOT = Path(".")   # the job folder: file names are paths below it (a pack can repeat a name in two folders)
+
+
+def name(p: Path) -> str:
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name
 
 
 def _key() -> str:
@@ -127,9 +134,9 @@ def bidwright(files: list, out: Path, project_name: str) -> dict:
     api.call("PATCH", "/settings", {"integrations": {
         "anthropicKey": _key(), "agentRuntime": "claude-code", "agentModel": MODEL, "llmModel": MODEL,
         "documentExtractionProvider": "local"}})
-    run = {"tool": "bidwright", "model": MODEL, "files": [p.name for p in files], "meter_before": meter()}
+    run = {"tool": "bidwright", "model": MODEL, "files": [name(p) for p in files], "meter_before": meter()}
     fields = {"projectName": project_name, "packageName": project_name,
-              "fileManifest": json.dumps([{"index": i, "relativePath": p.name} for i, p in enumerate(files)])}
+              "fileManifest": json.dumps([{"index": i, "relativePath": name(p)} for i, p in enumerate(files)])}
     body, ctype = multipart(fields, [("file", p) for p in files])
     up = api.call("POST", "/ingestion/package", raw=body, ctype=ctype, timeout=900)
     pid = up["project"]["id"]
@@ -171,7 +178,49 @@ def bidwright(files: list, out: Path, project_name: str) -> dict:
     return run
 
 
+def points_per_metre(ratio) -> float | None:
+    """OCE's scale for 1:N in PDF points per metre (its frontend's scale helper): 72 / (0.0254 * N)."""
+    try:
+        n = float(ratio)
+    except (TypeError, ValueError):
+        return None
+    return 72 / (0.0254 * n) if n > 0 else None
+
+
+def _retry(fn, tries: int = 4, wait: int = 60):
+    """Call fn; on OCE's rate limit (429) wait and try again."""
+    for k in range(tries):
+        try:
+            return fn()
+        except RuntimeError as e:
+            if " 429 " not in str(e) or k == tries - 1:
+                raise
+            time.sleep(wait)
+
+
+def _plan_read(api: Api, pid: str, doc_id: str, page: int, ppu, tries: int = 3) -> dict:
+    """One vision read of one page; a run that fails as provider_unavailable (timeout, dropped connection) is
+    started again after 60, 120 s (the 3 F-012 sheets of the first pilot)."""
+    for k in range(tries):
+        r = _retry(lambda: api.call("POST", "/api/v1/takeoff/plan-read/", {
+            "project_id": pid, "document_id": doc_id, "page": page, "mode": "full",
+            "scale_pixels_per_unit": ppu, "do_cost_match": False}))
+        while r.get("status") not in ("review", "failed", "accepted", "done"):
+            time.sleep(10)
+            r = api.call("GET", f"/api/v1/takeoff/plan-read/runs/{r['id']}")
+        r["tries"] = k + 1
+        if r.get("status") != "failed" or r.get("failure_reason") not in ("provider_unavailable", "rate_limited"):
+            return r
+        time.sleep(60 * (k + 1))
+    return r
+
+
 def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
+    """OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):
+    1 detect-scale per drawing (text layer), 2 vision plan-read per page with that scale, accept,
+    3 recognize per page (offline vector detection) with that scale, accept each, 4 analyze (Claude on the text
+    layer) per document, scope of works included, its items into a BOQ, 5 ai-estimator groups the accepted
+    measurements (groups read back; applying them to a BOQ needs catalogue rates). CAD (DWG, IFC) steps do not apply: PDF only."""
     import oce_users as OU
     out.mkdir(parents=True, exist_ok=True)
     ssm = erpnext_aws._ssm()
@@ -180,56 +229,108 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
     api.token = api.call("POST", "/api/v1/users/auth/login/", {"email": OU.email(OU.ADMIN),
                                                                "password": stored[OU.email(OU.ADMIN)]})["access_token"]
     api.call("PATCH", "/api/v1/ai/settings/", {"anthropic_api_key": _key(), "preferred_model": "claude-sonnet",
-                                               "model_overrides": {"anthropic": MODEL}})
+                                               "model_overrides": {"anthropic": MODEL},
+                                               "timeouts": {"anthropic": 600}})
     meta = api.call("GET", "/api/v1/takeoff/plan-read/meta")
-    run = {"tool": "oce", "model": MODEL, "files": [p.name for p in files], "sheets": sheets, "meta": meta}
-    proj = api.call("POST", "/api/v1/projects/", {"name": project_name, "project_code": "TESTA-PILOT",
-                                                  "currency": "GBP", "country_code": "GB", "locale": "en",
-                                                  "description": "test A pilot"})
-    pid = proj["id"]
+    run = {"tool": "oce", "model": MODEL, "files": [name(p) for p in files], "sheets": sheets, "meta": meta,
+           "steps": {}}
+    pid = api.call("POST", "/api/v1/projects/", {"name": project_name, "project_code": "TESTA",
+                                                 "currency": "GBP", "country_code": "GB", "locale": "en",
+                                                 "description": "test A"})["id"]
     run.update(project_id=pid, docs={}, runs=[], started=time.time())
     for p in files:
         body, ctype = multipart({}, [("file", p)])
-        for _ in range(5):
-            try:
-                d = api.call("POST", f"/api/v1/takeoff/documents/upload/?project_id={pid}", raw=body, ctype=ctype,
-                             timeout=600)
-                break
-            except RuntimeError as e:
-                if " 429 " not in str(e):
-                    raise
-                time.sleep(65)
-        run["docs"][p.name] = {"id": d["id"], "pages": d.get("pages")}
+        d = _retry(lambda: api.call("POST", f"/api/v1/takeoff/documents/upload/?project_id={pid}", raw=body,
+                                    ctype=ctype, timeout=600), wait=65)
+        run["docs"][name(p)] = {"id": d["id"], "pages": d.get("pages")}
     _save(out, run)
+    # 1 scale
+    for name in sheets:
+        doc = run["docs"][name]
+        try:
+            sc = api.call("GET", f"/api/v1/takeoff/documents/{doc['id']}/detect-scale/")
+            best = (sc or {}).get("best") or {}
+        except RuntimeError as e:
+            best = {"error": str(e)[:120]}
+        doc["scale"] = {k: best.get(k) for k in ("ratio", "label", "confidence", "error")}
+        doc["ppu"] = points_per_metre(best.get("ratio"))
+    run["steps"]["scale_found"] = sum(1 for n in sheets if run["docs"][n]["ppu"])
+    # 2 vision plan-read and 3 recognize, per page
+    recog = 0
     for name in sheets:
         doc = run["docs"][name]
         for page in range(1, int(doc.get("pages") or 1) + 1):
-            for _ in range(5):
-                try:
-                    r = api.call("POST", "/api/v1/takeoff/plan-read/", {
-                        "project_id": pid, "document_id": doc["id"], "page": page, "mode": "full",
-                        "scale_pixels_per_unit": None, "do_cost_match": False})
-                    break
-                except RuntimeError as e:
-                    if " 429 " not in str(e):
-                        raise
-                    time.sleep(65)
-            while r.get("status") not in ("review", "failed", "accepted", "done"):
-                time.sleep(10)
-                r = api.call("GET", f"/api/v1/takeoff/plan-read/runs/{r['id']}")
-            run["runs"].append({k: r.get(k) for k in ("id", "status", "failure_reason", "proposal_count",
-                                                      "model_used", "total_tokens", "cost_usd_estimate")}
-                               | {"sheet": name, "page": page})
-            print(json.dumps(run["runs"][-1]), flush=True)
-            _save(out, run)
+            r = _plan_read(api, pid, doc["id"], page, doc["ppu"])
+            row = {k: r.get(k) for k in ("id", "status", "failure_reason", "proposal_count", "model_used",
+                                         "total_tokens", "cost_usd_estimate", "tries")} | {"sheet": name, "page": page}
             if r.get("status") == "review":
-                run["runs"][-1]["accept"] = api.call("POST", f"/api/v1/takeoff/plan-read/runs/{r['id']}/accept",
-                                                     {"min_confidence": 0.0})
+                row["accept"] = api.call("POST", f"/api/v1/takeoff/plan-read/runs/{r['id']}/accept",
+                                         {"min_confidence": 0.0})
+            q = "" if doc["ppu"] is None else f"&scale_pixels_per_unit={doc['ppu']}"
+            try:
+                rc = api.call("POST", f"/api/v1/takeoff/documents/{doc['id']}/recognize/?page={page}{q}")
+                ids = [c["measurement_id"] for c in rc.get("candidates", []) if c.get("measurement_id")]
+                for mid in ids:
+                    api.call("POST", f"/api/v1/takeoff/measurements/{mid}/review/", {"action": "accept"})
+                row["recognized"] = len(ids)
+                recog += len(ids)
+            except RuntimeError as e:
+                row["recognize_error"] = str(e)[:160]
+            run["runs"].append(row)
+            print(json.dumps(row | {"accept": (row.get("accept") or {}).get("confirmed")}), flush=True)
+            _save(out, run)
+    run["steps"]["plan_read_confirmed"] = sum(int((x.get("accept") or {}).get("confirmed") or 0) for x in run["runs"])
+    run["steps"]["recognized_accepted"] = recog
+    # 4 analyze: Claude on each document's text layer, items into one BOQ
+    elements = []
+    for p in files:
+        doc = run["docs"][name(p)]
+        try:
+            an = api.call("POST", f"/api/v1/takeoff/documents/{doc['id']}/analyze/", timeout=900)
+            els = an.get("elements", [])
+            doc["analyze"] = len(els)
+            elements += [dict(e, document_name=name(p)) for e in els]
+        except RuntimeError as e:
+            doc["analyze_error"] = str(e)[:160]
+    run["steps"]["analyze_items"] = len(elements)
+    boq_rows = []
+    try:
+        boq = api.call("POST", "/api/v1/boq/boqs/", {"project_id": pid, "name": "Test A take-off",
+                                                     "description": "analyze items, accepted as proposed"})
+        items = [{"description": e.get("description") or "", "quantity": e.get("quantity") or 0,
+                  "unit": e.get("unit") or "", "source": "takeoff",
+                  "metadata": {"category": e.get("category"), "document": e.get("document_name")}} for e in elements]
+        if items:
+            api.call("POST", f"/api/v1/boq/boqs/{boq['id']}/positions/bulk/", {"items": items})
+        full = api.call("GET", f"/api/v1/boq/boqs/{boq['id']}")
+        for ps in full.get("positions", []):
+            boq_rows.append({"section": "BOQ", "description": ps.get("description", ""),
+                             "quantity": ps.get("quantity"), "unit": ps.get("unit", "")})
+        run["steps"]["boq_positions"] = len(boq_rows)
+    except RuntimeError as e:
+        run["steps"]["boq_error"] = str(e)[:160]
+        boq_rows = [{"section": f"analyze {e.get('document_name')}", "description": e.get("description", ""),
+                     "quantity": e.get("quantity"), "unit": e.get("unit", "")} for e in elements]
+    # 5 ai-estimator: group the accepted measurements (preview; no catalogue rates, so not applied)
+    try:
+        est = api.call("POST", "/api/v1/ai-estimator/runs", {"project_id": pid, "source": "takeoff"}, timeout=900)
+        api.call("POST", f"/api/v1/ai-estimator/runs/{est['id']}/confirm", {"stage": "source", "edits": {}},
+                 timeout=900)
+        groups = api.call("GET", f"/api/v1/ai-estimator/runs/{est['id']}/groups").get("groups", [])
+        run["steps"]["estimator_groups"] = len(groups)
+        write_csv(out / "estimator-groups.csv", [{"section": "ai-estimator", "description": g.get("description") or "",
+                                                  "quantity": g.get("primary_quantity"), "unit": g.get("chosen_unit") or ""}
+                                                 for g in groups])
+    except (RuntimeError, AttributeError, TypeError) as e:
+        run["steps"]["estimator_error"] = str(e)[:160]
     run["ended"] = time.time()
     exp = api.call("GET", f"/api/v1/takeoff/measurements/export/?project_id={pid}&format=json")
     names = {v["id"]: k for k, v in run["docs"].items()}
     ms = [dict(m, document_name=names.get(m.get("document_id"), "")) for m in exp.get("measurements", [])]
-    rows = oce_rows(ms)
+    m_rows = oce_rows(ms)
+    write_csv(out / "measurements.csv", m_rows)
+    write_csv(out / "boq.csv", boq_rows)
+    rows = boq_rows + [r for r in m_rows if r["quantity"] not in (None, "", 0)]
     write_csv(out / "takeoff.csv", rows)
     run.update(lines=len(rows), total_tokens=sum(int(x.get("total_tokens") or 0) for x in run["runs"]))
     _save(out, run)
@@ -241,6 +342,7 @@ def main(argv=None) -> None:
     ap.add_argument("cmd", choices=["meter", "bidwright", "oce"])
     ap.add_argument("--files", type=Path)
     ap.add_argument("--only", default="", help="comma list of file names to load (default: every PDF in --files)")
+    ap.add_argument("--skip", default="", help="comma list of words: leave out files whose path has one")
     ap.add_argument("--sheets", default="", help="OCE: comma list of files to plan-read (default: all loaded)")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--name", default="Test A pilot")
@@ -248,14 +350,18 @@ def main(argv=None) -> None:
     if a.cmd == "meter":
         print(json.dumps(meter()))
         return
-    files = sorted(a.files.glob("*.pdf"))
+    global ROOT
+    ROOT = a.files
+    files = sorted(a.files.rglob("*.pdf"))
     if a.only:
         keep = set(a.only.split(","))
-        files = [p for p in files if p.name in keep]
+        files = [p for p in files if name(p) in keep or p.name in keep]
+    if a.skip:
+        files = [p for p in files if not any(w in name(p) for w in a.skip.split(","))]
     if a.cmd == "bidwright":
         run = bidwright(files, a.out / "bidwright", a.name)
     else:
-        sheets = a.sheets.split(",") if a.sheets else [p.name for p in files]
+        sheets = a.sheets.split(",") if a.sheets else [name(p) for p in files]
         run = oce(files, sheets, a.out / "oce", a.name)
     print(json.dumps({k: run.get(k) for k in ("tool", "status", "lines", "project_id")}))
 

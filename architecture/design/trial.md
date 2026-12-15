@@ -233,13 +233,33 @@ flowchart LR
 - Bidwright: key, runtime `claude-code` and model set with `PATCH /settings`; files go up as one intake package;
   the build-estimate agent (`/api/cli/start`) reads them and writes worksheet items. Questions it asks get one fixed
   answer ("use your best judgement"). The runner stops the agent past about £20 on the meter.
-- OpenConstructionERP: key and model override with `PATCH /api/v1/ai/settings/` (per user); one vision plan-read
-  per drawing page (`mode: full`: scale, room areas, symbol counts), proposals accepted, measurements exported.
-  It only gives room areas (m2) and counts (pcs). Its cost is read from the Console workspace spend (P30).
+- OpenConstructionERP is an ERP with a take-off toolkit, not a take-off product: no single button reads a pack
+  into quantities. `trial/testa.py:oce` runs its own steps in the order its UI offers them, every proposal accepted
+  as it comes (no human edits, which would be tuning):
+
+```mermaid
+flowchart LR
+    up["upload PDFs"] --> sc["1 detect-scale<br/>text layer, no model"]
+    sc --> pr["2 plan-read per page<br/>Claude vision, with that scale<br/>accept all"]
+    sc --> rc["3 recognize per page<br/>vector shapes, no model<br/>accept all"]
+    up --> an["4 analyze per document<br/>Claude on the text layer<br/>items into a BOQ"]
+    pr & rc --> est["5 ai-estimator<br/>groups accepted measurements<br/>(read back, not applied: needs rates)"]
+    an & pr & rc --> csv["takeoff.csv: BOQ lines + measurements with a quantity"]
+```
+
+  Key and model with `PATCH /api/v1/ai/settings/` (per user, timeout 600 s); a plan-read that fails as
+  `provider_unavailable` is started again after 60 and 120 s. Its cost is read from the Console workspace spend
+  (P30). The CAD route (DWG, IFC) does not apply: the packs are PDF.
 - Outputs (`run.json`, `takeoff.csv`) stay outside git; only job ids and counts are written here.
-- Scoring: `trial/testa_score.py`, run inside a read-only builders-takeoff checkout, calls its pair judge
-  (`evals.judge_flow.judge_job`, plain counting) on each run folder. The drawings-only set's approval marker is
-  laptop-only, so that check is skipped and every score says so.
+- Scoring (`trial/testa_score.py`), one judge per job for both tools: the first firm's jobs (F-0xx) by
+  builders-takeoff's pair judge (`evals.judge_flow.judge_job`, plain counting), run inside a read-only checkout; the
+  drawings-only set's approval marker is laptop-only, so that check is skipped and every score says so. The second
+  firm's jobs by our answer key v3 and `golden/judge.py` (found = coverage, quantity within 10%, fit-a lines).
+- Bidwright runs as user 1000, not root (P34): Claude Code refuses bypass mode as root, and its safety check stays
+  on. Its home and Claude config move to the data volume, handed to that user at boot.
+- ERPNext 502 after the boots that re-ran the start-up script: the boot patch prints what runs and its logs, then
+  migrates the site and restarts it if the watchdog cannot bring it back (`ERPNEXT_HEAL`).
+- The boot patch is sent gzipped: EC2 takes 16 KB of user-data and the meter alone is 9 KB.
 - Pilot results, F-012, 15 Dec 2026 (judge: pair, plain counting, 110 measured firm lines; counts only):
 
   | Tool | Ran | Found | Quantity right | Cost of run | Time |
@@ -255,4 +275,5 @@ flowchart LR
 
 Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.py:record`,
 `trial/meter.py:Handler`, `trial/erpnext_aws.py:bidwright_meter`, `trial/testa.py:bidwright`,
-`trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa_score.py:main`.
+`trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa.py:points_per_metre`,
+`trial/testa_score.py:score_drawn`, `trial/testa_score.py:score_key`, `trial/testa_score.py:draft_from_csv`.
