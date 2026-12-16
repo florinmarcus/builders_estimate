@@ -30,7 +30,7 @@ MODEL = "claude-sonnet-5-5"
 # compact and stopped ("autocompact is thrashing", F-012, 16 Dec 2026). "[1m]" is Claude Code's name for the same
 # model with its 1M window; the API model and price per token are the same.
 BW_MODEL = MODEL + "[1m]"
-STOP_USD = 13.0     # about £10: stop a Bidwright run at the per-run stop (ADR 0007) and ask before going on
+STOP_USD = 90.0     # Florin, 16 Dec 2026: the Console's $100 limit is the only stop; this only guards a runaway run
 ANSWER = ("No more information is available. Use your best judgement from the documents, note the assumption, "
           "and carry on with the take-off.")
 
@@ -137,7 +137,8 @@ def bidwright(files: list, out: Path, project_name: str) -> dict:
     api.token = tok["token"]
     api.call("PATCH", "/settings", {"integrations": {
         "anthropicKey": _key(), "agentRuntime": "claude-code", "agentModel": BW_MODEL, "llmModel": MODEL,
-        "documentExtractionProvider": "local"}})
+        "documentExtractionProvider": "local",
+        "autoReview": False}})   # its own review pass after the build: ~8 min and ~15% of the cost, build unchanged
     run = {"tool": "bidwright", "model": BW_MODEL, "files": [name(p) for p in files], "meter_before": meter()}
     fields = {"projectName": project_name, "packageName": project_name,
               "fileManifest": json.dumps([{"index": i, "relativePath": name(p)} for i, p in enumerate(files)])}

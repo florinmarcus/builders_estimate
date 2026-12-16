@@ -232,7 +232,10 @@ flowchart LR
   Totals: `GET https://bidwright-api.<ip>.sslip.io/meter/stats` or `python3 trial/testa.py meter`.
 - Bidwright: key, runtime `claude-code` and model set with `PATCH /settings`; files go up as one intake package;
   the build-estimate agent (`/api/cli/start`) reads them and writes worksheet items. Questions it asks get one fixed
-  answer ("use your best judgement"). The runner stops the agent past about £10 ($13) on the meter, the per-run stop.
+  answer ("use your best judgement"). Model `claude-sonnet-5-5[1m]`: Claude Code's name for the same model with its
+  1M window (with 200k the agent stopped on F-012, "autocompact is thrashing"). Its own automatic review after the
+  build is turned off (`autoReview`), as it changes nothing in the build. Full run: the Console's $100 limit is the
+  only stop (Florin, 16 Dec 2026); the runner stops a runaway run at $90.
 - OpenConstructionERP is an ERP with a take-off toolkit, not a take-off product: no single button reads a pack
   into quantities. `trial/testa.py:oce` runs its own steps in the order its UI offers them, every proposal accepted
   as it comes (no human edits, which would be tuning):
@@ -247,6 +250,11 @@ flowchart LR
     an & pr & rc --> csv["takeoff.csv: BOQ lines + measurements with a quantity"]
 ```
 
+  OCE's Claude client reads the first block of the reply as text (`ai_client.py`, `data["content"][0]["text"]`);
+  Sonnet 5.5 can put a thinking block first, so its text step failed on 13 of 15 F-012 documents and some vision
+  reads failed as `provider_unavailable`. For the full run (Florin's yes, 16 Dec 2026) that one line was patched in
+  the running container to take the first text block; a container recreate would undo it. Runs before the patch
+  are kept apart and not in the table.
   Key and model with `PATCH /api/v1/ai/settings/` (per user, timeout 600 s); a plan-read that fails as
   `provider_unavailable` is started again after 60 and 120 s. Its cost is read from the Console workspace spend
   (P30). The CAD route (DWG, IFC) does not apply: the packs are PDF.

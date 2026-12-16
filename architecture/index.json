@@ -2845,7 +2845,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "82441ef6b05d8d63",
+ "fingerprint": "b0b870bc1a6cf02c",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -5449,44 +5449,44 @@
     },
     {
      "doc": "",
-     "end": 182,
+     "end": 183,
      "kind": "def",
      "line": 130,
      "name": "bidwright"
     },
     {
      "doc": "OCE's scale for 1:N in PDF points per metre (its frontend's scale helper): 72 / (0.0254 * N).",
-     "end": 191,
+     "end": 192,
      "kind": "def",
-     "line": 185,
+     "line": 186,
      "name": "points_per_metre"
     },
     {
      "doc": "Call fn; on OCE's rate limit (429) wait and try again.",
-     "end": 202,
+     "end": 203,
      "kind": "def",
-     "line": 194,
+     "line": 195,
      "name": "_retry"
     },
     {
      "doc": "One vision read of one page; a run that fails as provider_unavailable (timeout, dropped connection) ",
-     "end": 219,
+     "end": 220,
      "kind": "def",
-     "line": 205,
+     "line": 206,
      "name": "_plan_read"
     },
     {
      "doc": "OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):",
-     "end": 341,
+     "end": 342,
      "kind": "def",
-     "line": 222,
+     "line": 223,
      "name": "oce"
     },
     {
      "doc": "",
-     "end": 370,
+     "end": 371,
      "kind": "def",
-     "line": 344,
+     "line": 345,
      "name": "main"
     }
    ],
