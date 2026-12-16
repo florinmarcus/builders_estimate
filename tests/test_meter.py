@@ -130,3 +130,16 @@ def test_rescue_script_grows_disk_and_never_touches_app_data():
     assert "growpart /dev/nvme1n1 1" in s and "resize2fs /dev/nvme1n1p1" in s
     assert "dockerd" not in s and "volumes" not in s      # no daemon (it would start the apps), no data volumes
     assert s.rstrip().endswith("RESCUE-UNMOUNT-FAILED")
+
+
+def test_boot_patch_guards_the_disk_and_never_recreates_erpnext():
+    import subprocess
+
+    import erpnext_aws
+    s = erpnext_aws.boot_patch("1.2.3.4")
+    assert subprocess.run(["bash", "-n"], input=s, text=True).returncode == 0
+    assert s.index("DISK-ALARM") < s.index("caddy validate")          # 85% guard comes first
+    assert "/usr/local/bin/erpnext-watchdog\n" not in s and "rm -f /etc/cron.d/erpnext-watchdog" in s
+    heal = erpnext_aws.ERPNEXT_HEAL
+    assert "migrate" not in heal and "restart backend" not in heal and "--no-recreate" in heal
+    assert "on-failure:3" in s and "*/10 * * * * root /usr/local/bin/disk-alarm" in s

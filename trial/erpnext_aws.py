@@ -136,15 +136,45 @@ code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: frontend' http://1
 echo "ERPNEXT-PING $code"
 if [ "$code" != 200 ]; then
   cd /opt/erpnext
-  grep 'image:' pwd.yml | sort | uniq -c
-  docker compose -p erpnext -f pwd.yml ps -a --format '{{.Service}} {{.Image}} {{.Status}}'
+  docker compose -p erpnext -f pwd.yml ps -a --format '{{.Service}} {{.Status}}'
   for s in frontend backend db; do echo "LOG $s"; docker compose -p erpnext -f pwd.yml logs --tail 20 $s 2>&1 | cut -c1-200; done
   docker compose -p erpnext -f pwd.yml up -d --no-recreate
-  docker compose -p erpnext -f pwd.yml exec -T backend bench --site frontend migrate 2>&1 | tail -8
-  docker compose -p erpnext -f pwd.yml restart backend frontend websocket queue-short queue-long scheduler
-  sleep 60
+  sleep 40
+  docker compose -p erpnext -f pwd.yml restart frontend
+  sleep 20
   echo "ERPNEXT-PING-AFTER $(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: frontend' http://127.0.0.1:8080/api/method/ping)"
 fi
+"""
+
+
+# Root cause of the full disk (16 Dec 2026, found over SSM): every ERPNext container start copies the whole
+# frappe-bench (about 3.3 GB) into its own layer for a few minutes; recreates and restart loops (the old start-up
+# script, the watchdog's compose up, restarts in the heal) stacked these copies, and a copy cut short by a full disk
+# was left behind as an orphan no prune removes. So: no watchdog, the heal never recreates or restarts the stack,
+# ERPNext containers give up after 3 failed restarts, the boot patch stops at 85% and a cron stops ERPNext at 90%.
+DISK_GUARD = """p=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+if [ "$p" -ge 85 ]; then
+  echo "DISK-ALARM ${p}%: no compose steps this boot"
+  du -xh --max-depth=3 /var/lib /opt /root /home /var/log 2>/dev/null | sort -h | tail -12 | sed 's/^/DU /'
+  docker system df
+  echo PATCH-DONE
+  exit 0
+fi
+"""
+DISK_ALARM = """rm -f /etc/cron.d/erpnext-watchdog
+cat > /usr/local/bin/disk-alarm <<'ALARM'
+#!/bin/bash
+p=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+[ "$p" -lt 90 ] && exit 0
+echo "DISK-ALARM ${p}% $(date -u +%FT%TZ): stopping ERPNext" | tee /dev/console | logger -t disk-alarm
+cd /opt/erpnext && docker compose -p erpnext -f pwd.yml stop
+ALARM
+chmod 755 /usr/local/bin/disk-alarm
+echo '*/10 * * * * root /usr/local/bin/disk-alarm' > /etc/cron.d/disk-alarm
+for c in $(docker ps -a --format '{{.Names}}' | grep '^erpnext-' | grep -v -E 'create-site|configurator'); do
+  docker update --restart on-failure:3 "$c" >/dev/null
+done
+echo DISK-ALARM-SET
 """
 
 
@@ -352,20 +382,19 @@ def _terminate(ec2, found: dict) -> None:
 
 
 def boot_patch(ip: str) -> str:
-    """Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ERPNext
-    watchdog. Output goes to the EC2 console log; lines that look like secrets are dropped."""
+    """Script run at every boot by `patch`: disk guard, today's Caddy config (kept only if Caddy accepts it), disk
+    alarm instead of the old ERPNext watchdog, test A settings, a heal that never recreates ERPNext. Output goes to the EC2 console log; lines that look like secrets are dropped."""
     return ("#!/bin/bash\n"
             "exec > >(grep --line-buffered -v -i -E '(pass|secret|token|key|jwt)[a-z_]*.? *[=:]' "
             "| sed 's/^/BOOTPATCH /' "
             "> /dev/console) 2>&1\n"
-            + DISK_CLEAN +
+            + DISK_GUARD + DISK_CLEAN +
             "cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak\n"
             + caddyfile(ip) +
             "if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then\n"
             "  cp /etc/caddy/Caddyfile.bak /etc/caddy/Caddyfile && systemctl restart caddy && echo CADDY-KEPT-OLD\n"
             "fi\n"
-            + WATCHDOG + OCE_CAP + OCE_DB_SYNC + bidwright_meter() +
-            "sleep 90\n/usr/local/bin/erpnext-watchdog\n" + ERPNEXT_HEAL +
+            + DISK_ALARM + OCE_CAP + OCE_DB_SYNC + bidwright_meter() + ERPNEXT_HEAL +
             "docker ps --format '{{.Names}} | {{.Status}}'\n"
             "docker logs --tail 200 oce-app-1 2>&1 | grep -i -E 'error|refused|fail|denied|timeout' | tail -15\n"
             "echo PATCH-DONE\n")

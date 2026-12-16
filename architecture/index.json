@@ -1008,6 +1008,10 @@
     ],
     [
      "trial/erpnext_aws.py",
+     "boot_patch"
+    ],
+    [
+     "trial/erpnext_aws.py",
      "rescue"
     ],
     [
@@ -2841,7 +2845,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "12a162e67a74b049",
+ "fingerprint": "fad773dda7053e58",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -4278,128 +4282,128 @@
     },
     {
      "doc": "Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.",
-     "end": 168,
+     "end": 198,
      "kind": "def",
-     "line": 151,
+     "line": 181,
      "name": "caddyfile"
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 246,
+     "end": 276,
      "kind": "def",
-     "line": 171,
+     "line": 201,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 251,
+     "end": 281,
      "kind": "def",
-     "line": 249,
+     "line": 279,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 256,
+     "end": 286,
      "kind": "def",
-     "line": 254,
+     "line": 284,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 260,
+     "end": 290,
      "kind": "def",
-     "line": 259,
+     "line": 289,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 270,
+     "end": 300,
      "kind": "def",
-     "line": 263,
+     "line": 293,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 302,
+     "end": 332,
      "kind": "def",
-     "line": 273,
+     "line": 303,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 309,
+     "end": 339,
      "kind": "def",
-     "line": 305,
+     "line": 335,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 324,
+     "end": 354,
      "kind": "def",
-     "line": 312,
+     "line": 342,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 331,
+     "end": 361,
      "kind": "def",
-     "line": 327,
+     "line": 357,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 345,
+     "end": 375,
      "kind": "def",
-     "line": 334,
+     "line": 364,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 351,
+     "end": 381,
      "kind": "def",
-     "line": 348,
+     "line": 378,
      "name": "_terminate"
     },
     {
-     "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
-     "end": 371,
+     "doc": "Script run at every boot by `patch`: disk guard, today's Caddy config (kept only if Caddy accepts it",
+     "end": 400,
      "kind": "def",
-     "line": 354,
+     "line": 384,
      "name": "boot_patch"
     },
     {
      "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
-     "end": 395,
+     "end": 424,
      "kind": "def",
-     "line": 374,
+     "line": 403,
      "name": "patch"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 403,
+     "end": 432,
      "kind": "def",
-     "line": 398,
+     "line": 427,
      "name": "rebuild"
     },
     {
      "doc": "User-data for the helper that mends the trial server's root disk (P35, Florin's yes 16 Dec 2026). It",
-     "end": 435,
+     "end": 464,
      "kind": "def",
-     "line": 409,
+     "line": 438,
      "name": "rescue_script"
     },
     {
      "doc": "Mend a trial server that cannot boot for a full disk (P35): stop it, move its root volume to a small",
-     "end": 488,
+     "end": 517,
      "kind": "def",
-     "line": 438,
+     "line": 467,
      "name": "rescue"
     },
     {
      "doc": "",
-     "end": 504,
+     "end": 533,
      "kind": "def",
-     "line": 491,
+     "line": 520,
      "name": "teardown"
     }
    ],
@@ -6811,6 +6815,13 @@
      "kind": "def",
      "line": 124,
      "name": "test_rescue_script_grows_disk_and_never_touches_app_data"
+    },
+    {
+     "doc": "",
+     "end": 145,
+     "kind": "def",
+     "line": 135,
+     "name": "test_boot_patch_guards_the_disk_and_never_recreates_erpnext"
     }
    ]
   },
