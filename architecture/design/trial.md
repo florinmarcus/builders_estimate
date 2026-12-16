@@ -255,6 +255,11 @@ flowchart LR
   reads failed as `provider_unavailable`. For the full run (Florin's yes, 16 Dec 2026) that one line was patched in
   the running container to take the first text block; a container recreate would undo it. Runs before the patch
   are kept apart and not in the table.
+  Why OCE scores 0 quantity right (F-007 and F-012 run 1, from the judge's saved pairs): the judge can only pair
+  its `analyze` lines, the only ones with item words, and most carry quantity 0 (the text has no quantity: F-007
+  74 of 105, F-012 12 of 40); OCE writes `pcs` where the judge wants `nr`; the measured lines, which do carry
+  quantities, have no item name (recognize shapes are all labelled "AI takeoff", plan-read lines are room names),
+  so they never pair. Scale was calibrated on F-007 7 of 7 sheets, F-012 3 of 15; not the main cause.
   Key and model with `PATCH /api/v1/ai/settings/` (per user, timeout 600 s); a plan-read that fails as
   `provider_unavailable` is started again after 60 and 120 s. Its cost is read from the Console workspace spend
   (P30). The CAD route (DWG, IFC) does not apply: the packs are PDF.
