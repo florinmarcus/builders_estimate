@@ -927,6 +927,11 @@
      "level": 3,
      "line": 210,
      "text": "Test A pilot: AI take-off on real drawings (W1.21, ADR 0007)"
+    },
+    {
+     "level": 4,
+     "line": 328,
+     "text": "Test A results (W1.21, 15-16 Dec 2026)"
     }
    ],
    "refs": [
@@ -2873,7 +2878,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "67fa4cb43973093a",
+ "fingerprint": "c42c7d7e34e7504a",
  "flows": [
   {
    "code": "tools/jobsync.py",

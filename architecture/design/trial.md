@@ -324,3 +324,51 @@ Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.p
 `trial/testa.py:oce_estimator`,
 `trial/testa_score.py:score_drawn`, `trial/testa_score.py:score_key`, `trial/testa_score.py:draft_from_csv`, `trial/testa_expected.py:main`,
 `trial/testa_expected.py:approved`.
+
+#### Test A results (W1.21, 15-16 Dec 2026)
+
+Counts only. Old judge: F-0xx by builders-takeoff's pair judge (bands of the firm's measured lines), jobs 2 and 3
+by our answer key v3 and `golden/judge.py` (word match; bands on matched fit-a lines). Plain judge: builders-takeoff's
+approved expected sets (F-007 set v1, F-012 set v2), node join, building level. Bands: within 10 / 25 / 50 %
+(cumulative), over 50 %, unit mismatch, not found. Bidwright $ from our meter; OCE $ estimated from its own
+plan-read tokens (its text-reading calls not counted). Run 1 = no set-up; set-up = UK units and item types (Bidwright)
+or UK onboarding, cost database and AI estimator (OCE).
+
+| Job (lines) | Tool, run | Old judge | Plain judge | $ | min | lines |
+|---|---|---|---|---|---|---|
+| F-007 (56; 55) | Bidwright run 1 | 2 / 19 / 19, 1, 27, 9 | 0 / 0 / 0, 0, 4, 51 | 5.47 | 26 | 114 |
+| F-007 | Bidwright set-up | 16 / 31 / 35, 14, 2, 5 | 7 / 12 / 15, 3, 0, 37 | 8.60 | 37 | 118 |
+| F-007 | OCE run 1 / run 2 / set-up | 0 / 0 / 0 (49, 48, 47 not found) | 0 / 0 / 0 (51-52 not found) | ~0.3 each | 8-12 | ~420 |
+| F-012 (110; 113) | Bidwright run 1 | 5 / 5 / 8, 3, 81, 18 | 9 / 9 / 9, 0, 6, 98 | 9.17 | 43 | 146 |
+| F-012 | Bidwright set-up | 20 / 30 / 52, 26, 18, 14 | 12 / 18 / 21, 6, 0, 86 | 13.05 | 42 | 150 |
+| F-012 | OCE run 1 / run 2 | 0 / 0 / 0-1 (102, 94 not found) | 0 / 0 / 0-1 (110, 107) | ~0.9 each | 15-18 | ~430 |
+| F-012 | ours v1a (older, not a fair comparison yet) | 24 / 39 / 44, 28, 14, 24 | 23 / 32 / 40, 6, 0, 67 | - | - | 245 |
+| F-012 | control: Bidwright F-007 set-up output | 11 / 14 / 40, 26, 1, 43 | 7 / 13 / 23, 15, 0, 75 | - | - | 118 |
+| F-008 (45) | Bidwright run 1 | 2 / 3 / 4, 5, 30, 6 | - | 10.09 | 46 | 116 |
+| F-008 | OCE run 1 / run 2 | 0 / 0 / 1 and 0 / 0 / 0 (34, 24 not found) | - | ~1.5 each | 29-33 | ~1340 |
+| job 2 (53 fit-a) | Bidwright run 1 | 0 / 1 / 2; 21 found >50 % or no qty; 30 not found (8 comparable) | - | 5.36 | 26 | 71 |
+| job 2 | Bidwright set-up | 1 / 3 / 6; 25; 22 not found (14 comparable) | - | 6.28 | 31 | 107 |
+| job 2 | OCE run 1 / run 2 | 0 / 0 / 0; 32; 21 (12 comparable) | - | ~0.6 each | 10-13 | ~490 |
+| job 3 (20 fit-a) | Bidwright run 1 | 0 / 0 / 0; 2 found; 18 not found | - | 16.40 | 60 | 48 |
+| job 3 | Bidwright set-up (cut short: Console limit) | 12 found; 3 of 9 comparable within 10 % | - | ~11 | - | 140 |
+| job 3 | OCE run 1 | failed twice (expired login, then OCE dropped the connection) | - | - | - | - |
+
+Run-to-run noise seen: OCE F-008 found 13 then 21 (old judge); the same take-off judged twice moved 1 to 3 lines
+(judge re-match). Bidwright ran once per set-up, so its noise is not measured. Stopped by the Console's $100 workspace
+limit on 16 Dec 2026 17:10 UTC (the key is blocked until 1 Jan 2027); F-008 with set-up and every run 2 of Bidwright
+were skipped (Florin).
+
+Conclusions, each with what it rests on:
+- OCE does not turn PDF drawings into quantities a firm prices: 0 within 25 % on every run (4 jobs, 9 runs, both
+  judges). Its measured shapes carry no item names, its named items carry quantity 0, its estimator matched nothing.
+  Solid.
+- Bidwright out of the box measures in US estimating units (lump sum, each), so few quantities can be right (run 1,
+  5 jobs, old judges: 19, 5, 3, 1, 0 within 25 %). Solid.
+- With metric units and a list of item types from another job, Bidwright gets much closer: F-007 19 to 31 of 56,
+  F-012 5 to 30 of 110, job 2 1 to 3 of 53 (old judges); plain judge F-007 0 to 12, F-012 9 to 18. Early (3 jobs,
+  1 run each, noise not measured).
+- Against our older take-off on F-012: ours 39 / Bidwright set-up 30 within 25 % (old judge), 32 / 18 (plain).
+  Early (1 job; ours is an older version).
+- The plain judge at building level hardly tells a right take-off from one of another house: the wrong-job control
+  gets 13 within 25 % against 18 for the right job (old judge: 14 against 30). Early (1 control); scores near
+  15-20 % of lines are within what a similar house earns by chance.
