@@ -23,16 +23,24 @@ import sys
 from pathlib import Path
 
 
+G_UNITS = {"m2", "m", "nr", "item", "sum", "week", "hr", "%"}   # golden/key.py UNITS; other units become None
+
+
 def draft_from_csv(path: Path, job: str) -> dict:
-    """A take-off CSV (section, description, quantity, unit) as a draft.v0 for golden/judge.py. No rates."""
+    """A take-off CSV (section, description, quantity, unit) as a draft.v0 for golden/judge.py. No rates. Lump-sum
+    spellings become "sum"; a unit the judge does not know becomes None (the line can still be found, not measured)."""
     unit = {"m²": "m2", "sqm": "m2", "m2": "m2", "lm": "m", "m": "m", "pcs": "nr", "nr": "nr", "no": "nr",
-            "ea": "nr", "item": "item", "sum": "sum"}
+            "ea": "nr", "each": "nr", "item": "item", "sum": "sum", "m3": "m3", "wk": "week", "weeks": "week",
+            "hrs": "hr", "hour": "hr", "hours": "hr", "sq m": "m2", "lin m": "m"}
     lines = []
     with open(path, newline="") as f:
         for n, r in enumerate(csv.DictReader(f), start=1):
-            u = (r.get("unit") or "").strip().lower()
+            u = (r.get("unit") or "").strip().lower().replace(".", "")
+            u = unit.get(u, u)
+            if u in ("ls", "lsum", "lump", "lump sum", "ps", "prov"):
+                u = "sum"
             lines.append({"line_id": f"L{n}", "section": r.get("section") or "", "storey": None, "type_code": None,
-                          "description": r.get("description") or "", "unit": unit.get(u, u or None),
+                          "description": r.get("description") or "", "unit": u if u in G_UNITS else None,
                           "qty": r.get("quantity") or None, "rate": None, "amount": None, "kind": "measured"})
     return {"schema": "draft.v0", "job": job, "lines": lines}
 

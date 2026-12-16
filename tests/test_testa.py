@@ -38,3 +38,6 @@ def test_draft_from_csv_is_a_valid_draft(tmp_path):
     d = testa_score.draft_from_csv(p, "job-x")
     assert judge.check_draft(d) == []
     assert [ln["unit"] for ln in d["lines"]] == ["m2", "nr", None]
+    p.write_text("section,description,quantity,unit\nA,prelims,1,LS\nB,fill,3,m3\n")
+    d = testa_score.draft_from_csv(p, "job-x")
+    assert judge.check_draft(d) == [] and [ln["unit"] for ln in d["lines"]] == ["sum", None]
