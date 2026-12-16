@@ -26,7 +26,7 @@ import erpnext_aws
 
 KEY_PARAM = "/builders-lab/estimate/anthropic-key"
 MODEL = "claude-sonnet-5-5"
-STOP_USD = 25.0     # about £20: stop a Bidwright run that runs away; the £10 check is made after the run (ADR 0007)
+STOP_USD = 13.0     # about £10: stop a Bidwright run at the per-run stop (ADR 0007) and ask before going on
 ANSWER = ("No more information is available. Use your best judgement from the documents, note the assumption, "
           "and carry on with the take-off.")
 

@@ -121,8 +121,9 @@ def bidwright_meter() -> str:
 # written (P32). Drop every boot script but this one, then remove images no container uses.
 DISK_CLEAN = """growpart /dev/nvme0n1 1 || true; resize2fs /dev/nvme0n1p1 || true   # after a volume resize (P35)
 for f in /var/lib/cloud/instance/scripts/*; do [ "$f" -ef "$0" ] || rm -f "$f"; done
-docker image prune -af >/dev/null; docker builder prune -af >/dev/null
+timeout 1800 docker image prune -af >/dev/null   # builder prune hung for 45 min on the legacy builder (16 Dec 2026)
 echo "DISK $(df -h / | tail -1)"
+du -xh --max-depth=3 /var/lib /opt /root /home /var/log /tmp 2>/dev/null | sort -h | tail -12 | sed 's/^/DU /'
 """
 
 

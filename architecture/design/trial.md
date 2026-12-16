@@ -232,7 +232,7 @@ flowchart LR
   Totals: `GET https://bidwright-api.<ip>.sslip.io/meter/stats` or `python3 trial/testa.py meter`.
 - Bidwright: key, runtime `claude-code` and model set with `PATCH /settings`; files go up as one intake package;
   the build-estimate agent (`/api/cli/start`) reads them and writes worksheet items. Questions it asks get one fixed
-  answer ("use your best judgement"). The runner stops the agent past about £20 on the meter.
+  answer ("use your best judgement"). The runner stops the agent past about £10 ($13) on the meter, the per-run stop.
 - OpenConstructionERP is an ERP with a take-off toolkit, not a take-off product: no single button reads a pack
   into quantities. `trial/testa.py:oce` runs its own steps in the order its UI offers them, every proposal accepted
   as it comes (no human edits, which would be tuning):

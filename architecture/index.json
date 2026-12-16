@@ -2841,7 +2841,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "2d755abd11c668da",
+ "fingerprint": "53a96bcc2bb5677c",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -4278,128 +4278,128 @@
     },
     {
      "doc": "Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.",
-     "end": 167,
+     "end": 168,
      "kind": "def",
-     "line": 150,
+     "line": 151,
      "name": "caddyfile"
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 245,
+     "end": 246,
      "kind": "def",
-     "line": 170,
+     "line": 171,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 250,
+     "end": 251,
      "kind": "def",
-     "line": 248,
+     "line": 249,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 255,
+     "end": 256,
      "kind": "def",
-     "line": 253,
+     "line": 254,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 259,
+     "end": 260,
      "kind": "def",
-     "line": 258,
+     "line": 259,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 269,
+     "end": 270,
      "kind": "def",
-     "line": 262,
+     "line": 263,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 301,
+     "end": 302,
      "kind": "def",
-     "line": 272,
+     "line": 273,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 308,
+     "end": 309,
      "kind": "def",
-     "line": 304,
+     "line": 305,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 323,
+     "end": 324,
      "kind": "def",
-     "line": 311,
+     "line": 312,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 330,
+     "end": 331,
      "kind": "def",
-     "line": 326,
+     "line": 327,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 344,
+     "end": 345,
      "kind": "def",
-     "line": 333,
+     "line": 334,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 350,
+     "end": 351,
      "kind": "def",
-     "line": 347,
+     "line": 348,
      "name": "_terminate"
     },
     {
      "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
-     "end": 370,
+     "end": 371,
      "kind": "def",
-     "line": 353,
+     "line": 354,
      "name": "boot_patch"
     },
     {
      "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
-     "end": 394,
+     "end": 395,
      "kind": "def",
-     "line": 373,
+     "line": 374,
      "name": "patch"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 402,
+     "end": 403,
      "kind": "def",
-     "line": 397,
+     "line": 398,
      "name": "rebuild"
     },
     {
      "doc": "User-data for the helper that mends the trial server's root disk (P35, Florin's yes 16 Dec 2026). It",
-     "end": 434,
+     "end": 435,
      "kind": "def",
-     "line": 408,
+     "line": 409,
      "name": "rescue_script"
     },
     {
      "doc": "Mend a trial server that cannot boot for a full disk (P35): stop it, move its root volume to a small",
-     "end": 487,
+     "end": 488,
      "kind": "def",
-     "line": 437,
+     "line": 438,
      "name": "rescue"
     },
     {
      "doc": "",
-     "end": 503,
+     "end": 504,
      "kind": "def",
-     "line": 490,
+     "line": 491,
      "name": "teardown"
     }
    ],
