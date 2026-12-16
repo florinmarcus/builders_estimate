@@ -1249,6 +1249,14 @@
     [
      "trial/testa_score.py",
      "draft_from_csv"
+    ],
+    [
+     "trial/testa_expected.py",
+     "main"
+    ],
+    [
+     "trial/testa_expected.py",
+     "approved"
     ]
    ],
    "title": "ERP trial: ERPNext and Odoo Community (W1.1)"
@@ -2865,7 +2873,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "22d5a218edcf1006",
+ "fingerprint": "67fa4cb43973093a",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -5553,6 +5561,32 @@
     }
    ],
    "doc": "Test A pilot (W1.21, ADR 0007): one AI take-off run per tool on one job's drawings, through the tool"
+  },
+  "trial/testa_expected.py": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 33,
+     "kind": "def",
+     "line": 24,
+     "name": "lines_of"
+    },
+    {
+     "doc": "The job's expected set, refused unless its marker approves exactly this file.",
+     "end": 44,
+     "kind": "def",
+     "line": 36,
+     "name": "approved"
+    },
+    {
+     "doc": "",
+     "end": 83,
+     "kind": "def",
+     "line": 47,
+     "name": "main"
+    }
+   ],
+   "doc": "Test A re-score against builders-takeoff's approved expected sets (W1.21; its ADR 0085/0086, plain j"
   },
   "trial/testa_score.py": {
    "defs": [

@@ -274,6 +274,11 @@ flowchart LR
   Bands, 56 firm lines (within 10 / 25 / 50 %, over 50 %, unit mismatch, not found): Bidwright run 1
   2 / 19 / 19, 1, 27, 9; Bidwright with set-up 16 / 31 / 35, 14, 2, 5 ($8.60, 37 min); OCE run 1 0 / 0 / 0, 6, 1, 49;
   OCE with set-up 0 / 0 / 0, 9, 0, 47. Bidwright's gain is the units: mismatches 27 to 2.
+- Re-score on the take-off's approved expected sets (Florin, 16 Dec 2026; `trial/testa_expected.py`): F-007
+  (set v1) and F-012 (set v2) only. Its plain judge joins on dictionary node; each tool line is placed on a node
+  once by builders-takeoff's own placer (model, 3 votes) and kept in one memo file reused for every run, so the
+  mapping is frozen. Building: the job's one; storey: none (summed). A wrong-job control scores a F-007 take-off
+  against F-012's set.
 - Units (Florin, 16 Dec 2026): the export renames US estimating units to the UK / NRM names the answer keys use:
   EA and pcs to nr, LS and lsum to item (`trial/testa.py:uk_unit`). A label change, not tuning; a lump sum against
   a measured m2 or m stays a miss. Bidwright also wrote SF (square feet) on job 3: a conversion, not a label, so it
@@ -317,4 +322,5 @@ Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.p
 `trial/meter.py:Handler`, `trial/erpnext_aws.py:bidwright_meter`, `trial/testa.py:bidwright`,
 `trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa.py:points_per_metre`, `trial/testa.py:uk_unit`, `trial/testa.py:bidwright_setup`, `trial/testa.py:oce_uk_setup`,
 `trial/testa.py:oce_estimator`,
-`trial/testa_score.py:score_drawn`, `trial/testa_score.py:score_key`, `trial/testa_score.py:draft_from_csv`.
+`trial/testa_score.py:score_drawn`, `trial/testa_score.py:score_key`, `trial/testa_score.py:draft_from_csv`, `trial/testa_expected.py:main`,
+`trial/testa_expected.py:approved`.
