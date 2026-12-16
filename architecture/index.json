@@ -1175,6 +1175,10 @@
      "oce"
     ],
     [
+     "trial/testa.py",
+     "uk_unit"
+    ],
+    [
      "trial/meter.py",
      "cost"
     ],
@@ -1217,6 +1221,10 @@
     [
      "trial/testa.py",
      "points_per_metre"
+    ],
+    [
+     "trial/testa.py",
+     "uk_unit"
     ],
     [
      "trial/testa_score.py",
@@ -2845,7 +2853,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "5d9bf443a95dc65f",
+ "fingerprint": "bb270e97664d08c7",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -5420,87 +5428,94 @@
      "name": "meter"
     },
     {
-     "doc": "The judge's input shape: section, description, quantity, unit (builders-takeoff evals/run.py).",
-     "end": 102,
+     "doc": "",
+     "end": 103,
      "kind": "def",
-     "line": 96,
+     "line": 101,
+     "name": "uk_unit"
+    },
+    {
+     "doc": "The judge's input shape: section, description, quantity, unit (builders-takeoff evals/run.py).",
+     "end": 112,
+     "kind": "def",
+     "line": 106,
      "name": "write_csv"
     },
     {
      "doc": "Worksheet items as take-off rows: worksheet name as section, item name and description, quantity, un",
-     "end": 114,
+     "end": 124,
      "kind": "def",
-     "line": 105,
+     "line": 115,
      "name": "bidwright_rows"
     },
     {
      "doc": "Plan-read measurements as take-off rows: sheet and page as section, annotation, value, unit.",
-     "end": 126,
+     "end": 136,
      "kind": "def",
-     "line": 117,
+     "line": 127,
      "name": "oce_rows"
     },
     {
      "doc": "",
-     "end": 130,
+     "end": 140,
      "kind": "def",
-     "line": 129,
+     "line": 139,
      "name": "_save"
     },
     {
      "doc": "",
-     "end": 191,
+     "end": 201,
      "kind": "def",
-     "line": 133,
+     "line": 143,
      "name": "bidwright"
     },
     {
      "doc": "",
-     "end": 143,
+     "end": 153,
      "kind": "def",
-     "line": 140,
+     "line": 150,
      "name": "login"
     },
     {
      "doc": "OCE's scale for 1:N in PDF points per metre (its frontend's scale helper): 72 / (0.0254 * N).",
-     "end": 200,
+     "end": 210,
      "kind": "def",
-     "line": 194,
+     "line": 204,
      "name": "points_per_metre"
     },
     {
      "doc": "Call fn; on OCE's rate limit (429) wait and try again.",
-     "end": 211,
+     "end": 221,
      "kind": "def",
-     "line": 203,
+     "line": 213,
      "name": "_retry"
     },
     {
      "doc": "One vision read of one page; a run that fails as provider_unavailable (timeout, dropped connection) ",
-     "end": 228,
+     "end": 238,
      "kind": "def",
-     "line": 214,
+     "line": 224,
      "name": "_plan_read"
     },
     {
      "doc": "OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):",
-     "end": 361,
+     "end": 371,
      "kind": "def",
-     "line": 231,
+     "line": 241,
      "name": "oce"
     },
     {
      "doc": "",
-     "end": 246,
+     "end": 256,
      "kind": "def",
-     "line": 243,
+     "line": 253,
      "name": "login"
     },
     {
      "doc": "",
-     "end": 390,
+     "end": 400,
      "kind": "def",
-     "line": 364,
+     "line": 374,
      "name": "main"
     }
    ],
@@ -6939,6 +6954,13 @@
      "kind": "def",
      "line": 33,
      "name": "test_draft_from_csv_is_a_valid_draft"
+    },
+    {
+     "doc": "",
+     "end": 49,
+     "kind": "def",
+     "line": 46,
+     "name": "test_us_units_become_uk_names_at_export"
     }
    ]
   },

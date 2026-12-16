@@ -41,3 +41,9 @@ def test_draft_from_csv_is_a_valid_draft(tmp_path):
     p.write_text("section,description,quantity,unit\nA,prelims,1,LS\nB,fill,3,m3\n")
     d = testa_score.draft_from_csv(p, "job-x")
     assert judge.check_draft(d) == [] and [ln["unit"] for ln in d["lines"]] == ["sum", None]
+
+
+def test_us_units_become_uk_names_at_export(tmp_path):
+    rows = [{"section": "s", "description": "d", "quantity": 1, "unit": u} for u in ("EA", "LS", "pcs", "m2", "HR")]
+    testa.write_csv(tmp_path / "t.csv", rows)
+    assert [r["unit"] for r in csv.DictReader(open(tmp_path / "t.csv"))] == ["nr", "item", "nr", "m2", "HR"]

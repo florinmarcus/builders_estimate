@@ -263,6 +263,10 @@ flowchart LR
   Key and model with `PATCH /api/v1/ai/settings/` (per user, timeout 600 s); a plan-read that fails as
   `provider_unavailable` is started again after 60 and 120 s. Its cost is read from the Console workspace spend
   (P30). The CAD route (DWG, IFC) does not apply: the packs are PDF.
+- Units (Florin, 16 Dec 2026): the export renames US estimating units to the UK / NRM names the answer keys use:
+  EA and pcs to nr, LS and lsum to item (`trial/testa.py:uk_unit`). A label change, not tuning; a lump sum against
+  a measured m2 or m stays a miss. Bidwright also wrote SF (square feet) on job 3: a conversion, not a label, so it
+  is left as written. Runs scored before the mapping were scored again; both scores are kept.
 - Outputs (`run.json`, `takeoff.csv`) stay outside git; only job ids and counts are written here.
 - Scoring (`trial/testa_score.py`), one judge per job for both tools: the first firm's jobs (F-0xx) by
   builders-takeoff's pair judge (`evals.judge_flow.judge_job`, plain counting), run inside a read-only checkout; the
@@ -300,5 +304,5 @@ flowchart LR
 
 Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.py:record`,
 `trial/meter.py:Handler`, `trial/erpnext_aws.py:bidwright_meter`, `trial/testa.py:bidwright`,
-`trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa.py:points_per_metre`,
+`trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa.py:points_per_metre`, `trial/testa.py:uk_unit`,
 `trial/testa_score.py:score_drawn`, `trial/testa_score.py:score_key`, `trial/testa_score.py:draft_from_csv`.

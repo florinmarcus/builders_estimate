@@ -93,13 +93,23 @@ def meter() -> dict:
         return json.load(r)
 
 
+# US estimating units to the UK / NRM names the answer keys use (Florin, 16 Dec 2026): a label change, not tuning.
+# Bidwright writes EA (each) and LS (lump sum); OCE writes pcs. A lump sum against a measured m2 stays a miss.
+UNIT_MAP = {"ea": "nr", "each": "nr", "pcs": "nr", "pc": "nr", "ls": "item", "lsum": "item"}
+
+
+def uk_unit(unit) -> str:
+    u = str(unit or "").strip()
+    return UNIT_MAP.get(u.lower(), u)
+
+
 def write_csv(path: Path, rows: list) -> None:
     """The judge's input shape: section, description, quantity, unit (builders-takeoff evals/run.py)."""
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["section", "description", "quantity", "unit"])
         w.writeheader()
         for r in rows:
-            w.writerow({k: r.get(k, "") for k in ("section", "description", "quantity", "unit")})
+            w.writerow({k: r.get(k, "") for k in ("section", "description", "quantity")} | {"unit": uk_unit(r.get("unit"))})
 
 
 def bidwright_rows(workspace: dict) -> list:
