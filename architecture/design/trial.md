@@ -263,6 +263,17 @@ flowchart LR
   Key and model with `PATCH /api/v1/ai/settings/` (per user, timeout 600 s); a plan-read that fails as
   `provider_unavailable` is started again after 60 and 120 s. Its cost is read from the Console workspace spend
   (P30). The CAD route (DWG, IFC) does not apply: the packs are PDF.
+- Set-up runs on F-007 (Florin, 16 Dec 2026), as each tool's makers intend, accepted as proposed:
+  Bidwright: Material and Subcontractor categories given metric units (M, M2, M3, NR, ITEM, KG, T, LS; its seeded
+  units are imperial and the agent swaps any other unit for the default), GBP and Europe/London, project location
+  United Kingdom, and one catalog of 70 item types (generic names and units only, no quantities or prices, written
+  from another job's (F-012) firm list, like a firm's catalogue from past jobs), linked to Material. No prompt.
+  OCE: its UK onboarding (region UK_GBP), the open CWICR UK cost database (55,719 items; not vectorised), the full
+  take-off path, then its AI estimator to a BOQ with catalogue GB_LONDON, then UK_GBP. Neither worked: 3 groups by
+  unit, none matched, apply refused (validation), so no BOQ.
+  Bands, 56 firm lines (within 10 / 25 / 50 %, over 50 %, unit mismatch, not found): Bidwright run 1
+  2 / 19 / 19, 1, 27, 9; Bidwright with set-up 16 / 31 / 35, 14, 2, 5 ($8.60, 37 min); OCE run 1 0 / 0 / 0, 6, 1, 49;
+  OCE with set-up 0 / 0 / 0, 9, 0, 47. Bidwright's gain is the units: mismatches 27 to 2.
 - Units (Florin, 16 Dec 2026): the export renames US estimating units to the UK / NRM names the answer keys use:
   EA and pcs to nr, LS and lsum to item (`trial/testa.py:uk_unit`). A label change, not tuning; a lump sum against
   a measured m2 or m stays a miss. Bidwright also wrote SF (square feet) on job 3: a conversion, not a label, so it
@@ -304,5 +315,6 @@ flowchart LR
 
 Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.py:record`,
 `trial/meter.py:Handler`, `trial/erpnext_aws.py:bidwright_meter`, `trial/testa.py:bidwright`,
-`trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa.py:points_per_metre`, `trial/testa.py:uk_unit`,
+`trial/testa.py:oce`, `trial/testa.py:bidwright_rows`, `trial/testa.py:oce_rows`, `trial/testa.py:write_csv`, `trial/testa.py:points_per_metre`, `trial/testa.py:uk_unit`, `trial/testa.py:bidwright_setup`, `trial/testa.py:oce_uk_setup`,
+`trial/testa.py:oce_estimator`,
 `trial/testa_score.py:score_drawn`, `trial/testa_score.py:score_key`, `trial/testa_score.py:draft_from_csv`.

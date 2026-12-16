@@ -1227,6 +1227,18 @@
      "uk_unit"
     ],
     [
+     "trial/testa.py",
+     "bidwright_setup"
+    ],
+    [
+     "trial/testa.py",
+     "oce_uk_setup"
+    ],
+    [
+     "trial/testa.py",
+     "oce_estimator"
+    ],
+    [
      "trial/testa_score.py",
      "score_drawn"
     ],
@@ -2853,7 +2865,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "60f4edc7f6435e09",
+ "fingerprint": "9bd3f31a9782deb9",
  "flows": [
   {
    "code": "tools/jobsync.py",
