@@ -344,6 +344,7 @@ or UK onboarding, cost database and AI estimator (OCE).
 | F-012 | OCE run 1 / run 2 | 0 / 0 / 0-1 (102, 94 not found) | 0 / 0 / 0-1 (110, 107) | ~0.9 each | 15-18 | ~430 |
 | F-012 | ours v1a (older, not a fair comparison yet) | 24 / 39 / 44, 28, 14, 24 | 23 / 32 / 40, 6, 0, 67 | - | - | 245 |
 | F-012 | control: Bidwright F-007 set-up output | 11 / 14 / 40, 26, 1, 43 | 7 / 13 / 23, 15, 0, 75 | - | - | 118 |
+| F-007 | control: Bidwright F-012 set-up output | 8 / 19 / 30, 22, 0, 4 | 3 / 7 / 11, 16, 0, 28 | - | - | 150 |
 | F-008 (45) | Bidwright run 1 | 2 / 3 / 4, 5, 30, 6 | - | 10.09 | 46 | 116 |
 | F-008 | OCE run 1 / run 2 | 0 / 0 / 1 and 0 / 0 / 0 (34, 24 not found) | - | ~1.5 each | 29-33 | ~1340 |
 | job 2 (53 fit-a) | Bidwright run 1 | 0 / 1 / 2; 21 found >50 % or no qty; 30 not found (8 comparable) | - | 5.36 | 26 | 71 |
@@ -369,6 +370,8 @@ Conclusions, each with what it rests on:
   1 run each, noise not measured).
 - Against our older take-off on F-012: ours 39 / Bidwright set-up 30 within 25 % (old judge), 32 / 18 (plain).
   Early (1 job; ours is an older version).
-- The plain judge at building level hardly tells a right take-off from one of another house: the wrong-job control
-  gets 13 within 25 % against 18 for the right job (old judge: 14 against 30). Early (1 control); scores near
-  15-20 % of lines are within what a similar house earns by chance.
+- A take-off of another house scores a good part of a right one (wrong-job controls, both ways, within 25 %):
+  old judge 14 vs 30 on F-012, 19 vs 31 on F-007; plain judge 13 vs 18, 7 vs 12. Right beats wrong by about 1.5
+  to 2 times, not more. Early (2 controls, 2 jobs): read scores against this floor, not against zero.
+- Bidwright run 2 (UK set-up) on F-007 failed at once ($0): the trial-testA workspace's own usage limit was still
+  reached on 16 Dec 2026 17:36 UTC after the organisation limit was raised; all other run 2s were not started.
