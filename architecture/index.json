@@ -2865,7 +2865,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "9bd3f31a9782deb9",
+ "fingerprint": "22d5a218edcf1006",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -5476,79 +5476,79 @@
     },
     {
      "doc": "Set-up for a UK job, as its makers' data model expects (Florin, 16 Dec 2026): the agent is held to e",
-     "end": 176,
+     "end": 178,
      "kind": "def",
      "line": 146,
      "name": "bidwright_setup"
     },
     {
      "doc": "",
-     "end": 239,
+     "end": 241,
      "kind": "def",
-     "line": 179,
+     "line": 181,
      "name": "bidwright"
     },
     {
      "doc": "",
-     "end": 189,
+     "end": 191,
      "kind": "def",
-     "line": 186,
+     "line": 188,
      "name": "login"
     },
     {
      "doc": "OCE's scale for 1:N in PDF points per metre (its frontend's scale helper): 72 / (0.0254 * N).",
-     "end": 248,
+     "end": 250,
      "kind": "def",
-     "line": 242,
+     "line": 244,
      "name": "points_per_metre"
     },
     {
      "doc": "Call fn; on OCE's rate limit (429) wait and try again.",
-     "end": 259,
+     "end": 261,
      "kind": "def",
-     "line": 251,
+     "line": 253,
      "name": "_retry"
     },
     {
      "doc": "One vision read of one page; a run that fails as provider_unavailable (timeout, dropped connection) ",
-     "end": 276,
+     "end": 278,
      "kind": "def",
-     "line": 262,
+     "line": 264,
      "name": "_plan_read"
     },
     {
      "doc": "OCE's own onboarding for a UK user (Florin, 16 Dec 2026): region UK_GBP (GBP, NRM, its cost database",
-     "end": 292,
+     "end": 294,
      "kind": "def",
-     "line": 279,
+     "line": 281,
      "name": "oce_uk_setup"
     },
     {
      "doc": "OCE's AI estimator, every stage accepted as proposed (its UI asks a person at each stage): confirmed",
-     "end": 341,
+     "end": 343,
      "kind": "def",
-     "line": 295,
+     "line": 297,
      "name": "oce_estimator"
     },
     {
      "doc": "OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):",
-     "end": 480,
+     "end": 482,
      "kind": "def",
-     "line": 344,
+     "line": 346,
      "name": "oce"
     },
     {
      "doc": "",
-     "end": 359,
+     "end": 361,
      "kind": "def",
-     "line": 356,
+     "line": 358,
      "name": "login"
     },
     {
      "doc": "",
-     "end": 511,
+     "end": 513,
      "kind": "def",
-     "line": 483,
+     "line": 485,
      "name": "main"
     }
    ],

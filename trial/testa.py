@@ -143,11 +143,12 @@ def _save(out: Path, run: dict) -> None:
 UK_UOMS = ["M", "M2", "M3", "NR", "ITEM", "KG", "T", "LS"]
 
 
-def bidwright_setup(api: Api, catalog: list) -> dict:
+def bidwright_setup(api: Api, catalog: list, source: str = "") -> dict:
     """Set-up for a UK job, as its makers' data model expects (Florin, 16 Dec 2026): the agent is held to each
     entity category's units (seeded imperial: EA, LF, SF ...; any other unit is silently replaced by the default),
     so Material and Subcontractor get metric units; org currency and time zone; one catalog of item TYPES
-    (name, unit; no quantity, no price) linked to Material. Re-runnable: the catalog is made once."""
+    (name, unit; no quantity, no price) linked to Material, never built from the job being run. Our earlier
+    catalogs are deleted first, so the agent sees only this one. `source` names where the item types came from."""
     done = {}
     api.call("PATCH", "/settings", {"defaults": {"currency": "GBP", "timezone": "Europe/London",
                                                  "dateFormat": "DD/MM/YYYY"}})
@@ -163,20 +164,21 @@ def bidwright_setup(api: Api, catalog: list) -> dict:
     done["categories"] = sorted(cat_ids)
     cl = api.call("GET", "/catalogs")
     cl = cl if isinstance(cl, list) else cl.get("items", cl.get("catalogs", []))
-    cat = next((c for c in cl if c.get("name") == "UK house item types"), None)
-    if not cat:
-        cat = api.call("POST", "/catalogs", {"name": "UK house item types", "kind": "materials",
-                                              "description": "Item types and units only; no quantities or prices"})
-        for i, (nm, unit) in enumerate(catalog):
-            api.call("POST", f"/catalogs/{cat['id']}/items", {"name": nm, "unit": unit, "code": f"UK{i + 1:03d}"})
+    for c in cl:   # only one of our catalogs at a time: the agent searches every catalog in the org
+        if (c.get("name") or "").startswith(("UK item types", "UK house item types")):
+            api.call("DELETE", f"/catalogs/{c['id']}")
+    cat = api.call("POST", "/catalogs", {"name": f"UK item types ({source})", "kind": "materials",
+                                          "description": "Item types and units only; no quantities or prices"})
+    for i, (nm, unit) in enumerate(catalog):
+        api.call("POST", f"/catalogs/{cat['id']}/items", {"name": nm, "unit": unit, "code": f"UK{i + 1:03d}"})
     mat = next((v for k, v in cat_ids.items() if k.startswith("material")), None)
     if mat:
         api.call("PATCH", f"/entity-categories/{mat}", {"itemSource": "catalog", "catalogId": cat["id"]})
-    done.update(catalog_id=cat["id"], catalog_items=len(catalog))
+    done.update(catalog_id=cat["id"], catalog_items=len(catalog), catalog_source=source)
     return done
 
 
-def bidwright(files: list, out: Path, project_name: str, catalog: list | None = None) -> dict:
+def bidwright(files: list, out: Path, project_name: str, catalog: list | None = None, source: str = "") -> dict:
     import bidwright_users as BU
     out.mkdir(parents=True, exist_ok=True)
     ssm = erpnext_aws._ssm()
@@ -195,7 +197,7 @@ def bidwright(files: list, out: Path, project_name: str, catalog: list | None = 
         "autoReview": False}})   # its own review pass after the build: ~8 min and ~15% of the cost, build unchanged
     run = {"tool": "bidwright", "model": BW_MODEL, "files": [name(p) for p in files], "meter_before": meter()}
     if catalog is not None:
-        run["setup"] = bidwright_setup(api, catalog)
+        run["setup"] = bidwright_setup(api, catalog, source)
     fields = {"projectName": project_name, "packageName": project_name, "location": "United Kingdom",
               "fileManifest": json.dumps([{"index": i, "relativePath": name(p)} for i, p in enumerate(files)])}
     body, ctype = multipart(fields, [("file", p) for p in files])
@@ -504,7 +506,7 @@ def main(argv=None) -> None:
         files = [p for p in files if not any(w in name(p) for w in a.skip.split(","))]
     if a.cmd == "bidwright":
         cat = json.loads(a.setup.read_text()) if a.setup else None
-        run = bidwright(files, a.out / "bidwright", a.name, cat)
+        run = bidwright(files, a.out / "bidwright", a.name, cat, a.setup.stem if a.setup else "")
     else:
         sheets = a.sheets.split(",") if a.sheets else [name(p) for p in files]
         run = oce(files, sheets, a.out / "oce", a.name, uk=bool(a.setup))
