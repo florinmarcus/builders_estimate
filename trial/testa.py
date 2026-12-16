@@ -65,10 +65,10 @@ class Api:
     """JSON (and multipart) calls with a bearer token. Errors show the status and the start of the body."""
 
     def __init__(self, url: str):
-        self.url, self.token = url, ""
+        self.url, self.token, self.relogin = url, "", None   # relogin: a function that sets a fresh token
 
     def call(self, method: str, path: str, data=None, raw: bytes = None, ctype: str = "application/json",
-             timeout: int = 300):
+             timeout: int = 300, _again: bool = True):
         body = raw if raw is not None else (json.dumps(data).encode() if data is not None else None)
         headers = {"Content-Type": ctype, "Accept": "application/json"}
         if self.token:
@@ -79,6 +79,9 @@ class Api:
                 got = r.read()
                 return json.loads(got) if got else None
         except urllib.error.HTTPError as e:
+            if e.code == 401 and self.relogin and _again:   # a long run outlives OCE's login token
+                self.relogin()
+                return self.call(method, path, data, raw, ctype, timeout, _again=False)
             raise RuntimeError(f"{method} {path}: {e.code} {e.read()[:300]!r}") from None
 
 
@@ -133,8 +136,13 @@ def bidwright(files: list, out: Path, project_name: str) -> dict:
     ssm = erpnext_aws._ssm()
     stored = BU.load_passwords(ssm)
     api = Api(BU.api_url())
-    tok = api.call("POST", "/api/auth/login", {"email": BU.email(BU.ADMIN), "password": stored[BU.email(BU.ADMIN)]})
-    api.token = tok["token"]
+
+    def login():
+        api.token = ""
+        api.token = api.call("POST", "/api/auth/login", {"email": BU.email(BU.ADMIN),
+                                                         "password": stored[BU.email(BU.ADMIN)]}, _again=False)["token"]
+    login()
+    api.relogin = login
     api.call("PATCH", "/settings", {"integrations": {
         "anthropicKey": _key(), "agentRuntime": "claude-code", "agentModel": BW_MODEL, "llmModel": MODEL,
         "documentExtractionProvider": "local",
@@ -231,8 +239,13 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
     ssm = erpnext_aws._ssm()
     stored = OU.load_passwords(ssm)
     api = Api(OU.site_url())
-    api.token = api.call("POST", "/api/v1/users/auth/login/", {"email": OU.email(OU.ADMIN),
-                                                               "password": stored[OU.email(OU.ADMIN)]})["access_token"]
+
+    def login():
+        api.token = ""
+        api.token = api.call("POST", "/api/v1/users/auth/login/", {
+            "email": OU.email(OU.ADMIN), "password": stored[OU.email(OU.ADMIN)]}, _again=False)["access_token"]
+    login()
+    api.relogin = login
     api.call("PATCH", "/api/v1/ai/settings/", {"anthropic_api_key": _key(), "preferred_model": "claude-sonnet",
                                                "model_overrides": {"anthropic": MODEL},
                                                "timeouts": {"anthropic": 600}})
