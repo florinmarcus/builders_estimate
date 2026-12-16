@@ -2845,7 +2845,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "fad773dda7053e58",
+ "fingerprint": "82441ef6b05d8d63",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -5372,121 +5372,121 @@
    "defs": [
     {
      "doc": "",
-     "end": 38,
+     "end": 42,
      "kind": "def",
-     "line": 37,
+     "line": 41,
      "name": "name"
     },
     {
      "doc": "",
-     "end": 42,
+     "end": 46,
      "kind": "def",
-     "line": 41,
+     "line": 45,
      "name": "_key"
     },
     {
      "doc": "Body and content type for a multipart form: plain fields, then (field, path) files.",
-     "end": 57,
+     "end": 61,
      "kind": "def",
-     "line": 45,
+     "line": 49,
      "name": "multipart"
     },
     {
      "doc": "JSON (and multipart) calls with a bearer token. Errors show the status and the start of the body.",
-     "end": 78,
+     "end": 82,
      "kind": "class",
-     "line": 60,
+     "line": 64,
      "name": "Api"
     },
     {
      "doc": "",
-     "end": 64,
+     "end": 68,
      "kind": "def",
-     "line": 63,
+     "line": 67,
      "name": "__init__"
     },
     {
      "doc": "",
-     "end": 78,
+     "end": 82,
      "kind": "def",
-     "line": 66,
+     "line": 70,
      "name": "call"
     },
     {
      "doc": "Totals from the Bidwright meter (counts and dollars only).",
-     "end": 86,
+     "end": 90,
      "kind": "def",
-     "line": 81,
+     "line": 85,
      "name": "meter"
     },
     {
      "doc": "The judge's input shape: section, description, quantity, unit (builders-takeoff evals/run.py).",
-     "end": 95,
+     "end": 99,
      "kind": "def",
-     "line": 89,
+     "line": 93,
      "name": "write_csv"
     },
     {
      "doc": "Worksheet items as take-off rows: worksheet name as section, item name and description, quantity, un",
-     "end": 107,
+     "end": 111,
      "kind": "def",
-     "line": 98,
+     "line": 102,
      "name": "bidwright_rows"
     },
     {
      "doc": "Plan-read measurements as take-off rows: sheet and page as section, annotation, value, unit.",
-     "end": 119,
+     "end": 123,
      "kind": "def",
-     "line": 110,
+     "line": 114,
      "name": "oce_rows"
     },
     {
      "doc": "",
-     "end": 123,
+     "end": 127,
      "kind": "def",
-     "line": 122,
+     "line": 126,
      "name": "_save"
     },
     {
      "doc": "",
-     "end": 178,
+     "end": 182,
      "kind": "def",
-     "line": 126,
+     "line": 130,
      "name": "bidwright"
     },
     {
      "doc": "OCE's scale for 1:N in PDF points per metre (its frontend's scale helper): 72 / (0.0254 * N).",
-     "end": 187,
+     "end": 191,
      "kind": "def",
-     "line": 181,
+     "line": 185,
      "name": "points_per_metre"
     },
     {
      "doc": "Call fn; on OCE's rate limit (429) wait and try again.",
-     "end": 198,
+     "end": 202,
      "kind": "def",
-     "line": 190,
+     "line": 194,
      "name": "_retry"
     },
     {
      "doc": "One vision read of one page; a run that fails as provider_unavailable (timeout, dropped connection) ",
-     "end": 215,
+     "end": 219,
      "kind": "def",
-     "line": 201,
+     "line": 205,
      "name": "_plan_read"
     },
     {
      "doc": "OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):",
-     "end": 337,
+     "end": 341,
      "kind": "def",
-     "line": 218,
+     "line": 222,
      "name": "oce"
     },
     {
      "doc": "",
-     "end": 366,
+     "end": 370,
      "kind": "def",
-     "line": 340,
+     "line": 344,
      "name": "main"
     }
    ],

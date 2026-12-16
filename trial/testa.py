@@ -26,6 +26,10 @@ import erpnext_aws
 
 KEY_PARAM = "/builders-lab/estimate/anthropic-key"
 MODEL = "claude-sonnet-5-5"
+# Bidwright's agent is Claude Code; with the default 200k window it read a pack's drawing images faster than it could
+# compact and stopped ("autocompact is thrashing", F-012, 16 Dec 2026). "[1m]" is Claude Code's name for the same
+# model with its 1M window; the API model and price per token are the same.
+BW_MODEL = MODEL + "[1m]"
 STOP_USD = 13.0     # about £10: stop a Bidwright run at the per-run stop (ADR 0007) and ask before going on
 ANSWER = ("No more information is available. Use your best judgement from the documents, note the assumption, "
           "and carry on with the take-off.")
@@ -132,9 +136,9 @@ def bidwright(files: list, out: Path, project_name: str) -> dict:
     tok = api.call("POST", "/api/auth/login", {"email": BU.email(BU.ADMIN), "password": stored[BU.email(BU.ADMIN)]})
     api.token = tok["token"]
     api.call("PATCH", "/settings", {"integrations": {
-        "anthropicKey": _key(), "agentRuntime": "claude-code", "agentModel": MODEL, "llmModel": MODEL,
+        "anthropicKey": _key(), "agentRuntime": "claude-code", "agentModel": BW_MODEL, "llmModel": MODEL,
         "documentExtractionProvider": "local"}})
-    run = {"tool": "bidwright", "model": MODEL, "files": [name(p) for p in files], "meter_before": meter()}
+    run = {"tool": "bidwright", "model": BW_MODEL, "files": [name(p) for p in files], "meter_before": meter()}
     fields = {"projectName": project_name, "packageName": project_name,
               "fileManifest": json.dumps([{"index": i, "relativePath": name(p)} for i, p in enumerate(files)])}
     body, ctype = multipart(fields, [("file", p) for p in files])
@@ -150,7 +154,7 @@ def bidwright(files: list, out: Path, project_name: str) -> dict:
             raise RuntimeError(f"ingestion {st.get('status')}")
         time.sleep(20)
     run["ingested"] = time.time()
-    start = api.call("POST", "/api/cli/start", {"projectId": pid, "runtime": "claude-code", "model": MODEL})
+    start = api.call("POST", "/api/cli/start", {"projectId": pid, "runtime": "claude-code", "model": BW_MODEL})
     run.update(session=start.get("sessionId"), started=time.time(), answers=0)
     _save(out, run)
     while True:
@@ -245,8 +249,8 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
         run["docs"][name(p)] = {"id": d["id"], "pages": d.get("pages")}
     _save(out, run)
     # 1 scale
-    for name in sheets:
-        doc = run["docs"][name]
+    for sheet in sheets:
+        doc = run["docs"][sheet]
         try:
             sc = api.call("GET", f"/api/v1/takeoff/documents/{doc['id']}/detect-scale/")
             best = (sc or {}).get("best") or {}
@@ -257,12 +261,12 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
     run["steps"]["scale_found"] = sum(1 for n in sheets if run["docs"][n]["ppu"])
     # 2 vision plan-read and 3 recognize, per page
     recog = 0
-    for name in sheets:
-        doc = run["docs"][name]
+    for sheet in sheets:
+        doc = run["docs"][sheet]
         for page in range(1, int(doc.get("pages") or 1) + 1):
             r = _plan_read(api, pid, doc["id"], page, doc["ppu"])
             row = {k: r.get(k) for k in ("id", "status", "failure_reason", "proposal_count", "model_used",
-                                         "total_tokens", "cost_usd_estimate", "tries")} | {"sheet": name, "page": page}
+                                         "total_tokens", "cost_usd_estimate", "tries")} | {"sheet": sheet, "page": page}
             if r.get("status") == "review":
                 row["accept"] = api.call("POST", f"/api/v1/takeoff/plan-read/runs/{r['id']}/accept",
                                          {"min_confidence": 0.0})
