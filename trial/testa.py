@@ -245,10 +245,16 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
     run.update(project_id=pid, docs={}, runs=[], started=time.time())
     for p in files:
         body, ctype = multipart({}, [("file", p)])
-        d = _retry(lambda: api.call("POST", f"/api/v1/takeoff/documents/upload/?project_id={pid}", raw=body,
-                                    ctype=ctype, timeout=600), wait=65)
+        try:
+            d = _retry(lambda: api.call("POST", f"/api/v1/takeoff/documents/upload/?project_id={pid}", raw=body,
+                                        ctype=ctype, timeout=600), wait=65)
+        except RuntimeError as e:           # OCE refuses some PDFs ("Failed to parse PDF document"): skip, log
+            run.setdefault("upload_failed", {})[name(p)] = str(e)[-160:]
+            continue
         run["docs"][name(p)] = {"id": d["id"], "pages": d.get("pages")}
     _save(out, run)
+    sheets = [x for x in sheets if x in run["docs"]]
+    files = [p for p in files if name(p) in run["docs"]]
     # 1 scale
     for sheet in sheets:
         doc = run["docs"][sheet]

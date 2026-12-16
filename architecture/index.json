@@ -2845,7 +2845,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "b8c3b31e4728d282",
+ "fingerprint": "75059b07142e7ce2",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -5477,16 +5477,16 @@
     },
     {
      "doc": "OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):",
-     "end": 342,
+     "end": 348,
      "kind": "def",
      "line": 223,
      "name": "oce"
     },
     {
      "doc": "",
-     "end": 371,
+     "end": 377,
      "kind": "def",
-     "line": 345,
+     "line": 351,
      "name": "main"
     }
    ],
