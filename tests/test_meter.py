@@ -110,3 +110,23 @@ def test_boot_patch_installs_meter_and_points_bidwright_at_it():
     assert "handle /meter/stats" in erpnext_aws.caddyfile("1.2.3.4")
     assert "sk-ant" not in script  # no key on the server's user-data
     assert "test A meter" in script  # meter.py copied whole
+
+
+def test_boot_patch_raises_oce_cap_through_an_override_file():
+    import erpnext_aws
+    import yaml
+    script = erpnext_aws.boot_patch("1.2.3.4")
+    over = yaml.safe_load(script.split("testa.yml <<'OCECAP'\n")[1].split("OCECAP\n")[0])
+    assert over["services"]["app"]["environment"]["TAKEOFF_AI_MAX_COST_USD"] == "30"
+    assert script.index("OCE-CAP-SET") < script.index("OCE-DB-PASSWORD-SYNCED")
+
+
+def test_rescue_script_grows_disk_and_never_touches_app_data():
+    import subprocess
+
+    import erpnext_aws
+    s = erpnext_aws.rescue_script()
+    assert subprocess.run(["bash", "-n"], input=s, text=True).returncode == 0
+    assert "growpart /dev/nvme1n1 1" in s and "resize2fs /dev/nvme1n1p1" in s
+    assert "dockerd" not in s and "volumes" not in s      # no daemon (it would start the apps), no data volumes
+    assert s.rstrip().endswith("RESCUE-UNMOUNT-FAILED")

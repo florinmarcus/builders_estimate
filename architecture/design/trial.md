@@ -128,7 +128,7 @@ flowchart LR
   gap says "ok", marks set-up done and makes no company. `wait_for_erpnext` waits for ERPNext first;
   `setup_company` undoes an early "set-up done" flag, runs the wizard, then logs back in as Administrator.
 
-Where in the code: `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
+Where in the code: `trial/erpnext_aws.py:rescue`, `trial/erpnext_aws.py:rescue_script`, `trial/erpnext_aws.py:launch`, `trial/erpnext_aws.py:user_data`, `trial/erpnext_aws.py:status`,
 `trial/erpnext_aws.py:rebuild`, `trial/erpnext_aws.py:patch`, `trial/erpnext_aws.py:boot_patch`,
 `trial/erpnext_aws.py:caddyfile`, `trial/erpnext_aws.py:rotate`, `trial/erpnext_aws.py:teardown`. Company and mock users (one per commercial role, plus a learning agent; passwords in `/builders-lab/erpnext-trial/users`): `trial/erpnext_users.py:wait_for_erpnext`, `trial/erpnext_users.py:setup_company`, `trial/erpnext_users.py:make_users`.
 
@@ -260,6 +260,12 @@ flowchart LR
 - ERPNext 502 after the boots that re-ran the start-up script: the boot patch prints what runs and its logs, then
   migrates the site and restarts it if the watchdog cannot bring it back (`ERPNEXT_HEAL`).
 - The boot patch is sent gzipped: EC2 takes 16 KB of user-data and the meter alone is 9 KB.
+- Disk full at boot (P35): cloud-init fails before any boot script or its own disk-grow step. `rescue` stops
+  the server, moves its root volume to a small helper in the same zone, grows partition and file system there,
+  drops the old start-up script, trims logs, moves the volume back and starts the server; the helper is
+  terminated. No Docker daemon on the helper (it would start the apps); the boot patch prunes images afterwards.
+- OpenConstructionERP's own AI spend cap (`TAKEOFF_AI_MAX_COST_USD`, $2 per 24 h by its price table) is raised
+  to $30 for the full run by a compose override in the boot patch.
 - Pilot results, F-012, 15 Dec 2026 (judge: pair, plain counting, 110 measured firm lines; counts only):
 
   | Tool | Ran | Found | Quantity right | Cost of run | Time |

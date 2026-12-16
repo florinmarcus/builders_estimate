@@ -4,6 +4,7 @@
   python3 trial/erpnext_aws.py rebuild    # new server from this script, same IP (data lost; re-run set-up)
   python3 trial/erpnext_aws.py patch      # apply new Caddy config and watchdog to the running server (data kept)
   python3 trial/erpnext_aws.py status     # server state and whether the site answers
+  python3 trial/erpnext_aws.py rescue     # disk full at boot: mend the root disk on a helper server (data kept)
   python3 trial/erpnext_aws.py rotate     # swap the start-up password for the one in Parameter Store
   python3 trial/erpnext_aws.py teardown   # delete server, IP and group (by tag)
 
@@ -52,6 +53,20 @@ cd /opt/erpnext && docker compose -p erpnext -f pwd.yml up -d --no-recreate && \
 WATCHDOG
 chmod 755 /usr/local/bin/erpnext-watchdog
 echo '*/2 * * * * root /usr/local/bin/erpnext-watchdog' > /etc/cron.d/erpnext-watchdog
+"""
+
+
+# Test A full run (W1.21, Florin's yes 15 Dec 2026): OpenConstructionERP stops its AI take-off at a rolling
+# 24-hour spend of TAKEOFF_AI_MAX_COST_USD (default $2, by its own price table, which is below Claude's real
+# price). Raised to $30 for the full run; the Console's $100 limit and our £10-per-run stop still apply.
+OCE_CAP_USD = 30
+OCE_CAP = f"""cat > /opt/oce/testa.yml <<'OCECAP'
+services:
+  app:
+    environment:
+      TAKEOFF_AI_MAX_COST_USD: "{OCE_CAP_USD}"
+OCECAP
+cd /opt/oce && docker compose -p oce -f base.yml -f image.yml -f testa.yml up -d --no-build app && echo OCE-CAP-SET
 """
 
 
@@ -104,7 +119,8 @@ def bidwright_meter() -> str:
 # Each boot also re-ran the original start-up script (still in cloud-init's scripts folder next to the boot patch),
 # which re-pulls every app's latest images: the disk filled up on 15 Dec 2026 and Caddy's config could not be
 # written (P32). Drop every boot script but this one, then remove images no container uses.
-DISK_CLEAN = """for f in /var/lib/cloud/instance/scripts/*; do [ "$f" -ef "$0" ] || rm -f "$f"; done
+DISK_CLEAN = """growpart /dev/nvme0n1 1 || true; resize2fs /dev/nvme0n1p1 || true   # after a volume resize (P35)
+for f in /var/lib/cloud/instance/scripts/*; do [ "$f" -ef "$0" ] || rm -f "$f"; done
 docker image prune -af >/dev/null; docker builder prune -af >/dev/null
 echo "DISK $(df -h / | tail -1)"
 """
@@ -347,7 +363,7 @@ def boot_patch(ip: str) -> str:
             "if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then\n"
             "  cp /etc/caddy/Caddyfile.bak /etc/caddy/Caddyfile && systemctl restart caddy && echo CADDY-KEPT-OLD\n"
             "fi\n"
-            + WATCHDOG + OCE_DB_SYNC + bidwright_meter() +
+            + WATCHDOG + OCE_CAP + OCE_DB_SYNC + bidwright_meter() +
             "sleep 90\n/usr/local/bin/erpnext-watchdog\n" + ERPNEXT_HEAL +
             "docker ps --format '{{.Names}} | {{.Status}}'\n"
             "docker logs --tail 200 oce-app-1 2>&1 | grep -i -E 'error|refused|fail|denied|timeout' | tail -15\n"
@@ -386,6 +402,91 @@ def rebuild() -> str:
     return launch()
 
 
+RESCUE_TAG = "builders-estimate-rescue"
+
+
+def rescue_script() -> str:
+    """User-data for the helper that mends the trial server's root disk (P35, Florin's yes 16 Dec 2026). It waits
+    for the disk (attached after the helper boots, so the helper never boots from it), grows partition and file
+    system to the volume size, keeps only the boot patch among cloud-init's boot scripts (the old start-up script
+    re-pulled every image at each boot), removes images no container uses with the server's own Docker data
+    (containers and volumes untouched), trims Docker container logs and the journal, and reports what is left.
+    App data (Docker volumes, databases) is never deleted. Output goes to the helper's console log."""
+    return r"""#!/bin/bash
+exec > /dev/console 2>&1
+set -x
+for i in $(seq 1 120); do [ -b /dev/nvme1n1 ] && break; sleep 5; done
+lsblk
+growpart /dev/nvme1n1 1
+e2fsck -f -y /dev/nvme1n1p1
+resize2fs /dev/nvme1n1p1
+mkdir -p /mnt/r && mount /dev/nvme1n1p1 /mnt/r
+df -h /mnt/r
+for f in /mnt/r/var/lib/cloud/instances/*/scripts/*; do
+  grep -q BOOTPATCH "$f" || { echo "RESCUE drop boot script $f"; rm -f "$f"; }
+done
+awk '!($1=="/swapfile" && seen++)' /mnt/r/etc/fstab > /tmp/fstab && cp /tmp/fstab /mnt/r/etc/fstab
+du -xsh /mnt/r/var/lib/docker/* /mnt/r/var/log /mnt/r/opt /mnt/r/swapfile 2>/dev/null
+find /mnt/r/var/lib/docker/containers -name '*-json.log' -size +50M -exec truncate -s 0 {} \; -print
+journalctl -D /mnt/r/var/log/journal --vacuum-size=200M | tail -1
+df -h /mnt/r
+sync; umount /mnt/r && echo RESCUE-DONE || echo RESCUE-UNMOUNT-FAILED
+"""
+
+
+def rescue() -> None:
+    """Mend a trial server that cannot boot for a full disk (P35): stop it, move its root volume to a small helper
+    in the same zone, run rescue_script there, move the volume back, start the server, terminate the helper.
+    Data stays on the volume throughout. Stops (and says so) if any step looks wrong, leaving the volume detached
+    and the helper running for a look."""
+    ec2 = _ec2()
+    found = _find(ec2)
+    inst = found["instance"]
+    if not inst:
+        raise SystemExit("no trial server")
+    iid, az, subnet = inst["InstanceId"], inst["Placement"]["AvailabilityZone"], inst["SubnetId"]
+    root = inst["RootDeviceName"]
+    vol = [b["Ebs"]["VolumeId"] for b in inst["BlockDeviceMappings"] if b["DeviceName"] == root][0]
+    print(json.dumps({"server": iid, "zone": az, "volume": vol}), flush=True)
+    imgs = ec2.describe_images(Owners=[UBUNTU_OWNER], Filters=[
+        {"Name": "name", "Values": [UBUNTU_NAME]}, {"Name": "state", "Values": ["available"]}])["Images"]
+    ami = max(imgs, key=lambda i: i["CreationDate"])["ImageId"]
+    tags = [{"ResourceType": k, "Tags": [{"Key": "Name", "Value": RESCUE_TAG}]} for k in ("instance", "volume")]
+    helper = ec2.run_instances(ImageId=ami, InstanceType="t3.small", MinCount=1, MaxCount=1, SubnetId=subnet,
+                               UserData=rescue_script(), MetadataOptions={"HttpTokens": "required"},
+                               TagSpecifications=tags)["Instances"][0]["InstanceId"]
+    ec2.stop_instances(InstanceIds=[iid])
+    ec2.get_waiter("instance_stopped").wait(InstanceIds=[iid])
+    ec2.get_waiter("instance_running").wait(InstanceIds=[helper])
+    ec2.detach_volume(VolumeId=vol, InstanceId=iid)
+    ec2.get_waiter("volume_available").wait(VolumeIds=[vol])
+    ec2.attach_volume(VolumeId=vol, InstanceId=helper, Device="/dev/sdf")
+    ec2.get_waiter("volume_in_use").wait(VolumeIds=[vol])
+    print(json.dumps({"helper": helper, "attached": vol}), flush=True)
+    log = ""
+    for _ in range(90):   # up to 45 minutes
+        time.sleep(30)
+        log = ec2.get_console_output(InstanceId=helper, Latest=True).get("Output", "")
+        if "RESCUE-DONE" in log or "RESCUE-UNMOUNT-FAILED" in log:
+            break
+    keep = ("RESCUE", "/mnt/r", "nvme1n1", "CHANGED", "resize", "Vacuum", "freed")
+    print("\n".join(l for l in log.splitlines() if any(k in l for k in keep))[-6000:], flush=True)
+    if "RESCUE-DONE" not in log:
+        raise SystemExit(f"rescue not finished: volume {vol} left on helper {helper}; look before going on")
+    ec2.stop_instances(InstanceIds=[helper])
+    ec2.get_waiter("instance_stopped").wait(InstanceIds=[helper])
+    ec2.detach_volume(VolumeId=vol, InstanceId=helper)
+    ec2.get_waiter("volume_available").wait(VolumeIds=[vol])
+    ec2.attach_volume(VolumeId=vol, InstanceId=iid, Device=root)
+    ec2.get_waiter("volume_in_use").wait(VolumeIds=[vol])
+    ec2.start_instances(InstanceIds=[iid])
+    ec2.get_waiter("instance_running").wait(InstanceIds=[iid])
+    ec2.terminate_instances(InstanceIds=[helper])
+    ec2.get_waiter("instance_terminated").wait(InstanceIds=[helper])
+    left = ec2.describe_volumes(Filters=[{"Name": "tag:Name", "Values": [RESCUE_TAG]}])["Volumes"]
+    print(json.dumps({"server": "started", "helper": "terminated", "leftover_volumes": [v["VolumeId"] for v in left]}))
+
+
 def teardown() -> None:
     ec2 = _ec2()
     found = _find(ec2)
@@ -403,7 +504,8 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    cmds = {"launch": launch, "rebuild": rebuild, "patch": patch, "status": status, "rotate": rotate, "teardown": teardown}
+    cmds = {"launch": launch, "rebuild": rebuild, "patch": patch, "status": status, "rotate": rotate,
+            "rescue": rescue, "teardown": teardown}
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         raise SystemExit(__doc__)
     cmds[sys.argv[1]]()

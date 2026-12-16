@@ -1008,6 +1008,14 @@
     ],
     [
      "trial/erpnext_aws.py",
+     "rescue"
+    ],
+    [
+     "trial/erpnext_aws.py",
+     "rescue_script"
+    ],
+    [
+     "trial/erpnext_aws.py",
      "launch"
     ],
     [
@@ -2833,7 +2841,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "651a59e11c0f2cc4",
+ "fingerprint": "2d755abd11c668da",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -4256,128 +4264,142 @@
    "defs": [
     {
      "doc": "Public name for one app on the server: sslip.io maps it to the IP, so Caddy can get an HTTPS certifi",
-     "end": 41,
+     "end": 42,
      "kind": "def",
-     "line": 39,
+     "line": 40,
      "name": "hostname"
     },
     {
      "doc": "Shell lines for test A (W1.21, ADR 0007): the cost meter (trial/meter.py) as its own container next ",
-     "end": 101,
+     "end": 116,
      "kind": "def",
-     "line": 71,
+     "line": 86,
      "name": "bidwright_meter"
     },
     {
      "doc": "Shell lines that write Caddy's config and restart it: HTTPS for each app, one name per app.",
-     "end": 151,
+     "end": 167,
      "kind": "def",
-     "line": 134,
+     "line": 150,
      "name": "caddyfile"
     },
     {
      "doc": "Start-up script for the shared trial server (W1.7, W1.9).",
-     "end": 229,
+     "end": 245,
      "kind": "def",
-     "line": 154,
+     "line": 170,
      "name": "user_data"
     },
     {
      "doc": "",
-     "end": 234,
+     "end": 250,
      "kind": "def",
-     "line": 232,
+     "line": 248,
      "name": "_ec2"
     },
     {
      "doc": "",
-     "end": 239,
+     "end": 255,
      "kind": "def",
-     "line": 237,
+     "line": 253,
      "name": "_ssm"
     },
     {
      "doc": "",
-     "end": 243,
+     "end": 259,
      "kind": "def",
-     "line": 242,
+     "line": 258,
      "name": "_tags"
     },
     {
      "doc": "Resources made by this script, found by tag.",
-     "end": 253,
+     "end": 269,
      "kind": "def",
-     "line": 246,
+     "line": 262,
      "name": "_find"
     },
     {
      "doc": "",
-     "end": 285,
+     "end": 301,
      "kind": "def",
-     "line": 256,
+     "line": 272,
      "name": "launch"
     },
     {
      "doc": "",
-     "end": 292,
+     "end": 308,
      "kind": "def",
-     "line": 288,
+     "line": 304,
      "name": "_site"
     },
     {
      "doc": "",
-     "end": 307,
+     "end": 323,
      "kind": "def",
-     "line": 295,
+     "line": 311,
      "name": "status"
     },
     {
      "doc": "",
-     "end": 314,
+     "end": 330,
      "kind": "def",
-     "line": 310,
+     "line": 326,
      "name": "_login"
     },
     {
      "doc": "Log in with the one-time password, set the real one from Parameter Store, then drop the one-time one",
-     "end": 328,
+     "end": 344,
      "kind": "def",
-     "line": 317,
+     "line": 333,
      "name": "rotate"
     },
     {
      "doc": "",
-     "end": 334,
+     "end": 350,
      "kind": "def",
-     "line": 331,
+     "line": 347,
      "name": "_terminate"
     },
     {
      "doc": "Script run at every boot by `patch`: today's Caddy config (kept only if Caddy accepts it) and the ER",
-     "end": 354,
+     "end": 370,
      "kind": "def",
-     "line": 337,
+     "line": 353,
      "name": "boot_patch"
     },
     {
      "doc": "Apply boot_patch to the running server without a rebuild (no shell needed): stop it, set its user-da",
-     "end": 378,
+     "end": 394,
      "kind": "def",
-     "line": 357,
+     "line": 373,
      "name": "patch"
     },
     {
      "doc": "New server from the current start-up script; keeps the IP, so the links stay the same. Data is lost:",
-     "end": 386,
+     "end": 402,
      "kind": "def",
-     "line": 381,
+     "line": 397,
      "name": "rebuild"
     },
     {
-     "doc": "",
-     "end": 402,
+     "doc": "User-data for the helper that mends the trial server's root disk (P35, Florin's yes 16 Dec 2026). It",
+     "end": 434,
      "kind": "def",
-     "line": 389,
+     "line": 408,
+     "name": "rescue_script"
+    },
+    {
+     "doc": "Mend a trial server that cannot boot for a full disk (P35): stop it, move its root volume to a small",
+     "end": 487,
+     "kind": "def",
+     "line": 437,
+     "name": "rescue"
+    },
+    {
+     "doc": "",
+     "end": 503,
+     "kind": "def",
+     "line": 490,
      "name": "teardown"
     }
    ],
@@ -6775,6 +6797,20 @@
      "kind": "def",
      "line": 97,
      "name": "test_boot_patch_installs_meter_and_points_bidwright_at_it"
+    },
+    {
+     "doc": "",
+     "end": 121,
+     "kind": "def",
+     "line": 115,
+     "name": "test_boot_patch_raises_oce_cap_through_an_override_file"
+    },
+    {
+     "doc": "",
+     "end": 132,
+     "kind": "def",
+     "line": 124,
+     "name": "test_rescue_script_grows_disk_and_never_touches_app_data"
     }
    ]
   },
