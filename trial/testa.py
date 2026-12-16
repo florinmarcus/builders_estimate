@@ -140,7 +140,43 @@ def _save(out: Path, run: dict) -> None:
     (out / "run.json").write_text(json.dumps(run, indent=1, default=str))
 
 
-def bidwright(files: list, out: Path, project_name: str) -> dict:
+UK_UOMS = ["M", "M2", "M3", "NR", "ITEM", "KG", "T", "LS"]
+
+
+def bidwright_setup(api: Api, catalog: list) -> dict:
+    """Set-up for a UK job, as its makers' data model expects (Florin, 16 Dec 2026): the agent is held to each
+    entity category's units (seeded imperial: EA, LF, SF ...; any other unit is silently replaced by the default),
+    so Material and Subcontractor get metric units; org currency and time zone; one catalog of item TYPES
+    (name, unit; no quantity, no price) linked to Material. Re-runnable: the catalog is made once."""
+    done = {}
+    api.call("PATCH", "/settings", {"defaults": {"currency": "GBP", "timezone": "Europe/London",
+                                                 "dateFormat": "DD/MM/YYYY"}})
+    cats = api.call("GET", "/entity-categories")
+    cats = cats if isinstance(cats, list) else cats.get("items", cats.get("categories", []))
+    cat_ids = {}
+    for c in cats:
+        name = (c.get("name") or "").lower()
+        if name in ("material", "materials", "subcontractor", "subcontractors"):
+            default = "M2" if name.startswith("material") else "ITEM"
+            api.call("PATCH", f"/entity-categories/{c['id']}", {"validUoms": UK_UOMS, "defaultUom": default})
+            cat_ids[name] = c["id"]
+    done["categories"] = sorted(cat_ids)
+    cl = api.call("GET", "/catalogs")
+    cl = cl if isinstance(cl, list) else cl.get("items", cl.get("catalogs", []))
+    cat = next((c for c in cl if c.get("name") == "UK house item types"), None)
+    if not cat:
+        cat = api.call("POST", "/catalogs", {"name": "UK house item types", "kind": "materials",
+                                              "description": "Item types and units only; no quantities or prices"})
+        for i, (nm, unit) in enumerate(catalog):
+            api.call("POST", f"/catalogs/{cat['id']}/items", {"name": nm, "unit": unit, "code": f"UK{i + 1:03d}"})
+    mat = next((v for k, v in cat_ids.items() if k.startswith("material")), None)
+    if mat:
+        api.call("PATCH", f"/entity-categories/{mat}", {"itemSource": "catalog", "catalogId": cat["id"]})
+    done.update(catalog_id=cat["id"], catalog_items=len(catalog))
+    return done
+
+
+def bidwright(files: list, out: Path, project_name: str, catalog: list | None = None) -> dict:
     import bidwright_users as BU
     out.mkdir(parents=True, exist_ok=True)
     ssm = erpnext_aws._ssm()
@@ -158,7 +194,9 @@ def bidwright(files: list, out: Path, project_name: str) -> dict:
         "documentExtractionProvider": "local",
         "autoReview": False}})   # its own review pass after the build: ~8 min and ~15% of the cost, build unchanged
     run = {"tool": "bidwright", "model": BW_MODEL, "files": [name(p) for p in files], "meter_before": meter()}
-    fields = {"projectName": project_name, "packageName": project_name,
+    if catalog is not None:
+        run["setup"] = bidwright_setup(api, catalog)
+    fields = {"projectName": project_name, "packageName": project_name, "location": "United Kingdom",
               "fileManifest": json.dumps([{"index": i, "relativePath": name(p)} for i, p in enumerate(files)])}
     body, ctype = multipart(fields, [("file", p) for p in files])
     up = api.call("POST", "/ingestion/package", raw=body, ctype=ctype, timeout=900)
@@ -238,7 +276,72 @@ def _plan_read(api: Api, pid: str, doc_id: str, page: int, ppu, tries: int = 3) 
     return r
 
 
-def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
+def oce_uk_setup(api: Api) -> dict:
+    """OCE's own onboarding for a UK user (Florin, 16 Dec 2026): region UK_GBP (GBP, NRM, its cost database) and
+    the open CWICR UK cost database loaded. Its UK pack (NRM, VAT, CIS, metric units) needs no switch: it applies to
+    projects with country GB. No model calls."""
+    done = {}
+    for key, method, path, body, tmo in (
+            ("provision", "POST", "/api/v1/onboarding/provision", {"region": "UK_GBP", "demo_ids": []}, 900),
+            ("cwicr", "POST", "/api/v1/costs/load-cwicr/UK_GBP", None, 1800),
+            ("loaded", "GET", "/api/v1/costs/loaded-databases/", None, 120)):
+        try:
+            done[key] = str(api.call(method, path, body, timeout=tmo))[:300]
+        except RuntimeError as e:
+            done[key + "_error"] = str(e)[:200]
+    return done
+
+
+def oce_estimator(api: Api, pid: str, out: Path) -> dict:
+    """OCE's AI estimator, every stage accepted as proposed (its UI asks a person at each stage): confirmed
+    measurements grouped, matched to the UK catalogue, groups at or above its UI's default confidence (0.78)
+    confirmed, applied to a new BOQ, BOQ read back. Tries catalogue id GB_LONDON, then UK_GBP (its loader and its
+    estimator name the UK base differently)."""
+    res = {}
+    for cat in ("GB_LONDON", "UK_GBP"):
+        r = {"catalogue": cat}
+        try:
+            rid = api.call("POST", "/api/v1/ai-estimator/runs", {"project_id": pid, "source": "takeoff",
+                                                                 "catalogue_id": cat, "currency": "GBP"},
+                           timeout=900)["id"]
+            for step, body in (("analyze", {"use_ai": True}),
+                               ("confirm", {"stage": "source", "edits": {"catalogue_id": cat, "region": cat,
+                                                                         "currency": "GBP"}}),
+                               ("confirm", {"stage": "grouping"}), ("match", {"max_groups": 200}),
+                               ("bulk-confirm", {"threshold": 0.78}), ("confirm", {"stage": "matching"})):
+                try:
+                    api.call("POST", f"/api/v1/ai-estimator/runs/{rid}/{step}", body, timeout=1800)
+                except RuntimeError as e:
+                    r.setdefault("errors", []).append(f"{step}: {str(e)[:150]}")
+            groups = api.call("GET", f"/api/v1/ai-estimator/runs/{rid}/groups").get("groups", [])
+            r["groups"] = len(groups)
+            r["groups_confirmed"] = sum(1 for g in groups if g.get("status") == "confirmed")
+            prev = api.call("GET", f"/api/v1/ai-estimator/runs/{rid}/preview")
+            r["preview_positions"], r["can_apply"] = len(prev.get("positions", [])), prev.get("can_apply")
+            rows = []
+            try:
+                api.call("POST", f"/api/v1/ai-estimator/runs/{rid}/confirm", {"stage": "assembly"}, timeout=900)
+                app = api.call("POST", f"/api/v1/ai-estimator/runs/{rid}/apply", {"append": False}, timeout=900)
+                r["applied"] = {k: app.get(k) for k in ("boq_id", "positions_created", "grand_total")}
+                boq = api.call("GET", f"/api/v1/boq/boqs/{app['boq_id']}")
+                rows = [{"section": "estimator BOQ", "description": ps.get("description", ""),
+                         "quantity": ps.get("quantity"), "unit": ps.get("unit", "")} for ps in boq.get("positions", [])]
+            except RuntimeError as e:
+                r.setdefault("errors", []).append(f"apply: {str(e)[:150]}")
+            if not rows:   # not applied: score the preview so the grouping still counts
+                rows = [{"section": "estimator preview", "description": x.get("description", ""),
+                         "quantity": x.get("quantity"), "unit": x.get("unit", "")} for x in prev.get("positions", [])]
+            write_csv(out / "estimator-boq.csv", rows)
+            r["rows"] = len(rows)
+        except RuntimeError as e:
+            r.setdefault("errors", []).append(str(e)[:150])
+        res[cat] = r
+        if r.get("groups_confirmed"):
+            break
+    return res
+
+
+def oce(files: list, sheets: list, out: Path, project_name: str, uk: bool = False) -> dict:
     """OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):
     1 detect-scale per drawing (text layer), 2 vision plan-read per page with that scale, accept,
     3 recognize per page (offline vector detection) with that scale, accept each, 4 analyze (Claude on the text
@@ -262,9 +365,11 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
     meta = api.call("GET", "/api/v1/takeoff/plan-read/meta")
     run = {"tool": "oce", "model": MODEL, "files": [name(p) for p in files], "sheets": sheets, "meta": meta,
            "steps": {}}
+    if uk:
+        run["setup"] = oce_uk_setup(api)
     pid = api.call("POST", "/api/v1/projects/", {"name": project_name, "project_code": "TESTA",
                                                  "currency": "GBP", "country_code": "GB", "locale": "en",
-                                                 "description": "test A"})["id"]
+                                                 "description": "test A"} | ({"region": "UK", "classification_standard": "nrm"} if uk else {}))["id"]
     run.update(project_id=pid, docs={}, runs=[], started=time.time())
     for p in files:
         body, ctype = multipart({}, [("file", p)])
@@ -345,7 +450,9 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
         run["steps"]["boq_error"] = str(e)[:160]
         boq_rows = [{"section": f"analyze {e.get('document_name')}", "description": e.get("description", ""),
                      "quantity": e.get("quantity"), "unit": e.get("unit", "")} for e in elements]
-    # 5 ai-estimator: group the accepted measurements (preview; no catalogue rates, so not applied)
+    if uk:
+        run["estimator"] = oce_estimator(api, pid, out)
+    # 5 ai-estimator: group the accepted measurements (groups read back; applying them to a BOQ needs catalogue rates)
     try:
         est = api.call("POST", "/api/v1/ai-estimator/runs", {"project_id": pid, "source": "takeoff"}, timeout=900)
         api.call("POST", f"/api/v1/ai-estimator/runs/{est['id']}/confirm", {"stage": "source", "edits": {}},
@@ -364,7 +471,9 @@ def oce(files: list, sheets: list, out: Path, project_name: str) -> dict:
     m_rows = oce_rows(ms)
     write_csv(out / "measurements.csv", m_rows)
     write_csv(out / "boq.csv", boq_rows)
-    rows = boq_rows + [r for r in m_rows if r["quantity"] not in (None, "", 0)]
+    est = out / "estimator-boq.csv"
+    est_rows = list(csv.DictReader(open(est))) if uk and est.exists() else []
+    rows = boq_rows + est_rows + [r for r in m_rows if r["quantity"] not in (None, "", 0)]
     write_csv(out / "takeoff.csv", rows)
     run.update(lines=len(rows), total_tokens=sum(int(x.get("total_tokens") or 0) for x in run["runs"]))
     _save(out, run)
@@ -380,6 +489,7 @@ def main(argv=None) -> None:
     ap.add_argument("--sheets", default="", help="OCE: comma list of files to plan-read (default: all loaded)")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--name", default="Test A pilot")
+    ap.add_argument("--setup", type=Path, help="set-up run: JSON list of [item type, unit] for Bidwright; OCE: UK set-up")
     a = ap.parse_args(argv)
     if a.cmd == "meter":
         print(json.dumps(meter()))
@@ -393,10 +503,11 @@ def main(argv=None) -> None:
     if a.skip:
         files = [p for p in files if not any(w in name(p) for w in a.skip.split(","))]
     if a.cmd == "bidwright":
-        run = bidwright(files, a.out / "bidwright", a.name)
+        cat = json.loads(a.setup.read_text()) if a.setup else None
+        run = bidwright(files, a.out / "bidwright", a.name, cat)
     else:
         sheets = a.sheets.split(",") if a.sheets else [name(p) for p in files]
-        run = oce(files, sheets, a.out / "oce", a.name)
+        run = oce(files, sheets, a.out / "oce", a.name, uk=bool(a.setup))
     print(json.dumps({k: run.get(k) for k in ("tool", "status", "lines", "project_id")}))
 
 
