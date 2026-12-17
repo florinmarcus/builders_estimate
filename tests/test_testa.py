@@ -47,3 +47,14 @@ def test_us_units_become_uk_names_at_export(tmp_path):
     rows = [{"section": "s", "description": "d", "quantity": 1, "unit": u} for u in ("EA", "LS", "pcs", "m2", "HR")]
     testa.write_csv(tmp_path / "t.csv", rows)
     assert [r["unit"] for r in csv.DictReader(open(tmp_path / "t.csv"))] == ["nr", "item", "nr", "m2", "HR"]
+
+
+def test_resume_only_a_run_that_started_but_never_ended(tmp_path):
+    import json
+    assert testa._resumable(tmp_path) is None
+    (tmp_path / "run.json").write_text(json.dumps({"project_id": "p1", "started": 1.0}))
+    assert testa._resumable(tmp_path)["project_id"] == "p1"
+    (tmp_path / "run.json").write_text(json.dumps({"project_id": "p1", "started": 1.0, "ended": 2.0}))
+    assert testa._resumable(tmp_path) is None
+    (tmp_path / "run.json").write_text(json.dumps({"project_id": "p1"}))
+    assert testa._resumable(tmp_path) is None

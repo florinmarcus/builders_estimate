@@ -2878,7 +2878,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "00b3978a3dfeedeb",
+ "fingerprint": "15e93c406c397fc9",
  "flows": [
   {
    "code": "tools/jobsync.py",
@@ -5495,73 +5495,87 @@
      "name": "bidwright_setup"
     },
     {
-     "doc": "",
-     "end": 241,
+     "doc": "A saved run that started its agent but never ended, so it can be rejoined, else None.",
+     "end": 187,
      "kind": "def",
      "line": 181,
+     "name": "_resumable"
+    },
+    {
+     "doc": "Set up, upload the package, wait for ingestion and start the agent. Returns the run record.",
+     "end": 211,
+     "kind": "def",
+     "line": 190,
+     "name": "_bidwright_start"
+    },
+    {
+     "doc": "",
+     "end": 261,
+     "kind": "def",
+     "line": 214,
      "name": "bidwright"
     },
     {
      "doc": "",
-     "end": 191,
+     "end": 224,
      "kind": "def",
-     "line": 188,
+     "line": 221,
      "name": "login"
     },
     {
      "doc": "OCE's scale for 1:N in PDF points per metre (its frontend's scale helper): 72 / (0.0254 * N).",
-     "end": 250,
+     "end": 270,
      "kind": "def",
-     "line": 244,
+     "line": 264,
      "name": "points_per_metre"
     },
     {
      "doc": "Call fn; on OCE's rate limit (429) wait and try again.",
-     "end": 261,
+     "end": 281,
      "kind": "def",
-     "line": 253,
+     "line": 273,
      "name": "_retry"
     },
     {
      "doc": "One vision read of one page; a run that fails as provider_unavailable (timeout, dropped connection) ",
-     "end": 278,
+     "end": 298,
      "kind": "def",
-     "line": 264,
+     "line": 284,
      "name": "_plan_read"
     },
     {
      "doc": "OCE's own onboarding for a UK user (Florin, 16 Dec 2026): region UK_GBP (GBP, NRM, its cost database",
-     "end": 294,
+     "end": 314,
      "kind": "def",
-     "line": 281,
+     "line": 301,
      "name": "oce_uk_setup"
     },
     {
      "doc": "OCE's AI estimator, every stage accepted as proposed (its UI asks a person at each stage): confirmed",
-     "end": 343,
+     "end": 363,
      "kind": "def",
-     "line": 297,
+     "line": 317,
      "name": "oce_estimator"
     },
     {
      "doc": "OCE's whole take-off path for PDF drawings, every proposal accepted as it comes (no human edits):",
-     "end": 482,
+     "end": 502,
      "kind": "def",
-     "line": 346,
+     "line": 366,
      "name": "oce"
     },
     {
      "doc": "",
-     "end": 361,
+     "end": 381,
      "kind": "def",
-     "line": 358,
+     "line": 378,
      "name": "login"
     },
     {
      "doc": "",
-     "end": 513,
+     "end": 533,
      "kind": "def",
-     "line": 485,
+     "line": 505,
      "name": "main"
     }
    ],
@@ -7033,6 +7047,13 @@
      "kind": "def",
      "line": 46,
      "name": "test_us_units_become_uk_names_at_export"
+    },
+    {
+     "doc": "",
+     "end": 60,
+     "kind": "def",
+     "line": 52,
+     "name": "test_resume_only_a_run_that_started_but_never_ended"
     }
    ]
   },

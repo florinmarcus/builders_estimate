@@ -178,6 +178,39 @@ def bidwright_setup(api: Api, catalog: list, source: str = "") -> dict:
     return done
 
 
+def _resumable(out: Path) -> dict | None:
+    """A saved run that started its agent but never ended, so it can be rejoined, else None."""
+    try:
+        run = json.loads((out / "run.json").read_text())
+    except (OSError, ValueError):
+        return None
+    return run if run.get("project_id") and run.get("started") and not run.get("ended") else None
+
+
+def _bidwright_start(api, files: list, project_name: str, catalog: list | None, source: str) -> dict:
+    """Set up, upload the package, wait for ingestion and start the agent. Returns the run record."""
+    run = {"tool": "bidwright", "model": BW_MODEL, "files": [name(p) for p in files], "meter_before": meter()}
+    if catalog is not None:
+        run["setup"] = bidwright_setup(api, catalog, source)
+    fields = {"projectName": project_name, "packageName": project_name, "location": "United Kingdom",
+              "fileManifest": json.dumps([{"index": i, "relativePath": name(p)} for i, p in enumerate(files)])}
+    body, ctype = multipart(fields, [("file", p) for p in files])
+    up = api.call("POST", "/ingestion/package", raw=body, ctype=ctype, timeout=900)
+    pid = up["project"]["id"]
+    run.update(project_id=pid, uploaded=time.time())
+    while True:
+        st = api.call("GET", f"/projects/{pid}/ingestion-status")
+        if st.get("status") in ("ready", "review", "quoted", "estimating"):
+            break
+        if st.get("status") in ("failed", "error"):
+            raise RuntimeError(f"ingestion {st.get('status')}")
+        time.sleep(20)
+    run["ingested"] = time.time()
+    start = api.call("POST", "/api/cli/start", {"projectId": pid, "runtime": "claude-code", "model": BW_MODEL})
+    run.update(session=start.get("sessionId"), started=time.time(), answers=0)
+    return run
+
+
 def bidwright(files: list, out: Path, project_name: str, catalog: list | None = None, source: str = "") -> dict:
     import bidwright_users as BU
     out.mkdir(parents=True, exist_ok=True)
@@ -195,26 +228,13 @@ def bidwright(files: list, out: Path, project_name: str, catalog: list | None = 
         "anthropicKey": _key(), "agentRuntime": "claude-code", "agentModel": BW_MODEL, "llmModel": MODEL,
         "documentExtractionProvider": "local",
         "autoReview": False}})   # its own review pass after the build: ~8 min and ~15% of the cost, build unchanged
-    run = {"tool": "bidwright", "model": BW_MODEL, "files": [name(p) for p in files], "meter_before": meter()}
-    if catalog is not None:
-        run["setup"] = bidwright_setup(api, catalog, source)
-    fields = {"projectName": project_name, "packageName": project_name, "location": "United Kingdom",
-              "fileManifest": json.dumps([{"index": i, "relativePath": name(p)} for i, p in enumerate(files)])}
-    body, ctype = multipart(fields, [("file", p) for p in files])
-    up = api.call("POST", "/ingestion/package", raw=body, ctype=ctype, timeout=900)
-    pid = up["project"]["id"]
-    run.update(project_id=pid, uploaded=time.time())
-    _save(out, run)
-    while True:
-        st = api.call("GET", f"/projects/{pid}/ingestion-status")
-        if st.get("status") in ("ready", "review", "quoted", "estimating"):
-            break
-        if st.get("status") in ("failed", "error"):
-            raise RuntimeError(f"ingestion {st.get('status')}")
-        time.sleep(20)
-    run["ingested"] = time.time()
-    start = api.call("POST", "/api/cli/start", {"projectId": pid, "runtime": "claude-code", "model": BW_MODEL})
-    run.update(session=start.get("sessionId"), started=time.time(), answers=0)
+    run = _resumable(out)
+    if run:   # our poller died mid-run (container restart); the agent kept going on the server: rejoin it
+        pid = run["project_id"]
+        run["resumed"] = run.get("resumed", 0) + 1
+    else:
+        run = _bidwright_start(api, files, project_name, catalog, source)
+        pid = run["project_id"]
     _save(out, run)
     while True:
         time.sleep(30)
