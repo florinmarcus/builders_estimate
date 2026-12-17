@@ -325,7 +325,7 @@ Where in the code: `trial/meter.py:cost`, `trial/meter.py:Usage`, `trial/meter.p
 `trial/testa_score.py:score_drawn`, `trial/testa_score.py:score_key`, `trial/testa_score.py:draft_from_csv`, `trial/testa_expected.py:main`,
 `trial/testa_expected.py:approved`.
 
-#### Test A results (W1.21, 15-16 Dec 2026)
+#### Test A results (W1.21, 15-17 Dec 2026)
 
 Counts only. Old judge: F-0xx by builders-takeoff's pair judge (bands of the firm's measured lines), jobs 2 and 3
 by our answer key v3 and `golden/judge.py` (word match; bands on matched fit-a lines). Plain judge: builders-takeoff's
@@ -338,26 +338,33 @@ or UK onboarding, cost database and AI estimator (OCE).
 |---|---|---|---|---|---|---|
 | F-007 (56; 55) | Bidwright run 1 | 2 / 19 / 19, 1, 27, 9 | 0 / 0 / 0, 0, 4, 51 | 5.47 | 26 | 114 |
 | F-007 | Bidwright set-up | 16 / 31 / 35, 14, 2, 5 | 7 / 12 / 15, 3, 0, 37 | 8.60 | 37 | 118 |
+| F-007 | Bidwright set-up run 2 | 12 / 32 / 43, 3, 5, 5 | 5 / 9 / 12, 2, 0, 41 | 8.79 | 46 | 135 |
 | F-007 | OCE run 1 / run 2 / set-up | 0 / 0 / 0 (49, 48, 47 not found) | 0 / 0 / 0 (51-52 not found) | ~0.3 each | 8-12 | ~420 |
 | F-012 (110; 113) | Bidwright run 1 | 5 / 5 / 8, 3, 81, 18 | 9 / 9 / 9, 0, 6, 98 | 9.17 | 43 | 146 |
 | F-012 | Bidwright set-up | 20 / 30 / 52, 26, 18, 14 | 12 / 18 / 21, 6, 0, 86 | 13.05 | 42 | 150 |
+| F-012 | Bidwright set-up run 2 | 13 / 18 / 26, 21, 41, 22 | 6 / 10 / 13, 6, 0, 94 | 8.66 | 32 | 146 |
 | F-012 | OCE run 1 / run 2 | 0 / 0 / 0-1 (102, 94 not found) | 0 / 0 / 0-1 (110, 107) | ~0.9 each | 15-18 | ~430 |
 | F-012 | ours v1a (older, not a fair comparison yet) | 24 / 39 / 44, 28, 14, 24 | 23 / 32 / 40, 6, 0, 67 | - | - | 245 |
 | F-012 | control: Bidwright F-007 set-up output | 11 / 14 / 40, 26, 1, 43 | 7 / 13 / 23, 15, 0, 75 | - | - | 118 |
 | F-007 | control: Bidwright F-012 set-up output | 8 / 19 / 30, 22, 0, 4 | 3 / 7 / 11, 16, 0, 28 | - | - | 150 |
 | F-008 (45) | Bidwright run 1 | 2 / 3 / 4, 5, 30, 6 | - | 10.09 | 46 | 116 |
+| F-008 | Bidwright set-up (item types from F-007 + F-012) | 12 / 19 / 25, 11, 3, 6 | no approved set | 12.32 | 48 | 180 |
+| F-008 | Bidwright set-up run 2 (stopped by Florin, 17 Dec) | - | - | 2.61 | 9 | - |
 | F-008 | OCE run 1 / run 2 | 0 / 0 / 1 and 0 / 0 / 0 (34, 24 not found) | - | ~1.5 each | 29-33 | ~1340 |
 | job 2 (53 fit-a) | Bidwright run 1 | 0 / 1 / 2; 21 found >50 % or no qty; 30 not found (8 comparable) | - | 5.36 | 26 | 71 |
 | job 2 | Bidwright set-up | 1 / 3 / 6; 25; 22 not found (14 comparable) | - | 6.28 | 31 | 107 |
+| job 2 | Bidwright set-up run 2 | 0 / 0 / 2; 22; 29 not found (10 comparable) | - | 8.47 | 28 | 63 |
 | job 2 | OCE run 1 / run 2 | 0 / 0 / 0; 32; 21 (12 comparable) | - | ~0.6 each | 10-13 | ~490 |
 | job 3 (20 fit-a) | Bidwright run 1 | 0 / 0 / 0; 2 found; 18 not found | - | 16.40 | 60 | 48 |
 | job 3 | Bidwright set-up (cut short: Console limit) | 12 found; 3 of 9 comparable within 10 % | - | ~11 | - | 140 |
 | job 3 | OCE run 1 | failed twice (expired login, then OCE dropped the connection) | - | - | - | - |
 
 Run-to-run noise seen: OCE F-008 found 13 then 21 (old judge); the same take-off judged twice moved 1 to 3 lines
-(judge re-match). Bidwright ran once per set-up, so its noise is not measured. Stopped by the Console's $100 workspace
-limit on 16 Dec 2026 17:10 UTC (the key is blocked until 1 Jan 2027); F-008 with set-up and every run 2 of Bidwright
-were skipped (Florin).
+(judge re-match). Bidwright set-up run 2 (17 Dec, same set-up, item types never from the job run) on F-007, F-012
+and job 2: see the table and the conclusions below. The 16 Dec Console limit stop was lifted on 17 Dec (Florin, "try
+now"). Florin stopped Bidwright on 17 Dec 2026: F-008 run 2 was stopped on the server after 9 min; job 3 was not
+re-run. F-008 has no approved expected set, so it has the old judge only, and no wrong-house control (one would need
+new judge spend).
 
 Conclusions, each with what it rests on:
 - OCE does not turn PDF drawings into quantities a firm prices: 0 within 25 % on every run (4 jobs, 9 runs, both
@@ -375,3 +382,27 @@ Conclusions, each with what it rests on:
   to 2 times, not more. Early (2 controls, 2 jobs): read scores against this floor, not against zero.
 - Bidwright run 2 (UK set-up) on F-007 failed at once ($0): the trial-testA workspace's own usage limit was still
   reached on 16 Dec 2026 17:36 UTC after the organisation limit was raised; all other run 2s were not started.
+
+Conclusions (17 Dec 2026). Old = old judge, plain = plain judge on an approved expected set; counts within 25 %.
+Floor = the wrong-house control. Decision: [ADR 0008](../../decisions/0008-open-source-takeoff-tools-ruled-out.md).
+
+- Bidwright as it comes is not good enough to measure for a firm. Job 2: 3 then 0 of 53 (old). F-012 run 2 sits
+  at or below the wrong-house floor: old 18 vs 14, plain 10 vs 13. F-007: old 31 and 32 vs floor 19; plain 12 and
+  9 vs floor 7. Only F-008 clears its run 1 by a lot (19 vs 3 of 45, old), one run, no floor. Solid for job 2 and
+  F-012 (2 runs each, both below or near the floor); early for F-007 and F-008.
+- Run noise is large. Same drawings, same set-up: within 25 % halves from run 1 to run 2 on F-012 (30 to 18 old,
+  18 to 10 plain) and on job 2 (3 to 0). Cause seen: the agent picks a different unit for the same line each run
+  (unit mismatch 18 to 41 on F-012) while its overall unit mix stays the same. Solid for F-012 (one job, 2 runs,
+  both judges agree); early as a general rule.
+- Can Bidwright be fixed? Probably in part, by tighter instructions: the same Claude model does the reading inside.
+  But fixing its measuring means building our own take-off inside its shell. Its value is its screens and estimate
+  workflow, not its measuring. Guess, not tested.
+- OpenConstructionERP: no usable quantities from PDF drawings, 0 within 25 % on every job and run (above). Solid.
+  ERPNext has no take-off at all. Solid.
+- Ours is not proven better. Only F-012, an older version, one run: plain 32 within 25 % vs Bidwright 18 then 10.
+  Ours has run noise too, and has not been run on the second firm's jobs. Early.
+- What would prove it (P38): our current version, 2 runs each on F-007, F-012, job 2 and job 3, the same plain
+  judge (answer key v3 for jobs 2 and 3), the same wrong-house controls.
+- Spend for test A: Bidwright $132.43 on our meter (all runs, pilot to 17 Dec, set-up catalogue reads included).
+  OpenConstructionERP about $7, estimated from its plan-read tokens only (not confirmed). Judge and node-placing
+  calls (about $0.3-1.1 each) were not summed. The Console's own spend total was not read: not confirmed.

@@ -931,7 +931,7 @@
     {
      "level": 4,
      "line": 328,
-     "text": "Test A results (W1.21, 15-16 Dec 2026)"
+     "text": "Test A results (W1.21, 15-17 Dec 2026)"
     }
    ],
    "refs": [
@@ -2878,7 +2878,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "15e93c406c397fc9",
+ "fingerprint": "58912e3f42010eb6",
  "flows": [
   {
    "code": "tools/jobsync.py",
