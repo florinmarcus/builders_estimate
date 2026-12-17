@@ -28,9 +28,9 @@
    "status": "accepted (15 Dec 2026, Florin, in the test A grilling: key \"fine, we use a key\", cap \"$100\", trial server",
    "title": "0007: Test A: a capped Claude key and real drawings on the trial server, pilot first"
   },
-  "decisions/0008-open-source-takeoff-tools-ruled-out.md": {
-   "status": "proposed (17 Dec 2026, after test A; for Florin's yes)",
-   "title": "0008: Open-source take-off tools ruled out for now (Bidwright, OpenConstructionERP, ERPNext)"
+  "decisions/0008-open-source-takeoff-tools-parked.md": {
+   "status": "proposed (17 Dec 2026, after test A; reworded the same day: Florin, \"We don't know if we rule out, but",
+   "title": "0008: Open-source take-off tools parked, low relevance for now (Bidwright, OpenConstructionERP, ERPNext)"
   }
  },
  "docs": {
@@ -1498,36 +1498,36 @@
    "refs": [],
    "title": "0007: Test A: a capped Claude key and real drawings on the trial server, pilot first"
   },
-  "decisions/0008-open-source-takeoff-tools-ruled-out.md": {
+  "decisions/0008-open-source-takeoff-tools-parked.md": {
    "headings": [
     {
      "level": 1,
      "line": 1,
-     "text": "0008: Open-source take-off tools ruled out for now (Bidwright, OpenConstructionERP, ERPNext)"
+     "text": "0008: Open-source take-off tools parked, low relevance for now (Bidwright, OpenConstructionERP, ERPNext)"
     },
     {
      "level": 2,
-     "line": 5,
+     "line": 6,
      "text": "Context"
     },
     {
      "level": 2,
-     "line": 19,
+     "line": 20,
      "text": "Decision"
     },
     {
      "level": 2,
-     "line": 33,
+     "line": 35,
      "text": "When we would look again"
     },
     {
      "level": 2,
-     "line": 38,
+     "line": 40,
      "text": "Consequences"
     }
    ],
    "refs": [],
-   "title": "0008: Open-source take-off tools ruled out for now (Bidwright, OpenConstructionERP, ERPNext)"
+   "title": "0008: Open-source take-off tools parked, low relevance for now (Bidwright, OpenConstructionERP, ERPNext)"
   },
   "decisions/README.md": {
    "headings": [
@@ -2913,7 +2913,7 @@
    "title": "Trials for every product we know, and Anthropic's own lists"
   }
  },
- "fingerprint": "a8527c02965ae979",
+ "fingerprint": "a7fd92e5f756357b",
  "flows": [
   {
    "code": "tools/jobsync.py",

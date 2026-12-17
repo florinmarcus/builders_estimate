@@ -1,6 +1,7 @@
-# 0008: Open-source take-off tools ruled out for now (Bidwright, OpenConstructionERP, ERPNext)
+# 0008: Open-source take-off tools parked, low relevance for now (Bidwright, OpenConstructionERP, ERPNext)
 
-Status: proposed (17 Dec 2026, after test A; for Florin's yes)
+Status: proposed (17 Dec 2026, after test A; reworded the same day: Florin, "We don't know if we rule out, but
+they are low relevance right now")
 
 ## Context
 
@@ -10,7 +11,7 @@ wrong-house controls. Results and conclusions: `architecture/design/trial.md`, "
 
 ```mermaid
 flowchart LR
-    bw["Bidwright<br/>Claude agent"] -->|"near the wrong-house floor;<br/>within 25 % halves run to run"| out(["ruled out<br/>for measuring"])
+    bw["Bidwright<br/>Claude agent"] -->|"near the wrong-house floor;<br/>within 25 % halves run to run"| out(["parked:<br/>low relevance now"])
     oce["OpenConstructionERP"] -->|"0 within 25 %<br/>on every job"| out
     erp["ERPNext"] -->|"no take-off"| out
     ours["our take-off"] -->|"not proven yet"| proof["proof run (P38)"]
@@ -18,7 +19,8 @@ flowchart LR
 
 ## Decision
 
-We do not use an open-source tool to measure drawings, for now:
+The open-source tools are **parked, not ruled out**: low relevance right now. We stop spending on them now. The
+results stand as recorded in `architecture/design/trial.md`. What we saw:
 
 1. **Bidwright.** With UK units and item types it beats its own first run, but stays at or near the score of a
    wrong house's take-off (F-012 run 2: 18 vs 14 old judge, 10 vs 13 plain; job 2: 3 then 0 of 53). Same drawings

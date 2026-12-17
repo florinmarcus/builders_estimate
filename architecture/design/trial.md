@@ -384,7 +384,8 @@ Conclusions, each with what it rests on:
   reached on 16 Dec 2026 17:36 UTC after the organisation limit was raised; all other run 2s were not started.
 
 Conclusions (17 Dec 2026). Old = old judge, plain = plain judge on an approved expected set; counts within 25 %.
-Floor = the wrong-house control. Decision: [ADR 0008](../../decisions/0008-open-source-takeoff-tools-ruled-out.md).
+Floor = the wrong-house control. Decision: the open-source tools are parked, not ruled out: low relevance
+right now, no more spend on them; results stand ([ADR 0008](../../decisions/0008-open-source-takeoff-tools-parked.md)).
 
 - In short: Bidwright with set-up sometimes gets near 40 % of lines within 25 %, is not steady run to run, and gets
   almost nothing on the second firm's job.

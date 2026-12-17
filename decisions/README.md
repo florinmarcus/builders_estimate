@@ -9,4 +9,4 @@
 | [0005](0005-takeoff-pinned-read-only.md) | Reuse builders-takeoff as a read-only library, pinned at one commit | accepted |
 | [0006](0006-uv-and-takeoff-core-by-tag.md) | uv for this repo; builders-takeoff house API as a uv dependency at its release tag | accepted |
 | [0007](0007-test-a-model-key-on-trial-server.md) | Test A: a capped Claude key and real drawings on the trial server, pilot first | accepted |
-| [0008](0008-open-source-takeoff-tools-ruled-out.md) | Open-source take-off tools ruled out for now (Bidwright, OpenConstructionERP, ERPNext) | proposed |
+| [0008](0008-open-source-takeoff-tools-parked.md) | Open-source take-off tools parked, low relevance for now (Bidwright, OpenConstructionERP, ERPNext) | proposed |
