@@ -386,10 +386,14 @@ Conclusions, each with what it rests on:
 Conclusions (17 Dec 2026). Old = old judge, plain = plain judge on an approved expected set; counts within 25 %.
 Floor = the wrong-house control. Decision: [ADR 0008](../../decisions/0008-open-source-takeoff-tools-ruled-out.md).
 
-- Bidwright as it comes is not good enough to measure for a firm. Job 2: 3 then 0 of 53 (old). F-012 run 2 sits
+- In short: Bidwright with set-up sometimes gets near 40 % of lines within 25 %, is not steady run to run, and gets
+  almost nothing on the second firm's job.
+- Bidwright out of the box (no set-up): few right, in US units (19, 5, 3, 1, 0 within 25 % on 5 jobs, old). Solid.
+- Bidwright with set-up is not good enough to measure for a firm. Job 2: 3 then 0 of 53 (old). F-012 run 2 sits
   at or below the wrong-house floor: old 18 vs 14, plain 10 vs 13. F-007: old 31 and 32 vs floor 19; plain 12 and
-  9 vs floor 7. Only F-008 clears its run 1 by a lot (19 vs 3 of 45, old), one run, no floor. Solid for job 2 and
-  F-012 (2 runs each, both below or near the floor); early for F-007 and F-008.
+  9 vs floor 7. F-008 is the best result: 19 of 45 (old; unit mismatch 30 to 3; item types not from F-008), but
+  one run, old judge only, no floor. Job 3 was not run again (stopped). Solid for job 2 and F-012 (2 runs each,
+  both below or near the floor); early for F-007 and F-008.
 - Run noise is large. Same drawings, same set-up: within 25 % halves from run 1 to run 2 on F-012 (30 to 18 old,
   18 to 10 plain) and on job 2 (3 to 0). Cause seen: the agent picks a different unit for the same line each run
   (unit mismatch 18 to 41 on F-012) while its overall unit mix stays the same. Solid for F-012 (one job, 2 runs,
@@ -401,7 +405,7 @@ Floor = the wrong-house control. Decision: [ADR 0008](../../decisions/0008-open-
   ERPNext has no take-off at all. Solid.
 - Ours is not proven better. Only F-012, an older version, one run: plain 32 within 25 % vs Bidwright 18 then 10.
   Ours has run noise too, and has not been run on the second firm's jobs. Early.
-- What would prove it (P38): our current version, 2 runs each on F-007, F-012, job 2 and job 3, the same plain
+- What would prove it (P38): our current version, 2 runs each on F-007, F-008, F-012, job 2 and job 3, the same plain
   judge (answer key v3 for jobs 2 and 3), the same wrong-house controls.
 - Spend for test A: Bidwright $132.43 on our meter (all runs, pilot to 17 Dec, set-up catalogue reads included).
   OpenConstructionERP about $7, estimated from its plan-read tokens only (not confirmed). Judge and node-placing

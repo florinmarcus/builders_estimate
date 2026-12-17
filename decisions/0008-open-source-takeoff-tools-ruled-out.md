@@ -26,7 +26,9 @@ We do not use an open-source tool to measure drawings, for now:
    F-012). Fixing it means writing our own take-off inside its shell; its value is screens and estimate workflow.
 2. **OpenConstructionERP.** No usable quantities from PDF drawings: 0 within 25 % on every job and run.
 3. **ERPNext.** No take-off.
-4. Our own take-off is **not** proven better (one job, older version, one run). The proof run is P38.
+4. Our own take-off is **not** proven better (one job, older version, one run). The proof run is P38: 2 runs
+   each on F-007, F-008, F-012, job 2 and job 3, same judges and controls, run by the take-off manager in
+   builders-takeoff.
 
 ## When we would look again
 
